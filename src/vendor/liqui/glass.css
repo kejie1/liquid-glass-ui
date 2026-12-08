@@ -256,10 +256,9 @@
 .liqui-glass__shine {
   z-index: 2;
   box-shadow:
-    inset 0 1px 1px var(--lq-rim-hi, rgba(255, 255, 255, 0.85)),
-    inset 1px 0 1px 0.5px
-      color-mix(in srgb, var(--lq-rim-hi, rgba(255, 255, 255, 0.85)) 60%, transparent),
-    inset -1px -1px 1px var(--lq-rim-lo, rgba(255, 255, 255, 0.28));
+    inset 0 1px 6px var(--lq-rim-hi, rgba(255, 255, 255, 0.55)),
+    inset 0 0 14px -2px color-mix(in srgb, var(--lq-rim-hi, rgba(255, 255, 255, 0.55)) 60%, transparent),
+    inset 0 -1px 6px var(--lq-rim-lo, rgba(255, 255, 255, 0.14));
 }
 
 /* Where the baked specular is drawn — every tier but clear, now that it is

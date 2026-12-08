@@ -70,10 +70,19 @@ export const TabBar = forwardRef<HTMLDivElement, TabBarProps>(function TabBar(
     const root = rootRef.current
     const pill = pillRef.current
     if (!root || !pill) return
-    const active = root.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
-    if (!active) return
-    pill.style.width = `${active.offsetWidth}px`
-    pill.style.transform = `translateX(${active.offsetLeft}px)`
+    const move = () => {
+      const active = root.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
+      if (!active) return
+      pill.style.width = `${active.offsetWidth}px`
+      pill.style.transform = `translateX(${active.offsetLeft}px)`
+    }
+    move()
+    // Re-measure when the bar resizes or the web font lands, or the pill is left where the
+    // first (fallback-font) layout put it.
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(move)
+    observer?.observe(root)
+    void document.fonts?.ready?.then(move)
+    return () => observer?.disconnect()
   }, [current, children])
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -99,7 +108,7 @@ export const TabBar = forwardRef<HTMLDivElement, TabBarProps>(function TabBar(
       role="tablist"
       radius="sheet"
       elevation="float"
-      material="clear"
+      material="regular"
       specular="pointer"
       className={cn('lg-tabbar', className)}
       onKeyDown={onKeyDown}

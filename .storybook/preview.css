@@ -1,3 +1,11 @@
+body,
+.sbdocs,
+.lg-stage {
+  font-family: var(--lg-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 .lg-stage {
   min-height: 100vh;
   padding: 36px 24px 64px;

@@ -83,7 +83,7 @@ export const FINISH_LIGHTING: Record<GlassFinish, GlassLighting> = {
   // classic's 0.8 at the default specular 0.85 darkens the flank by about
   // two thirds, a little past the system's ~55% — both finishes were settled
   // by eye on the home stage, this one at that specular.
-  classic: { lightAngle: 0, edgeShade: 0.8, hairline: 0, brightness: 1, tintFloor: 0.25 },
+  classic: { lightAngle: 0, edgeShade: 0, hairline: 0, brightness: 1, tintFloor: 0.25 },
   prism: { lightAngle: 1, edgeShade: 0.48, hairline: 0.35, brightness: 1.14, tintFloor: 0.08 },
 };
 
@@ -176,9 +176,18 @@ const DIFFUSE_SPREAD = LIGHT_SPREAD * 0.65;
 /** CSS px: depth of the solid highlight line — the system's is about 1pt. */
 const HIGHLIGHT_DEPTH = 1;
 /** CSS px: how far the glow under the highlight reaches, at most. */
-const GLOW_REACH = 4;
-/** Glow opacity just under the highlight line, classic — measured ~0.6. */
-const CLASSIC_GLOW = 0.6;
+const GLOW_REACH = 7;
+/** Glow opacity just under the rim, classic. Kept low: the rim is light, not a stroke. */
+const CLASSIC_GLOW = 0.32;
+/**
+ * Soft rim (classic). The first versions drew a solid ~1px white line, which read as
+ * a hard border. The rim is now a luminous falloff: brightest right at the edge and
+ * fading smoothly inward over `SOFT_RIM_REACH` px, plus a faint all-round ambient
+ * so the whole outline catches a little light, strongest top and bottom.
+ */
+const SOFT_RIM_REACH = 3.2;
+const SOFT_RIM_PEAK = 0.62;
+const AMBIENT_RIM = 0.16;
 /**
  * Prism's highlight gain, from the glass-type study it is drawn from
  * (titles.html 09): the lit edge runs past full strength and clips, so it
@@ -396,7 +405,8 @@ function glassImages(
   const cosDiffuse = Math.cos(DIFFUSE_SPREAD);
   // The glow under the highlight: about 4pt on a module the size of the
   // system's, less on a small control so it doesn't fill a button.
-  const reach = Math.min(GLOW_REACH, Math.max(1.5, Math.min(fullW, fullH) * 0.035));
+  const reach = Math.min(GLOW_REACH, Math.max(2.5, Math.min(fullW, fullH) * 0.075));
+  const softReach = Math.min(SOFT_RIM_REACH, Math.max(1.6, Math.min(fullW, fullH) * 0.06));
   // Half a device pixel, in CSS pixels: each sample covers ±px of distance.
   const half = 0.5 / dpr;
   const device = 1 / dpr;
@@ -441,14 +451,14 @@ function glassImages(
       surfaceField(px, py, specBx, specBy, specR, round, field);
       const sd = field.sd;
       // Everything lives within a hair of the boundary; skip the bulk early.
-      if (sd > half || sd < -(reach + HIGHLIGHT_DEPTH + 1)) continue;
+      if (sd > half || sd < -(Math.max(reach, softReach) + HIGHLIGHT_DEPTH + 1)) continue;
 
       const i = (y * specW + x) * 4;
       const highlightBand = band(sd, HIGHLIGHT_DEPTH);
       const line = band(sd, device);
       // Under the highlight line, fading to nothing over `reach`.
       const inner = -sd - HIGHLIGHT_DEPTH;
-      const glow = inner <= 0 ? 0 : Math.pow(sat(1 - inner / reach), 1.4);
+      const glow = inner <= 0 ? 0 : Math.pow(sat(1 - inner / reach), 2);
       const hairline = line * hairlineOpacity;
       const darkShade = Math.min(1, edgeShade * DARK_SHADE);
 
@@ -473,7 +483,9 @@ function glassImages(
       const vertical = Math.abs(field.nx * lx + field.ny * ly);
       const directional = Math.pow(sat((vertical - cosLight) / (1 - cosLight)), 1.25);
       const diffuseDir = Math.pow(sat((vertical - cosDiffuse) / (1 - cosDiffuse)), 1.25);
-      const specAmount = directional * highlightBand;
+      const depthIn = Math.max(0, -sd);
+      const rimFall = Math.pow(sat(1 - depthIn / softReach), 2);
+      const specAmount = (directional * SOFT_RIM_PEAK + AMBIENT_RIM) * rimFall;
       const diffuse = diffuseDir * CLASSIC_GLOW * glow;
 
       // The edge line runs all the way round; the highlight is composited
@@ -745,9 +757,12 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
       // transforms — measuring the bounding rect during the scale(0.85) open
       // animation would bake a permanently undersized map.
       apply(el.offsetWidth, el.offsetHeight);
-      const observer = new ResizeObserver((entries) => {
-        const rect = entries[0].contentRect;
-        apply(Math.round(rect.width), Math.round(rect.height));
+      // Border-box (layout) size, like the first measurement above. `contentRect` would
+      // exclude the surface's own padding, so a padded button got a displacement map
+      // and filter region narrower than itself: the refraction/tone filter then only
+      // covered part of the control and left a hard rectangular band on one side.
+      const observer = new ResizeObserver(() => {
+        apply(el.offsetWidth, el.offsetHeight);
       });
       observer.observe(el);
       return () => observer.disconnect();
@@ -832,8 +847,10 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
     // carries legibility through blur + tint, so the curve relaxes. Rounded to
     // 3 decimals because these key the filter registry (see the geometry
     // rounding note above).
-    const toneLift = Math.round(180 * (1 - 0.45 * frost)) / 1000;
-    const toneRoll = Math.round(140 * (1 - 0.45 * frost)) / 1000;
+    // Gentler than the original (180/140): at that strength the lifted blacks and
+    // rolled-off whites put a flat grey veil over the glass, which read as hazy and heavy.
+    const toneLift = Math.round(70 * (1 - 0.45 * frost)) / 1000;
+    const toneRoll = Math.round(50 * (1 - 0.45 * frost)) / 1000;
     // Filters live in a global, never-unmounted registry so a remounted
     // popup references an already-decoded filter (see filterRegistry.ts).
     // Corners are baked as the browser will clip them: the squircle where it

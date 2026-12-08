@@ -96,6 +96,7 @@ export const GlassSurface = forwardRef<HTMLElement, GlassSurfaceProps>(function 
       data-filter-id={filterId.replace(/:/g, '')}
       data-specular={specular}
       data-material={material}
+      data-elevation={elevation}
       data-as={as ? String(as) : 'div'}
       material={refraction ? 'auto' : 'frost'}
       frost={FROST[material]}
