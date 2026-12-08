@@ -32,6 +32,12 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(func
       <DialogPrimitive.Content
         ref={ref}
         className={cn('lg-dialog', appearance === 'sheet' && 'lg-dialog-sheet', className)}
+        // Focus the dialog itself, not its first button, so opening it with a pointer does not
+        // paint a focus ring on "Cancel". Keyboard users still Tab into the actions.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault()
+          ;(event.currentTarget as HTMLElement | null)?.focus()
+        }}
         {...props}
       >
         <AppearanceContext.Provider value={appearance}>

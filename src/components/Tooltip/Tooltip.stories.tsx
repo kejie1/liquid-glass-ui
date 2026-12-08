@@ -20,3 +20,14 @@ export const Hint: Story = {
     </Tooltip>
   ),
 }
+
+export const Open: Story = {
+  render: () => (
+    <Tooltip defaultOpen>
+      <TooltipTrigger asChild>
+        <Button>Hold</Button>
+      </TooltipTrigger>
+      <TooltipContent>Save this place</TooltipContent>
+    </Tooltip>
+  ),
+}

@@ -58,3 +58,37 @@ export const Sheet: Story = {
     </Dialog>
   ),
 }
+
+export const AlertOpen: Story = {
+  render: () => (
+    <Dialog defaultOpen>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Delete Waypoint?</DialogTitle>
+          <DialogDescription>This can’t be undone.</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <DialogAction>Cancel</DialogAction>
+          <DialogAction tone="destructive">Delete</DialogAction>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+}
+
+export const SheetOpen: Story = {
+  render: () => (
+    <Dialog defaultOpen>
+      <DialogContent appearance="sheet">
+        <DialogHeader>
+          <DialogTitle>Edit trip</DialogTitle>
+          <DialogDescription>Changes stay on this device.</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="plain">Cancel</Button>
+          <Button variant="prominent">Save</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+}

@@ -26,3 +26,19 @@ type Story = StoryObj<typeof meta>
 
 export const Closed: Story = {}
 export const Disabled: Story = { args: { disabled: true } }
+
+/** Menu held open so the selected row, check column and corners can be inspected. */
+export const Open: Story = {
+  render: () => (
+    <Select defaultValue="pear" defaultOpen>
+      <SelectTrigger aria-label="Fruit">
+        <SelectValue placeholder="Choose" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="apple">Apple</SelectItem>
+        <SelectItem value="pear">Pear</SelectItem>
+        <SelectItem value="plum">Plum</SelectItem>
+      </SelectContent>
+    </Select>
+  ),
+}

@@ -151,7 +151,11 @@
     filter 0.3s ease,
     box-shadow 0.4s var(--lg-ease);
 }
-.lg-interactive:hover:not(:disabled):not([aria-disabled='true']) { transform: scale(1.012); }
+/* Hover is a light lift of the shadow, not a scale: a resting scale(1.01) leaves text on
+   fractional pixels and reads as blur. Only the press scales. */
+.lg-surface.lg-interactive:hover:not(:disabled):not([aria-disabled='true']):not(:focus-visible) {
+  box-shadow: var(--lg-shadow-float);
+}
 .lg-interactive:active:not(:disabled) {
   transform: scale(0.972);
   transition-duration: 0.28s;
@@ -164,13 +168,26 @@
   transform: none;
 }
 
-.lg-surface:focus-visible {
-  outline: 2px solid var(--lg-blue);
-  outline-offset: 3px;
+/* Focus: a soft two-step halo drawn with box-shadow (it follows the squircle corners;
+   an outline does not), not a hard ring. */
+.lg-surface:focus-visible,
+.lg-surface[data-elevation]:focus-visible {
+  outline: none;
+  box-shadow:
+    var(--lg-shadow),
+    0 0 0 2px color-mix(in srgb, var(--lg-blue) 75%, transparent),
+    0 0 0 6px color-mix(in srgb, var(--lg-blue) 22%, transparent);
 }
+.lg-button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--lg-blue) 38%, transparent);
+  outline-offset: 2px;
+}
+.lg-dialog:focus,
+.lg-dialog:focus-visible { outline: none; }
 
 .lg-button {
   appearance: none;
+  gap: 8px;
   border: 0;
   margin: 0;
   border-radius: 999px;
@@ -233,7 +250,6 @@
 .lg-button-prominent:hover:not(:disabled),
 .lg-button-destructive:hover:not(:disabled) {
   filter: brightness(1.07) saturate(1.05);
-  transform: scale(1.012);
 }
 .lg-button-prominent:active:not(:disabled),
 .lg-button-destructive:active:not(:disabled),
@@ -249,9 +265,6 @@
   opacity: 0.42;
 }
 .lg-button-tinted { color: var(--lg-blue); }
-.lg-button-tinted .lg-core {
-  background: color-mix(in srgb, var(--lg-blue) 16%, var(--lg-tint-core));
-}
 .lg-button-plain {
   color: var(--lg-blue);
   box-shadow: none !important;
@@ -269,6 +282,8 @@
   border-radius: 999px;
   border: 2px solid currentColor;
   border-right-color: transparent;
+  box-sizing: border-box;
+  flex: none;
   animation: lg-spin 0.7s linear infinite;
 }
 
@@ -294,11 +309,17 @@
   line-height: 1.35;
 }
 .lg-field-control::placeholder,
-.lg-area-control::placeholder { color: var(--lg-tertiary); }
-.lg-field:focus-within { outline: 2px solid var(--lg-blue); outline-offset: 3px; }
+.lg-area-control::placeholder { color: color-mix(in srgb, var(--lg-label) 42%, transparent); opacity: 1; }
+.lg-field:focus-within {
+  box-shadow:
+    var(--lg-shadow),
+    0 0 0 2px color-mix(in srgb, var(--lg-blue) 75%, transparent),
+    0 0 0 6px color-mix(in srgb, var(--lg-blue) 22%, transparent);
+}
 .lg-field[data-invalid='true'] { box-shadow: var(--lg-shadow), inset 0 0 14px color-mix(in srgb, var(--lg-red) 45%, transparent); }
 
 .lg-choice {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -316,8 +337,10 @@
   color: #fff;
   border: 0;
   border-radius: 6px;
-  background: color-mix(in srgb, var(--lg-track-off) 70%, transparent);
-  box-shadow: inset 0 1px 6px rgba(255, 255, 255, 0.3);
+  background: color-mix(in srgb, var(--lg-track-off) 85%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--lg-label) 14%, transparent),
+    inset 0 1px 6px rgba(255, 255, 255, 0.3);
   cursor: pointer;
   transition: background 0.3s ease, transform 0.45s var(--lg-spring);
 }
@@ -375,14 +398,9 @@
 .lg-badge .lg-content { display: inline-flex; align-items: center; }
 .lg-badge-neutral { color: var(--lg-label); }
 .lg-badge-accent { color: var(--lg-blue); }
-.lg-badge-accent .lg-core { background: color-mix(in srgb, var(--lg-blue) 18%, var(--lg-tint-core)); }
 .lg-badge-success { color: var(--lg-green); }
-.lg-badge-success .lg-core { background: color-mix(in srgb, var(--lg-green-fill) 22%, var(--lg-tint-core)); }
 .lg-badge-warning { color: var(--lg-orange); }
-.lg-badge-warning .lg-core { background: color-mix(in srgb, var(--lg-orange) 20%, var(--lg-tint-core)); }
 .lg-badge-danger { color: #fff; }
-.lg-badge-danger .lg-core { background: var(--lg-red-fill); }
-.lg-badge-danger .lg-sheen { mix-blend-mode: normal; background: linear-gradient(180deg, rgba(255,255,255,.35), transparent 40%); }
 
 .lg-card { width: 100%; text-align: start; color: var(--lg-label); }
 .lg-standard {
@@ -446,9 +464,20 @@
   justify-content: space-between;
   gap: 12px;
   width: 100%;
+  height: 100%;
   font-size: 17px;
+  line-height: 1.25;
 }
-.lg-select-icon { width: 14px; height: 14px; opacity: 0.7; }
+.lg-select-trigger [data-placeholder] { color: color-mix(in srgb, var(--lg-label) 42%, transparent); }
+.lg-select-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  opacity: 0.55;
+}
+.lg-select-icon svg { display: block; width: 100%; height: 100%; }
 .lg-select-content {
   z-index: 50;
   background: transparent;
@@ -457,14 +486,19 @@
 }
 .lg-menu { min-width: 220px; padding: 6px; }
 .lg-menu .lg-content { display: flex; flex-direction: column; }
+/* Every row reserves the same 36px leading column for the checkmark, so the label sits at
+   the same x whether or not the row is selected. Corners are concentric with the menu:
+   menu radius minus the menu padding. */
 .lg-select-item {
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 40px;
-  padding: 8px 12px 8px 34px;
-  border-radius: 14px;
+  min-height: 44px;
+  padding: 0 16px 0 38px;
+  border-radius: max(10px, calc(var(--lq-radius, 22px) - 6px));
+  corner-shape: squircle;
   font-size: 17px;
+  line-height: 1.25;
   color: var(--lg-label);
   outline: none;
   cursor: pointer;
@@ -472,14 +506,18 @@
   transition: background-color 0.2s ease;
 }
 .lg-select-item[data-highlighted] { background: var(--lg-fill-hover); }
-.lg-select-item[data-state='checked'] { font-weight: 500; }
 .lg-select-check {
   position: absolute;
-  left: 10px;
-  width: 16px;
-  height: 16px;
+  left: 12px;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
   color: var(--lg-blue);
 }
+.lg-select-check svg { display: block; width: 16px; height: 16px; }
 
 .lg-overlay {
   position: fixed;
@@ -503,6 +541,8 @@
   padding: 0;
 }
 .lg-dialog-sheet { width: min(420px, calc(100vw - 32px)); }
+/* Sheet actions sit on the trailing edge, on the same 24px inset as the text above them. */
+.lg-dialog-sheet .lg-card-footer { justify-content: flex-end; padding: 4px 24px 24px; }
 .lg-dialog[data-state='open'] { animation: lg-pop-in 0.5s var(--lg-spring); }
 .lg-dialog[data-state='closed'] { animation: lg-pop-out 0.18s ease-in forwards; }
 .lg-alert { text-align: center; }
@@ -524,7 +564,7 @@
 .lg-alert-action + .lg-alert-action { border-left: 0.5px solid var(--lg-separator); }
 .lg-alert-action[data-tone='prominent'] { font-weight: 600; }
 .lg-alert-action[data-tone='destructive'] { color: var(--lg-red); font-weight: 500; }
-.lg-alert-action:focus-visible { outline: 2px solid var(--lg-blue); outline-offset: -4px; }
+.lg-alert-action:focus-visible { outline: none; background: color-mix(in srgb, var(--lg-blue) 12%, transparent); }
 .lg-sheet-body { padding: 24px; display: flex; flex-direction: column; gap: 14px; }
 .lg-sheet-title { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
 .lg-sheet-description { margin: 0; color: var(--lg-secondary); font-size: 15px; line-height: 1.4; }
@@ -572,7 +612,7 @@
   display: flex;
   width: 100%;
   min-height: 62px;
-  padding: 6px 8px 7px;
+  padding: 6px;
   align-items: stretch;
   justify-content: space-around;
 }
@@ -580,7 +620,7 @@
   position: absolute;
   left: 0;
   top: 6px;
-  bottom: 7px;
+  bottom: 6px;
   border-radius: 999px;
   background: var(--lg-selection);
   box-shadow: 0 4px 18px rgba(18, 28, 56, 0.1), inset 0 1px 12px rgba(255, 255, 255, 0.4);
@@ -601,13 +641,36 @@
   gap: 2px;
   min-width: 0;
   padding: 4px 2px;
-  font: 500 10px/1.1 var(--lg-font);
+  font: 500 11px/1.15 var(--lg-font);
   cursor: pointer;
   border-radius: 16px;
   transition: color 0.3s ease, transform 0.45s var(--lg-spring);
 }
 .lg-tab:active { transform: scale(0.94); }
-.lg-tab svg { width: 24px; height: 24px; }
+.lg-tab svg { width: 24px; height: 24px; flex: none; }
+.lg-button svg { width: 1.2em; height: 1.2em; flex: none; }
+.lg-toolbar-btn svg { width: 22px; height: 22px; flex: none; }
+
+/* Tinted variants colour the glass itself through the kernel's tint variables; the tint layer's
+   inline opacity is overridden where the colour has to be solid. */
+.lg-button-tinted,
+.lg-badge-accent {
+  --lq-tint: color-mix(in srgb, var(--lg-blue) 30%, rgba(255, 255, 255, 0.55));
+  --lq-tint-deep: color-mix(in srgb, var(--lg-blue) 14%, rgba(255, 255, 255, 0.25));
+}
+.lg-badge-success {
+  --lq-tint: color-mix(in srgb, var(--lg-green-fill) 34%, rgba(255, 255, 255, 0.5));
+  --lq-tint-deep: color-mix(in srgb, var(--lg-green-fill) 16%, rgba(255, 255, 255, 0.2));
+}
+.lg-badge-warning {
+  --lq-tint: color-mix(in srgb, var(--lg-orange) 36%, rgba(255, 255, 255, 0.5));
+  --lq-tint-deep: color-mix(in srgb, var(--lg-orange) 16%, rgba(255, 255, 255, 0.2));
+}
+.lg-badge-danger {
+  --lq-tint: color-mix(in srgb, var(--lg-red-fill) 96%, white);
+  --lq-tint-deep: var(--lg-red-fill);
+}
+.lg-badge-danger .liqui-glass__tint { opacity: 1 !important; }
 .lg-tab[aria-selected='true'] { color: var(--lg-blue); }
 .lg-tab:focus-visible { outline: 2px solid var(--lg-blue); outline-offset: 2px; }
 

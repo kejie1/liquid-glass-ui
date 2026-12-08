@@ -25,6 +25,7 @@ export const TabsList = forwardRef<
     }
 
     move()
+    void document.fonts?.ready?.then(move)
     const mutations = new MutationObserver(move)
     mutations.observe(shell, { attributes: true, subtree: true, attributeFilter: ['data-state'] })
     const resize = new ResizeObserver(move)
