@@ -6,6 +6,8 @@ import {
   type KeyboardEvent,
 } from 'react'
 import { cn } from '../../lib/cn'
+import { useFieldControlProps } from '../../lib/field'
+import { useAutoRepeat } from '../../lib/use-auto-repeat'
 import { clampNumber, stepNumber, useControllableState } from '../../lib/use-controllable'
 import { GlassSurface } from '../GlassSurface'
 import { MinusGlyph, PlusGlyph } from '../Stepper/Stepper'
@@ -45,17 +47,19 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
     min = Number.NEGATIVE_INFINITY,
     max = Number.POSITIVE_INFINITY,
     step = 1,
-    invalid = false,
-    disabled,
+    invalid: invalidProp = false,
+    disabled: disabledProp,
     onValueChange,
     onBlur,
     onKeyDown,
     decrementLabel = 'Decrease',
     incrementLabel = 'Increase',
-    ...props
+    ...rest
   },
   ref,
 ) {
+  const { props, invalid } = useFieldControlProps({ ...rest, disabled: disabledProp }, invalidProp)
+  const disabled = props.disabled
   const [current, setCurrent] = useControllableState<number | null>(
     value,
     defaultValue,
@@ -72,6 +76,8 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
     const base = parse(draft ?? '') ?? current ?? (Number.isFinite(min) ? min : 0)
     commit(stepNumber(base, direction, step, min, max))
   }
+  const decrement = useAutoRepeat(() => move(-1))
+  const increment = useAutoRepeat(() => move(1))
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(event)
@@ -115,7 +121,6 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
         aria-valuemin={Number.isFinite(min) ? min : undefined}
         aria-valuemax={Number.isFinite(max) ? max : undefined}
         aria-invalid={invalid || undefined}
-        disabled={disabled}
         value={draft ?? (current === null ? '' : String(current))}
         onChange={(event: ChangeEvent<HTMLInputElement>) => setDraft(event.target.value)}
         onKeyDown={handleKeyDown}
@@ -134,7 +139,7 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
           className="lg-number-btn"
           aria-label={decrementLabel}
           disabled={disabled || (current !== null && current <= min)}
-          onClick={() => move(-1)}
+          {...decrement}
         >
           <MinusGlyph />
         </button>
@@ -144,7 +149,7 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
           className="lg-number-btn"
           aria-label={incrementLabel}
           disabled={disabled || (current !== null && current >= max)}
-          onClick={() => move(1)}
+          {...increment}
         >
           <PlusGlyph />
         </button>

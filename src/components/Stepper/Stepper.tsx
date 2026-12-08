@@ -1,5 +1,6 @@
 import { forwardRef, type HTMLAttributes } from 'react'
 import { cn } from '../../lib/cn'
+import { useAutoRepeat } from '../../lib/use-auto-repeat'
 import { stepNumber, useControllableState } from '../../lib/use-controllable'
 
 export interface StepperProps extends Omit<
@@ -60,7 +61,12 @@ export const Stepper = forwardRef<HTMLDivElement, StepperProps>(function Stepper
   ref,
 ) {
   const [current, setCurrent] = useControllableState(value, defaultValue, onValueChange)
-  const move = (direction: 1 | -1) => setCurrent(stepNumber(current, direction, step, min, max))
+  const move = (direction: 1 | -1) => {
+    const next = stepNumber(current, direction, step, min, max)
+    if (next !== current) setCurrent(next)
+  }
+  const decrement = useAutoRepeat(() => move(-1))
+  const increment = useAutoRepeat(() => move(1))
   return (
     <div
       ref={ref}
@@ -74,7 +80,7 @@ export const Stepper = forwardRef<HTMLDivElement, StepperProps>(function Stepper
         className="lg-stepper-btn"
         aria-label={decrementLabel}
         disabled={disabled || current <= min}
-        onClick={() => move(-1)}
+        {...decrement}
       >
         <MinusGlyph />
       </button>
@@ -84,7 +90,7 @@ export const Stepper = forwardRef<HTMLDivElement, StepperProps>(function Stepper
         className="lg-stepper-btn"
         aria-label={incrementLabel}
         disabled={disabled || current >= max}
-        onClick={() => move(1)}
+        {...increment}
       >
         <PlusGlyph />
       </button>

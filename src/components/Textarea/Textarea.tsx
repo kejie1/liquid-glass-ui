@@ -1,5 +1,6 @@
 import { forwardRef, type TextareaHTMLAttributes } from 'react'
 import { cn } from '../../lib/cn'
+import { useFieldControlProps } from '../../lib/field'
 import { GlassSurface } from '../GlassSurface'
 
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
@@ -7,9 +8,10 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
 }
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
-  { className, invalid = false, ...props },
+  { className, invalid: invalidProp = false, ...rest },
   ref,
 ) {
+  const { props, invalid } = useFieldControlProps(rest, invalidProp)
   return (
     <GlassSurface
       className={cn('lg-field', className)}

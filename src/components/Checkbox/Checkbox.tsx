@@ -15,6 +15,15 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Ch
       <CheckboxPrimitive.Indicator className="lg-check-icon" asChild>
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <path
+            className="lg-check-dash"
+            d="M4 8h8"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+          <path
+            className="lg-check-tick"
             d="M3.5 8.2 6.4 11l6.1-6.2"
             fill="none"
             stroke="currentColor"

@@ -1,0 +1,21 @@
+import * as TogglePrimitive from '@radix-ui/react-toggle'
+import { forwardRef, type ComponentPropsWithoutRef } from 'react'
+import { cn } from '../../lib/cn'
+
+export interface ToggleProps extends ComponentPropsWithoutRef<typeof TogglePrimitive.Root> {
+  size?: 'sm' | 'md' | 'icon'
+}
+
+/** A two-state button, flat in both states: a quiet fill when off, the accent when on. */
+export const Toggle = forwardRef<HTMLButtonElement, ToggleProps>(function Toggle(
+  { className, size = 'md', ...props },
+  ref,
+) {
+  return (
+    <TogglePrimitive.Root
+      ref={ref}
+      className={cn('lg-toggle', `lg-toggle-${size}`, className)}
+      {...props}
+    />
+  )
+})

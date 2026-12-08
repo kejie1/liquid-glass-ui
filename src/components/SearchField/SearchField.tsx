@@ -1,5 +1,6 @@
 import { forwardRef, useRef, type InputHTMLAttributes, type KeyboardEvent } from 'react'
 import { cn } from '../../lib/cn'
+import { useFieldControlProps } from '../../lib/field'
 import { mergeRefs } from '../../lib/merge-refs'
 import { useControllableState } from '../../lib/use-controllable'
 import { GlassSurface } from '../GlassSurface'
@@ -27,12 +28,14 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
     onClear,
     clearLabel = 'Clear',
     placeholder = 'Search',
-    disabled,
+    disabled: disabledProp,
     onKeyDown,
-    ...props
+    ...rest
   },
   ref,
 ) {
+  const { props } = useFieldControlProps({ ...rest, disabled: disabledProp })
+  const disabled = props.disabled
   const inputRef = useRef<HTMLInputElement>(null)
   const [current, setCurrent] = useControllableState(value, defaultValue, onValueChange)
   const clear = () => {
@@ -60,7 +63,6 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
         enterKeyHint="search"
         className="lg-field-control lg-search-input"
         placeholder={placeholder}
-        disabled={disabled}
         value={current}
         onChange={(event) => setCurrent(event.target.value)}
         onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {

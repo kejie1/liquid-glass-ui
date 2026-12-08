@@ -9,8 +9,10 @@ import {
   ToastDescription,
   ToastProvider,
   ToastTitle,
+  Toaster,
   ToastViewport,
 } from './Toast'
+import { toast } from '../../lib/toast-store'
 
 const meta = { title: 'Overlays/Toast', component: Toast } satisfies Meta<typeof Toast>
 export default meta
@@ -56,3 +58,31 @@ function Trigger() {
 }
 
 export const Interactive: Story = { render: () => <Trigger /> }
+
+function ToasterDemo() {
+  return (
+    <>
+      <div style={{ display: 'flex', gap: 10, marginTop: 220 }}>
+        <Button
+          variant="prominent"
+          onClick={() =>
+            toast({
+              title: '已添加到收藏',
+              description: '黄山已加入你的行程。',
+              icon: <HeartIcon />,
+              action: { label: '撤销', altText: 'Undo saving' },
+            })
+          }
+        >
+          toast()
+        </Button>
+        <Button onClick={() => toast('Offline maps downloaded')}>Plain</Button>
+        <Button onClick={() => toast.dismiss()}>Dismiss all</Button>
+      </div>
+      <Toaster />
+    </>
+  )
+}
+
+/** `toast()` from anywhere, rendered by one `<Toaster />`. */
+export const Imperative: Story = { render: () => <ToasterDemo /> }

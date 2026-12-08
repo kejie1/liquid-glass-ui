@@ -1,11 +1,13 @@
 import * as ToastPrimitive from '@radix-ui/react-toast'
 import {
   forwardRef,
+  useSyncExternalStore,
   type ComponentProps,
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from 'react'
 import { cn } from '../../lib/cn'
+import { toastStore } from '../../lib/toast-store'
 import { GlassSurface } from '../GlassSurface'
 
 /** Banners swipe up to dismiss, the direction they arrived from. */
@@ -110,3 +112,43 @@ export const ToastClose = forwardRef<
     </ToastPrimitive.Close>
   )
 })
+
+export interface ToasterProps extends ComponentPropsWithoutRef<typeof ToastPrimitive.Viewport> {
+  /** Default time on screen, in milliseconds. */
+  duration?: number
+}
+
+/** Renders the banners raised with `toast()`. Mount it once, near the root of the app. */
+export function Toaster({ duration = 4000, ...props }: ToasterProps) {
+  const records = useSyncExternalStore(
+    toastStore.subscribe,
+    toastStore.getSnapshot,
+    toastStore.getSnapshot,
+  )
+  return (
+    <ToastProvider duration={duration}>
+      {records.map((record) => (
+        <Toast
+          key={record.id}
+          open={record.open}
+          duration={record.duration}
+          icon={record.icon}
+          onOpenChange={(open) => {
+            if (!open) toastStore.dismiss(record.id)
+          }}
+        >
+          <ToastTitle>{record.title}</ToastTitle>
+          {record.description ? <ToastDescription>{record.description}</ToastDescription> : null}
+          {record.action ? (
+            <ToastAction altText={record.action.altText} onClick={record.action.onClick}>
+              {record.action.label}
+            </ToastAction>
+          ) : (
+            <ToastClose />
+          )}
+        </Toast>
+      ))}
+      <ToastViewport {...props} />
+    </ToastProvider>
+  )
+}

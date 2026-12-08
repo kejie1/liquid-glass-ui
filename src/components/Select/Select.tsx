@@ -1,6 +1,7 @@
 import * as SelectPrimitive from '@radix-ui/react-select'
 import { forwardRef, type ComponentPropsWithoutRef } from 'react'
 import { cn } from '../../lib/cn'
+import { useField } from '../../lib/field'
 import { GlassSurface } from '../GlassSurface'
 
 export const Select = SelectPrimitive.Root
@@ -11,8 +12,20 @@ export const SelectTrigger = forwardRef<
   HTMLButtonElement,
   ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>
 >(function SelectTrigger({ className, children, ...props }, ref) {
+  const field = useField()
   return (
-    <SelectPrimitive.Trigger asChild {...props}>
+    <SelectPrimitive.Trigger
+      asChild
+      id={field?.controlId}
+      aria-describedby={
+        field
+          ? [field.descriptionId, field.invalid ? field.errorId : ''].join(' ').trim()
+          : undefined
+      }
+      aria-invalid={field?.invalid || undefined}
+      disabled={field?.disabled || undefined}
+      {...props}
+    >
       <GlassSurface
         as="button"
         ref={ref}

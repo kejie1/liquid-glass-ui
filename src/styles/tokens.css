@@ -1,6 +1,8 @@
 :root {
   color-scheme: light;
-  --lg-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Segoe UI Variable', 'Segoe UI', system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --lg-font:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Segoe UI Variable',
+    'Segoe UI', system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --lg-blue: #007aff;
   --lg-blue-bright: #007aff;
   --lg-blue-fill: #007aff;
@@ -81,7 +83,7 @@
   --lg-red-fill: #ff453a;
   --lg-orange: #ff9f0a;
   --lg-label: #ffffff;
-  --lg-secondary: rgba(235, 235, 245, 0.6);
+  --lg-secondary: rgba(235, 235, 245, 0.7);
   --lg-tertiary: rgba(235, 235, 245, 0.3);
   --lg-separator: rgba(255, 255, 255, 0.1);
   --lg-tint-regular: rgba(0, 0, 0, 0.16);
@@ -99,8 +101,8 @@
   --lg-shadow: 0 14px 44px rgba(0, 0, 0, 0.32), 0 3px 14px rgba(0, 0, 0, 0.16);
   --lg-shadow-float: 0 30px 90px rgba(0, 0, 0, 0.42), 0 10px 32px rgba(0, 0, 0, 0.2);
   --lq-shadow: var(--lg-shadow-float);
-  --lq-tint: rgba(58, 62, 78, 0.5);
-  --lq-tint-deep: rgba(26, 28, 40, 0.22);
+  --lq-tint: rgba(44, 47, 60, 0.6);
+  --lq-tint-deep: rgba(20, 22, 32, 0.3);
   --lq-rim-hi: rgba(255, 255, 255, 0.34);
   --lq-rim-lo: rgba(255, 255, 255, 0.08);
   --lg-spec-top: rgba(255, 255, 255, 0.45);
