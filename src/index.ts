@@ -175,3 +175,60 @@ export type { OTPFieldProps } from './components/OTPField'
 export { Meter } from './components/Meter'
 export type { MeterProps } from './components/Meter'
 export { Collapsible, CollapsibleContent, CollapsibleTrigger } from './components/Collapsible'
+export {
+  NavigationBar,
+  NavigationBarBackButton,
+  NavigationBarButton,
+  NavigationBarButtonGroup,
+  NavigationBarGroupButton,
+} from './components/NavigationBar'
+export type {
+  NavigationBarBackButtonProps,
+  NavigationBarButtonProps,
+  NavigationBarProps,
+} from './components/NavigationBar'
+export {
+  Menubar,
+  MenubarCheckboxItem,
+  MenubarContent,
+  MenubarGroup,
+  MenubarItem,
+  MenubarLabel,
+  MenubarMenu,
+  MenubarRadioGroup,
+  MenubarRadioItem,
+  MenubarSeparator,
+  MenubarSub,
+  MenubarSubContent,
+  MenubarSubTrigger,
+  MenubarTrigger,
+} from './components/Menubar'
+export type {
+  MenubarCheckboxItemProps,
+  MenubarItemProps,
+  MenubarRadioItemProps,
+  MenubarSubTriggerProps,
+} from './components/Menubar'
+export {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+} from './components/NavigationMenu'
+export type { NavigationMenuLinkProps } from './components/NavigationMenu'
+export { PageControl } from './components/PageControl'
+export type { PageControlProps } from './components/PageControl'
+export { List, ListItem, ListSection } from './components/List'
+export type { ListItemProps, ListSectionProps } from './components/List'
+export { ScrollArea } from './components/ScrollArea'
+export type { ScrollAreaProps } from './components/ScrollArea'
+export { PreviewCard, PreviewCardContent, PreviewCardTrigger } from './components/PreviewCard'
+export {
+  ActionSheet,
+  ActionSheetAction,
+  ActionSheetContent,
+  ActionSheetTrigger,
+} from './components/ActionSheet'
+export type { ActionSheetActionProps, ActionSheetContentProps } from './components/ActionSheet'

@@ -1,0 +1,44 @@
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { Avatar } from '../Avatar'
+import { Button } from '../Button'
+import { PreviewCard, PreviewCardContent, PreviewCardTrigger } from './PreviewCard'
+
+const meta = { title: 'Overlays/PreviewCard' } satisfies Meta
+export default meta
+type Story = StoryObj
+
+function Demo({ open, cjk = false }: { open?: boolean; cjk?: boolean }) {
+  return (
+    <div style={{ height: 300, width: 520, fontSize: 17, color: 'var(--lg-label)' }}>
+      {cjk ? '本周由 ' : 'Curated this week by '}
+      <PreviewCard defaultOpen={open}>
+        <PreviewCardTrigger href="#" className="lg-preview-link">
+          {cjk ? '林晓' : 'Mia Chen'}
+        </PreviewCardTrigger>
+        <PreviewCardContent align="start">
+          <div className="lg-preview-head">
+            <Avatar name={cjk ? '林晓' : 'Mia Chen'} size="lg" />
+            <div>
+              <div className="lg-preview-title">{cjk ? '林晓' : 'Mia Chen'}</div>
+              <div className="lg-preview-meta">@mia · {cjk ? '旧金山' : 'San Francisco'}</div>
+            </div>
+          </div>
+          <p className="lg-preview-body">
+            {cjk
+              ? '风光摄影师，记录国家公园的日出与星空。'
+              : 'Landscape photographer chasing sunrises in national parks.'}
+          </p>
+          <div className="lg-preview-actions">
+            <Button variant="prominent" size="sm">
+              {cjk ? '关注' : 'Follow'}
+            </Button>
+          </div>
+        </PreviewCardContent>
+      </PreviewCard>
+    </div>
+  )
+}
+
+export const Closed: Story = { render: () => <Demo /> }
+export const Open: Story = { render: () => <Demo open /> }
+export const OpenCJK: Story = { render: () => <Demo open cjk /> }
