@@ -1,0 +1,60 @@
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { Button } from '../Button'
+import {
+  Dialog,
+  DialogAction,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from './Dialog'
+
+const meta = {
+  title: 'Overlays/Dialog',
+  component: Dialog,
+} satisfies Meta<typeof Dialog>
+
+export default meta
+type Story = StoryObj<typeof meta>
+
+export const Alert: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="destructive">Delete Waypoint</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Delete Waypoint?</DialogTitle>
+          <DialogDescription>This can’t be undone.</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <DialogAction>Cancel</DialogAction>
+          <DialogAction tone="destructive">Delete</DialogAction>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+}
+
+export const Sheet: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="prominent">Edit trip</Button>
+      </DialogTrigger>
+      <DialogContent appearance="sheet">
+        <DialogHeader>
+          <DialogTitle>Edit trip</DialogTitle>
+          <DialogDescription>Changes stay on this device.</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="plain">Cancel</Button>
+          <Button variant="prominent">Save</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+}

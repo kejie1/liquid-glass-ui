@@ -1,0 +1,36 @@
+import * as SwitchPrimitive from '@radix-ui/react-switch'
+import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react'
+import { cn } from '../../lib/cn'
+import { GlassSurface } from '../GlassSurface'
+
+export interface SwitchProps extends ComponentPropsWithoutRef<typeof SwitchPrimitive.Root> {
+  label?: ReactNode
+}
+
+export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch(
+  { className, label, ...props },
+  ref,
+) {
+  const control = (
+    <SwitchPrimitive.Root ref={ref} className={cn('lg-switch', className)} {...props}>
+      <SwitchPrimitive.Thumb asChild>
+        <GlassSurface
+          as="span"
+          radius="circle"
+          material="clear"
+          elevation="raised"
+          specular="pointer"
+          className="lg-switch-thumb"
+        />
+      </SwitchPrimitive.Thumb>
+    </SwitchPrimitive.Root>
+  )
+
+  if (!label) return control
+  return (
+    <label className="lg-choice">
+      {control}
+      <span>{label}</span>
+    </label>
+  )
+})

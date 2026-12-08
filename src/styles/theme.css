@@ -1,0 +1,60 @@
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-label: var(--lg-label);
+  --color-secondary-label: var(--lg-secondary);
+  --color-tertiary-label: var(--lg-tertiary);
+  --color-accent: var(--lg-blue);
+  --color-accent-fill: var(--lg-blue-fill);
+  --color-danger: var(--lg-red);
+  --color-success: var(--lg-green);
+  --color-canvas: var(--lg-bg);
+  --color-separator: var(--lg-separator);
+  --font-sans: var(--lg-font);
+  --radius-field: var(--lg-radius-field);
+  --radius-card: var(--lg-radius-card);
+  --radius-sheet: var(--lg-radius-sheet);
+  --radius-menu: var(--lg-radius-menu);
+  --shadow-glass: var(--lg-shadow);
+  --shadow-float: var(--lg-shadow-float);
+  --spacing-2xs: var(--lg-space-2xs);
+  --spacing-xs: var(--lg-space-xs);
+  --spacing-sm: var(--lg-space-sm);
+  --spacing-md: var(--lg-space-md);
+  --spacing-lg: var(--lg-space-lg);
+  --spacing-xl: var(--lg-space-xl);
+  --spacing-2xl: var(--lg-space-2xl);
+  --spacing-3xl: var(--lg-space-3xl);
+  --text-caption: var(--lg-text-caption);
+  --text-caption--line-height: 1.25;
+  --text-footnote: var(--lg-text-footnote);
+  --text-footnote--line-height: 1.3;
+  --text-subhead: var(--lg-text-subhead);
+  --text-subhead--line-height: 1.35;
+  --text-body: var(--lg-text-body);
+  --text-body--line-height: 1.35;
+  --text-title3: var(--lg-text-title3);
+  --text-title3--line-height: 1.25;
+  --text-title2: var(--lg-text-title2);
+  --text-title2--line-height: 1.25;
+  --text-title1: var(--lg-text-title1);
+  --text-title1--line-height: 1.2;
+  --text-largetitle: var(--lg-text-largetitle);
+  --text-largetitle--line-height: 1.15;
+}
+
+@utility glass-blur-sm {
+  --lg-blur: 8px;
+}
+@utility glass-blur-md {
+  --lg-blur: 14px;
+}
+@utility glass-blur-lg {
+  --lg-blur: 22px;
+}
+@utility glass-saturate {
+  --lg-saturate: 1.85;
+}
+@utility glass-highlight {
+  --lg-spec-top: rgba(255, 255, 255, 0.95);
+}
