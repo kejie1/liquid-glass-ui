@@ -1,7 +1,6 @@
 import {
   forwardRef,
   useId,
-  useRef,
   type ElementType,
   type HTMLAttributes,
   type PointerEvent,
@@ -10,7 +9,7 @@ import {
 } from 'react'
 import { cn } from '../../lib/cn'
 import { mergeRefs } from '../../lib/merge-refs'
-import { useLiquidGlass } from '../../lib/use-liquid-glass'
+import { LiquiGlass } from '../../vendor/liqui/LiquiGlass'
 
 export type GlassMaterial = 'regular' | 'clear' | 'thick'
 export type GlassRadius = 'pill' | 'field' | 'card' | 'sheet' | 'menu' | 'circle'
@@ -28,6 +27,40 @@ export interface GlassSurfaceProps extends HTMLAttributes<HTMLElement> {
   disabled?: boolean
   type?: 'button' | 'submit' | 'reset'
   children?: ReactNode
+}
+
+const RADIUS: Record<GlassRadius, number> = {
+  pill: 999,
+  circle: 999,
+  field: 12,
+  card: 22,
+  sheet: 28,
+  menu: 16,
+}
+
+/** Bezel width as a fraction of a typical control, matching liqui's per-component scale. */
+const BEZEL: Record<GlassRadius, number> = {
+  pill: 11,
+  circle: 8,
+  field: 16,
+  card: 26,
+  sheet: 28,
+  menu: 22,
+}
+
+const REFRACTION: Record<GlassRadius, number> = {
+  pill: 48,
+  circle: 40,
+  field: 80,
+  card: 120,
+  sheet: 130,
+  menu: 100,
+}
+
+const FROST: Record<GlassMaterial, number> = {
+  clear: 0.06,
+  regular: 0.32,
+  thick: 0.72,
 }
 
 function reducedMotion() {
@@ -55,28 +88,29 @@ export const GlassSurface = forwardRef<HTMLElement, GlassSurfaceProps>(function 
   },
   ref,
 ) {
-  const Comp = (as ?? 'div') as ElementType
-  const localRef = useRef<HTMLElement>(null)
-  const reactId = useId().replace(/:/g, '')
-  const filterId = `lg${reactId}`
-  useLiquidGlass(localRef, refraction)
-
+  const filterId = useId()
   return (
-    <Comp
-      ref={mergeRefs(localRef, ref as Ref<HTMLElement>)}
-      data-filter-id={filterId}
+    <LiquiGlass
+      {...props}
+      ref={mergeRefs(ref as Ref<HTMLDivElement>, undefined)}
+      data-filter-id={filterId.replace(/:/g, '')}
       data-specular={specular}
       data-material={material}
-      className={cn(
-        'lg-surface',
-        `lg-material-${material}`,
-        `lg-radius-${radius}`,
-        `lg-elev-${elevation}`,
-        interactive && 'lg-interactive',
-        className,
-      )}
-      onPointerMove={(event: PointerEvent<HTMLElement>) => {
-        onPointerMove?.(event)
+      data-as={as ? String(as) : 'div'}
+      material={refraction ? 'auto' : 'frost'}
+      frost={FROST[material]}
+      radius={RADIUS[radius]}
+      bezel={BEZEL[radius]}
+      refraction={REFRACTION[radius]}
+      blur={material === 'clear' ? 1 : 2}
+      specular={specular === 'none' ? 0 : 0.85}
+      dispersion={material === 'clear' ? 0.12 : 0}
+      elevated={elevation === 'float'}
+      corner={radius === 'pill' || radius === 'circle' ? 'round' : 'squircle'}
+      className={cn('lg-surface', interactive && 'lg-interactive', className)}
+      contentClassName="lg-content"
+      onPointerMove={(event: PointerEvent<HTMLDivElement>) => {
+        onPointerMove?.(event as unknown as PointerEvent<HTMLElement>)
         if (specular !== 'pointer' || reducedMotion()) return
         const target = event.currentTarget
         const rect = target.getBoundingClientRect()
@@ -84,19 +118,14 @@ export const GlassSurface = forwardRef<HTMLElement, GlassSurfaceProps>(function 
         target.style.setProperty('--lg-px', `${((event.clientX - rect.left) / rect.width) * 100}%`)
         target.style.setProperty('--lg-py', `${((event.clientY - rect.top) / rect.height) * 100}%`)
       }}
-      onPointerLeave={(event: PointerEvent<HTMLElement>) => {
-        onPointerLeave?.(event)
+      onPointerLeave={(event: PointerEvent<HTMLDivElement>) => {
+        onPointerLeave?.(event as unknown as PointerEvent<HTMLElement>)
         event.currentTarget.style.setProperty('--lg-px', '50%')
         event.currentTarget.style.setProperty('--lg-py', '0%')
       }}
-      {...props}
     >
-      <span className="lg-core" aria-hidden="true" />
-      <span className="lg-lens" aria-hidden="true" />
-      <span className="lg-sheen" aria-hidden="true" />
-      <span className="lg-rim" aria-hidden="true" />
-      <span className="lg-content">{children}</span>
-    </Comp>
+      {children}
+    </LiquiGlass>
   )
 })
 

@@ -38,7 +38,7 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(func
           <GlassSurface
             radius={appearance === 'sheet' ? 'sheet' : 'card'}
             elevation="float"
-            material="regular"
+            material="thick"
             specular="edge"
             className={appearance === 'alert' ? 'lg-alert' : undefined}
           >

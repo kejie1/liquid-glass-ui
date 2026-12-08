@@ -18,8 +18,8 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
           as="span"
           radius="circle"
           material="clear"
+          specular="edge"
           elevation="raised"
-          specular="pointer"
           className="lg-switch-thumb"
         />
       </SwitchPrimitive.Thumb>

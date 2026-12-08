@@ -1,22 +1,11 @@
 import { forwardRef, type HTMLAttributes } from 'react'
 import { cn } from '../../lib/cn'
-import { GlassSurface } from '../GlassSurface'
 
 export const Card = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(function Card(
   { className, ...props },
   ref,
 ) {
-  return (
-    <GlassSurface
-      ref={ref}
-      radius="card"
-      material="regular"
-      elevation="raised"
-      specular="edge"
-      className={cn('lg-card', className)}
-      {...props}
-    />
-  )
+  return <div ref={ref} className={cn('lg-card lg-standard', className)} {...props} />
 })
 
 export const CardHeader = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(

@@ -143,6 +143,7 @@
   appearance: none;
   border: 0;
   margin: 0;
+  border-radius: 999px;
   background: transparent;
   display: inline-flex;
   align-items: center;
@@ -164,7 +165,7 @@
 }
 .lg-button-mini { height: 28px; padding-inline: 12px; font-size: 13px; }
 .lg-button-sm { height: 34px; padding-inline: 14px; font-size: 15px; }
-.lg-button-md { height: 44px; padding-inline: 18px; font-size: 17px; }
+.lg-button-md { height: 44px; padding-inline: 18px; font-size: 17px; font-weight: 600; }
 .lg-button-lg { height: 50px; padding-inline: 22px; font-size: 17px; }
 .lg-button-xl { height: 56px; padding-inline: 26px; font-size: 20px; }
 .lg-button-icon,
@@ -175,21 +176,19 @@
 .lg-button-icon-lg { width: 52px; height: 52px; }
 
 .lg-button-prominent,
-.lg-button-destructive { color: #fff; }
-.lg-button-prominent .lg-core {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.28), transparent 18%),
-    var(--lg-blue-fill);
+.lg-button-destructive {
+  color: #fff;
+  border: 0;
+  background: var(--lg-blue-fill);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
-.lg-button-destructive .lg-core {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.24), transparent 18%),
-    var(--lg-red-fill);
+.lg-button-destructive { background: var(--lg-red-fill); }
+.lg-button-prominent:hover:not(:disabled),
+.lg-button-destructive:hover:not(:disabled) {
+  background: color-mix(in srgb, white 14%, var(--lg-blue-fill));
 }
-.lg-button-prominent .lg-sheen,
-.lg-button-destructive .lg-sheen {
-  mix-blend-mode: normal;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, transparent 18%);
+.lg-button-destructive:hover:not(:disabled) {
+  background: color-mix(in srgb, white 14%, var(--lg-red-fill));
 }
 .lg-button-tinted { color: var(--lg-blue); }
 .lg-button-tinted .lg-core {
@@ -249,17 +248,24 @@
   font-size: var(--lg-text-body);
 }
 .lg-check {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   padding: 0;
   display: inline-flex;
   flex: none;
+  align-items: center;
+  justify-content: center;
   color: #fff;
-  border: 0;
+  border: 1.5px solid var(--lg-separator);
+  border-radius: 5px;
   background: transparent;
+  cursor: pointer;
 }
 .lg-check .lg-content { display: grid; place-items: center; width: 100%; height: 100%; }
-.lg-check[data-state='checked'] .lg-core { background: var(--lg-blue-fill); }
+.lg-check[data-state='checked'] {
+  background: var(--lg-blue-fill);
+  border-color: var(--lg-blue-fill);
+}
 .lg-check-icon { width: 13px; height: 13px; opacity: 0; transform: scale(0.6); }
 .lg-check[data-state='checked'] .lg-check-icon {
   opacity: 1;
@@ -316,7 +322,15 @@
 .lg-badge-danger .lg-core { background: var(--lg-red-fill); }
 .lg-badge-danger .lg-sheen { mix-blend-mode: normal; background: linear-gradient(180deg, rgba(255,255,255,.35), transparent 40%); }
 
-.lg-card { width: 100%; text-align: start; }
+.lg-card { width: 100%; text-align: start; color: var(--lg-label); }
+.lg-standard {
+  background: color-mix(in srgb, var(--lg-bg) 86%, transparent);
+  border: 0.5px solid var(--lg-separator);
+  border-radius: var(--lg-radius-card);
+  box-shadow: var(--lg-shadow);
+  backdrop-filter: blur(20px) saturate(1.2);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+}
 .lg-card-header, .lg-card-content, .lg-card-footer { padding: 16px 18px; }
 .lg-card-header { padding-bottom: 0; display: flex; flex-direction: column; gap: 4px; }
 .lg-card-title { margin: 0; font-size: var(--lg-text-title3); font-weight: 650; letter-spacing: -0.02em; }

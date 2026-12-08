@@ -13,7 +13,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   return (
     <GlassSurface
       className={cn('lg-field', className)}
-      radius="pill"
+      radius="field"
       material="regular"
       elevation="raised"
       specular="edge"

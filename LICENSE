@@ -2,6 +2,12 @@ MIT License
 
 Copyright (c) 2026 liquid-glass-ui contributors
 
+The refraction kernel in `src/vendor/liqui/` is adapted from
+@liqui-design/glass (https://github.com/leefanv/liqui-design),
+Copyright (c) 2026 Fan Li, also under the MIT License.
+The copyright notice above and this permission notice apply to that
+adaptation as well.
+
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights

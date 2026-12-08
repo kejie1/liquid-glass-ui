@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import type { Decorator, Preview } from '@storybook/react-vite'
 import { TooltipProvider } from '../src/components/Tooltip'
+import { LiquiBackdrop } from '../src/vendor/liqui/backdrop'
 import '../src/styles/index.css'
 import './preview.css'
 
@@ -13,11 +14,15 @@ const Stage: Decorator = (Story, context) => {
   }, [theme])
   return (
     <TooltipProvider>
-      <div className="lg-stage" data-wallpaper={wallpaper}>
+      <LiquiBackdrop
+        className="lg-stage"
+        data-wallpaper={wallpaper}
+        backdrop={<div className="lg-stage-photo" data-wallpaper={wallpaper} />}
+      >
         <div className="lg-stage-frame">
           <Story />
         </div>
-      </div>
+      </LiquiBackdrop>
     </TooltipProvider>
   )
 }

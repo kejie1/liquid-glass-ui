@@ -12,7 +12,7 @@ export const Toolbar = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>
       role="toolbar"
       radius="pill"
       elevation="float"
-      material="regular"
+      material="clear"
       specular="pointer"
       className={cn('lg-toolbar', className)}
       {...props}
