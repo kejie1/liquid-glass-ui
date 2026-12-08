@@ -58,3 +58,46 @@ body,
     #ff9f0a 84% 100%
   );
 }
+
+/* Story-only layout helpers for the batch 1 components. */
+.lg-list-row-demo,
+.lg-sheet-demo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 52px;
+  font-size: 17px;
+  color: var(--lg-label);
+}
+.lg-list-row-demo { padding: 0 16px 0 20px; }
+.lg-list-row-demo + .lg-list-row-demo {
+  background: linear-gradient(var(--lg-separator), var(--lg-separator)) 20px 0 / calc(100% - 20px) 1px no-repeat;
+}
+.lg-context-demo {
+  display: grid;
+  place-items: center;
+  width: 360px;
+  height: 200px;
+  border-radius: 28px;
+  border: 1.5px dashed color-mix(in srgb, var(--lg-label) 30%, transparent);
+  color: var(--lg-label);
+  font-size: 17px;
+  background: color-mix(in srgb, var(--lg-bg) 30%, transparent);
+  user-select: none;
+}
+.lg-board {
+  display: grid;
+  grid-template-columns: repeat(2, 380px);
+  gap: 28px 36px;
+  align-items: start;
+}
+.lg-board-cell { display: grid; gap: 14px; justify-items: start; }
+.lg-board-label {
+  font: 600 12px/1 var(--lg-font);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--lg-label) 70%, transparent);
+  text-shadow: 0 1px 8px rgba(255, 255, 255, 0.4);
+}
+.dark .lg-board-label { text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5); }

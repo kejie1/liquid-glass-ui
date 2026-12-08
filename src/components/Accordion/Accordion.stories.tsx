@@ -1,0 +1,55 @@
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './Accordion'
+
+const meta = {
+  title: 'Content/Accordion',
+  decorators: [
+    (Story) => (
+      <div style={{ width: 380 }}>
+        <Story />
+      </div>
+    ),
+  ],
+} satisfies Meta
+export default meta
+type Story = StoryObj
+
+export const Default: Story = {
+  render: () => (
+    <Accordion type="single" collapsible defaultValue="hours">
+      <AccordionItem value="hours">
+        <AccordionTrigger>Opening Hours</AccordionTrigger>
+        <AccordionContent>
+          Open all year, 24 hours a day. Some roads close in winter.
+        </AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="fees">
+        <AccordionTrigger>Entrance Fees</AccordionTrigger>
+        <AccordionContent>$35 per vehicle, valid for seven days.</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="pets">
+        <AccordionTrigger>Pets</AccordionTrigger>
+        <AccordionContent>Leashed pets are allowed on paved paths only.</AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  ),
+}
+
+export const CJK: Story = {
+  render: () => (
+    <Accordion type="multiple" defaultValue={['a']}>
+      <AccordionItem value="a">
+        <AccordionTrigger>开放时间</AccordionTrigger>
+        <AccordionContent>全年开放，全天 24 小时。冬季部分道路封闭。</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="b">
+        <AccordionTrigger>门票价格 Entrance</AccordionTrigger>
+        <AccordionContent>每辆车 35 美元，七天内有效。</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="c">
+        <AccordionTrigger>携带宠物</AccordionTrigger>
+        <AccordionContent>宠物须拴绳，仅可在铺装道路上行走。</AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  ),
+}

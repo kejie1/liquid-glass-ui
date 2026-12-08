@@ -42,106 +42,11 @@
   background: transparent;
 }
 
-.lg-core,
-.lg-lens,
-.lg-sheen,
-.lg-rim {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-}
-
-.lg-lens {
-  z-index: 0;
-  opacity: 0;
-  background: transparent;
-}
-
-.lg-core {
-  z-index: 1;
-  background: var(--lg-core-bg);
-  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate));
-  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate));
-}
-
-.lg-surface[data-refract='on'] .lg-lens {
-  opacity: 1;
-}
-
-.lg-sheen {
-  z-index: 2;
-  background:
-    linear-gradient(180deg, var(--lg-spec-top) 0%, rgba(255, 255, 255, 0.16) 9%, transparent 22%),
-    radial-gradient(
-      80% 50% at var(--lg-px) var(--lg-py),
-      rgba(255, 255, 255, 0.7),
-      transparent 62%
-    );
-  mix-blend-mode: soft-light;
-  transition:
-    --lg-px 0.45s var(--lg-ease),
-    --lg-py 0.45s var(--lg-ease);
-}
-
-.lg-surface[data-specular='none'] .lg-sheen,
-.lg-surface[data-specular='edge'] .lg-sheen {
-  background: linear-gradient(180deg, var(--lg-spec-top) 0%, rgba(255, 255, 255, 0.14) 10%, transparent 24%);
-}
-
-.lg-rim {
-  z-index: 3;
-  padding: 1px;
-  background: linear-gradient(
-    180deg,
-    var(--lg-rim-top),
-    rgba(255, 255, 255, 0.28) 36%,
-    rgba(255, 255, 255, 0.06) 62%,
-    var(--lg-rim-bottom)
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask-composite: exclude;
-}
-
 .lg-content {
   position: relative;
   z-index: 4;
   min-width: 0;
 }
-
-.lg-material-regular {
-  --lg-core-bg: radial-gradient(ellipse 86% 78% at 50% 42%, var(--lg-tint-core), var(--lg-tint-edge) 76%);
-  --lg-blur: 14px;
-}
-.lg-material-clear {
-  --lg-core-bg: radial-gradient(
-    ellipse 82% 72% at 50% 40%,
-    var(--lg-tint-clear-core),
-    var(--lg-tint-clear-edge) 74%
-  );
-  --lg-blur: 8px;
-}
-.lg-material-thick {
-  --lg-core-bg: var(--lg-tint-core);
-  --lg-blur: 22px;
-}
-
-.lg-radius-pill { border-radius: var(--lg-radius-pill); }
-.lg-radius-field { border-radius: var(--lg-radius-field); }
-.lg-radius-card { border-radius: var(--lg-radius-card); }
-.lg-radius-sheet { border-radius: var(--lg-radius-sheet); }
-.lg-radius-menu { border-radius: var(--lg-radius-menu); }
-.lg-radius-circle { border-radius: 999px; }
-
-.lg-elev-raised { box-shadow: var(--lg-shadow); }
-.lg-elev-float { box-shadow: var(--lg-shadow-float); }
-.lg-elev-none { box-shadow: none; }
 
 .lg-interactive {
   cursor: pointer;
@@ -271,10 +176,6 @@
   overflow: visible;
   background: transparent;
 }
-.lg-button-plain .lg-core,
-.lg-button-plain .lg-lens,
-.lg-button-plain .lg-sheen,
-.lg-button-plain .lg-rim { display: none; }
 
 .lg-spinner {
   width: 1.05em;
@@ -383,7 +284,6 @@
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 .lg-switch[data-state='checked'] .lg-switch-thumb { transform: translateX(20px); }
-.lg-switch-thumb .lg-core { background: #fff; }
 
 .lg-badge {
   display: inline-flex;
@@ -693,7 +593,6 @@
   .lg-tabs-indicator,
   .lg-tabbar-pill,
   .lg-toolbar-btn,
-  .lg-sheen,
   .lg-check-icon,
   .lg-spinner {
     transition: none !important;

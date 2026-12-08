@@ -123,8 +123,4 @@
     --lg-tint-clear: rgba(44, 44, 46, 0.88);
     --lg-tint-thick: #1c1c1e;
   }
-
-  .lg-lens {
-    display: none !important;
-  }
 }

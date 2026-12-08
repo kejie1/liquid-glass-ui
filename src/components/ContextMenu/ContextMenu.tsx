@@ -1,0 +1,211 @@
+import * as MenuPrimitive from '@radix-ui/react-context-menu'
+import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react'
+import { cn } from '../../lib/cn'
+import { GlassSurface } from '../GlassSurface'
+
+export const ContextMenu = MenuPrimitive.Root
+export const ContextMenuTrigger = MenuPrimitive.Trigger
+export const ContextMenuGroup = MenuPrimitive.Group
+export const ContextMenuSub = MenuPrimitive.Sub
+export const ContextMenuRadioGroup = MenuPrimitive.RadioGroup
+
+function MenuPanel({ children }: { children: ReactNode }) {
+  return (
+    <GlassSurface
+      radius="menu"
+      elevation="float"
+      material="regular"
+      specular="edge"
+      className="lg-menu lg-menu-panel"
+    >
+      {children}
+    </GlassSurface>
+  )
+}
+
+function CheckGlyph() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path
+        d="M3.5 8.2 6.4 11l6.1-6.2"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function ChevronGlyph() {
+  return (
+    <svg viewBox="0 0 16 16" className="lg-menu-chevron" aria-hidden="true">
+      <path
+        d="m6 3.5 4.5 4.5L6 12.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+interface ItemExtras {
+  /** Trailing SF-Symbol-style icon, as iOS menus put it. */
+  icon?: ReactNode
+  /** Trailing keyboard shortcut text, e.g. "⌘C". */
+  shortcut?: ReactNode
+}
+
+function Trailing({ icon, shortcut }: ItemExtras) {
+  return (
+    <>
+      {shortcut ? <span className="lg-menu-shortcut">{shortcut}</span> : null}
+      {icon ? (
+        <span className="lg-menu-icon" aria-hidden="true">
+          {icon}
+        </span>
+      ) : null}
+    </>
+  )
+}
+
+export const ContextMenuContent = forwardRef<
+  HTMLDivElement,
+  ComponentPropsWithoutRef<typeof MenuPrimitive.Content>
+>(function ContextMenuContent({ className, children, collisionPadding = 12, ...props }, ref) {
+  return (
+    <MenuPrimitive.Portal>
+      <MenuPrimitive.Content
+        ref={ref}
+        collisionPadding={collisionPadding}
+        className={cn('lg-menu-popup', className)}
+        {...props}
+      >
+        <MenuPanel>{children}</MenuPanel>
+      </MenuPrimitive.Content>
+    </MenuPrimitive.Portal>
+  )
+})
+
+export const ContextMenuSubContent = forwardRef<
+  HTMLDivElement,
+  ComponentPropsWithoutRef<typeof MenuPrimitive.SubContent>
+>(function ContextMenuSubContent(
+  { className, children, sideOffset = 4, alignOffset = -6, collisionPadding = 12, ...props },
+  ref,
+) {
+  return (
+    <MenuPrimitive.Portal>
+      <MenuPrimitive.SubContent
+        ref={ref}
+        sideOffset={sideOffset}
+        alignOffset={alignOffset}
+        collisionPadding={collisionPadding}
+        className={cn('lg-menu-popup', className)}
+        {...props}
+      >
+        <MenuPanel>{children}</MenuPanel>
+      </MenuPrimitive.SubContent>
+    </MenuPrimitive.Portal>
+  )
+})
+
+export interface ContextMenuItemProps
+  extends ComponentPropsWithoutRef<typeof MenuPrimitive.Item>, ItemExtras {
+  tone?: 'default' | 'destructive'
+}
+
+export const ContextMenuItem = forwardRef<HTMLDivElement, ContextMenuItemProps>(
+  function ContextMenuItem(
+    { className, children, icon, shortcut, tone = 'default', ...props },
+    ref,
+  ) {
+    return (
+      <MenuPrimitive.Item
+        ref={ref}
+        data-tone={tone}
+        className={cn('lg-menu-item', className)}
+        {...props}
+      >
+        <span className="lg-menu-label">{children}</span>
+        <Trailing icon={icon} shortcut={shortcut} />
+      </MenuPrimitive.Item>
+    )
+  },
+)
+
+export interface ContextMenuCheckboxItemProps
+  extends ComponentPropsWithoutRef<typeof MenuPrimitive.CheckboxItem>, ItemExtras {}
+
+export const ContextMenuCheckboxItem = forwardRef<HTMLDivElement, ContextMenuCheckboxItemProps>(
+  function ContextMenuCheckboxItem({ className, children, icon, shortcut, ...props }, ref) {
+    return (
+      <MenuPrimitive.CheckboxItem ref={ref} className={cn('lg-menu-item', className)} {...props}>
+        <MenuPrimitive.ItemIndicator className="lg-menu-check">
+          <CheckGlyph />
+        </MenuPrimitive.ItemIndicator>
+        <span className="lg-menu-label">{children}</span>
+        <Trailing icon={icon} shortcut={shortcut} />
+      </MenuPrimitive.CheckboxItem>
+    )
+  },
+)
+
+export interface ContextMenuRadioItemProps
+  extends ComponentPropsWithoutRef<typeof MenuPrimitive.RadioItem>, ItemExtras {}
+
+export const ContextMenuRadioItem = forwardRef<HTMLDivElement, ContextMenuRadioItemProps>(
+  function ContextMenuRadioItem({ className, children, icon, shortcut, ...props }, ref) {
+    return (
+      <MenuPrimitive.RadioItem ref={ref} className={cn('lg-menu-item', className)} {...props}>
+        <MenuPrimitive.ItemIndicator className="lg-menu-check">
+          <CheckGlyph />
+        </MenuPrimitive.ItemIndicator>
+        <span className="lg-menu-label">{children}</span>
+        <Trailing icon={icon} shortcut={shortcut} />
+      </MenuPrimitive.RadioItem>
+    )
+  },
+)
+
+export interface ContextMenuSubTriggerProps extends ComponentPropsWithoutRef<
+  typeof MenuPrimitive.SubTrigger
+> {
+  icon?: ReactNode
+}
+
+export const ContextMenuSubTrigger = forwardRef<HTMLDivElement, ContextMenuSubTriggerProps>(
+  function ContextMenuSubTrigger({ className, children, icon, ...props }, ref) {
+    return (
+      <MenuPrimitive.SubTrigger ref={ref} className={cn('lg-menu-item', className)} {...props}>
+        <span className="lg-menu-label">{children}</span>
+        {icon ? (
+          <span className="lg-menu-icon" aria-hidden="true">
+            {icon}
+          </span>
+        ) : null}
+        <ChevronGlyph />
+      </MenuPrimitive.SubTrigger>
+    )
+  },
+)
+
+export const ContextMenuLabel = forwardRef<
+  HTMLDivElement,
+  ComponentPropsWithoutRef<typeof MenuPrimitive.Label>
+>(function ContextMenuLabel({ className, ...props }, ref) {
+  return <MenuPrimitive.Label ref={ref} className={cn('lg-menu-section', className)} {...props} />
+})
+
+export const ContextMenuSeparator = forwardRef<
+  HTMLDivElement,
+  ComponentPropsWithoutRef<typeof MenuPrimitive.Separator>
+>(function ContextMenuSeparator({ className, ...props }, ref) {
+  return (
+    <MenuPrimitive.Separator ref={ref} className={cn('lg-menu-separator', className)} {...props} />
+  )
+})
