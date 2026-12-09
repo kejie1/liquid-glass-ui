@@ -67,16 +67,23 @@ Tailwind 工具类（写在组件源码里，会进入编译 CSS）：
 
 ## 浏览器支持与降级
 
-| 能力                                                           | Chromium（Chrome、Edge、Arc）                                       | Safari / Firefox                                                                              |
-| -------------------------------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| 背景模糊、饱和、自适应染色                                     | 支持                                                                | 支持                                                                                          |
-| 发丝渐变描边、顶部高光、投影、胶囊形态                         | 支持                                                                | 支持                                                                                          |
-| `backdrop-filter: url(#filter)` + `feDisplacementMap` 透镜折射 | 支持。滤镜挂在文档里的隐藏 SVG 上，位移图按控件实时的尺寸和圆角生成 | 不支持 `backdrop-filter` 的 `url()`。属性保持为普通 `blur()` + `saturate()`，折射层透明度为 0 |
-| 指针高光与按压缩放                                             | 支持，并遵守 `prefers-reduced-motion`                               | 同样遵守，动画会被系统关掉                                                                    |
+同一套形状、描边、高光、投影和交互在所有引擎上都一样；差别只在玻璃“材质层”。`GlassSurface` 在客户端挂载后按能力选材质档位（服务端渲染和首帧一律是 frost，避免水合不一致），档位写在类名 `liqui-glass--refract | copy | frost | clear` 上。
 
-检测写在运行时：`CSS.supports('backdrop-filter', 'url("#lg")')` 为假时不会写入 `url()`，因此不会把整条 `backdrop-filter` 变成无效值而丢掉模糊。没有 Canvas（测试环境、部分旧 WebView）时同样退回模糊玻璃。
+| 浏览器                                       | 材质档位                                                                              | 说明                                                                                                                                                                       |
+| -------------------------------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chrome / Edge / Arc / Opera（Chromium 111+） | **refract**：`backdrop-filter: url(#svg)` 透镜折射 + 模糊                             | 完整效果；`corner-shape: squircle` 的连续圆角也只有 Chromium 画                                                                                                            |
+| Safari 16.4+（macOS、iOS）                   | 在 `LiquiBackdrop` 里是 **copy**（复制背景层再折射），其余是 **frost**（模糊 + 染色） | WebKit 不接受 `backdrop-filter` 里的 `url()`（bug 245510），所以弹层、面板等没有边缘折射；圆角退回普通 `border-radius`（不放大补偿）；`-webkit-backdrop-filter` 全部带前缀 |
+| Firefox 121+                                 | 同 Safari：**copy** / **frost**                                                       | 同上；滚动条用 `scrollbar-width` / `color-scheme`                                                                                                                          |
+| 没有任何 `backdrop-filter` 的环境            | **clear**                                                                             | 例如 Firefox < 103 或关掉了该特性：自动换成更密的 clear 底色，保证文字可读                                                                                                 |
 
-这是有意的取舍。WebKit 目前不能把 SVG 滤镜用作 `backdrop-filter`（见 WebKit bug 245510 / 297732），所以 Safari 上看到的是同一套形状、描边和高光，但没有边缘折射。
+其它降级：
+
+- **主题色**分三级：不支持 `color-mix` 时用纯色和固定的灰色描边/选中色；支持 `color-mix` 时派生悬停、按下、浅色底和焦点环；支持新版相对颜色（`oklch(from … calc(l + …))`）时再加上自动的深色版、可读的文字色和自动黑/白前景。Safari 16.4–17 实现的是旧草案（`l` 是百分比），会停在第二级而不是丢掉整组变量。
+- **Popover 尾巴**用 `clip-path: path()`，三家都支持；阴影是独立的 SVG。
+- **输入框**统一去掉原生外观：数字框没有上下箭头，搜索框没有 WebKit 的圆角和清除按钮，日期/时间在 Safari 里左对齐且空值不塌高，禁用态三家同一种灰。
+- `prefers-reduced-motion` 在三家都生效；`prefers-reduced-transparency` 只在支持这个媒体查询的浏览器（目前是 Chromium）里换成不透明材质，其它浏览器照常显示玻璃。
+
+**跨浏览器测试**：`npm run test:browsers` 先构建静态故事书，再用 Playwright 在 Chromium、WebKit、Firefox 上跑冒烟测试（无控制台错误、弹层开关、键盘、材质档位、主题色在各引擎的实际取值）。第一次运行前装浏览器：`npx playwright install chromium webkit firefox`（国内可设 `PLAYWRIGHT_DOWNLOAD_HOST=https://npmmirror.com/mirrors/playwright`；想用本机 Chrome 设 `PW_CHROMIUM_CHANNEL=chrome`）。`npm run test:browsers:shots` 把每个浏览器的亮/暗截图写到 `browser-shots/`。注意：无头 WebKit 和 Firefox 截图时不合成 `backdrop-filter` 模糊，所以截图里的毛玻璃看起来是“透明的”；`chromium-safari-tier` 项目用 Safari 的 UA 跑 Chromium，能看到真实 Safari 上的 frost/copy 档位效果。
 
 ## 主题
 
@@ -216,15 +223,17 @@ import { accentStyle } from 'liquid-glass-ui'
 
 ## 脚本
 
-| 命令                      | 作用                                                         |
-| ------------------------- | ------------------------------------------------------------ |
-| `npm run build`           | Vite library 模式产出 ESM、CJS、`dist/styles.css` 和 `.d.ts` |
-| `npm test`                | Vitest + Testing Library                                     |
-| `npm run lint`            | ESLint                                                       |
-| `npm run format`          | Prettier                                                     |
-| `npm run typecheck`       | `tsc --noEmit`                                               |
-| `npm run storybook`       | 本地故事书，端口 6006                                        |
-| `npm run build-storybook` | 静态故事书                                                   |
+| 命令                          | 作用                                                                 |
+| ----------------------------- | -------------------------------------------------------------------- |
+| `npm run build`               | Vite library 模式产出 ESM、CJS、`dist/styles.css` 和 `.d.ts`         |
+| `npm test`                    | Vitest + Testing Library                                             |
+| `npm run lint`                | ESLint                                                               |
+| `npm run format`              | Prettier                                                             |
+| `npm run typecheck`           | `tsc --noEmit`                                                       |
+| `npm run storybook`           | 本地故事书，端口 6006                                                |
+| `npm run build-storybook`     | 静态故事书                                                           |
+| `npm run test:browsers`       | 构建故事书，Playwright 跨浏览器冒烟测试（Chromium、WebKit、Firefox） |
+| `npm run test:browsers:shots` | 每个浏览器的亮/暗截图，写到 `browser-shots/`                         |
 
 ## 版本与发布
 

@@ -47,6 +47,8 @@
     "typecheck": "tsc --noEmit",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
+    "test:browsers": "npm run build-storybook && playwright test",
+    "test:browsers:shots": "npm run build-storybook && playwright test -c playwright.shots.config.ts",
     "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "peerDependencies": {
@@ -84,6 +86,7 @@
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "@microsoft/api-extractor": "^7.60.2",
+    "@playwright/test": "^1.65.2",
     "@storybook/addon-a11y": "^11.0.3",
     "@storybook/addon-docs": "^11.0.3",
     "@storybook/react-vite": "^11.0.3",

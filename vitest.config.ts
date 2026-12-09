@@ -7,6 +7,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
+    // e2e/ holds the Playwright cross-browser suite (npm run test:browsers).
+    include: ['src/**/*.test.{ts,tsx}'],
     css: true,
     // jsdom + the stylesheet is slow when the machine is busy; avoid false timeouts.
     testTimeout: 20000,

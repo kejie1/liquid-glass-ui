@@ -29,8 +29,22 @@ import './glass.css'
 const SAFARI_REFRACTION_MIN = Infinity // TODO: set once WebKit bug 245510 ships
 const FIREFOX_REFRACTION_MIN = Infinity
 
+/**
+ * Any backdrop-filter at all. Safari before 18 only knows the -webkit- name, so
+ * the unprefixed check alone would call Safari 15–17 filterless. Without it
+ * (Firefox < 103, or the pref turned off) a frost surface would be a bare tint
+ * over sharp content, so auto material drops to the clear tier, whose wash is
+ * dense enough to read on its own.
+ */
+const supportsBackdrop =
+  typeof window === 'undefined' ||
+  typeof CSS === 'undefined' ||
+  CSS.supports('backdrop-filter', 'blur(1px)') ||
+  CSS.supports('-webkit-backdrop-filter', 'blur(1px)')
+
 const supportsRefraction = (() => {
-  if (typeof window === 'undefined') return false
+  if (typeof window === 'undefined' || typeof CSS === 'undefined') return false
+  // Refraction needs the unprefixed property: the -webkit- one never takes url().
   if (!CSS.supports('backdrop-filter', 'blur(1px)')) return false
   const ua = navigator.userAgent
   const firefox = ua.match(/firefox\/(\d+)/i)
@@ -756,9 +770,11 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
     // markup on the hydration pass.
     const [refractionAllowed, setRefractionAllowed] = React.useState(false)
     const [squircleActive, setSquircleActive] = React.useState(false)
+    const [backdropMissing, setBackdropMissing] = React.useState(false)
     React.useLayoutEffect(() => {
       if (supportsRefraction) setRefractionAllowed(true)
       if (supportsSquircle) setSquircleActive(true)
+      if (!supportsBackdrop) setBackdropMissing(true)
     }, [])
 
     // Geometry is scaled, not replaced — see theme.tsx. Rounding is not
@@ -813,7 +829,9 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
             ? 'refract'
             : copyAllowed
               ? 'copy'
-              : 'frost'
+              : backdropMissing
+                ? 'clear'
+                : 'frost'
 
     // A capsule or a disc — corners reaching half the short side — is drawn
     // with round corners at exactly half that side. A superellipse cannot

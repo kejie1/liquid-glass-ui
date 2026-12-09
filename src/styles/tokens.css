@@ -204,8 +204,11 @@
 
 /* Level 2: relative colour. A brighter step for dark mode when none was given, text kept
    readable on light surfaces, and the on-accent ink chosen by lightness (Apple keeps white on
-   everything but yellow-ish fills, so the cut is high: L > 0.82 gets black). */
-@supports (color: oklch(from red l c h)) {
+   everything but yellow-ish fills, so the cut is high: L > 0.82 gets black).
+   The test asks for calc() on a channel, not just `from`: Safari 16.4–17 shipped the early
+   draft, where `l` is a percentage, so `calc(l + 0.05)` is invalid there and every derived
+   value would drop out. Those versions stay on level 1. */
+@supports (color: oklch(from red calc(l + 0.1) c h)) {
   :where(:root, .dark, [data-theme], .lg-theme, [data-accent], [style*='--lg-accent:']) {
     --lg-accent-dark-auto: oklch(from var(--lg-accent, #0a84ff) calc(l + 0.05) calc(c * 1.04) h);
     --lg-accent-text: oklch(from var(--lg-accent-ui) min(l, calc(0.7 + 0.3 * var(--lg-dk))) c h);

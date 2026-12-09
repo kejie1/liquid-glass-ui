@@ -233,6 +233,7 @@
 }
 .lg-field-control,
 .lg-area-control {
+  box-sizing: border-box;
   width: 100%;
   border: 0;
   margin: 0;
@@ -246,6 +247,45 @@
 .lg-field-control {
   height: 44px;
   padding: 0 18px;
+  /* Safari draws its own inset box and rounded search field without this. */
+  -webkit-appearance: none;
+  appearance: none;
+}
+/* Typed inputs: no native spinners or search chrome inside the glass (WebKit, Blink, Gecko). */
+.lg-field-control::-webkit-inner-spin-button,
+.lg-field-control::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+}
+.lg-field-control::-webkit-search-decoration,
+.lg-field-control::-webkit-search-cancel-button {
+  display: none;
+}
+.lg-field-control[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+/* Date and time: Safari centres the value and collapses an empty field's height. */
+.lg-field-control::-webkit-date-and-time-value {
+  min-height: 1.2em;
+  text-align: start;
+}
+.lg-field-control::-webkit-datetime-edit {
+  padding: 0;
+}
+.lg-field-control::-webkit-calendar-picker-indicator {
+  opacity: 0.55;
+  cursor: pointer;
+}
+/* Disabled text: one secondary-label grey everywhere. Safari otherwise paints its own
+   fill colour and opacity, while Chromium and Firefox (color: inherit above) did not dim. */
+.lg-field-control:disabled,
+.lg-area-control:disabled {
+  color: var(--lg-secondary);
+  -webkit-text-fill-color: currentColor;
+  opacity: 1;
+  cursor: not-allowed;
 }
 .lg-area-control {
   min-height: 120px;
@@ -255,6 +295,7 @@
 }
 .lg-field-control::placeholder,
 .lg-area-control::placeholder {
+  color: var(--lg-secondary);
   color: color-mix(in srgb, var(--lg-label) 42%, transparent);
   opacity: 1;
 }

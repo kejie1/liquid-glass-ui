@@ -7,10 +7,21 @@ import globals from 'globals'
 
 export default tseslint.config(
   {
-    ignores: ['dist/**', 'storybook-static/**', 'coverage/**', 'node_modules/**'],
+    ignores: [
+      'dist/**',
+      'storybook-static/**',
+      'test-results/**',
+      'playwright-report/**',
+      'coverage/**',
+      'node_modules/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
+  {
+    files: ['scripts/**/*.{js,mjs}'],
+    languageOptions: { globals: globals.node },
+  },
   {
     files: ['**/*.{ts,tsx}'],
     plugins: {

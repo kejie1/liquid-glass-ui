@@ -1,6 +1,9 @@
 node_modules
 dist
 storybook-static
+test-results
+playwright-report
+browser-shots
 coverage
 *.log
 .DS_Store
