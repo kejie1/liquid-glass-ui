@@ -12,6 +12,7 @@ import { Fieldset, FieldsetLegend } from './components/Fieldset'
 import { Form } from './components/Form'
 import { Input } from './components/Input'
 import { Meter } from './components/Meter'
+import { MultiSelect } from './components/MultiSelect'
 import { OTPField } from './components/OTPField'
 import {
   Popover,
@@ -128,6 +129,53 @@ function Board() {
       <Cell label="Combobox (open)">
         <OpenCombobox />
         <div style={{ height: 236 }} />
+      </Cell>
+      <Cell label="Multi-select">
+        <div style={{ display: 'grid', gap: 14, width: 340 }}>
+          <MultiSelect
+            aria-label="水果"
+            options={[
+              { value: 'apple', label: 'Apple' },
+              { value: 'pear', label: '梨 Pear' },
+              { value: 'plum', label: 'Plum' },
+              { value: 'peach', label: '桃子' },
+              { value: 'fig', label: 'Fig', disabled: true },
+            ]}
+            defaultValue={['apple', 'pear', 'plum']}
+          />
+          <MultiSelect
+            aria-label="景点"
+            options={[
+              { value: 'apple', label: 'Apple' },
+              { value: 'pear', label: '梨 Pear' },
+              { value: 'plum', label: 'Plum' },
+              { value: 'peach', label: '桃子' },
+              { value: 'fig', label: 'Fig', disabled: true },
+            ]}
+            defaultValue={['apple', 'peach']}
+          />
+          <MultiSelect aria-label="Empty" options={[]} placeholder="选择景点 Choose…" />
+          <MultiSelect aria-label="Off" options={[]} disabled placeholder="Disabled" />
+        </div>
+      </Cell>
+      <Cell label="Multi-select (open · searchable · select all)">
+        <MultiSelect
+          aria-label="水果 Fruit"
+          options={[
+            { value: 'apple', label: 'Apple' },
+            { value: 'pear', label: '梨 Pear' },
+            { value: 'plum', label: 'Plum' },
+            { value: 'peach', label: '桃子' },
+            { value: 'fig', label: 'Fig', disabled: true },
+          ]}
+          defaultValue={['pear']}
+          defaultOpen
+          searchable
+          selectAll
+          searchPlaceholder="搜索 Search"
+          selectAllLabel="全选 All"
+        />
+        <div style={{ height: 330 }} />
       </Cell>
       <Cell label="Autocomplete · OTP field">
         <Autocomplete

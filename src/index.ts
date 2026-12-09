@@ -168,6 +168,13 @@ export { Form } from './components/Form'
 export type { FormProps } from './components/Form'
 export { Combobox } from './components/Combobox'
 export type { ComboboxOption, ComboboxProps } from './components/Combobox'
+export { MultiSelect, SelectMultiple } from './components/MultiSelect'
+export type {
+  MultiSelectGroup,
+  MultiSelectItem,
+  MultiSelectOption,
+  MultiSelectProps,
+} from './components/MultiSelect'
 export { Autocomplete } from './components/Autocomplete'
 export type { AutocompleteProps } from './components/Autocomplete'
 export { OTPField } from './components/OTPField'

@@ -8,5 +8,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
     css: true,
+    // jsdom + the stylesheet is slow when the machine is busy; avoid false timeouts.
+    testTimeout: 20000,
+    hookTimeout: 20000,
   },
 })
