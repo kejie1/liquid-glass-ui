@@ -74,6 +74,39 @@ function reducedMotion() {
   )
 }
 
+/**
+ * The pointer highlight, at most once a frame per surface. Pointer events arrive faster than
+ * frames on most hardware, and each one used to read a fresh bounding rect and write two
+ * custom properties — a forced layout per event once anything else had written styles.
+ */
+const pending = new WeakMap<HTMLElement, { x: number; y: number; frame: number }>()
+
+function trackPointer(el: HTMLElement, x: number, y: number) {
+  const queued = pending.get(el)
+  if (queued) {
+    queued.x = x
+    queued.y = y
+    return
+  }
+  const entry = { x, y, frame: 0 }
+  pending.set(el, entry)
+  entry.frame = requestAnimationFrame(() => {
+    pending.delete(el)
+    if (reducedMotion()) return
+    const rect = el.getBoundingClientRect()
+    if (rect.width === 0 || rect.height === 0) return
+    el.style.setProperty('--lg-px', `${((entry.x - rect.left) / rect.width) * 100}%`)
+    el.style.setProperty('--lg-py', `${((entry.y - rect.top) / rect.height) * 100}%`)
+  })
+}
+
+function stopTracking(el: HTMLElement) {
+  const queued = pending.get(el)
+  if (!queued) return
+  cancelAnimationFrame(queued.frame)
+  pending.delete(el)
+}
+
 export const GlassSurface = forwardRef<HTMLElement, GlassSurfaceProps>(function GlassSurface(
   {
     as,
@@ -115,15 +148,14 @@ export const GlassSurface = forwardRef<HTMLElement, GlassSurfaceProps>(function 
       contentClassName="lg-content"
       onPointerMove={(event: PointerEvent<HTMLDivElement>) => {
         onPointerMove?.(event as unknown as PointerEvent<HTMLElement>)
-        if (specular !== 'pointer' || reducedMotion()) return
-        const target = event.currentTarget
-        const rect = target.getBoundingClientRect()
-        if (rect.width === 0 || rect.height === 0) return
-        target.style.setProperty('--lg-px', `${((event.clientX - rect.left) / rect.width) * 100}%`)
-        target.style.setProperty('--lg-py', `${((event.clientY - rect.top) / rect.height) * 100}%`)
+        // A finger drags the page, not a light across the glass: tracking it would only add
+        // style writes to every scroll frame.
+        if (specular !== 'pointer' || event.pointerType === 'touch') return
+        trackPointer(event.currentTarget, event.clientX, event.clientY)
       }}
       onPointerLeave={(event: PointerEvent<HTMLDivElement>) => {
         onPointerLeave?.(event as unknown as PointerEvent<HTMLElement>)
+        stopTracking(event.currentTarget)
         event.currentTarget.style.setProperty('--lg-px', '50%')
         event.currentTarget.style.setProperty('--lg-py', '0%')
       }}

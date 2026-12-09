@@ -49,6 +49,7 @@
     "build-storybook": "storybook build",
     "test:browsers": "npm run build-storybook && playwright test",
     "test:browsers:shots": "npm run build-storybook && playwright test -c playwright.shots.config.ts",
+    "perf": "npm run build-storybook && node scripts/perf.mjs",
     "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "peerDependencies": {

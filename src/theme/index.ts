@@ -9,5 +9,18 @@ export {
   parseColor,
 } from './accent'
 export type { AccentColor, AccentOptions, AccentPreset } from './accent'
-export { ThemeProvider, usePortalContainer, useSystemDark, useTheme } from './ThemeProvider'
+export {
+  ThemeProvider,
+  useGlassMode,
+  usePortalContainer,
+  useSystemDark,
+  useTheme,
+} from './ThemeProvider'
+export {
+  GLASS_MODES,
+  detectGlassMode,
+  readGlassEnvironment,
+  resolveGlassMode,
+} from '../vendor/liqui/mode'
+export type { GlassEnvironment, GlassMode, ResolvedGlassMode } from '../vendor/liqui/mode'
 export type { ThemeMode, ThemeProviderProps } from './ThemeProvider'

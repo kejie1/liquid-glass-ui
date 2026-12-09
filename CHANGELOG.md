@@ -13,6 +13,18 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ### Added
 
+- **Performance mode.** `<ThemeProvider glass="auto | full | lite | off">`, written to
+  `data-glass` on the scope and its overlay host (or set `data-glass` on any ancestor).
+  `lite` draws every surface as frost (blur, tint, baked rim; no displacement maps or SVG
+  filters), `off` draws solid materials as with Reduce Transparency, and `auto` picks `off` for
+  `prefers-reduced-transparency`, `lite` on a weak device (Save-Data, ≤ 2 cores or ≤ 2 GB,
+  or ≤ 4 cores with ≤ 4 GB or a small touch-only screen) and `full` otherwise. New exports:
+  `useGlassMode`, `detectGlassMode`, `resolveGlassMode`, `readGlassEnvironment`, `GLASS_MODES`
+  and the `GlassMode` types. Storybook gets a Glass toolbar control.
+- `npm run perf` and the `Overview/Performance` story: phone-sized measurements under CPU
+  throttling (first render, long tasks, map cost, scroll frame cost, compositor render passes,
+  cache and filter counts). `window.__LQ_PERF__` exposes the engine's counters.
+
 - **Cross-browser smoke tests.** `npm run test:browsers` builds Storybook and runs Playwright on
   Chromium, WebKit and Firefox: no console errors, overlays open and close, keyboard input, the
   material tier each engine picks, and the accent tokens each engine resolves.
@@ -20,6 +32,15 @@ From `1.0.0` on, breaking changes only come with a major bump.
   Chromium run with Safari's user agent to preview the Safari tier.
 - README: a browser support table and what degrades where.
 - `Controls/Input` story `Types` (number, search, date, time, email).
+
+### Changed
+
+- Glass performance, with no visual change in `full` (screenshots are pixel-identical):
+  surfaces far from the viewport build their maps and filters when they come near or the page
+  is idle; the displacement and specular generators skip the flat interior of a surface;
+  maps follow a continuously resizing surface once it settles (140 ms) instead of per size;
+  filters are reference-counted and unused ones capped at 32 (was 256); the pointer highlight
+  updates once per frame and ignores touch; the copy tier measures once per frame.
 
 ### Fixed
 

@@ -4,9 +4,11 @@
  * SPDX-License-Identifier: MIT
  */
 import * as React from 'react'
-import { ensureFilter, prewarmImage } from './filterRegistry'
+import { ensureFilter, prewarmImage, releaseFilter, retainFilter } from './filterRegistry'
 import { BackdropContext, NestedGlassContext } from './backdrop'
 import { useGlassTheme } from './theme'
+import { glassStats, registerStatsProbe } from './stats'
+import { GlassModeContext, resolveGlassMode, type ResolvedGlassMode } from './mode'
 import {
   JOIN_FILLET,
   JOIN_SOFTNESS,
@@ -129,6 +131,64 @@ const supportsSquircle =
   typeof window !== 'undefined' &&
   typeof CSS !== 'undefined' &&
   CSS.supports('corner-shape', 'squircle')
+
+/**
+ * How far outside the viewport a surface counts as "near": one viewport above and below, half a
+ * viewport to the sides. A surface starting further out does not build its backdrop layers and
+ * images on load; it builds them once it comes this near, or when the page is idle.
+ */
+const NEAR_MARGIN = '100% 50%'
+
+function isNearViewport(el: Element) {
+  const r = el.getBoundingClientRect()
+  if (r.width === 0 && r.height === 0) return null // display: none — keep what it had
+  const vh = window.innerHeight || 0
+  const vw = window.innerWidth || 0
+  return r.bottom >= -vh && r.top <= 2 * vh && r.right >= -vw / 2 && r.left <= 1.5 * vw
+}
+
+/**
+ * A surface whose size changes again within this many ms of the last change is resizing
+ * continuously (an accordion opening, a window being dragged): its images follow once it has
+ * been still this long, instead of rendering a map per intermediate size.
+ */
+const RESIZE_SETTLE_MS = 140
+
+/** One IntersectionObserver per margin for every surface, rather than one each. */
+function sharedObserver(rootMargin: string) {
+  const listeners = new WeakMap<Element, (inRange: boolean) => void>()
+  let observer: IntersectionObserver | null = null
+  return (el: Element, onChange: (inRange: boolean) => void) => {
+    if (typeof IntersectionObserver === 'undefined') return () => {}
+    observer ??= new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          // A surface that went display: none keeps what it had: it costs nothing while
+          // hidden, and a popup that reopens should refract on its first frame, as it always has.
+          const r = entry.boundingClientRect
+          if (r.width === 0 && r.height === 0) continue
+          listeners.get(entry.target)?.(entry.isIntersecting)
+        }
+      },
+      { rootMargin },
+    )
+    listeners.set(el, onChange)
+    observer.observe(el)
+    return () => {
+      listeners.delete(el)
+      observer?.unobserve(el)
+    }
+  }
+}
+const whenIdle = (fn: () => void): number =>
+  typeof requestIdleCallback === 'function'
+    ? requestIdleCallback(fn, { timeout: 2000 })
+    : (setTimeout(fn, 200) as unknown as number)
+const cancelIdle = (id: number) => {
+  if (typeof cancelIdleCallback === 'function') cancelIdleCallback(id)
+  else clearTimeout(id)
+}
+const observeNear = sharedObserver(NEAR_MARGIN)
 
 /**
  * Refraction magnitude along the bezel, indexed by normalized depth from the
@@ -293,6 +353,36 @@ interface ResolvedTail {
   panelH: number
 }
 
+/**
+ * The pixels of one row that lie deep inside a tail-less outline: at least `margin` past where
+ * the corners end, on both axes. There `surfaceField` takes its straight-edge branch,
+ * sd = max(qx, qy) − r ≤ −(margin + r), so neither the displacement (which stops at the bezel)
+ * nor the rim and its glow reach them — the image there is constant, and the per-pixel field
+ * call can be skipped with byte-identical output. Most of a card or a sheet is this interior.
+ *
+ * `w`, `h`, `radius` and `margin` are in field units, `k` pixels per unit; `y` is the row.
+ * Returns the inclusive pixel range [x0, x1], or null when the row has none. One pixel is
+ * given back on each side, so rounding can only ever skip less.
+ */
+function interiorSpan(
+  w: number,
+  h: number,
+  radius: number,
+  margin: number,
+  k: number,
+  y: number,
+): [number, number] | null {
+  const r = Math.min(radius, w / 2, h / 2)
+  const bx = w / 2 - r - margin
+  const by = h / 2 - r - margin
+  if (bx <= 0 || by <= 0) return null
+  const yc = (y + 0.5) / k
+  if (Math.abs(yc - h / 2) > by - 1 / k) return null
+  const x0 = Math.ceil((w / 2 - bx) * k - 0.5) + 1
+  const x1 = Math.floor((w / 2 + bx) * k - 0.5) - 1
+  return x0 <= x1 ? [x0, x1] : null
+}
+
 function makeFieldFn(
   w: number,
   h: number,
@@ -389,6 +479,13 @@ function cacheSet(key: string, value: { map: string; specular: string; specularD
   }
 }
 
+registerStatsProbe(() => {
+  let imageBytes = 0
+  for (const v of imageCache.values())
+    imageBytes += v.map.length + v.specular.length + v.specularDark.length
+  return { imageCacheEntries: imageCache.size, imageCacheBytes: imageBytes }
+})
+
 function glassImages(
   fullW: number,
   fullH: number,
@@ -411,7 +508,11 @@ function glassImages(
       ? `t${resolvedTail.tail.side}${resolvedTail.tail.offset}.${resolvedTail.tail.width}.${resolvedTail.tail.height}.${resolvedTail.tail.tip ?? ''}p${resolvedTail.panelW}x${resolvedTail.panelH}`
       : '')
   const cached = cacheGet(key)
-  if (cached) return cached
+  if (cached) {
+    glassStats.imageCacheHits++
+    return cached
+  }
+  const t0 = performance.now()
 
   const scale = fullW * fullH > 32000 ? 0.5 : 1
   const w = Math.ceil(fullW * scale)
@@ -419,36 +520,52 @@ function glassImages(
   const radius = fullRadius * scale
   const bezel = fullBezel * scale
 
-  const canvas = document.createElement('canvas')
-  canvas.width = w
-  canvas.height = h
-  const ctx = canvas.getContext('2d')!
-  const image = ctx.createImageData(w, h)
-  const data = image.data
-
   const { mag: lut } = surfaceLUTs(profile)
   const field: SurfaceField = { sd: 0, nx: 0, ny: 0 }
+  let mapHref = ''
 
-  const mapField = makeFieldFn(w, h, radius, round, resolvedTail, scale)
+  if (needMap) {
+    const canvas = document.createElement('canvas')
+    canvas.width = w
+    canvas.height = h
+    const ctx = canvas.getContext('2d')!
+    const image = ctx.createImageData(w, h)
+    const data = image.data
+    // Neutral everywhere first (128, 128, 128, 255 — no displacement), so the interior the
+    // loop skips is already what it would have written.
+    new Uint32Array(data.buffer).fill(
+      new Uint32Array(new Uint8ClampedArray([128, 128, 128, 255]).buffer)[0],
+    )
+    const mapField = makeFieldFn(w, h, radius, round, resolvedTail, scale)
+    let mapSamples = 0
+    for (let y = 0; y < h; y++) {
+      const skip = resolvedTail ? null : interiorSpan(w, h, radius, bezel + 1, 1, y)
+      for (let x = 0; x < w; x++) {
+        if (skip && x === skip[0]) {
+          x = skip[1]
+          continue
+        }
+        mapSamples++
+        mapField(x + 0.5, y + 0.5, field)
+        const depth = -field.sd // distance from the edge, measured inward
 
-  for (let y = 0; y < (needMap ? h : 0); y++) {
-    for (let x = 0; x < w; x++) {
-      mapField(x + 0.5, y + 0.5, field)
-      const depth = -field.sd // distance from the edge, measured inward
+        const d = depth / bezel
+        const inRim = d < 1 && d >= 0
+        const idx = inRim ? Math.min(Math.round(d * (LUT_SIZE - 1)), LUT_SIZE - 1) : 0
+        const mag = inRim ? lut[idx] : 0
 
-      const d = depth / bezel
-      const inRim = d < 1 && d >= 0
-      const idx = inRim ? Math.min(Math.round(d * (LUT_SIZE - 1)), LUT_SIZE - 1) : 0
-      const mag = inRim ? lut[idx] : 0
-
-      const i = (y * w + x) * 4
-      data[i] = Math.round(128 - field.nx * mag * 127) // R → x displacement
-      data[i + 1] = 128
-      data[i + 2] = Math.round(128 - field.ny * mag * 127) // B → y displacement
-      data[i + 3] = 255
+        const i = (y * w + x) * 4
+        data[i] = Math.round(128 - field.nx * mag * 127) // R → x displacement
+        data[i + 1] = 128
+        data[i + 2] = Math.round(128 - field.ny * mag * 127) // B → y displacement
+        data[i + 3] = 255
+      }
     }
+    ctx.putImageData(image, 0, 0)
+    mapHref = canvas.toDataURL()
+    glassStats.fieldSamples += mapSamples
   }
-  ctx.putImageData(image, 0, 0)
+  const t1 = performance.now()
 
   /**
    * Specular overlay, one image per appearance, drawn from the outline's
@@ -534,12 +651,20 @@ function glassImages(
     out[i + 3] = Math.round(Math.min(alpha, 1) * 255)
   }
 
+  // Everything lives within a hair of the boundary: past this depth a pixel stays clear.
+  const specDepth = Math.max(reach, softReach) + HIGHLIGHT_DEPTH + 1
+  let specSamples = 0
   for (let y = 0; y < specH; y++) {
+    const skip = resolvedTail ? null : interiorSpan(fullW, fullH, fullRadius, specDepth + 1, dpr, y)
     for (let x = 0; x < specW; x++) {
+      if (skip && x === skip[0]) {
+        x = skip[1]
+        continue
+      }
+      specSamples++
       specField((x + 0.5) / dpr, (y + 0.5) / dpr, field)
       const sd = field.sd
-      // Everything lives within a hair of the boundary; skip the bulk early.
-      if (sd > half || sd < -(Math.max(reach, softReach) + HIGHLIGHT_DEPTH + 1)) continue
+      if (sd > half || sd < -specDepth) continue
 
       const i = (y * specW + x) * 4
       const highlightBand = band(sd, HIGHLIGHT_DEPTH)
@@ -625,10 +750,17 @@ function glassImages(
   darkCtx.putImageData(darkImage, 0, 0)
 
   const result = {
-    map: needMap ? canvas.toDataURL() : '',
+    map: mapHref,
     specular: lightCanvas.toDataURL(),
     specularDark: darkCanvas.toDataURL(),
   }
+  const t2 = performance.now()
+  glassStats.fieldSamples += specSamples
+  glassStats.images++
+  glassStats.mapMs += t1 - t0
+  glassStats.specularMs += t2 - t1
+  glassStats.imageMs += t2 - t0
+  glassStats.lastImageAt = t2
   cacheSet(key, result)
   return result
 }
@@ -771,11 +903,18 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
     const [refractionAllowed, setRefractionAllowed] = React.useState(false)
     const [squircleActive, setSquircleActive] = React.useState(false)
     const [backdropMissing, setBackdropMissing] = React.useState(false)
+    // The glass mode: a ThemeProvider's, else a `data-glass` attribute on an ancestor (read
+    // once, after mount, for the same hydration reason), else full.
+    const contextMode = React.useContext(GlassModeContext)
+    const [attributeMode, setAttributeMode] = React.useState<ResolvedGlassMode | null>(null)
     React.useLayoutEffect(() => {
       if (supportsRefraction) setRefractionAllowed(true)
       if (supportsSquircle) setSquircleActive(true)
       if (!supportsBackdrop) setBackdropMissing(true)
+      const attr = localRef.current?.closest('[data-glass]')?.getAttribute('data-glass')
+      if (attr) setAttributeMode(resolveGlassMode(attr))
     }, [])
+    const mode: ResolvedGlassMode = contextMode ?? attributeMode ?? 'full'
 
     // Geometry is scaled, not replaced — see theme.tsx. Rounding is not
     // cosmetic: radius and bezel key the displacement-map cache and refraction
@@ -803,7 +942,11 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
     const bezel = Math.max(1, Math.round(ownBezel * theme.bezelScale))
 
     const localRef = React.useRef<HTMLDivElement | null>(null)
+    // The size the images and the filter are made for. It follows the element at once, except
+    // while the element keeps resizing (see RESIZE_SETTLE_MS): then it waits for it to settle.
     const [size, setSize] = React.useState<{ w: number; h: number } | null>(null)
+    // Built: in or near the viewport once (see NEAR_MARGIN), or the page was idle since.
+    const [near, setNear] = React.useState(true)
 
     // Copy refraction, for the browsers that cannot filter the page behind an
     // element: where a `LiquiBackdrop` says what is behind this surface, it
@@ -820,18 +963,21 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
       setCopyAllowed(!supportsRefraction && !nested && !!el && !!box && box.contains(el))
     }, [backdropHandle, nested])
 
-    const tier: 'refract' | 'copy' | 'frost' | 'clear' =
-      material === 'clear'
-        ? 'clear'
-        : material === 'frost'
-          ? 'frost'
-          : refractionAllowed
-            ? 'refract'
-            : copyAllowed
-              ? 'copy'
-              : backdropMissing
-                ? 'clear'
-                : 'frost'
+    // `off` is solid everywhere; `lite` stops at frost (no maps, no SVG filters).
+    const tier: 'refract' | 'copy' | 'frost' | 'clear' | 'solid' =
+      mode === 'off'
+        ? 'solid'
+        : material === 'clear'
+          ? 'clear'
+          : material === 'frost'
+            ? 'frost'
+            : mode === 'full' && refractionAllowed
+              ? 'refract'
+              : mode === 'full' && copyAllowed
+                ? 'copy'
+                : backdropMissing
+                  ? 'clear'
+                  : 'frost'
 
     // A capsule or a disc — corners reaching half the short side — is drawn
     // with round corners at exactly half that side. A superellipse cannot
@@ -878,16 +1024,36 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
     // nothing for it to depend on.
     React.useImperativeHandle(forwardedRef, () => localRef.current as HTMLDivElement, [])
 
+    const hasTail = tail !== undefined
+    const first = React.useRef(true)
     React.useLayoutEffect(() => {
       // Measured for the map on the refraction and copy tiers, for the baked
       // rim on frost, and wherever corner-shape renders, for the capsule check
       // above. Only clear glass without a squircle has no use for its size.
       if ((tier === 'clear' && !squircleActive) || !localRef.current) return
       const el = localRef.current
+      let live: { w: number; h: number } | null = null
+      let lastChange = -Infinity
+      let timer: ReturnType<typeof setTimeout> | undefined
       const apply = (w: number, h: number) => {
-        if (w > 0 && h > 0) {
-          setSize((prev) => (prev && prev.w === w && prev.h === h ? prev : { w, h }))
+        glassStats.measures++
+        if (!(w > 0 && h > 0) || (live && live.w === w && live.h === h)) return
+        const next = { w, h }
+        live = next
+        const now = performance.now()
+        const rapid = now - lastChange < RESIZE_SETTLE_MS
+        lastChange = now
+        clearTimeout(timer)
+        // A tail's outline is also the clip, which must never lag the panel.
+        if (rapid && !hasTail) {
+          timer = setTimeout(() => {
+            glassStats.sizeChanges++
+            setSize(live)
+          }, RESIZE_SETTLE_MS)
+          return
         }
+        glassStats.sizeChanges++
+        setSize((prev) => (prev && prev.w === w && prev.h === h ? prev : next))
       }
       // Measure synchronously before first paint so the filter is present on
       // the very first frame instead of popping in a few frames later.
@@ -895,16 +1061,47 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
       // transforms — measuring the bounding rect during the scale(0.85) open
       // animation would bake a permanently undersized map.
       apply(el.offsetWidth, el.offsetHeight)
+      // Same layout pass (nothing was written in between), so this costs no second layout.
+      // Only on the first measurement: a surface never goes back to unbuilt.
+      if (first.current) {
+        first.current = false
+        if (isNearViewport(el) === false) setNear(false)
+      }
       // Border-box (layout) size, like the first measurement above. `contentRect` would
       // exclude the surface's own padding, so a padded button got a displacement map
       // and filter region narrower than itself: the refraction/tone filter then only
       // covered part of the control and left a hard rectangular band on one side.
+      // ResizeObserver already delivers at most once per frame; reading offsetWidth there
+      // is free (layout is clean at that point), so nothing else is batched.
       const observer = new ResizeObserver(() => {
         apply(el.offsetWidth, el.offsetHeight)
       })
       observer.observe(el)
-      return () => observer.disconnect()
-    }, [tier, squircleActive])
+      return () => {
+        clearTimeout(timer)
+        observer.disconnect()
+      }
+    }, [tier, squircleActive, hasTail])
+
+    // A surface that starts far from the viewport builds when it comes near, or when the page
+    // is next idle, whichever is first, at transition priority so neither is one long frame.
+    // It is a one-shot: built surfaces stay built and stop being observed, because an
+    // IntersectionObserver costs every frame of a scroll for every element it watches, and
+    // tearing layers down and building them again costs more frames than keeping them.
+    // Unmounting releases everything (see retainFilter).
+    React.useEffect(() => {
+      const el = localRef.current
+      if (near || !el) return
+      const build = () => React.startTransition(() => setNear(true))
+      const stop = observeNear(el, (isNear) => {
+        if (isNear) build()
+      })
+      const idle = whenIdle(build)
+      return () => {
+        stop()
+        cancelIdle(idle)
+      }
+    }, [near])
 
     // Where the copy sits: the surface's offset in the backdrop's box, and the
     // box's size, so the copy inside is the box's picture shifted to line up.
@@ -926,6 +1123,7 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
       const box = backdropHandle?.element.current
       if (tier !== 'copy' || !el || !box) return
       const measure = () => {
+        glassStats.copyMeasures++
         const r = el.getBoundingClientRect()
         const b = box.getBoundingClientRect()
         // Against the box's padding edge, which is where an `inset: 0`
@@ -943,6 +1141,16 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
             : next,
         )
       }
+      // Scroll and resize fire many times a frame; two rect reads per surface per event added
+      // up to real layout work. One measurement per frame is all the copy can use.
+      let frame = 0
+      const schedule = () => {
+        if (frame) return
+        frame = requestAnimationFrame(() => {
+          frame = 0
+          measure()
+        })
+      }
       measure()
       // Neither observer sees a surface *moved* by a reflow above it — a web
       // font arriving, an image getting its height — while its own size and
@@ -953,19 +1161,20 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
       observer.observe(box)
       observer.observe(el)
       observer.observe(document.documentElement)
-      window.addEventListener('resize', measure)
+      window.addEventListener('resize', schedule)
       window.addEventListener('load', measure)
-      window.addEventListener('scroll', measure, true)
+      window.addEventListener('scroll', schedule, { capture: true, passive: true })
       let fonts: Promise<unknown> | undefined
       if (typeof document.fonts?.ready?.then === 'function') {
         fonts = document.fonts.ready.then(measure)
       }
       return () => {
         void fonts
+        cancelAnimationFrame(frame)
         observer.disconnect()
-        window.removeEventListener('resize', measure)
+        window.removeEventListener('resize', schedule)
         window.removeEventListener('load', measure)
-        window.removeEventListener('scroll', measure, true)
+        window.removeEventListener('scroll', schedule, true)
       }
     }, [tier, backdropHandle, revision])
 
@@ -974,6 +1183,8 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
 
     const filtered = tier === 'refract' || tier === 'copy'
     const measured = size !== null && tier !== 'clear'
+    // Backdrop layers, images and the filter, only near the viewport.
+    const onScreen = near
     // The baked rim is a pair of images, not a filter, so every tier but clear
     // wears it — Safari and Firefox included, where it is the one part of the
     // lighting that survives the loss of backdrop-filter.
@@ -1021,7 +1232,7 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
     const boxW = size ? size.w + ext.left + ext.right : 0
     const boxH = size ? size.h + ext.top + ext.bottom : 0
     const images = React.useMemo(() => {
-      if (!measured || !(lit || filtered)) return null
+      if (!onScreen || !measured || !(lit || filtered)) return null
       const next = glassImages(
         boxW,
         boxH,
@@ -1038,6 +1249,7 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
       prewarmImage(next.specularDark)
       return next
     }, [
+      onScreen,
       measured,
       lit,
       filtered,
@@ -1068,6 +1280,15 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
       return { filterId, cold }
     }, [images, filtered, boxW, boxH, refraction, dispersion, toneLift, toneRoll])
 
+    // The surface holds a reference on its filter while it uses one, so eviction never takes a
+    // filter that is on screen, and an unused one can go (see filterRegistry.ts).
+    const filterId = glassRefs?.filterId
+    React.useEffect(() => {
+      if (!filterId) return
+      retainFilter(filterId)
+      return () => releaseFilter(filterId)
+    }, [filterId])
+
     // The masking fade-in is only for a cold filter (feImage still decoding).
     // It must also be REMOVED after it plays: under keepMounted a closed
     // popup is display:none, and re-display restarts any CSS animation still
@@ -1094,9 +1315,9 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
     // CSS filter of its own, so the layer is only there until the copy is —
     // the frame or two before it is measured and its filter is warm.
     const tone = brightness !== 1 ? ` brightness(${brightness})` : ''
-    const copyReady = tier === 'copy' && glassRefs !== null && copyBox !== null
+    const copyReady = onScreen && tier === 'copy' && glassRefs !== null && copyBox !== null
     const backdropFilter =
-      tier === 'clear' || copyReady
+      !onScreen || tier === 'clear' || tier === 'solid' || copyReady
         ? undefined
         : tier === 'frost' || tier === 'copy'
           ? `blur(${Math.max(effectiveBlur * 2, 10)}px) saturate(${saturation})${tone}`
@@ -1107,10 +1328,11 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
     // runs in software, is left with the displacement alone.
     const copyPad = Math.ceil(effectiveBlur * 3) + 2
     const refractFilter =
-      tier === 'refract' && glassRefs ? `url(#${glassRefs.filterId})` : undefined
+      onScreen && tier === 'refract' && glassRefs ? `url(#${glassRefs.filterId})` : undefined
     // frost 0 sits at the floor, frost 1 at full tint. Classic's floor of 0.25
     // reproduces its original `0.25 + 0.75 × frost`; prism's is nearly clear.
-    const tintOpacity = tier === 'clear' ? 1 : tintFloor + (1 - tintFloor) * frost
+    const tintOpacity =
+      tier === 'clear' || tier === 'solid' ? 1 : tintFloor + (1 - tintFloor) * frost
 
     const Root = (rest.role === 'button' ? 'button' : 'div') as React.ElementType
     return (

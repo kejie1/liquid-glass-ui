@@ -18,6 +18,8 @@
  * pays the one-off feImage decode, which the refract layer's fade-in masks.
  */
 
+import { glassStats, registerStatsProbe } from './stats'
+
 const SVG_NS = 'http://www.w3.org/2000/svg'
 
 interface FilterParams {
@@ -46,12 +48,16 @@ const ISOLATE = {
 
 let host: SVGSVGElement | null = null
 const filterIds = new Map<string, string>()
+/** Surfaces currently using each filter id (see retainFilter). */
+const users = new Map<string, number>()
 let nextId = 0
 
 /**
  * Bounded LRU, matching the image cache: a surface animating its box requests a
  * filter per intermediate size, so an unbounded registry would grow a <filter>
- * node per intermediate height and never release them.
+ * node per intermediate height and never release them. Each node holds a decoded
+ * map bitmap, so only filters no surface uses count against the bound, and that
+ * bound is small: they are kept only so a popup that reopens finds its filter warm.
  *
  * Eviction has to go by least-recently-used, not by age. A filter node still
  * referenced by a surface on screen must not be the one that gets removed: the
@@ -60,7 +66,7 @@ let nextId = 0
  * on size and optics, neither of which changed, so nothing re-requests it. That
  * is why the hit path below re-inserts.
  */
-const FILTER_CACHE_MAX = 256
+const FILTER_CACHE_MAX = 32
 
 function ensureHost(): SVGSVGElement {
   if (host && host.isConnected) return host
@@ -108,9 +114,11 @@ export function ensureFilter(params: FilterParams): { id: string; cold: boolean 
     // Re-insert to mark most-recently-used (Map preserves insertion order).
     filterIds.delete(key)
     filterIds.set(key, existing)
+    glassStats.filterHits++
     return { id: existing, cold: false }
   }
 
+  glassStats.filters++
   const id = `lq-refract-${nextId++}`
   const filter = el('filter', {
     id,
@@ -170,12 +178,35 @@ export function ensureFilter(params: FilterParams): { id: string; cold: boolean 
 
   ensureHost().appendChild(filter)
   filterIds.set(key, id)
-  if (filterIds.size > FILTER_CACHE_MAX) {
-    const [oldestKey, oldestId] = filterIds.entries().next().value!
-    filterIds.delete(oldestKey)
-    host?.querySelector(`#${oldestId}`)?.remove()
-  }
+  evictUnused()
   return { id, cold: true }
+}
+
+/** Drops the least recently used filters that no surface holds, past the bound. */
+function evictUnused() {
+  let unused = 0
+  for (const id of filterIds.values()) if (!users.get(id)) unused++
+  if (unused <= FILTER_CACHE_MAX) return
+  for (const [key, id] of filterIds) {
+    if (unused <= FILTER_CACHE_MAX) break
+    if (users.get(id)) continue
+    filterIds.delete(key)
+    host?.querySelector(`#${id}`)?.remove()
+    unused--
+  }
+}
+
+/** A surface started using filter `id`: it must not be evicted until released. */
+export function retainFilter(id: string) {
+  users.set(id, (users.get(id) ?? 0) + 1)
+}
+
+/** The surface stopped using `id` (unmounted, scrolled far away, changed size). */
+export function releaseFilter(id: string) {
+  const n = (users.get(id) ?? 0) - 1
+  if (n > 0) users.set(id, n)
+  else users.delete(id)
+  evictUnused()
 }
 
 /**
@@ -190,7 +221,14 @@ export function prewarmImage(href: string) {
   const img = new Image()
   img.src = href
   pinnedImages.set(href, img)
-  if (pinnedImages.size > FILTER_CACHE_MAX) {
+  if (pinnedImages.size > 2 * FILTER_CACHE_MAX) {
     pinnedImages.delete(pinnedImages.keys().next().value!)
   }
 }
+
+registerStatsProbe(() => ({
+  filterNodes: host?.querySelectorAll('filter').length ?? 0,
+  filterRegistryEntries: filterIds.size,
+  filtersInUse: users.size,
+  pinnedImages: pinnedImages.size,
+}))

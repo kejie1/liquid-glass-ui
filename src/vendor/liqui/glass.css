@@ -224,6 +224,31 @@
   --lq-clear-wash-deep: rgba(18, 20, 32, 0.47);
 }
 
+/* Solid tier (glass="off"): Reduce Transparency. Nothing behind the surface is
+   sampled; a near-opaque material sits under the tint the way the clear wash
+   does, so accent tints still composite on top, and the baked rim, shine and
+   shadow stay, so it is still recognisably the same glass object. */
+.liqui-glass--solid .liqui-glass__tint {
+  background-image:
+    linear-gradient(
+      135deg,
+      var(--lq-tint, rgba(255, 255, 255, 0.48)),
+      var(--lq-tint-deep, rgba(255, 255, 255, 0.14))
+    ),
+    linear-gradient(135deg, var(--lq-solid-wash), var(--lq-solid-wash-deep));
+}
+
+.liqui-glass--solid {
+  --lq-solid-wash: rgba(250, 250, 252, 0.96);
+  --lq-solid-wash-deep: rgba(238, 238, 243, 0.96);
+}
+
+[data-theme='dark'] .liqui-glass--solid,
+.dark .liqui-glass--solid {
+  --lq-solid-wash: rgba(46, 46, 50, 0.97);
+  --lq-solid-wash-deep: rgba(30, 30, 34, 0.97);
+}
+
 /* Normal-lit specular image (refraction tier): the crisp rim stroke + inner
    glow that make the edge read as polished glass. Baked once per appearance —
    dark dims the highlight and deepens the side shade — and CSS picks the one

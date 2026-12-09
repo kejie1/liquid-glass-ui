@@ -85,6 +85,50 @@ Tailwind 工具类（写在组件源码里，会进入编译 CSS）：
 
 **跨浏览器测试**：`npm run test:browsers` 先构建静态故事书，再用 Playwright 在 Chromium、WebKit、Firefox 上跑冒烟测试（无控制台错误、弹层开关、键盘、材质档位、主题色在各引擎的实际取值）。第一次运行前装浏览器：`npx playwright install chromium webkit firefox`（国内可设 `PLAYWRIGHT_DOWNLOAD_HOST=https://npmmirror.com/mirrors/playwright`；想用本机 Chrome 设 `PW_CHROMIUM_CHANNEL=chrome`）。`npm run test:browsers:shots` 把每个浏览器的亮/暗截图写到 `browser-shots/`。注意：无头 WebKit 和 Firefox 截图时不合成 `backdrop-filter` 模糊，所以截图里的毛玻璃看起来是“透明的”；`chromium-safari-tier` 项目用 Safari 的 UA 跑 Chromium，能看到真实 Safari 上的 frost/copy 档位效果。
 
+## 性能模式（`glass`）
+
+玻璃是整个库里最贵的东西：完整档位下每块表面有两层 `backdrop-filter`（模糊 + SVG 折射），再加上位移图和高光图的 canvas 生成。`ThemeProvider` 的 `glass` 属性决定画多少：
+
+```tsx
+<ThemeProvider glass="auto">…</ThemeProvider>
+```
+
+| 值             | 画什么                                                                                         |
+| -------------- | ---------------------------------------------------------------------------------------------- |
+| `full`（默认） | 完整的 Liquid Glass：Chromium 上是 SVG 折射，其余引擎按[浏览器支持](#浏览器支持与降级)选档位   |
+| `lite`         | 一律 frost 档：模糊 + 染色 + 烘焙的描边高光，**没有位移图和 SVG 滤镜**；合成器的渲染通道减半   |
+| `off`          | 对应 iOS 的“降低透明度”：没有任何 `backdrop-filter`，不透明材质 + 同样的形状、描边、高光和投影 |
+| `auto`         | 客户端按设备选：见下面的判断；服务端和水合首帧是 `full`，之后再落到实际值                      |
+
+生效范围是作用域：`glass` 写在 `data-glass` 属性上（包括浮层容器），所以弹层、菜单也一起变；子级 `ThemeProvider` 不写就继承，写了就覆盖。不用 Provider 也可以直接给任意祖先加 `data-glass="lite"`。`useGlassMode()` 返回当前生效的值（`full | lite | off`），`detectGlassMode(env)` / `resolveGlassMode(mode, env)` 是纯函数，方便测试或自己做选择。
+
+**`auto` 的判断**（偏保守：误判成 `lite` 会让好手机丢效果，误判成 `full` 只是慢一点；缺失的信号一律不算“弱”）：
+
+1. 系统要求降低透明度（`prefers-reduced-transparency: reduce`）→ `off`
+2. `Save-Data` 打开 → `lite`
+3. 逻辑核心 ≤ 2，或 `deviceMemory` ≤ 2 GB → `lite`
+4. 逻辑核心 ≤ 4，并且（`deviceMemory` ≤ 4 GB，或者只有触摸指针且屏幕短边 ≤ 480px）→ `lite`
+5. 其它 → `full`（Safari、Firefox 没有 `deviceMemory`，只看核心数和屏幕）
+
+`auto` 会跟随运行时变化（用户在系统里打开降低透明度、切换省流量）。Storybook 工具栏有 **Glass** 开关（Full / Lite / Off / Auto）。
+
+**引擎里的优化**（`full` 的外观不变——前后截图逐像素一致）：
+
+- 离视口一个屏高以外的表面不生成位移图、高光图和 SVG 滤镜，靠近视口或页面空闲时再生成；滤镜节点按引用计数，没人用的最多留 32 个（原来 256 个），高光图缓存同比缩小
+- 位移图和高光图只算描边带，内部的纯色区域直接填充（输出逐字节相同）
+- 连续缩放（手风琴展开、拖动窗口）时，图在尺寸稳定 140ms 后再生成，而不是每个中间尺寸一张
+- `GlassSurface` 的指针高光每帧最多更新一次，不再每次 `pointermove` 读布局；触摸不跟踪
+- 复制档（Safari/Firefox 的 `LiquiBackdrop`）的位置测量合并到每帧一次
+
+**性能建议**：
+
+- 手机上的长列表、一屏几十块玻璃的页面，用 `glass="auto"`；要最稳的帧率直接 `lite`
+- 小面积控件（按钮、开关）用 `GlassSurface material="frost"`，或者整页 `lite`
+- 避免玻璃叠玻璃；浮动条（TabBar、NavigationBar）和弹层各用一块就够
+- 用 `data-glass` 做 A/B 对比，不用改代码
+
+**测量**：`npm run perf`（构建故事书后在 Chromium 里按 4×/6× CPU 降速、390×844 DPR 3 跑 `Overview/Performance → Stress`，记录首帧、长任务、位移图耗时、滚动帧时间、渲染通道数、缓存与滤镜数量，结果写到 `perf-results/`）。`--glass lite|off` 测其它模式。页面里在加载前设 `window.__LQ_PERF__ = true`，就能用 `window.__lqGlassStats()` 读到引擎计数。
+
 ## 主题
 
 令牌是 CSS 变量，亮色写在 `:root`，暗色写在 `.dark` 和 `[data-theme="dark"]`。
@@ -234,6 +278,7 @@ import { accentStyle } from 'liquid-glass-ui'
 | `npm run build-storybook`     | 静态故事书                                                           |
 | `npm run test:browsers`       | 构建故事书，Playwright 跨浏览器冒烟测试（Chromium、WebKit、Firefox） |
 | `npm run test:browsers:shots` | 每个浏览器的亮/暗截图，写到 `browser-shots/`                         |
+| `npm run perf`                | 手机尺寸性能测量（Chromium，CPU 降速），结果写到 `perf-results/`     |
 
 ## 版本与发布
 

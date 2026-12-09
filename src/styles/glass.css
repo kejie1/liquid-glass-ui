@@ -971,3 +971,39 @@
     animation: none !important;
   }
 }
+
+/* ---------- Performance mode: glass="off" (Reduce Transparency) ----------
+   The glass surfaces switch to their solid tier in LiquiGlass; these are the
+   few plain CSS materials that blur what is behind them. Lite keeps them: a
+   single CSS blur is cheap next to SVG refraction. */
+[data-glass='off'] .lg-overlay {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+[data-glass='off'] .lg-standard {
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--lg-bg) 97%, transparent),
+    color-mix(in srgb, var(--lg-bg) 94%, transparent)
+  );
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+[data-glass='off'] .lg-navbar[data-scroll-edge]::before {
+  background: linear-gradient(
+    color-mix(in srgb, var(--lg-bg) 94%, transparent),
+    color-mix(in srgb, var(--lg-bg) 0%, transparent)
+  );
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+[data-glass='off'] .lg-stepper {
+  background: color-mix(in srgb, var(--lg-track-off) 70%, var(--lg-bg));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+[data-glass='off'] .lg-slider:not([data-disabled]):active .lg-slider-thumb {
+  background: rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

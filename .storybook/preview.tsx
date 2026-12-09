@@ -1,7 +1,14 @@
 ﻿import { useEffect } from 'react'
 import type { Decorator, Preview } from '@storybook/react-vite'
 import { TooltipProvider } from '../src/components/Tooltip'
-import { ACCENT_NAMES, accentStyle, isAccentPreset } from '../src/theme'
+import {
+  ACCENT_NAMES,
+  GLASS_MODES,
+  ThemeProvider,
+  accentStyle,
+  isAccentPreset,
+  type GlassMode,
+} from '../src/theme'
 import { LiquiBackdrop } from '../src/vendor/liqui/backdrop'
 import '../src/styles/index.css'
 import './preview.css'
@@ -13,6 +20,9 @@ const Stage: Decorator = (Story, context) => {
   const theme = String(context.globals.theme ?? 'light')
   const wallpaper = String(context.globals.wallpaper ?? 'valley')
   const accent = String(context.globals.accent ?? 'blue')
+  const glass = (GLASS_MODES as readonly string[]).includes(String(context.globals.glass))
+    ? (context.globals.glass as GlassMode)
+    : 'full'
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
     document.documentElement.dataset.theme = theme
@@ -29,17 +39,21 @@ const Stage: Decorator = (Story, context) => {
     }
   }, [accent])
   return (
-    <TooltipProvider>
-      <LiquiBackdrop
-        className="lg-stage"
-        data-wallpaper={wallpaper}
-        backdrop={<div className="lg-stage-photo" data-wallpaper={wallpaper} />}
-      >
-        <div className="lg-stage-frame">
-          <Story />
-        </div>
-      </LiquiBackdrop>
-    </TooltipProvider>
+    // The glass mode is a scope like the accent; the appearance is repeated on it so its
+    // overlay host follows the toolbar too.
+    <ThemeProvider glass={glass} theme={theme === 'dark' ? 'dark' : 'light'}>
+      <TooltipProvider>
+        <LiquiBackdrop
+          className="lg-stage"
+          data-wallpaper={wallpaper}
+          backdrop={<div className="lg-stage-photo" data-wallpaper={wallpaper} />}
+        >
+          <div className="lg-stage-frame">
+            <Story />
+          </div>
+        </LiquiBackdrop>
+      </TooltipProvider>
+    </ThemeProvider>
   )
 }
 
@@ -53,6 +67,7 @@ const preview: Preview = {
     theme: 'light',
     wallpaper: 'valley',
     accent: 'blue',
+    glass: 'full',
   },
   globalTypes: {
     theme: {
@@ -74,6 +89,20 @@ const preview: Preview = {
         items: [
           ...ACCENT_NAMES.map((value) => ({ value, title: value })),
           { value: 'brand', title: `custom ${BRAND}` },
+        ],
+        dynamicTitle: true,
+      },
+    },
+    glass: {
+      description: 'Glass performance mode (ThemeProvider glass)',
+      toolbar: {
+        title: 'Glass',
+        icon: 'lightning',
+        items: [
+          { value: 'full', title: 'Full (refraction)' },
+          { value: 'lite', title: 'Lite (frost)' },
+          { value: 'off', title: 'Off (solid)' },
+          { value: 'auto', title: 'Auto (device)' },
         ],
         dynamicTitle: true,
       },

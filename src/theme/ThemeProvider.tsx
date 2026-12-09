@@ -13,6 +13,13 @@
 } from 'react'
 import { cn } from '../lib/cn'
 import { accentStyle, isAccentPreset, type AccentColor } from './accent'
+import {
+  GlassModeContext,
+  REDUCED_TRANSPARENCY_QUERY,
+  resolveGlassMode,
+  type GlassMode,
+  type ResolvedGlassMode,
+} from '../vendor/liqui/mode'
 
 export type ThemeMode = 'light' | 'dark' | 'system'
 
@@ -70,6 +77,41 @@ export function useSystemDark() {
   return useSyncExternalStore(subscribeSystem, systemDark, () => false)
 }
 
+/** The environment `auto` reads can change at runtime; these are the parts that say so. */
+const GLASS_QUERIES = [REDUCED_TRANSPARENCY_QUERY, '(pointer: coarse)', '(any-pointer: fine)']
+
+function subscribeGlass(onChange: () => void) {
+  if (typeof window === 'undefined' || !window.matchMedia) return () => {}
+  const lists = GLASS_QUERIES.map((q) => window.matchMedia(q))
+  for (const mq of lists) mq.addEventListener?.('change', onChange)
+  const nav = navigator as Navigator & { connection?: EventTarget }
+  nav.connection?.addEventListener?.('change', onChange)
+  return () => {
+    for (const mq of lists) mq.removeEventListener?.('change', onChange)
+    nav.connection?.removeEventListener?.('change', onChange)
+  }
+}
+const noSubscribe = () => () => {}
+
+/**
+ * The glass mode a `glass` prop asks for, resolved. `auto` is decided on the client and
+ * follows the system (reduced transparency, Save-Data); the server renders `full`, the same
+ * markup as without the prop, and the client settles after hydration.
+ */
+function useResolvedGlass(glass: GlassMode | undefined): ResolvedGlassMode | undefined {
+  const resolved = useSyncExternalStore(
+    glass === 'auto' ? subscribeGlass : noSubscribe,
+    () => (glass === undefined ? 'full' : resolveGlassMode(glass)),
+    () => (glass === undefined || glass === 'auto' ? 'full' : resolveGlassMode(glass)),
+  )
+  return glass === undefined ? undefined : resolved
+}
+
+/** The glass mode in effect here: the nearest ThemeProvider's `glass`, else `full`. */
+export function useGlassMode(): ResolvedGlassMode {
+  return useContext(GlassModeContext) ?? 'full'
+}
+
 export interface ThemeProviderProps extends Omit<HTMLAttributes<HTMLDivElement>, 'color'> {
   /** A preset name (`'purple'`) or any CSS colour. Unset keeps the accent of the parent scope. */
   accent?: AccentColor
@@ -81,6 +123,12 @@ export interface ThemeProviderProps extends Omit<HTMLAttributes<HTMLDivElement>,
   theme?: ThemeMode
   /** Let switches follow the accent (they are green on iOS). */
   tintSwitch?: boolean
+  /**
+   * How much of the glass to draw: `full` (refraction), `lite` (blur and tint, no SVG
+   * filters), `off` (solid, as with Reduce Transparency), or `auto`, which picks for the
+   * device. Unset inherits the parent scope's mode (`full` at the top).
+   */
+  glass?: GlassMode
 }
 
 function accentScope(
@@ -113,10 +161,13 @@ function detectMode(el: Element | null): 'light' | 'dark' {
  * It renders a `display: contents` wrapper, so it takes no box of its own.
  */
 export const ThemeProvider = forwardRef<HTMLDivElement, ThemeProviderProps>(function ThemeProvider(
-  { accent, accentDark, accentOn, theme, tintSwitch, className, style, children, ...rest },
+  { accent, accentDark, accentOn, theme, tintSwitch, glass, className, style, children, ...rest },
   forwardedRef,
 ) {
   const parent = useContext(ThemeContext)
+  const parentGlass = useContext(GlassModeContext)
+  const ownGlass = useResolvedGlass(glass)
+  const glassMode = ownGlass ?? parentGlass
   const sysDark = useSystemDark()
   const mode: 'light' | 'dark' | undefined =
     theme === 'system' ? (sysDark ? 'dark' : 'light') : theme
@@ -162,12 +213,14 @@ export const ThemeProvider = forwardRef<HTMLDivElement, ThemeProviderProps>(func
     else host.removeAttribute('data-accent')
     if (tint) host.setAttribute('data-lg-tint-switch', '')
     else host.removeAttribute('data-lg-tint-switch')
+    if (glassMode) host.setAttribute('data-glass', glassMode)
+    else host.removeAttribute('data-glass')
     const vars = (JSON.parse(effStyleKey) ?? {}) as Record<string, string>
     for (const [k, v] of Object.entries(vars)) host.style.setProperty(k, v)
     return () => {
       for (const k of Object.keys(vars)) host.style.removeProperty(k)
     }
-  }, [host, wrapper, mode, parent.theme, effData, effStyleKey, tint])
+  }, [host, wrapper, mode, parent.theme, effData, effStyleKey, tint, glassMode])
 
   const value = useMemo<ThemeContextValue>(
     () => ({
@@ -181,17 +234,20 @@ export const ThemeProvider = forwardRef<HTMLDivElement, ThemeProviderProps>(func
 
   return (
     <ThemeContext.Provider value={value}>
-      <div
-        {...rest}
-        data-accent={ownAccent?.data}
-        data-theme={mode}
-        data-lg-tint-switch={tintSwitch ? '' : undefined}
-        ref={wrapperRef}
-        className={cn('lg-theme', mode === 'dark' && 'dark', className)}
-        style={{ ...ownAccent?.style, ...style }}
-      >
-        {children}
-      </div>
+      <GlassModeContext.Provider value={glassMode}>
+        <div
+          {...rest}
+          data-accent={ownAccent?.data}
+          data-theme={mode}
+          data-glass={ownGlass}
+          data-lg-tint-switch={tintSwitch ? '' : undefined}
+          ref={wrapperRef}
+          className={cn('lg-theme', mode === 'dark' && 'dark', className)}
+          style={{ ...ownAccent?.style, ...style }}
+        >
+          {children}
+        </div>
+      </GlassModeContext.Provider>
     </ThemeContext.Provider>
   )
 })
