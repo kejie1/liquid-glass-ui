@@ -1,7 +1,7 @@
 import * as PopoverPrimitive from '@radix-ui/react-popover'
 import { forwardRef, type ComponentPropsWithoutRef, type HTMLAttributes } from 'react'
 import { cn } from '../../lib/cn'
-import { GlassSurface } from '../GlassSurface'
+import { PopoverPanel } from './PopoverPanel'
 
 export const Popover = PopoverPrimitive.Root
 export const PopoverTrigger = PopoverPrimitive.Trigger
@@ -27,6 +27,7 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
       arrow = true,
       sideOffset = arrow ? 15 : 10,
       collisionPadding = 12,
+      arrowPadding = 30,
       onOpenAutoFocus,
       ...props
     },
@@ -38,6 +39,7 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
           ref={ref}
           sideOffset={sideOffset}
           collisionPadding={collisionPadding}
+          arrowPadding={arrowPadding}
           className={cn('lg-popover', className)}
           data-arrow={arrow ? 'true' : undefined}
           // Focus the panel rather than its first control, so opening with a pointer does not
@@ -50,7 +52,8 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
           }}
           {...props}
         >
-          <GlassSurface
+          <PopoverPanel
+            arrow={arrow}
             radius="card"
             elevation="float"
             material="thick"
@@ -58,12 +61,7 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
             className="lg-popover-panel"
           >
             {children}
-          </GlassSurface>
-          {arrow ? (
-            <PopoverPrimitive.Arrow asChild width={24} height={12}>
-              <span className="lg-popover-arrow" aria-hidden="true" />
-            </PopoverPrimitive.Arrow>
-          ) : null}
+          </PopoverPanel>
         </PopoverPrimitive.Content>
       </PopoverPrimitive.Portal>
     )

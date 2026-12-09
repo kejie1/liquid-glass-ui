@@ -31,6 +31,9 @@
   --lg-shadow: 0 12px 40px rgba(18, 28, 56, 0.1), 0 3px 14px rgba(18, 28, 56, 0.05);
   --lg-shadow-float: 0 28px 80px rgba(18, 28, 56, 0.16), 0 10px 30px rgba(18, 28, 56, 0.07);
   --lq-shadow: var(--lg-shadow-float);
+  /* The same float shadow as two drop-shadows, for a surface whose outline is not a box. */
+  --lq-drop-a: drop-shadow(0 28px 80px rgba(18, 28, 56, 0.16));
+  --lq-drop-b: drop-shadow(0 10px 30px rgba(18, 28, 56, 0.07));
   --lq-tint: rgba(255, 255, 255, 0.4);
   --lq-tint-deep: rgba(255, 255, 255, 0.12);
   --lq-rim-hi: rgba(255, 255, 255, 0.55);
@@ -101,6 +104,8 @@
   --lg-shadow: 0 14px 44px rgba(0, 0, 0, 0.32), 0 3px 14px rgba(0, 0, 0, 0.16);
   --lg-shadow-float: 0 30px 90px rgba(0, 0, 0, 0.42), 0 10px 32px rgba(0, 0, 0, 0.2);
   --lq-shadow: var(--lg-shadow-float);
+  --lq-drop-a: drop-shadow(0 30px 90px rgba(0, 0, 0, 0.42));
+  --lq-drop-b: drop-shadow(0 10px 32px rgba(0, 0, 0, 0.2));
   --lq-tint: rgba(44, 47, 60, 0.6);
   --lq-tint-deep: rgba(20, 22, 32, 0.3);
   --lq-rim-hi: rgba(255, 255, 255, 0.34);

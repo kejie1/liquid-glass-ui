@@ -14,6 +14,7 @@ import {
 import { cn } from '../../lib/cn'
 import { mergeRefs } from '../../lib/merge-refs'
 import { GlassSurface } from '../GlassSurface'
+import { PopoverPanel } from '../Popover/PopoverPanel'
 
 /** Width from which an `auto` action sheet becomes a popover anchored to its trigger. */
 const WIDE_QUERY = '(min-width: 768px)'
@@ -193,7 +194,8 @@ export const ActionSheetContent = forwardRef<HTMLDivElement, ActionSheetContentP
             aria-describedby={message ? messageId : undefined}
             onOpenAutoFocus={focusSheet}
           >
-            <GlassSurface
+            <PopoverPanel
+              arrow={arrow}
               radius="card"
               material="thick"
               elevation="float"
@@ -209,12 +211,7 @@ export const ActionSheetContent = forwardRef<HTMLDivElement, ActionSheetContentP
                 popover
               />
               <div className="lg-actionsheet-actions">{children}</div>
-            </GlassSurface>
-            {arrow ? (
-              <PopoverPrimitive.Arrow asChild width={24} height={12}>
-                <span className="lg-popover-arrow" aria-hidden="true" />
-              </PopoverPrimitive.Arrow>
-            ) : null}
+            </PopoverPanel>
           </PopoverPrimitive.Content>
         </PopoverPrimitive.Portal>
       )

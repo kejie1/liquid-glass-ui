@@ -334,3 +334,40 @@
   position: relative;
   z-index: 3;
 }
+
+/* A surface with a tail: panel and tail are one outline. Each layer reaches into the tail's area
+   and is clipped to the outline (--lq-clip, set by the surface), so blur, refraction, tint and
+   rim are all cut by the same path and carry on across the join. The rounded-corner overflow of
+   the root moves to the content, and the shadow is drawn from the outline (see the svg). */
+.liqui-glass--tail {
+  overflow: visible !important;
+  box-shadow: none !important;
+}
+.liqui-glass--tail > .liqui-glass__backdrop,
+.liqui-glass--tail > .liqui-glass__refract,
+.liqui-glass--tail > .liqui-glass__tint,
+.liqui-glass--tail > .liqui-glass__specular,
+.liqui-glass--tail > .liqui-glass__shine {
+  inset: calc(var(--lq-ext-t, 0px) * -1) calc(var(--lq-ext-r, 0px) * -1)
+    calc(var(--lq-ext-b, 0px) * -1) calc(var(--lq-ext-l, 0px) * -1);
+  border-radius: 0;
+  clip-path: var(--lq-clip);
+}
+.liqui-glass--tail > .liqui-glass__content {
+  overflow: hidden;
+}
+.liqui-glass__shadow {
+  position: absolute;
+  z-index: -1;
+  overflow: visible;
+  pointer-events: none;
+}
+.liqui-glass__shadow path {
+  fill: #000;
+}
+.liqui-glass__shadow-a {
+  filter: var(--lq-drop-a, drop-shadow(0 24px 60px rgba(10, 15, 40, 0.35)));
+}
+.liqui-glass__shadow-b {
+  filter: var(--lq-drop-b, drop-shadow(0 4px 14px rgba(10, 15, 40, 0.18)));
+}

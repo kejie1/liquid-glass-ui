@@ -7,6 +7,16 @@ import * as React from 'react'
 import { ensureFilter, prewarmImage } from './filterRegistry'
 import { BackdropContext, NestedGlassContext } from './backdrop'
 import { useGlassTheme } from './theme'
+import {
+  JOIN_FILLET,
+  JOIN_SOFTNESS,
+  outlinePath,
+  polygonField,
+  tailExtents,
+  tailPolygon,
+  type GlassTail,
+  type PolygonField,
+} from './tail'
 import './glass.css'
 
 /**
@@ -195,6 +205,9 @@ const AMBIENT_RIM = 0.16
  */
 const PRISM_HIGHLIGHT = 1.2
 
+/** Room around a tailed surface for its shadow to spread into, px. */
+const SHADOW_ROOM = 220
+
 const sat = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x)
 
 interface SurfaceField {
@@ -254,6 +267,71 @@ function surfaceField(
 }
 
 /**
+ * The distance field of the whole outline, sampled at box coordinates (pixels, from the box's
+ * top-left). Without a tail the box is the panel. With one, the box is the panel plus the tail
+ * area, and the field is the union of the panel and the tail's wedge, so the rim and the
+ * refraction go round the tail and across its base as if it had always been one shape.
+ * `scale` shrinks the tail's own measures to the resolution being sampled.
+ */
+interface ResolvedTail {
+  tail: GlassTail
+  panelW: number
+  panelH: number
+}
+
+function makeFieldFn(
+  w: number,
+  h: number,
+  radius: number,
+  round: boolean,
+  resolved: ResolvedTail | null,
+  scale: number,
+) {
+  if (!resolved) {
+    const r = Math.min(radius, w / 2, h / 2)
+    const bx = w / 2 - r
+    const by = h / 2 - r
+    return (x: number, y: number, out: SurfaceField) =>
+      surfaceField(x - w / 2, y - h / 2, bx, by, r, round, out)
+  }
+  const { tail, panelW, panelH } = resolved
+  const ext = tailExtents(tail)
+  const pw = panelW * scale
+  const ph = panelH * scale
+  const r = Math.min(radius, pw / 2, ph / 2)
+  const bx = pw / 2 - r
+  const by = ph / 2 - r
+  const cx = ext.left * scale + pw / 2
+  const cy = ext.top * scale + ph / 2
+  const scaled: GlassTail = {
+    ...tail,
+    offset: tail.offset * scale,
+    width: tail.width * scale,
+    height: tail.height * scale,
+    tip: (tail.tip ?? 3.4) * scale,
+  }
+  const wedge = tailPolygon(pw, ph, scaled)
+  const wf: PolygonField = { sd: 0, nx: 0, ny: 0 }
+  return (x: number, y: number, out: SurfaceField) => {
+    surfaceField(x - cx, y - cy, bx, by, r, round, out)
+    polygonField(wedge.pts, x, y, wf)
+    // Soft union: panel and tail blend over JOIN_SOFTNESS, so the rim and the refraction flow
+    // round the joint like the fillet in the outline.
+    const a = out.sd
+    const b = wf.sd - wedge.tip
+    const k = JOIN_SOFTNESS * scale
+    const h = Math.max(k - Math.abs(a - b), 0) / k
+    const wt = b < a ? 0.5 + 0.5 * Math.min(1, (a - b) / k) : 0.5 - 0.5 * Math.min(1, (b - a) / k)
+    const nx = out.nx * (1 - wt) + wf.nx * wt
+    const ny = out.ny * (1 - wt) + wf.ny * wt
+    const nl = Math.hypot(nx, ny) || 1
+    out.sd = Math.min(a, b) - (h * h * k) / 4
+    out.nx = nx / nl
+    out.ny = ny / nl
+  }
+}
+
+/**
  * Displacement map for the lens effect, generated per-pixel on a canvas.
  * R encodes horizontal displacement, B vertical; 128 is neutral. A
  * rounded-rect signed distance field gives depth + outward normal per pixel;
@@ -308,12 +386,16 @@ function glassImages(
   lighting: Pick<GlassLighting, 'lightAngle' | 'edgeShade' | 'hairline'>,
   /** False on a tier with no filter to feed — the frost tier wants the rim alone. */
   needMap: boolean,
+  resolvedTail: ResolvedTail | null = null,
 ) {
   const { lightAngle, edgeShade, hairline: hairlineOpacity } = lighting
   const key =
     `${fullW}x${fullH}r${fullRadius}b${fullBezel}${profile}${round ? 'o' : 's'}` +
     `${finish}a${lightAngle}e${edgeShade}h${hairlineOpacity}` +
-    `@${Math.min(2, Math.max(1, Math.round(window.devicePixelRatio || 1)))}${needMap ? '' : 'n'}`
+    `@${Math.min(2, Math.max(1, Math.round(window.devicePixelRatio || 1)))}${needMap ? '' : 'n'}` +
+    (resolvedTail
+      ? `t${resolvedTail.tail.side}${resolvedTail.tail.offset}.${resolvedTail.tail.width}.${resolvedTail.tail.height}.${resolvedTail.tail.tip ?? ''}p${resolvedTail.panelW}x${resolvedTail.panelH}`
+      : '')
   const cached = cacheGet(key)
   if (cached) return cached
 
@@ -333,15 +415,11 @@ function glassImages(
   const { mag: lut } = surfaceLUTs(profile)
   const field: SurfaceField = { sd: 0, nx: 0, ny: 0 }
 
-  const r = Math.min(radius, w / 2, h / 2)
-  const bx = w / 2 - r
-  const by = h / 2 - r
+  const mapField = makeFieldFn(w, h, radius, round, resolvedTail, scale)
 
   for (let y = 0; y < (needMap ? h : 0); y++) {
     for (let x = 0; x < w; x++) {
-      const px = x + 0.5 - w / 2
-      const py = y + 0.5 - h / 2
-      surfaceField(px, py, bx, by, r, round, field)
+      mapField(x + 0.5, y + 0.5, field)
       const depth = -field.sd // distance from the edge, measured inward
 
       const d = depth / bezel
@@ -384,9 +462,7 @@ function glassImages(
   const dpr = Math.min(2, Math.max(1, Math.round(window.devicePixelRatio || 1)))
   const specW = fullW * dpr
   const specH = fullH * dpr
-  const specR = Math.min(fullRadius, fullW / 2, fullH / 2)
-  const specBx = fullW / 2 - specR
-  const specBy = fullH / 2 - specR
+  const specField = makeFieldFn(fullW, fullH, fullRadius, round, resolvedTail, 1)
 
   const makeSpecCanvas = () => {
     const c = document.createElement('canvas')
@@ -446,9 +522,7 @@ function glassImages(
 
   for (let y = 0; y < specH; y++) {
     for (let x = 0; x < specW; x++) {
-      const px = (x + 0.5) / dpr - fullW / 2
-      const py = (y + 0.5) / dpr - fullH / 2
-      surfaceField(px, py, specBx, specBy, specR, round, field)
+      specField((x + 0.5) / dpr, (y + 0.5) / dpr, field)
       const sd = field.sd
       // Everything lives within a hair of the boundary; skip the bulk early.
       if (sd > half || sd < -(Math.max(reach, softReach) + HIGHLIGHT_DEPTH + 1)) continue
@@ -625,6 +699,12 @@ export interface LiquiGlassProps extends React.HTMLAttributes<HTMLDivElement> {
    * Tailwind.
    */
   contentClassName?: string
+  /**
+   * Grow a tail (a popover's pointer) from one edge, as part of the surface's own outline: every
+   * layer is clipped to panel + tail, and the refraction and the rim are computed for that
+   * shape. Not for the clear tier.
+   */
+  tail?: GlassTail
 }
 
 /**
@@ -658,6 +738,7 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
       elevated = false,
       className,
       contentClassName,
+      tail,
       style,
       children,
       ...rest
@@ -895,11 +976,37 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
     // Corners are baked as the browser will clip them: the squircle where it
     // renders, a circle everywhere else.
     const bakeRound = roundCorners || !squircleActive
+    const tailSide = tail?.side
+    const tailOffset = tail ? Math.round(tail.offset) : 0
+    const tailWidth = tail?.width ?? 0
+    const tailHeight = tail?.height ?? 0
+    const tailTip = tail?.tip
+    const resolvedTail = React.useMemo<ResolvedTail | null>(() => {
+      if (!tailSide || !size) return null
+      // Keep the tail clear of the corners: it never rides up onto a corner's curve.
+      const along = tailSide === 'top' || tailSide === 'bottom' ? size.w : size.h
+      const lo = Math.min(radius, size.w / 2, size.h / 2) + tailWidth / 2 + JOIN_FILLET
+      const offset = along > 2 * lo ? Math.min(along - lo, Math.max(lo, tailOffset)) : along / 2
+      return {
+        tail: {
+          side: tailSide,
+          offset: Math.round(offset),
+          width: tailWidth,
+          height: tailHeight,
+          tip: tailTip,
+        },
+        panelW: size.w,
+        panelH: size.h,
+      }
+    }, [tailSide, tailOffset, tailWidth, tailHeight, tailTip, size, radius])
+    const ext = tailExtents(resolvedTail?.tail)
+    const boxW = size ? size.w + ext.left + ext.right : 0
+    const boxH = size ? size.h + ext.top + ext.bottom : 0
     const images = React.useMemo(() => {
       if (!measured || !(lit || filtered)) return null
       const next = glassImages(
-        size!.w,
-        size!.h,
+        boxW,
+        boxH,
         radius,
         bezel,
         profile,
@@ -907,6 +1014,7 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
         finish,
         { lightAngle, edgeShade, hairline },
         filtered,
+        resolvedTail,
       )
       prewarmImage(next.specular)
       prewarmImage(next.specularDark)
@@ -915,7 +1023,9 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
       measured,
       lit,
       filtered,
-      size,
+      boxW,
+      boxH,
+      resolvedTail,
       radius,
       bakeRound,
       bezel,
@@ -929,8 +1039,8 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
     const glassRefs = React.useMemo(() => {
       if (!images || !filtered) return null
       const { id: filterId, cold } = ensureFilter({
-        w: size!.w,
-        h: size!.h,
+        w: boxW,
+        h: boxH,
         mapHref: images.map,
         refraction,
         dispersion,
@@ -938,7 +1048,7 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
         toneRoll,
       })
       return { filterId, cold }
-    }, [images, filtered, size, refraction, dispersion, toneLift, toneRoll])
+    }, [images, filtered, boxW, boxH, refraction, dispersion, toneLift, toneRoll])
 
     // The masking fade-in is only for a cold filter (feImage still decoding).
     // It must also be REMOVED after it plays: under keepMounted a closed
@@ -996,6 +1106,7 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
           lit ? 'liqui-glass--lit' : '',
           finish === 'prism' ? 'liqui-glass--prism' : '',
           elevated ? 'liqui-glass--elevated' : '',
+          resolvedTail ? 'liqui-glass--tail' : '',
           className ?? '',
         ]
           .join(' ')
@@ -1017,8 +1128,55 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
             Math.round(-Math.cos((lightAngle * Math.PI) / 180) * 100) / 100,
           ['--lq-item-radius' as string]: 'initial',
           ['--lq-item-corner' as string]: 'initial',
+          ...(resolvedTail
+            ? {
+                ['--lq-ext-t' as string]: `${ext.top}px`,
+                ['--lq-ext-r' as string]: `${ext.right}px`,
+                ['--lq-ext-b' as string]: `${ext.bottom}px`,
+                ['--lq-ext-l' as string]: `${ext.left}px`,
+                ['--lq-clip' as string]: `path('${outlinePath(resolvedTail.panelW, resolvedTail.panelH, radius, bakeRound, resolvedTail.tail)}')`,
+              }
+            : {}),
         }}
       >
+        {resolvedTail && elevated && (
+          // The drop shadow of the whole outline, panel and tail, with the shape itself cut
+          // out so it never shows through the glass.
+          <svg
+            className="liqui-glass__shadow"
+            aria-hidden
+            width={boxW + 2 * SHADOW_ROOM}
+            height={boxH + 2 * SHADOW_ROOM}
+            style={{
+              left: -ext.left - SHADOW_ROOM,
+              top: -ext.top - SHADOW_ROOM,
+              clipPath: `path(evenodd, 'M0 0H${boxW + 2 * SHADOW_ROOM}V${boxH + 2 * SHADOW_ROOM}H0Z${outlinePath(resolvedTail.panelW, resolvedTail.panelH, radius, bakeRound, resolvedTail.tail, SHADOW_ROOM)}')`,
+            }}
+          >
+            <path
+              className="liqui-glass__shadow-a"
+              d={outlinePath(
+                resolvedTail.panelW,
+                resolvedTail.panelH,
+                radius,
+                bakeRound,
+                resolvedTail.tail,
+                SHADOW_ROOM,
+              )}
+            />
+            <path
+              className="liqui-glass__shadow-b"
+              d={outlinePath(
+                resolvedTail.panelW,
+                resolvedTail.panelH,
+                radius,
+                bakeRound,
+                resolvedTail.tail,
+                SHADOW_ROOM,
+              )}
+            />
+          </svg>
+        )}
         {backdropFilter && (
           <span
             className="liqui-glass__backdrop"

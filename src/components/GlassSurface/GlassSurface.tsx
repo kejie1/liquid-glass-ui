@@ -10,6 +10,7 @@ import {
 import { cn } from '../../lib/cn'
 import { mergeRefs } from '../../lib/merge-refs'
 import { LiquiGlass } from '../../vendor/liqui/LiquiGlass'
+import type { GlassTail } from '../../vendor/liqui/tail'
 
 export type GlassMaterial = 'regular' | 'clear' | 'thick'
 export type GlassRadius = 'pill' | 'field' | 'card' | 'sheet' | 'menu' | 'circle'
@@ -26,6 +27,8 @@ export interface GlassSurfaceProps extends HTMLAttributes<HTMLElement> {
   interactive?: boolean
   disabled?: boolean
   type?: 'button' | 'submit' | 'reset'
+  /** Grow a tail (a popover's pointer) as part of the surface's outline. */
+  tail?: GlassTail
   children?: ReactNode
 }
 

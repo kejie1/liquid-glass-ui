@@ -39,46 +39,15 @@
 }
 
 /* ---------- Popover tail ----------
-   The tail is drawn the way the panel is: the same blur and saturation behind it, the same tint
-   (sampled where the tail sits along the panel's diagonal gradient) at the panel's opacity, and
-   the same rim, which runs down its two slanted edges. Its fill reaches 3px into the panel so
-   it covers the rim highlight along the join; with no edge there, the tail and panel read as
-   one shape. */
+   The tail is part of the panel's glass (see PopoverPanel and the `tail` of the glass kernel): one
+   outline, one blur, one refraction, one tint, one rim, one shadow. This element is only the
+   anchor Radix positions, so the glass can read where the tail goes; it paints nothing. */
 .lg-popover-arrow {
-  position: relative;
   display: block;
   width: 24px;
   height: 12px;
-}
-.lg-popover-arrow::before,
-.lg-popover-arrow::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  width: 24px;
-}
-.lg-popover-arrow::before {
-  top: 0;
-  height: 12px;
-  clip-path: path('M0 0 H24 L14.6 10.3 Q12 13.2 9.4 10.3 Z');
-  background: color-mix(in srgb, var(--lq-rim-hi) 85%, transparent);
-}
-.lg-popover-arrow::after {
-  top: -3px;
-  height: 17px;
-  clip-path: path('M0 0 H24 V3 H22.5 L14.1 12.2 Q12 14.8 9.9 12.2 L1.5 3 H0 Z');
-  background: color-mix(
-    in srgb,
-    color-mix(in srgb, var(--lq-tint) 60%, var(--lq-tint-deep)) var(--lg-arrow-alpha, 68%),
-    transparent
-  );
-  -webkit-backdrop-filter: blur(12px) saturate(var(--lg-saturate));
-  backdrop-filter: blur(12px) saturate(var(--lg-saturate));
-}
-
-.dark .lg-popover-arrow,
-[data-theme='dark'] .lg-popover-arrow {
-  --lg-arrow-alpha: 63%;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 /* ---------- Toggle ---------- */
