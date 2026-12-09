@@ -14,7 +14,7 @@ const viewport = { width: 900, height: 720 }
 
 export default defineConfig({
   testDir: './e2e',
-  testIgnore: ['**/shots.spec.ts'],
+  testIgnore: ['**/shots.spec.ts', '**/visual.spec.ts'],
   outputDir: 'test-results/browsers',
   timeout: 45_000,
   expect: { timeout: 8_000 },
@@ -23,7 +23,9 @@ export default defineConfig({
   // One retry: headless Firefox on Windows occasionally loses its content process under
   // parallel load (not reproducible serially). Retried tests still show up as flaky.
   retries: 1,
-  reporter: process.env.CI ? [['github'], ['list']] : [['list']],
+  reporter: process.env.CI
+    ? [['github'], ['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]]
+    : [['list']],
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     trace: 'retain-on-failure',

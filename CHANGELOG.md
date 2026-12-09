@@ -13,6 +13,17 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ### Added
 
+- **Visual regression tests.** `npm run test:visual` (and `test:visual:update`) pixel-compares 94
+  Storybook screenshots on Chromium against baselines committed in `e2e/__screenshots__`: 33 main
+  stories in light and dark, six stories in the `lite` and `off` glass modes, three accents,
+  the photo wallpaper and Increased Contrast. Deterministic by construction (bundled test font,
+  animations off, waits for fonts, wallpaper and the glass engine; no retries). Baselines are
+  Linux baselines; the README explains how to regenerate them on Linux, in the Playwright Docker
+  image, or with the new `Update visual baselines` workflow.
+- **Continuous integration** (`.github/workflows/ci.yml`): typecheck, lint, Prettier, Vitest,
+  library build and `npm pack --dry-run`; a static Storybook build shared by the browser jobs;
+  Chromium smoke + axe tests; the visual tests; WebKit and Firefox smoke tests as a matrix. Reports
+  and visual diffs are uploaded on failure. A CI badge in the README.
 - **Accessibility preferences**, each honoured from the OS and from an attribute so an app (and
   Storybook's new Contrast, Motion and System-glass toolbar items) can force it:
   Reduce Transparency (`prefers-reduced-transparency` / `data-glass="off"`), Increased Contrast
@@ -49,6 +60,8 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ### Changed
 
+- `@playwright/test` is pinned to an exact version (1.65.2) so CI and local runs use the same
+  browsers.
 - Contrast. Secondary and tertiary text are lighter in dark mode and the secondary grey is darker
   in light mode (AA on the usual surfaces). Accent fills that carry text (prominent buttons,
   Toggle, Switch, Checkbox) are 14% deeper and take black or white ink by relative luminance, so

@@ -6,3 +6,7 @@ package-lock.json
 .storybook/wallpapers
 perf-results
 a11y-results
+playwright-report
+test-results
+e2e/__screenshots__
+browser-shots

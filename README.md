@@ -1,5 +1,7 @@
 # liquid-glass-ui
 
+[![CI](https://github.com/kejie1/liquid-glass-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/kejie1/liquid-glass-ui/actions/workflows/ci.yml)
+
 一套面向 React 的 **Liquid Glass** 组件库，视觉规范对齐 Apple 在 iOS 26 / macOS Tahoe 中的系统控件：胶囊按钮、浮动标签栏与工具栏、分段控件、警告框，以及会随底层内容弯曲的玻璃边缘。
 
 材质按 Apple Human Interface Guidelines 的 Liquid Glass 来分层，光学实现改编自 MIT 许可的 [@liqui-design/glass](https://github.com/leefanv/liqui-design)（Copyright © 2026 Fan Li）：
@@ -291,19 +293,65 @@ import { accentStyle } from 'liquid-glass-ui'
 
 ## 脚本
 
-| 命令                          | 作用                                                                 |
-| ----------------------------- | -------------------------------------------------------------------- |
-| `npm run build`               | Vite library 模式产出 ESM、CJS、`dist/styles.css` 和 `.d.ts`         |
-| `npm test`                    | Vitest + Testing Library                                             |
-| `npm run lint`                | ESLint                                                               |
-| `npm run format`              | Prettier                                                             |
-| `npm run typecheck`           | `tsc --noEmit`                                                       |
-| `npm run storybook`           | 本地故事书，端口 6006                                                |
-| `npm run build-storybook`     | 静态故事书                                                           |
-| `npm run test:browsers`       | 构建故事书，Playwright 跨浏览器冒烟测试（Chromium、WebKit、Firefox） |
-| `npm run test:browsers:shots` | 每个浏览器的亮/暗截图，写到 `browser-shots/`                         |
-| `npm run perf`                | 手机尺寸性能测量（Chromium，CPU 降速），结果写到 `perf-results/`     |
-| `npm run a11y`                | 构建故事书，用 axe 扫每个故事，按规则汇总违规                        |
+| 命令                          | 作用                                                                                          |
+| ----------------------------- | --------------------------------------------------------------------------------------------- |
+| `npm run build`               | Vite library 模式产出 ESM、CJS、`dist/styles.css` 和 `.d.ts`                                  |
+| `npm test`                    | Vitest + Testing Library                                                                      |
+| `npm run lint`                | ESLint                                                                                        |
+| `npm run format`              | Prettier                                                                                      |
+| `npm run typecheck`           | `tsc --noEmit`                                                                                |
+| `npm run storybook`           | 本地故事书，端口 6006                                                                         |
+| `npm run build-storybook`     | 静态故事书                                                                                    |
+| `npm run test:browsers`       | 构建故事书，Playwright 跨浏览器冒烟测试（Chromium、WebKit、Firefox）                          |
+| `npm run test:browsers:shots` | 每个浏览器的亮/暗截图，写到 `browser-shots/`                                                  |
+| `npm run test:visual`         | 构建故事书，把 33 个故事的 94 张截图与 `e2e/__screenshots__` 逐像素比对（Chromium，仅 Linux） |
+| `npm run test:visual:update`  | 同上，但重写基线截图（有意改了外观之后用）                                                    |
+| `npm run perf`                | 手机尺寸性能测量（Chromium，CPU 降速），结果写到 `perf-results/`                              |
+| `npm run a11y`                | 构建故事书，用 axe 扫每个故事，按规则汇总违规                                                 |
+
+## 视觉回归测试与 CI
+
+### 视觉回归测试
+
+`npm run test:visual` 用 Playwright 的 `toHaveScreenshot` 把 Storybook 里的故事逐像素比对到 `e2e/__screenshots__/` 里提交的基线图。改了材质、折射、边缘光、圆角、间距或主题色，没打算改的地方就会变红。
+
+**覆盖范围**（94 张，约 6.8 MB）：33 个主要故事各有亮色、暗色两张（按钮、开关、滑块、选择器、菜单、弹出层及其尖角、对话框、Sheet、ActionSheet、Toast、导航栏、标签栏、列表、卡片、玻璃材质总览、主题色总览等）；6 个故事再各加 `lite`、`off` 两种玻璃模式；`lite` 暗色、`off` 暗色各一张；3 个故事各加三种主题色（橙色、紫色暗色、自定义品牌色）；照片壁纸 3 张；「增强对比度」亮暗各一张。快照名是 `<故事 id>--<标签>.png`，例如 `overlays-popover--open--lite.png`。
+
+**为什么结果是稳定的**：
+
+- 只在 Chromium 上比对。WebKit 和 Firefox 的无头版本画不出背板模糊，截图里玻璃是透的，对它们只做冒烟测试。
+- 字体换成仓库里自带的 Inter 子集（`e2e/fonts/`），所以开发机和 CI 上装了什么系统字体都不影响。
+- 关闭动画、打开「减弱动态效果」、隐藏光标，并等字体、壁纸图片、玻璃引擎的位移图都就绪后才截图。
+- 壁纸默认用色条（`stripes`）：纯色硬边最容易暴露折射、着色和边缘光的变化，PNG 也小得多。照片壁纸只用在 3 张里。
+- 阈值：单像素颜色容差 0.15，最多 80 个像素可以不同。用的是像素个数而不是比例，否则 900×720 画面里一个滑块轨道粗了 2px 也会漏过。不重试：只有重试才能通过的截图测试说明它不稳定。
+
+**基线必须在 Linux 上生成。** CI 跑在 Ubuntu 上，不同操作系统的字体栅格化和抗锯齿不一样，在 Windows 或 macOS 上生成的基线放到 CI 上会全部对不上。所以非 Linux 上这些测试会自动跳过。三种方式生成或更新基线：
+
+1. 在 Linux 或 WSL 里：`npm ci && npx playwright install --with-deps chromium && npm run test:visual:update`。
+2. 用官方 Playwright Docker 镜像（版本要和 `package.json` 里固定的 `@playwright/test` 一致，现在是 1.65.2）：
+
+   ```bash
+   docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.65.2-noble \
+     bash -c "npm ci && npm run test:visual:update"
+   ```
+
+3. 没有 Linux 环境：在 GitHub 的 Actions 页选 **Update visual baselines**，Run workflow（勾上 `commit` 会直接把新基线提交到当前分支；否则从运行结果下载 `visual-baselines` 这个 artifact）。
+
+**更新流程**：有意改了外观 → `npm run test:visual` 看哪些变红 → 打开 `playwright-report/`（或 `test-results/visual/*/`，里面有 expected、actual、diff 三张图）确认变化就是想要的 → `npm run test:visual:update` → 把变化的 `.png` 一起提交，评审时看图。新增故事时，把 id 加到 `e2e/visual.spec.ts` 的 `MAIN` 里再更新基线；故事改名或删除时，那个文件里的 `pinned stories exist` 用例会失败，提醒你同步。
+
+### CI（GitHub Actions）
+
+`.github/workflows/ci.yml` 在推送到 `main`、提给 `main` 的 PR 和手动触发时运行，同一分支上有新提交会取消还在跑的旧任务。依赖用 `npm ci` 并缓存 npm，Playwright 浏览器按锁文件缓存；`@playwright/test` 在 `package.json` 里固定为精确版本，第一个任务会检查这一点。
+
+| 任务                             | 内容                                                                           |
+| -------------------------------- | ------------------------------------------------------------------------------ |
+| Typecheck · lint · unit · build  | `tsc --noEmit`、ESLint、Prettier 检查、Vitest、库构建、`npm pack --dry-run`    |
+| Build Storybook                  | 构建一次静态故事书，作为 artifact 给后面的浏览器任务用                         |
+| Browser tests · Chromium         | 冒烟、主题色/玻璃模式测试和 axe 无障碍测试（`chromium` 与 Safari UA 两个项目） |
+| Visual regression · Chromium     | `npm run test:visual` 的 94 张截图比对                                         |
+| Browser tests · webkit / firefox | WebKit、Firefox 冒烟（矩阵，互不影响）                                         |
+
+失败时会上传 artifact：Playwright 的 HTML 报告和 trace（`playwright-report-*`），视觉回归的 expected / actual / diff 图片（`playwright-visual-diffs`，保留 14 天）。另有手动触发的 `update-visual-baselines.yml`，在 CI 同款的 Ubuntu 上重新生成基线。
 
 ## 版本与发布
 
