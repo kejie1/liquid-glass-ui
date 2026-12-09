@@ -48,4 +48,18 @@ describe('GlassSurface', () => {
     await nextFrame()
     expect(surface.style.getPropertyValue('--lg-px')).toBe('75%')
   })
+
+  it('does not follow the pointer when data-motion="reduce" is set', async () => {
+    mockRect()
+    document.documentElement.dataset.motion = 'reduce'
+    try {
+      render(<GlassSurface data-testid="glass">Glass</GlassSurface>)
+      const surface = screen.getByTestId('glass')
+      fireEvent.pointerMove(surface, { clientX: 50, clientY: 20 })
+      await nextFrame()
+      expect(surface.style.getPropertyValue('--lg-px')).not.toBe('25%')
+    } finally {
+      delete document.documentElement.dataset.motion
+    }
+  })
 })

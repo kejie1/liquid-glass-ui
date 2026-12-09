@@ -18,6 +18,8 @@ export const SelectTrigger = forwardRef<
     <SelectPrimitive.Trigger
       asChild
       id={field?.controlId}
+      // The trigger is a combobox, which <label for> cannot name: point at the label instead.
+      aria-labelledby={field && !props['aria-label'] ? field.labelId : undefined}
       aria-describedby={
         field
           ? [field.descriptionId, field.invalid ? field.errorId : ''].join(' ').trim()

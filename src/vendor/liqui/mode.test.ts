@@ -1,5 +1,10 @@
-import { describe, expect, it } from 'vitest'
-import { detectGlassMode, resolveGlassMode } from './mode'
+import { describe, expect, it, vi } from 'vitest'
+import {
+  detectGlassMode,
+  reducedTransparencySnapshot,
+  resolveGlassMode,
+  subscribeReducedTransparency,
+} from './mode'
 
 describe('detectGlassMode', () => {
   it('draws everything when nothing is known', () => {
@@ -52,5 +57,46 @@ describe('resolveGlassMode', () => {
     expect(resolveGlassMode(undefined)).toBe('full')
     expect(resolveGlassMode(null)).toBe('full')
     expect(resolveGlassMode('fancy')).toBe('full')
+  })
+})
+
+describe('reduced transparency store', () => {
+  function mockMedia(initial: boolean) {
+    const listeners = new Set<() => void>()
+    const list = {
+      matches: initial,
+      media: '',
+      addEventListener: (_: string, fn: () => void) => listeners.add(fn),
+      removeEventListener: (_: string, fn: () => void) => listeners.delete(fn),
+    }
+    const spy = vi.spyOn(window, 'matchMedia').mockImplementation(() => list as never)
+    return {
+      set(value: boolean) {
+        list.matches = value
+        listeners.forEach((fn) => fn())
+      },
+      listeners,
+      restore: () => spy.mockRestore(),
+    }
+  }
+
+  it('reads the media query and tells every subscriber when it changes', () => {
+    const media = mockMedia(false)
+    const a = vi.fn()
+    const b = vi.fn()
+    const offA = subscribeReducedTransparency(a)
+    const offB = subscribeReducedTransparency(b)
+    expect(reducedTransparencySnapshot()).toBe(false)
+    media.set(true)
+    expect(reducedTransparencySnapshot()).toBe(true)
+    expect(a).toHaveBeenCalledTimes(1)
+    expect(b).toHaveBeenCalledTimes(1)
+    // One shared media query list, released with the last subscriber.
+    expect(media.listeners.size).toBe(1)
+    offA()
+    expect(media.listeners.size).toBe(1)
+    offB()
+    expect(media.listeners.size).toBe(0)
+    media.restore()
   })
 })

@@ -13,6 +13,20 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ### Added
 
+- **Accessibility preferences**, each honoured from the OS and from an attribute so an app (and
+  Storybook's new Contrast, Motion and System-glass toolbar items) can force it:
+  Reduce Transparency (`prefers-reduced-transparency` / `data-glass="off"`), Increased Contrast
+  (`prefers-contrast: more` / `data-contrast="more"`: near-opaque material under the glass, a
+  hairline edge, darker secondary and tertiary text, separators and tracks, deeper fills, a 3px
+  focus outline), Reduced Motion (`prefers-reduced-motion` / `data-motion="reduce"`: transitions,
+  springs, the spinner and the pointer highlight) and Forced Colors (glass layers hidden, system
+  palette for borders, state and focus). Without a `glass` scope, Reduce Transparency now makes
+  every surface solid. New `src/styles/a11y.css`.
+- **Automated accessibility tests.** `e2e/a11y.spec.ts` runs axe (`@axe-core/playwright`) over
+  every story in light and dark, the main stories in Increased Contrast, `glass="off"`, `lite`
+  and Reduced Motion, keyboard tests for the custom components (TabBar, PageControl, Stepper,
+  NumberField, OTPField, Switch, Checkbox, Toggle, Tabs, Popover, ScrollArea) and checks that each
+  preference changes what is drawn. `npm run a11y` prints axe violations by rule.
 - **Performance mode.** `<ThemeProvider glass="auto | full | lite | off">`, written to
   `data-glass` on the scope and its overlay host (or set `data-glass` on any ancestor).
   `lite` draws every surface as frost (blur, tint, baked rim; no displacement maps or SVG
@@ -35,6 +49,15 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ### Changed
 
+- Contrast. Secondary and tertiary text are lighter in dark mode and the secondary grey is darker
+  in light mode (AA on the usual surfaces). Accent fills that carry text (prominent buttons,
+  Toggle, Switch, Checkbox) are 14% deeper and take black or white ink by relative luminance, so
+  every accent passes 4.5:1 (orange, green and yellow fills now carry black text). Yellow accent
+  text on light surfaces is a dark amber instead of olive. Tinted buttons and badges on the solid
+  (`off`) material use a quiet accent wash and a lifted ink instead of a bright film.
+- Long pages: a surface's blur, tint and refraction filter are in place from the first frame
+  (only the displacement and specular images wait for the surface to come near the viewport), so
+  nothing is built on the main thread while scrolling.
 - Glass performance, with no visual change in `full` (screenshots are pixel-identical):
   surfaces far from the viewport build their maps and filters when they come near or the page
   is idle; the displacement and specular generators skip the flat interior of a surface;
@@ -44,6 +67,11 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ### Fixed
 
+- Accessible names and relations found by axe: `Popover` content is named (title, else
+  trigger); `Select` inside a `Field` is named by its label; `TabsTrigger` no longer points
+  `aria-controls` at a panel that is not rendered; a text-less, nameless `Avatar` is decorative
+  instead of an unnamed image; a `ScrollArea` that scrolls is keyboard-focusable; the `Combobox`
+  empty state is a status, not an empty listbox.
 - Accent colours in Safari 16.4–17: the relative-colour tier is now gated on channel `calc()`,
   so those versions (early draft, `l` as a percentage) keep the color-mix values instead of
   losing every derived accent variable.

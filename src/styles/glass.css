@@ -169,8 +169,8 @@
 }
 .lg-button-prominent,
 .lg-button-destructive {
-  --lg-solid: var(--lg-blue-fill);
-  --lg-on-solid: var(--lg-accent-on, #fff);
+  --lg-solid: var(--lg-accent-fill, var(--lg-blue-fill));
+  --lg-on-solid: var(--lg-accent-fill-on, var(--lg-accent-on, #fff));
   color: var(--lg-on-solid);
   border: 0;
   /* A lit, tinted glass body: lighter at the top, a soft coloured glow beneath. No stroke. */
@@ -184,6 +184,7 @@
 }
 .lg-button-destructive {
   --lg-solid: var(--lg-red-fill);
+  --lg-solid: color-mix(in srgb, var(--lg-red-fill) 86%, #000);
   --lg-on-solid: #fff;
 }
 .lg-button-prominent:hover:not(:disabled),
@@ -894,8 +895,8 @@
   --lq-tint-deep: color-mix(in srgb, var(--lg-orange) 16%, rgba(255, 255, 255, 0.2));
 }
 .lg-badge-danger {
-  --lq-tint: color-mix(in srgb, var(--lg-red-fill) 96%, white);
-  --lq-tint-deep: var(--lg-red-fill);
+  --lq-tint: color-mix(in srgb, var(--lg-red-fill) 86%, #000);
+  --lq-tint-deep: color-mix(in srgb, var(--lg-red-fill) 80%, #000);
 }
 .lg-badge-danger .liqui-glass__tint {
   opacity: 1 !important;
@@ -970,40 +971,4 @@
   .lg-dialog {
     animation: none !important;
   }
-}
-
-/* ---------- Performance mode: glass="off" (Reduce Transparency) ----------
-   The glass surfaces switch to their solid tier in LiquiGlass; these are the
-   few plain CSS materials that blur what is behind them. Lite keeps them: a
-   single CSS blur is cheap next to SVG refraction. */
-[data-glass='off'] .lg-overlay {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-[data-glass='off'] .lg-standard {
-  background: linear-gradient(
-    160deg,
-    color-mix(in srgb, var(--lg-bg) 97%, transparent),
-    color-mix(in srgb, var(--lg-bg) 94%, transparent)
-  );
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-[data-glass='off'] .lg-navbar[data-scroll-edge]::before {
-  background: linear-gradient(
-    color-mix(in srgb, var(--lg-bg) 94%, transparent),
-    color-mix(in srgb, var(--lg-bg) 0%, transparent)
-  );
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-[data-glass='off'] .lg-stepper {
-  background: color-mix(in srgb, var(--lg-track-off) 70%, var(--lg-bg));
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-[data-glass='off'] .lg-slider:not([data-disabled]):active .lg-slider-thumb {
-  background: rgba(255, 255, 255, 0.9);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }

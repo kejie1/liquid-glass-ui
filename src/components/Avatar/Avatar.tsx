@@ -47,8 +47,11 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
   return (
     <AvatarPrimitive.Root
       ref={ref}
-      role={src ? undefined : 'img'}
-      aria-label={src ? undefined : name}
+      // A picture names itself through its alt text. Initials or a glyph are named by `name`;
+      // with neither there is nothing to announce, so the avatar is decorative.
+      role={src || !name ? undefined : 'img'}
+      aria-label={src || !name ? undefined : name}
+      aria-hidden={!src && !name ? true : undefined}
       className={cn('lg-avatar', `lg-avatar-${size}`, className)}
       {...props}
     >

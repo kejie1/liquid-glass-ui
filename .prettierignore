@@ -5,3 +5,4 @@ node_modules
 package-lock.json
 .storybook/wallpapers
 perf-results
+a11y-results

@@ -20,13 +20,28 @@ const Stage: Decorator = (Story, context) => {
   const theme = String(context.globals.theme ?? 'light')
   const wallpaper = String(context.globals.wallpaper ?? 'valley')
   const accent = String(context.globals.accent ?? 'blue')
-  const glass = (GLASS_MODES as readonly string[]).includes(String(context.globals.glass))
-    ? (context.globals.glass as GlassMode)
-    : 'full'
+  // `system` leaves the ThemeProvider's `glass` unset: the OS's Reduce Transparency decides.
+  const glass: GlassMode | undefined =
+    context.globals.glass === 'system'
+      ? undefined
+      : (GLASS_MODES as readonly string[]).includes(String(context.globals.glass))
+        ? (context.globals.glass as GlassMode)
+        : 'full'
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
     document.documentElement.dataset.theme = theme
   }, [theme])
+  // Accessibility preferences, simulated: the same attributes an app would set from its own
+  // settings (see src/styles/a11y.css). The OS settings still apply on top.
+  const contrast = String(context.globals.contrast ?? 'normal')
+  const motion = String(context.globals.motion ?? 'normal')
+  useEffect(() => {
+    const root = document.documentElement
+    if (contrast === 'more') root.dataset.contrast = 'more'
+    else delete root.dataset.contrast
+    if (motion === 'reduce') root.dataset.motion = 'reduce'
+    else delete root.dataset.motion
+  }, [contrast, motion])
   useEffect(() => {
     // The accent goes on <html>, so overlays portalled to <body> take it too.
     const root = document.documentElement
@@ -68,6 +83,8 @@ const preview: Preview = {
     wallpaper: 'valley',
     accent: 'blue',
     glass: 'full',
+    contrast: 'normal',
+    motion: 'normal',
   },
   globalTypes: {
     theme: {
@@ -93,16 +110,42 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
+    contrast: {
+      description: 'Simulate Increase Contrast (prefers-contrast: more)',
+      toolbar: {
+        title: 'Contrast',
+        icon: 'contrast',
+        items: [
+          { value: 'normal', title: 'Normal contrast' },
+          { value: 'more', title: 'Increased contrast' },
+        ],
+        dynamicTitle: true,
+      },
+    },
+    motion: {
+      description: 'Simulate Reduce Motion (prefers-reduced-motion: reduce)',
+      toolbar: {
+        title: 'Motion',
+        icon: 'transfer',
+        items: [
+          { value: 'normal', title: 'Normal motion' },
+          { value: 'reduce', title: 'Reduced motion' },
+        ],
+        dynamicTitle: true,
+      },
+    },
     glass: {
-      description: 'Glass performance mode (ThemeProvider glass)',
+      description:
+        'Glass mode (ThemeProvider glass). Off simulates Reduce Transparency; lite and auto are the performance modes.',
       toolbar: {
         title: 'Glass',
         icon: 'lightning',
         items: [
           { value: 'full', title: 'Full (refraction)' },
           { value: 'lite', title: 'Lite (frost)' },
-          { value: 'off', title: 'Off (solid)' },
+          { value: 'off', title: 'Off (solid, Reduce Transparency)' },
           { value: 'auto', title: 'Auto (device)' },
+          { value: 'system', title: 'System (follow Reduce Transparency)' },
         ],
         dynamicTitle: true,
       },

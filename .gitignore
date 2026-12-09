@@ -10,3 +10,4 @@ coverage
 *.tsbuildinfo
 .eslintcache
 perf-results
+a11y-results

@@ -20,4 +20,20 @@ describe('Tabs', () => {
     await user.click(screen.getByRole('tab', { name: 'Week' }))
     expect(screen.getByText('Weekly')).toBeVisible()
   })
+
+  it('does not point aria-controls at a panel that is not rendered', () => {
+    render(
+      <Tabs defaultValue="day">
+        <TabsList>
+          <TabsTrigger value="day">Day</TabsTrigger>
+          <TabsTrigger value="week">Week</TabsTrigger>
+        </TabsList>
+        <TabsContent value="day">Daily</TabsContent>
+      </Tabs>,
+    )
+    const [day, week] = screen.getAllByRole('tab')
+    const target = day.getAttribute('aria-controls')
+    expect(target && document.getElementById(target)).toBeTruthy()
+    expect(week).not.toHaveAttribute('aria-controls')
+  })
 })

@@ -110,9 +110,9 @@
   transform: scale(0.94);
 }
 .lg-toggle[data-state='on'] {
-  background: var(--lg-blue-fill);
+  background: var(--lg-accent-fill, var(--lg-blue-fill));
   box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.1);
-  color: var(--lg-accent-on, #fff);
+  color: var(--lg-accent-fill-on, var(--lg-accent-on, #fff));
 }
 .lg-toggle:focus-visible,
 .lg-togglegroup-item:focus-visible,

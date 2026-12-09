@@ -31,4 +31,12 @@ describe('Combobox', () => {
     await user.keyboard('{ArrowDown}')
     expect(screen.getByRole('option', { name: 'Zion' })).toHaveAttribute('aria-selected', 'true')
   })
+
+  it('announces "no results" as a status, not as an empty listbox', async () => {
+    const user = userEvent.setup()
+    render(<Combobox aria-label="Park" options={parks} emptyText="No parks" />)
+    await user.type(screen.getByRole('combobox', { name: 'Park' }), 'qqq')
+    expect(screen.getByRole('status')).toHaveTextContent('No parks')
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+  })
 })

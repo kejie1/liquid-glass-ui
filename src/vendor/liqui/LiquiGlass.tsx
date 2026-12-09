@@ -8,7 +8,13 @@ import { ensureFilter, prewarmImage, releaseFilter, retainFilter } from './filte
 import { BackdropContext, NestedGlassContext } from './backdrop'
 import { useGlassTheme } from './theme'
 import { glassStats, registerStatsProbe } from './stats'
-import { GlassModeContext, resolveGlassMode, type ResolvedGlassMode } from './mode'
+import {
+  GlassModeContext,
+  reducedTransparencySnapshot,
+  resolveGlassMode,
+  subscribeReducedTransparency,
+  type ResolvedGlassMode,
+} from './mode'
 import {
   JOIN_FILLET,
   JOIN_SOFTNESS,
@@ -914,7 +920,14 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
       const attr = localRef.current?.closest('[data-glass]')?.getAttribute('data-glass')
       if (attr) setAttributeMode(resolveGlassMode(attr))
     }, [])
-    const mode: ResolvedGlassMode = contextMode ?? attributeMode ?? 'full'
+    // With no scope saying otherwise, the system's Reduce Transparency setting decides.
+    const reducedTransparency = React.useSyncExternalStore(
+      subscribeReducedTransparency,
+      reducedTransparencySnapshot,
+      () => false,
+    )
+    const mode: ResolvedGlassMode =
+      contextMode ?? attributeMode ?? (reducedTransparency ? 'off' : 'full')
 
     // Geometry is scaled, not replaced — see theme.tsx. Rounding is not
     // cosmetic: radius and bezel key the displacement-map cache and refraction
@@ -1183,7 +1196,9 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
 
     const filtered = tier === 'refract' || tier === 'copy'
     const measured = size !== null && tier !== 'clear'
-    // Backdrop layers, images and the filter, only near the viewport.
+    // The images and the filter, the costly part, only once near the viewport. The plain blur
+    // layer is always there: tearing it out and putting it back on build cost more frames than
+    // it saved (the same DOM as an ungated surface, so scrolling costs the same).
     const onScreen = near
     // The baked rim is a pair of images, not a filter, so every tier but clear
     // wears it — Safari and Firefox included, where it is the one part of the
@@ -1315,9 +1330,9 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
     // CSS filter of its own, so the layer is only there until the copy is —
     // the frame or two before it is measured and its filter is warm.
     const tone = brightness !== 1 ? ` brightness(${brightness})` : ''
-    const copyReady = onScreen && tier === 'copy' && glassRefs !== null && copyBox !== null
+    const copyReady = tier === 'copy' && glassRefs !== null && copyBox !== null
     const backdropFilter =
-      !onScreen || tier === 'clear' || tier === 'solid' || copyReady
+      tier === 'clear' || tier === 'solid' || copyReady
         ? undefined
         : tier === 'frost' || tier === 'copy'
           ? `blur(${Math.max(effectiveBlur * 2, 10)}px) saturate(${saturation})${tone}`
@@ -1328,7 +1343,7 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
     // runs in software, is left with the displacement alone.
     const copyPad = Math.ceil(effectiveBlur * 3) + 2
     const refractFilter =
-      onScreen && tier === 'refract' && glassRefs ? `url(#${glassRefs.filterId})` : undefined
+      tier === 'refract' && glassRefs ? `url(#${glassRefs.filterId})` : undefined
     // frost 0 sits at the floor, frost 1 at full tint. Classic's floor of 0.25
     // reproduces its original `0.25 + 0.75 × frost`; prism's is nearly clear.
     const tintOpacity =

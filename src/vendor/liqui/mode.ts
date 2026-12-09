@@ -43,6 +43,34 @@ const query = (q: string) =>
 
 export const REDUCED_TRANSPARENCY_QUERY = '(prefers-reduced-transparency: reduce)'
 
+/**
+ * Whether the system asks for reduced transparency, as an external store: one media query
+ * list shared by every surface rather than one listener each. Without a `glass` scope, this
+ * alone decides between `full` and `off`; the weak-device heuristic is `auto`'s, opt-in.
+ */
+const rtListeners = new Set<() => void>()
+let rtList: MediaQueryList | null = null
+const rtChanged = () => rtListeners.forEach((fn) => fn())
+export function subscribeReducedTransparency(onChange: () => void) {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return () => {}
+  if (!rtList) {
+    rtList = window.matchMedia(REDUCED_TRANSPARENCY_QUERY)
+    rtList.addEventListener?.('change', rtChanged)
+  }
+  rtListeners.add(onChange)
+  return () => {
+    rtListeners.delete(onChange)
+    if (rtListeners.size === 0 && rtList) {
+      rtList.removeEventListener?.('change', rtChanged)
+      rtList = null
+    }
+  }
+}
+export const reducedTransparencySnapshot = () =>
+  typeof window !== 'undefined' &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia(REDUCED_TRANSPARENCY_QUERY).matches
+
 /** Reads the environment from the browser (empty on the server). */
 export function readGlassEnvironment(): GlassEnvironment {
   if (typeof navigator === 'undefined') return {}

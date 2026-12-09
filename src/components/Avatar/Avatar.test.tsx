@@ -13,4 +13,10 @@ describe('Avatar', () => {
     render(<Avatar name="韩梅梅" size="lg" />)
     expect(screen.getByRole('img', { name: '韩梅梅' })).toHaveTextContent('韩')
   })
+
+  it('is decorative when it has neither a picture nor a name', () => {
+    const { container } = render(<Avatar />)
+    expect(container.firstChild).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
+  })
 })

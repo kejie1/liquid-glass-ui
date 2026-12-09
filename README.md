@@ -129,6 +129,30 @@ Tailwind 工具类（写在组件源码里，会进入编译 CSS）：
 
 **测量**：`npm run perf`（构建故事书后在 Chromium 里按 4×/6× CPU 降速、390×844 DPR 3 跑 `Overview/Performance → Stress`，记录首帧、长任务、位移图耗时、滚动帧时间、渲染通道数、缓存与滤镜数量，结果写到 `perf-results/`）。`--glass lite|off` 测其它模式。页面里在加载前设 `window.__LQ_PERF__ = true`，就能用 `window.__lqGlassStats()` 读到引擎计数。
 
+## 无障碍
+
+系统的辅助功能设置直接生效，也可以用属性强制（给应用自己的设置页用，Storybook 工具栏的 Contrast / Motion / Glass 就是这么模拟的）：
+
+| 偏好                         | 媒体查询                               | 属性                                   | 效果                                                                                                       |
+| ---------------------------- | -------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| 降低透明度                   | `prefers-reduced-transparency: reduce` | `data-glass="off"`（或 `glass="off"`） | 所有玻璃换成实色材质，无模糊、无折射；着色按钮、徽标改成安静的实色底                                       |
+| 增强对比度                   | `prefers-contrast: more`               | `data-contrast="more"`                 | 玻璃底下垫近不透明的底，加 1.5px 发丝边；次要、三级文字、分隔线、轨道加深；填充色再深一档；焦点环 3px 实线 |
+| 减弱动态效果                 | `prefers-reduced-motion: reduce`       | `data-motion="reduce"`                 | 过渡、弹簧、`ActivityIndicator` 的转动都停掉（指示器改为缓慢的明暗脉动）；指针高光不再跟随                 |
+| 强制颜色（Windows 高对比度） | `forced-colors: active`                | —                                      | 玻璃图层全部隐藏，用 `Canvas`/`CanvasText` 画边框，选中态用 `Highlight`，焦点环 `Highlight`                |
+
+没有 `ThemeProvider glass` 作用域时，降低透明度由媒体查询决定（`full` → `off`）；写了 `glass` 就以它为准。属性可以放在任意祖先上（`<html>`、一个 `ThemeProvider` 的作用域都行），令牌用 `color-mix` 从继承来的 `--lg-label`、`--lg-bg` 推导，所以浅色、深色和嵌套主题都适用。
+
+**对比度**（WCAG AA，正文 4.5:1）：
+
+- 次要、三级文字在暗色下提亮（`--lg-secondary` 0.78、`--lg-tertiary` 0.56 的白），亮色的次要文字压深到 0.74。禁用态文字按规范不要求。
+- 带文字的主题色填充（`prominent` 按钮、开启的 `Toggle`、`Switch`、`Checkbox`）取主题色的 86%（再混黑），文字在黑、白里按填充色的相对亮度选对比更高的那个：橙、绿、黄等亮色填充上是黑字，蓝、紫、红上是白字。需要浏览器支持相对颜色语法的 `xyz` 通道，不支持的浏览器保持白字。
+- 主题色作文字（`--lg-accent-text`）在亮色表面上加深；黄色不是单纯变暗（那会变成芥末色、橄榄色），而是把色相转向橙并压一点亮度，得到深琥珀色，在白底上 ≥ 4.5:1。
+- 毛玻璃盖在亮照片上，文字对比度本来就取决于背景，普通模式下不保证 AA；需要保证就用增强对比度或 `glass="off"`。直接写在照片上（不在玻璃里）的文字不在组件的控制范围内。
+
+**键盘与语义**：Radix 提供的组件沿用它的行为；自己实现的 `TabBar`、`PageControl`、`Stepper`、`OTPField`、`Meter`、`NumberField` 都有键盘操作和对应的 ARIA 角色，由 `e2e/a11y.spec.ts` 覆盖。所有可聚焦的组件都有 `:focus-visible` 焦点环。`Popover` 有名字（标题优先，其次触发器），`Select` 在 `Field` 里取标签作名字，`Avatar` 没有图片和名字时是装饰性的，可滚动的 `ScrollArea` 可以用键盘到达，`Combobox` 无结果时读作 status。
+
+**测试**：`npm run test:browsers` 里的 `e2e/a11y.spec.ts`（只跑 Chromium）用 `@axe-core/playwright` 把每个故事在亮、暗两种外观下扫一遍（WCAG 2.0–2.2 A/AA 加最佳实践；整页规则 `region`、`landmark-one-main`、`page-has-heading-one`、`heading-order` 除外，单个组件没有页面结构），主要故事再在增强对比度、`glass="off"`、`lite`、减弱动态下各扫一遍，并检查键盘操作和上表各项偏好的实际效果。`npm run a11y` 构建故事书后输出按规则汇总的违规表（`--themes`、`--globals "contrast:more"`、`--filter`、`--out`）。
+
 ## 主题
 
 令牌是 CSS 变量，亮色写在 `:root`，暗色写在 `.dark` 和 `[data-theme="dark"]`。
@@ -279,6 +303,7 @@ import { accentStyle } from 'liquid-glass-ui'
 | `npm run test:browsers`       | 构建故事书，Playwright 跨浏览器冒烟测试（Chromium、WebKit、Firefox） |
 | `npm run test:browsers:shots` | 每个浏览器的亮/暗截图，写到 `browser-shots/`                         |
 | `npm run perf`                | 手机尺寸性能测量（Chromium，CPU 降速），结果写到 `perf-results/`     |
+| `npm run a11y`                | 构建故事书，用 axe 扫每个故事，按规则汇总违规                        |
 
 ## 版本与发布
 

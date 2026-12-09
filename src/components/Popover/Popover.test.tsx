@@ -21,4 +21,27 @@ describe('Popover', () => {
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
+
+  it('is named by its title, else by its trigger', async () => {
+    const user = userEvent.setup()
+    const { unmount } = render(
+      <Popover>
+        <PopoverTrigger>Details</PopoverTrigger>
+        <PopoverContent>
+          <PopoverTitle>Mist Trail</PopoverTitle>
+        </PopoverContent>
+      </Popover>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Details' }))
+    expect(await screen.findByRole('dialog', { name: 'Mist Trail' })).toBeInTheDocument()
+    unmount()
+    render(
+      <Popover>
+        <PopoverTrigger>Filters</PopoverTrigger>
+        <PopoverContent>Body only</PopoverContent>
+      </Popover>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Filters' }))
+    expect(await screen.findByRole('dialog', { name: 'Filters' })).toBeInTheDocument()
+  })
 })

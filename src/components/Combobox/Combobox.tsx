@@ -250,7 +250,9 @@ const ComboCore = forwardRef<HTMLInputElement, ComboCoreProps>(function ComboCor
             className="lg-menu lg-combobox-panel"
           >
             <div
-              role="listbox"
+              // An empty listbox is invalid ARIA (it requires options): while nothing matches it
+              // is the status message instead.
+              role={visible.length === 0 ? 'status' : 'listbox'}
               id={listId}
               className="lg-combobox-list"
               data-mode={mode}

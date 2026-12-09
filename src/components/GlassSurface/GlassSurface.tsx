@@ -66,11 +66,13 @@ const FROST: Record<GlassMaterial, number> = {
   thick: 0.72,
 }
 
+/** The system setting, or `data-motion="reduce"` on <html> (an app's own switch, or a story). */
 function reducedMotion() {
   return (
     typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    (document.documentElement.dataset.motion === 'reduce' ||
+      (typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches))
   )
 }
 

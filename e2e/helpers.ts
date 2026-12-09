@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 
 export type Theme = 'light' | 'dark'
-export type Tier = 'refract' | 'copy' | 'frost' | 'clear'
+export type Tier = 'refract' | 'copy' | 'frost' | 'clear' | 'solid'
 
 export const storyUrl = (id: string, theme: Theme = 'light') =>
   `/iframe.html?id=${id}&viewMode=story&globals=theme:${theme}`

@@ -1,5 +1,11 @@
 import * as TabsPrimitive from '@radix-ui/react-tabs'
-import { forwardRef, useLayoutEffect, useRef, type ComponentPropsWithoutRef } from 'react'
+import {
+  forwardRef,
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  type ComponentPropsWithoutRef,
+} from 'react'
 import { cn } from '../../lib/cn'
 import { GlassSurface } from '../GlassSurface'
 
@@ -56,7 +62,26 @@ export const TabsList = forwardRef<
 export const TabsTrigger = forwardRef<
   HTMLButtonElement,
   ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>
->(function TabsTrigger({ className, ...props }, ref) {
+>(function TabsTrigger({ className, ...props }, forwardedRef) {
+  const el = useRef<HTMLButtonElement | null>(null)
+  const ref = useCallback(
+    (node: HTMLButtonElement | null) => {
+      el.current = node
+      if (typeof forwardedRef === 'function') forwardedRef(node)
+      else if (forwardedRef) forwardedRef.current = node
+    },
+    [forwardedRef],
+  )
+  // A segmented control is a tablist with no panels. Radix still points `aria-controls` at the
+  // panel it expects, an id that is not in the document, which is an invalid ARIA reference.
+  // Panels that are present (mounted when active) keep theirs.
+  useLayoutEffect(() => {
+    const node = el.current
+    const target = node?.getAttribute('aria-controls')
+    if (node && target && !node.ownerDocument.getElementById(target)) {
+      node.removeAttribute('aria-controls')
+    }
+  })
   return <TabsPrimitive.Trigger ref={ref} className={cn('lg-tabs-trigger', className)} {...props} />
 })
 
