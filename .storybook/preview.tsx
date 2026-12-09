@@ -1,17 +1,33 @@
-import { useEffect } from 'react'
+﻿import { useEffect } from 'react'
 import type { Decorator, Preview } from '@storybook/react-vite'
 import { TooltipProvider } from '../src/components/Tooltip'
+import { ACCENT_NAMES, accentStyle, isAccentPreset } from '../src/theme'
 import { LiquiBackdrop } from '../src/vendor/liqui/backdrop'
 import '../src/styles/index.css'
 import './preview.css'
 
+/** The toolbar's custom accent: a brand colour that is not one of Apple's. */
+const BRAND = '#d946ef'
+
 const Stage: Decorator = (Story, context) => {
   const theme = String(context.globals.theme ?? 'light')
   const wallpaper = String(context.globals.wallpaper ?? 'valley')
+  const accent = String(context.globals.accent ?? 'blue')
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
     document.documentElement.dataset.theme = theme
   }, [theme])
+  useEffect(() => {
+    // The accent goes on <html>, so overlays portalled to <body> take it too.
+    const root = document.documentElement
+    const vars = accent === 'brand' ? accentStyle(BRAND) : {}
+    if (accent === 'blue') delete root.dataset.accent
+    else root.dataset.accent = isAccentPreset(accent) ? accent : 'custom'
+    for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, String(v))
+    return () => {
+      for (const k of Object.keys(vars)) root.style.removeProperty(k)
+    }
+  }, [accent])
   return (
     <TooltipProvider>
       <LiquiBackdrop
@@ -36,6 +52,7 @@ const preview: Preview = {
   initialGlobals: {
     theme: 'light',
     wallpaper: 'valley',
+    accent: 'blue',
   },
   globalTypes: {
     theme: {
@@ -45,6 +62,18 @@ const preview: Preview = {
         items: [
           { value: 'light', title: 'Light', icon: 'sun' },
           { value: 'dark', title: 'Dark', icon: 'moon' },
+        ],
+        dynamicTitle: true,
+      },
+    },
+    accent: {
+      description: 'Accent (tint) colour',
+      toolbar: {
+        title: 'Accent',
+        icon: 'paintbrush',
+        items: [
+          ...ACCENT_NAMES.map((value) => ({ value, title: value })),
+          { value: 'brand', title: `custom ${BRAND}` },
         ],
         dynamicTitle: true,
       },

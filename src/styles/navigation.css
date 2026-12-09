@@ -22,9 +22,7 @@
 .lg-navbar-group-button:focus-visible,
 .lg-pagecontrol-dot:focus-visible::before {
   outline: none;
-  box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--lg-blue) 75%, transparent),
-    0 0 0 6px color-mix(in srgb, var(--lg-blue) 22%, transparent);
+  box-shadow: var(--lg-focus-ring);
 }
 
 /* ---------- NavigationBar ---------- */
@@ -344,7 +342,7 @@
   border-radius: 8px;
   corner-shape: squircle;
   background: var(--lg-blue-fill);
-  color: #fff;
+  color: var(--lg-accent-on, #fff);
 }
 .lg-navmenu-link-icon svg {
   width: 18px;
@@ -531,8 +529,8 @@
   height: 30px;
   border-radius: 8px;
   corner-shape: squircle;
-  background: var(--lg-list-icon-bg, var(--lg-blue));
-  color: #fff;
+  background: var(--lg-list-icon-bg, var(--lg-blue-fill));
+  color: var(--lg-list-icon-fg, var(--lg-accent-on, #fff));
 }
 .lg-list-icon svg {
   display: block;

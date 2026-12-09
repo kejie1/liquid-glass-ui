@@ -102,7 +102,7 @@ export const ListItem = forwardRef<HTMLElement, ListItemProps>(function ListItem
   const {
     className,
     icon,
-    iconColor = 'var(--lg-blue)',
+    iconColor,
     subtitle,
     detail,
     accessory = 'none',
@@ -127,7 +127,11 @@ export const ListItem = forwardRef<HTMLElement, ListItemProps>(function ListItem
       {icon ? (
         <span
           className="lg-list-icon"
-          style={{ '--lg-list-icon-bg': iconColor } as CSSProperties}
+          style={
+            iconColor
+              ? ({ '--lg-list-icon-bg': iconColor, '--lg-list-icon-fg': '#fff' } as CSSProperties)
+              : undefined
+          }
           aria-hidden="true"
         >
           {icon}

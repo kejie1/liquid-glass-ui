@@ -2,6 +2,7 @@ import * as MenuPrimitive from '@radix-ui/react-context-menu'
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 import { GlassSurface } from '../GlassSurface'
+import { usePortalContainer } from '../../theme'
 
 export const ContextMenu = MenuPrimitive.Root
 export const ContextMenuTrigger = MenuPrimitive.Trigger
@@ -78,7 +79,7 @@ export const ContextMenuContent = forwardRef<
   ComponentPropsWithoutRef<typeof MenuPrimitive.Content>
 >(function ContextMenuContent({ className, children, collisionPadding = 12, ...props }, ref) {
   return (
-    <MenuPrimitive.Portal>
+    <MenuPrimitive.Portal container={usePortalContainer()}>
       <MenuPrimitive.Content
         ref={ref}
         collisionPadding={collisionPadding}
@@ -99,7 +100,7 @@ export const ContextMenuSubContent = forwardRef<
   ref,
 ) {
   return (
-    <MenuPrimitive.Portal>
+    <MenuPrimitive.Portal container={usePortalContainer()}>
       <MenuPrimitive.SubContent
         ref={ref}
         sideOffset={sideOffset}

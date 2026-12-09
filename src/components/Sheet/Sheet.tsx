@@ -9,6 +9,7 @@ import {
 import { cn } from '../../lib/cn'
 import { mergeRefs } from '../../lib/merge-refs'
 import { GlassSurface } from '../GlassSurface'
+import { usePortalContainer } from '../../theme'
 
 export const Sheet = DialogPrimitive.Root
 export const SheetTrigger = DialogPrimitive.Trigger
@@ -79,7 +80,7 @@ export const SheetContent = forwardRef<HTMLDivElement, SheetContentProps>(functi
   }
 
   return (
-    <DialogPrimitive.Portal>
+    <DialogPrimitive.Portal container={usePortalContainer()}>
       <DialogPrimitive.Overlay className="lg-overlay lg-sheet-overlay" />
       <DialogPrimitive.Content
         ref={mergeRefs(ref, sheetRef)}

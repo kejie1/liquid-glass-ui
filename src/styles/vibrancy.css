@@ -71,7 +71,7 @@
    plus the halo keeps action rows readable without changing the glass. */
 .dark .lg-actionsheet-action,
 [data-theme='dark'] .lg-actionsheet-action {
-  --lg-blue: #5cb0ff;
+  --lg-blue: color-mix(in oklch, var(--lg-accent-ui) 72%, #fff);
   --lg-red: #ff7c72;
   text-shadow: 0 0 8px rgba(0, 0, 0, 0.32);
 }

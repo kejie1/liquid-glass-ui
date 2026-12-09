@@ -1,4 +1,4 @@
-import * as DialogPrimitive from '@radix-ui/react-dialog'
+﻿import * as DialogPrimitive from '@radix-ui/react-dialog'
 import * as PopoverPrimitive from '@radix-ui/react-popover'
 import {
   createContext,
@@ -15,6 +15,7 @@ import { cn } from '../../lib/cn'
 import { mergeRefs } from '../../lib/merge-refs'
 import { GlassSurface } from '../GlassSurface'
 import { PopoverPanel } from '../Popover/PopoverPanel'
+import { usePortalContainer } from '../../theme'
 
 /** Width from which an `auto` action sheet becomes a popover anchored to its trigger. */
 const WIDE_QUERY = '(min-width: 768px)'
@@ -168,6 +169,7 @@ export const ActionSheetContent = forwardRef<HTMLDivElement, ActionSheetContentP
     const contentRef = useRef<HTMLDivElement>(null)
     const titleId = useId()
     const messageId = useId()
+    const container = usePortalContainer()
 
     const focusSheet = (event: Event) => {
       onOpenAutoFocus?.(event)
@@ -180,7 +182,7 @@ export const ActionSheetContent = forwardRef<HTMLDivElement, ActionSheetContentP
 
     if (mode === 'popover') {
       return (
-        <PopoverPrimitive.Portal>
+        <PopoverPrimitive.Portal container={container}>
           <PopoverPrimitive.Content
             {...(props as ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>)}
             ref={mergeRefs(ref, contentRef)}
@@ -218,7 +220,7 @@ export const ActionSheetContent = forwardRef<HTMLDivElement, ActionSheetContentP
     }
 
     return (
-      <DialogPrimitive.Portal>
+      <DialogPrimitive.Portal container={container}>
         <DialogPrimitive.Overlay className="lg-overlay lg-sheet-overlay lg-actionsheet-overlay" />
         <DialogPrimitive.Content
           ref={mergeRefs(ref, contentRef)}

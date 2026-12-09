@@ -2,6 +2,7 @@ import * as HoverCardPrimitive from '@radix-ui/react-hover-card'
 import { forwardRef, type ComponentPropsWithoutRef } from 'react'
 import { cn } from '../../lib/cn'
 import { GlassSurface } from '../GlassSurface'
+import { usePortalContainer } from '../../theme'
 
 /**
  * A glass preview that appears when the pointer rests on a link or name, the web counterpart
@@ -26,7 +27,7 @@ export const PreviewCardContent = forwardRef<
   ref,
 ) {
   return (
-    <HoverCardPrimitive.Portal>
+    <HoverCardPrimitive.Portal container={usePortalContainer()}>
       <HoverCardPrimitive.Content
         ref={ref}
         sideOffset={sideOffset}

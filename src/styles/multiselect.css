@@ -19,10 +19,7 @@
   transform: none;
 }
 .lg-multiselect:has(.lg-ms-field:focus-visible) {
-  box-shadow:
-    var(--lg-shadow),
-    0 0 0 2px color-mix(in srgb, var(--lg-blue) 75%, transparent),
-    0 0 0 6px color-mix(in srgb, var(--lg-blue) 22%, transparent);
+  box-shadow: var(--lg-shadow), var(--lg-focus-ring);
 }
 .lg-multiselect[data-invalid='true'] {
   box-shadow:

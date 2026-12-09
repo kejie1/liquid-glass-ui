@@ -2,6 +2,7 @@ import * as PopoverPrimitive from '@radix-ui/react-popover'
 import { forwardRef, type ComponentPropsWithoutRef, type HTMLAttributes } from 'react'
 import { cn } from '../../lib/cn'
 import { PopoverPanel } from './PopoverPanel'
+import { usePortalContainer } from '../../theme'
 
 export const Popover = PopoverPrimitive.Root
 export const PopoverTrigger = PopoverPrimitive.Trigger
@@ -34,7 +35,7 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
     ref,
   ) {
     return (
-      <PopoverPrimitive.Portal>
+      <PopoverPrimitive.Portal container={usePortalContainer()}>
         <PopoverPrimitive.Content
           ref={ref}
           sideOffset={sideOffset}

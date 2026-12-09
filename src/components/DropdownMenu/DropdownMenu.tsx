@@ -2,6 +2,7 @@ import * as MenuPrimitive from '@radix-ui/react-dropdown-menu'
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 import { GlassSurface } from '../GlassSurface'
+import { usePortalContainer } from '../../theme'
 
 export const DropdownMenu = MenuPrimitive.Root
 export const DropdownMenuTrigger = MenuPrimitive.Trigger
@@ -81,7 +82,7 @@ export const DropdownMenuContent = forwardRef<
   ref,
 ) {
   return (
-    <MenuPrimitive.Portal>
+    <MenuPrimitive.Portal container={usePortalContainer()}>
       <MenuPrimitive.Content
         ref={ref}
         sideOffset={sideOffset}
@@ -103,7 +104,7 @@ export const DropdownMenuSubContent = forwardRef<
   ref,
 ) {
   return (
-    <MenuPrimitive.Portal>
+    <MenuPrimitive.Portal container={usePortalContainer()}>
       <MenuPrimitive.SubContent
         ref={ref}
         sideOffset={sideOffset}

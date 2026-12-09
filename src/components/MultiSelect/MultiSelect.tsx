@@ -14,6 +14,7 @@ import { useField, useFieldControlProps } from '../../lib/field'
 import { mergeRefs } from '../../lib/merge-refs'
 import { useControllableState } from '../../lib/use-controllable'
 import { GlassSurface } from '../GlassSurface'
+import { usePortalContainer } from '../../theme'
 
 export interface MultiSelectOption {
   value: string
@@ -513,7 +514,7 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(function
             : null}
         </GlassSurface>
       </PopoverPrimitive.Anchor>
-      <PopoverPrimitive.Portal>
+      <PopoverPrimitive.Portal container={usePortalContainer()}>
         <PopoverPrimitive.Content
           role="presentation"
           align="start"

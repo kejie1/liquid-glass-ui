@@ -1,6 +1,23 @@
 import './styles/index.css'
 
 export { cn } from './lib/cn'
+export {
+  ACCENT_NAMES,
+  ACCENT_PRESETS,
+  ON_ACCENT_LIGHTNESS_CUT,
+  ThemeProvider,
+  accentStyle,
+  isAccentPreset,
+  onAccent,
+  useTheme,
+} from './theme'
+export type {
+  AccentColor,
+  AccentOptions,
+  AccentPreset,
+  ThemeMode,
+  ThemeProviderProps,
+} from './theme'
 export { default as tailwindPreset } from './preset'
 export { Glass, GlassSurface } from './components/GlassSurface'
 export type {

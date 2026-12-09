@@ -1,11 +1,11 @@
-:root {
+:root,
+[data-theme='light'] {
   color-scheme: light;
+  --lg-dk: 0;
+  --lg-pressed-tone: #000;
   --lg-font:
     -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Segoe UI Variable',
     'Segoe UI', system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --lg-blue: #007aff;
-  --lg-blue-bright: #007aff;
-  --lg-blue-fill: #007aff;
   --lg-green: #34c759;
   --lg-green-fill: #34c759;
   --lg-red: #ff3b30;
@@ -77,9 +77,8 @@
 .dark,
 [data-theme='dark'] {
   color-scheme: dark;
-  --lg-blue: #0a84ff;
-  --lg-blue-bright: #0a84ff;
-  --lg-blue-fill: #0a84ff;
+  --lg-dk: 1;
+  --lg-pressed-tone: #fff;
   --lg-green: #30d158;
   --lg-green-fill: #30d158;
   --lg-red: #ff453a;
@@ -117,7 +116,8 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  :root {
+  :root,
+  [data-theme='light'] {
     --lg-tint-regular: rgba(247, 247, 248, 0.92);
     --lg-tint-clear: rgba(244, 244, 246, 0.88);
     --lg-tint-thick: #f4f4f6;
@@ -130,4 +130,182 @@
     --lg-tint-clear: rgba(44, 44, 46, 0.88);
     --lg-tint-thick: #1c1c1e;
   }
+}
+/* =====================================================================================
+   Accent colour (the tint colour of iOS)
+   -------------------------------------------------------------------------------------
+   One source: --lg-accent. Everything else is derived from it, with CSS alone:
+
+     --lg-accent          the colour in light mode (what you set; default system blue)
+     --lg-accent-dark     optional: its dark-mode variant. The presets carry Apple's own
+                          pairs; for any other colour a brighter step is derived.
+     --lg-accent-ui       the colour to use right now: light or dark, whichever applies
+     --lg-accent-text     the same, kept dark enough to read as text on a light surface
+     --lg-accent-on       black or white, whichever reads on a fill of --lg-accent-ui
+     --lg-accent-hover / -pressed / -subtle / -subtle-strong / -border / -selection
+     --lg-focus-ring      the two-ring focus halo
+
+   --lg-blue, --lg-blue-fill and --lg-blue-bright are the names the components use and stay
+   as aliases, so older stylesheets keep working.
+
+   Scope it anywhere: set data-accent="purple" (a preset) or data-accent="custom" with
+   --lg-accent on any element, or wrap the app in <ThemeProvider accent=...>. Derived values
+   are recomputed on every scope (see the selector list), so nested scopes just work.
+   ===================================================================================== */
+
+/* A scope is any element that can set the accent or the appearance. */
+:where(:root, .dark, [data-theme], .lg-theme, [data-accent], [style*='--lg-accent:']) {
+  /* Level 0: no colour-mix at all. Light accent, white on it, one plain ring. */
+  --lg-accent-ui: var(--lg-accent, #007aff);
+  --lg-accent-on: #fff;
+  --lg-accent-text: var(--lg-accent-ui);
+  --lg-accent-hover: var(--lg-accent-ui);
+  --lg-accent-pressed: var(--lg-accent-ui);
+  --lg-accent-subtle: rgba(120, 120, 128, 0.16);
+  --lg-accent-subtle-strong: rgba(120, 120, 128, 0.24);
+  --lg-accent-border: rgba(120, 120, 128, 0.32);
+  --lg-accent-selection: rgba(120, 120, 128, 0.3);
+  --lg-focus-ring: 0 0 0 3px var(--lg-accent-ui);
+  --lg-blue: var(--lg-accent-text);
+  --lg-blue-bright: var(--lg-accent-ui);
+  --lg-blue-fill: var(--lg-accent-ui);
+}
+
+:root {
+  --lg-accent-dark: #0a84ff;
+}
+
+@supports not (color: color-mix(in srgb, red, blue)) {
+  :is(.dark, [data-theme='dark']) :where(:root, .dark, [data-theme], .lg-theme, [data-accent]),
+  :where(:root, .dark, [data-theme], .lg-theme, [data-accent]):is(.dark, [data-theme='dark']) {
+    --lg-accent-ui: var(--lg-accent-dark, var(--lg-accent, #0a84ff));
+  }
+}
+
+/* Level 1: colour-mix. Light or dark pick, hover, pressed, tints, borders and the halo. */
+@supports (color: color-mix(in srgb, red, blue)) {
+  :where(:root, .dark, [data-theme], .lg-theme, [data-accent], [style*='--lg-accent:']) {
+    --lg-accent-ui: color-mix(
+      in srgb,
+      var(--lg-accent, #007aff) calc((1 - var(--lg-dk)) * 100%),
+      var(--lg-accent-dark, var(--lg-accent-dark-auto, var(--lg-accent, #0a84ff)))
+    );
+    --lg-accent-hover: color-mix(in oklch, var(--lg-accent-ui) 88%, #fff);
+    --lg-accent-pressed: color-mix(in oklch, var(--lg-accent-ui) 84%, var(--lg-pressed-tone));
+    --lg-accent-subtle: color-mix(in srgb, var(--lg-accent-ui) 14%, transparent);
+    --lg-accent-subtle-strong: color-mix(in srgb, var(--lg-accent-ui) 24%, transparent);
+    --lg-accent-border: color-mix(in srgb, var(--lg-accent-ui) 34%, transparent);
+    --lg-accent-selection: color-mix(in srgb, var(--lg-accent-ui) 30%, transparent);
+    --lg-focus-ring:
+      0 0 0 2px color-mix(in srgb, var(--lg-accent-ui) 75%, transparent),
+      0 0 0 6px color-mix(in srgb, var(--lg-accent-ui) 22%, transparent);
+  }
+}
+
+/* Level 2: relative colour. A brighter step for dark mode when none was given, text kept
+   readable on light surfaces, and the on-accent ink chosen by lightness (Apple keeps white on
+   everything but yellow-ish fills, so the cut is high: L > 0.82 gets black). */
+@supports (color: oklch(from red l c h)) {
+  :where(:root, .dark, [data-theme], .lg-theme, [data-accent], [style*='--lg-accent:']) {
+    --lg-accent-dark-auto: oklch(from var(--lg-accent, #0a84ff) calc(l + 0.05) calc(c * 1.04) h);
+    --lg-accent-text: oklch(from var(--lg-accent-ui) min(l, calc(0.7 + 0.3 * var(--lg-dk))) c h);
+    --lg-accent-on: oklch(from var(--lg-accent-ui) clamp(0, calc((0.82 - l) * 1000), 1) 0 0);
+  }
+}
+
+/* A colour of your own: its dark variant is derived, not inherited from the default blue. */
+:where([data-accent='custom'], [style*='--lg-accent:']) {
+  --lg-accent-dark: initial;
+}
+
+/* Apple system colours, light then dark (HIG, Color). */
+[data-accent='blue'] {
+  --lg-accent: #007aff;
+  --lg-accent-dark: #0a84ff;
+}
+[data-accent='purple'] {
+  --lg-accent: #af52de;
+  --lg-accent-dark: #bf5af2;
+}
+[data-accent='pink'] {
+  --lg-accent: #ff2d55;
+  --lg-accent-dark: #ff375f;
+}
+[data-accent='red'] {
+  --lg-accent: #ff3b30;
+  --lg-accent-dark: #ff453a;
+}
+[data-accent='orange'] {
+  --lg-accent: #ff9500;
+  --lg-accent-dark: #ff9f0a;
+}
+[data-accent='yellow'] {
+  --lg-accent: #ffcc00;
+  --lg-accent-dark: #ffd60a;
+}
+[data-accent='green'] {
+  --lg-accent: #34c759;
+  --lg-accent-dark: #30d158;
+}
+[data-accent='mint'] {
+  --lg-accent: #00c7be;
+  --lg-accent-dark: #63e6e2;
+}
+[data-accent='teal'] {
+  --lg-accent: #30b0c7;
+  --lg-accent-dark: #40c8e0;
+}
+[data-accent='cyan'] {
+  --lg-accent: #32ade6;
+  --lg-accent-dark: #64d2ff;
+}
+[data-accent='indigo'] {
+  --lg-accent: #5856d6;
+  --lg-accent-dark: #5e5ce6;
+}
+[data-accent='brown'] {
+  --lg-accent: #a2845e;
+  --lg-accent-dark: #ac8e68;
+}
+[data-accent='graphite'] {
+  --lg-accent: #8e8e93;
+  --lg-accent-dark: #98989d;
+}
+
+/* ThemeProvider's wrapper takes no box of its own. */
+.lg-theme {
+  display: contents;
+}
+.lg-theme[data-theme] {
+  color: var(--lg-label);
+}
+
+/* Native controls, the caret and text selection follow the accent inside a scope. */
+:where(.lg-theme, [data-accent]) {
+  accent-color: var(--lg-accent-ui);
+  caret-color: var(--lg-accent-ui);
+}
+:where(.lg-theme, [data-accent]) ::selection {
+  background: var(--lg-accent-selection);
+}
+
+/* Links. */
+.lg-link {
+  color: var(--lg-blue);
+  text-decoration: none;
+  border-radius: 4px;
+}
+.lg-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.lg-link:focus-visible {
+  outline: none;
+  box-shadow: var(--lg-focus-ring);
+}
+
+/* Switches are green on iOS. A provider with tintSwitch (or any scope with the attribute)
+   makes them follow the accent instead. */
+[data-lg-tint-switch] .lg-switch[data-state='checked'] {
+  background: var(--lg-blue-fill);
 }

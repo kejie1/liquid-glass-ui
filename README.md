@@ -86,7 +86,7 @@ Tailwind 工具类（写在组件源码里，会进入编译 CSS）：
 
 ```css
 :root {
-  --lg-blue-fill: #0066cc; /* 白字对比度约 5.6:1 */
+  --lg-accent: #0066cc; /* 主题色，见下一节；白字对比度约 5.6:1 */
   --lg-radius-card: 28px;
   --lg-tint-core: rgba(255, 255, 255, 0.76);
   --lg-tint-edge: rgba(255, 255, 255, 0.28);
@@ -120,6 +120,68 @@ export default {
 预设只映射变量，不包含预编译的组件样式。组件外观仍来自 `liquid-glass-ui/styles.css`。发布的 CSS **不包含** Tailwind preflight，避免重置宿主页面。
 
 对比度：实心主按钮使用 `#0066cc` 配白字；危险实心按钮使用 `#d70015`。玻璃中心的染色在纯黑底上仍能让 `#1c1c1e` 正文超过 4.5:1。暗色材质同理，保证浅色文字。次要说明文字使用 `#3a3a3c` / `#e5e5ea`，而不是系统里偏淡、经常不达标的 60% 标签色。
+
+### 主题色（Accent）
+
+和 iOS 的 App 主题色一样：只有一个来源 `--lg-accent`（默认是系统蓝），其余全部由它用 CSS 推导，不需要 JS。
+
+**用法 1：`ThemeProvider`**
+
+```tsx
+import { ThemeProvider } from 'liquid-glass-ui'
+
+<ThemeProvider accent="purple">...</ThemeProvider>        // 系统色预设
+<ThemeProvider accent="#ff4d00">...</ThemeProvider>       // 任意 CSS 颜色
+<ThemeProvider accent="orange" theme="system">...</ThemeProvider> // 同时设置外观：light | dark | system
+<ThemeProvider accent="green" tintSwitch>...</ThemeProvider>      // 让 Switch 也跟随主题色（iOS 默认是绿色）
+```
+
+- 预设：`blue purple pink red orange yellow green mint teal cyan indigo brown graphite`，亮色与暗色值取自 HIG 的系统颜色（例如紫色 `#af52de` / `#bf5af2`）。
+- 作用域可以嵌套，最内层生效；内层没设置的项继承外层。Provider 只渲染一个 `display: contents` 的包装，不产生盒子。
+- 菜单、弹出层、对话框、提示这些走 Portal 的内容，会渲染到带有同样主题色/外观的宿主节点里，所以也是同样的颜色。
+- 自定义颜色的暗色变体默认自动调亮（也可以用 `accentDark` 指定）；填充色上的文字（黑或白）按明度自动选择（也可以用 `accentOn` 强制）。
+
+**用法 2：纯 CSS / 任意元素**
+
+```html
+<div data-accent="teal">...</div>
+<div data-accent="custom" style="--lg-accent: #ff4d00">...</div>
+<html data-accent="pink">
+  ...
+</html>
+```
+
+```tsx
+import { accentStyle } from 'liquid-glass-ui'
+
+<div style={accentStyle('#ff4d00')}>...</div>             // 自定义颜色
+<div style={accentStyle('#ff4d00', { dark: '#ff7a3d' })}> // 指定暗色变体
+```
+
+自己写 CSS 类时，请同时设置 `--lg-accent` 和 `--lg-accent-dark`（或者用 `data-accent="custom"`，此时暗色自动推导），否则暗色会沿用外层的值。
+
+**推导规则**
+
+| 变量                                                               | 含义                                                                              |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| `--lg-accent`                                                      | 亮色下的主题色（你设置的唯一来源）                                                |
+| `--lg-accent-dark`                                                 | 暗色变体；预设是 Apple 的暗色值，其他颜色自动调亮（oklch 明度 +0.05，彩度 ×1.04） |
+| `--lg-accent-ui`                                                   | 当前外观下实际使用的颜色（亮 / 暗二选一）                                         |
+| `--lg-accent-text`                                                 | 用作文字的版本：亮色下明度封顶 0.7，黄色之类不会糊在白底上                        |
+| `--lg-accent-on`                                                   | 填充色上的文字：oklch 明度 > 0.82 用黑色（黄色），否则白色                        |
+| `--lg-accent-hover` / `-pressed`                                   | 悬停提亮 12%；按下向黑（亮色）/ 白（暗色）混合 16%                                |
+| `--lg-accent-subtle` / `-subtle-strong` / `-border` / `-selection` | 14% / 24% / 34% / 30% 透明度的染色                                                |
+| `--lg-focus-ring`                                                  | 两层焦点光环（75% 和 22%）                                                        |
+
+`--lg-blue`、`--lg-blue-fill`、`--lg-blue-bright` 保留为别名（组件用的就是它们）。`accent-color`、`caret-color` 和文字选中色在作用域内也跟随主题色。链接可以用 `.lg-link`。
+
+**降级**：不支持 `color-mix` 的浏览器用亮色主题色、白字和单层焦点环；支持 `color-mix` 但不支持相对颜色（`oklch(from …)`）的浏览器，暗色变体取你给的值、不自动调亮，文字色固定为白色。
+
+**Tailwind**：`bg-accent`、`text-accent`、`ring-accent` 等跟随主题色；另有 `accent-text`、`accent-fill`、`accent-on`、`accent-hover`、`accent-pressed`、`accent-subtle`、`accent-border`（v4 的 `theme.css` 和 v3 的 preset 都有）。
+
+**Storybook**：工具栏有 Accent 切换（全部预设加一个自定义色），`Overview/Accent colors` 展示同一组控件在不同主题色下的样子。
+
+不随主题色变化的：危险红、成功绿、警告橙（Badge、Meter 的语义色），以及默认绿色的 Switch。
 
 ## 组件
 
@@ -168,29 +230,29 @@ export default {
 
 数值能在公开文档里对上的，按文档；文档没给数字的，按 Apple 新闻稿图片和 liqui 在同一参考上调过的光学默认值，并在这里标明是近似。
 
-| 项目 | 来源 | 取值 |
-| --- | --- | --- |
-| Liquid Glass 只用于控件和导航；内容层用标准材质 | [HIG Materials](https://developer.apple.com/design/human-interface-guidelines/materials) | 卡片不用透镜 |
-| regular：模糊并调整亮度，保证文字可读；clear：高透明，只用于丰富背景；明亮背景上 clear 可加 35% 暗色压暗 | 同上 | `frost` 0.32 / 0.06 / 0.72。0.32 比 liqui 默认 0.54 更透，为了让标签栏里的照片仍能读出来，接近 Apple Music 标签栏海报 |
-| 玻璃本身没有固有颜色；主要按钮用强调色铺底；破坏性用系统红；工具栏和标签栏默认单色 | [HIG Color](https://developer.apple.com/design/human-interface-guidelines/color) | 实心 `#007AFF` / `#FF3B30`（浅色），暗色 `#0A84FF` / `#FF453A` |
-| 标签色 | UIKit 系统色（HIG 指向的系统色，未在 HIG 正文给出十六进制） | 浅色 label `#000`，secondary `rgba(60,60,67,0.6)`；暗色 `#fff` 与 `rgba(235,235,245,0.6)` |
-| 开关轨道的绿 | 同上，systemGreen | `#34C759` / `#30D158` |
-| 正文字号 | [HIG Typography](https://developer.apple.com/design/human-interface-guidelines/typography)，iOS Large（默认） | Body / Headline 17/22，Title 3 20/25，Footnote 13/18，Caption 12/16 |
-| 字体 | 同上，San Francisco；网页不能再分发 SF | `-apple-system, BlinkMacSystemFont, system-ui` |
-| 按钮点击区域至少 44×44 pt；必须有按下态；主要样式用强调色，一屏一到两个 | [HIG Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons) | 默认高度 44px，按下 `scale(0.97)` |
-| 更小的按钮尺寸 | HIG 只在 visionOS 表里公布了 28/32/44/52/64 pt | mini 28、sm 34、lg 50、xl 56 是近似，默认仍是 44 |
-| 胶囊按钮 | [Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass) 与 WWDC25 session 323 | `radius` 大到半高即变成胶囊 |
-| 开关在列表里；复选框是 macOS 的小方框 | [HIG Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles) | 复选框 20px、圆角 5px（圆角未公布，近似） |
-| 开关尺寸 51×31 | HIG 未给；沿用 UIKit `UISwitch` 的长期尺寸 | 近似 |
-| 分段控件等宽、iPhone 上大约不超过五个 | [HIG Segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls) | `Tabs` |
-| 标签栏浮在内容上，内容从底下透出；用来导航而不是放操作 | [HIG Tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars) | `TabBar` |
-| 工具栏图标不要再套一圈边框；主要操作单独用 prominent，放在末尾 | [HIG Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars) | `Toolbar` |
-| 文本框是矩形，占位符提示用途 | [HIG Text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields) | 圆角 12px（未公布，近似） |
-| 警告框：标题、可选说明、最多三个按钮；Cancel 在前，默认操作在后 | [HIG Alerts](https://developer.apple.com/design/human-interface-guidelines/alerts) | 宽度 270px 来自 UIKit 惯例，HIG 未写 |
-| 警告框、弹出层用 regular，因为文字多 | HIG Materials | `Dialog`、`Tooltip`、`Select` 菜单 |
-| 折射、Snell n=1.5、SDF、LUT、LRU、分色、烘焙高光、`LiquiBackdrop` | [liqui.design Glass](https://liqui.design/docs/handbook/glass)，MIT | `src/vendor/liqui/` |
-| 按钮 bezel 11、折射约 48；菜单 bezel 更大 | liqui 组件默认值，对着系统控件调过 | 见 `GlassSurface` 的 `BEZEL` / `REFRACTION` |
-| 减少动效、减少透明度 | HIG Materials，以及系统辅助功能 | `prefers-reduced-motion` / `prefers-reduced-transparency` |
+| 项目                                                                                                     | 来源                                                                                                                               | 取值                                                                                                                  |
+| -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Liquid Glass 只用于控件和导航；内容层用标准材质                                                          | [HIG Materials](https://developer.apple.com/design/human-interface-guidelines/materials)                                           | 卡片不用透镜                                                                                                          |
+| regular：模糊并调整亮度，保证文字可读；clear：高透明，只用于丰富背景；明亮背景上 clear 可加 35% 暗色压暗 | 同上                                                                                                                               | `frost` 0.32 / 0.06 / 0.72。0.32 比 liqui 默认 0.54 更透，为了让标签栏里的照片仍能读出来，接近 Apple Music 标签栏海报 |
+| 玻璃本身没有固有颜色；主要按钮用强调色铺底；破坏性用系统红；工具栏和标签栏默认单色                       | [HIG Color](https://developer.apple.com/design/human-interface-guidelines/color)                                                   | 实心 `#007AFF` / `#FF3B30`（浅色），暗色 `#0A84FF` / `#FF453A`                                                        |
+| 标签色                                                                                                   | UIKit 系统色（HIG 指向的系统色，未在 HIG 正文给出十六进制）                                                                        | 浅色 label `#000`，secondary `rgba(60,60,67,0.6)`；暗色 `#fff` 与 `rgba(235,235,245,0.6)`                             |
+| 开关轨道的绿                                                                                             | 同上，systemGreen                                                                                                                  | `#34C759` / `#30D158`                                                                                                 |
+| 正文字号                                                                                                 | [HIG Typography](https://developer.apple.com/design/human-interface-guidelines/typography)，iOS Large（默认）                      | Body / Headline 17/22，Title 3 20/25，Footnote 13/18，Caption 12/16                                                   |
+| 字体                                                                                                     | 同上，San Francisco；网页不能再分发 SF                                                                                             | `-apple-system, BlinkMacSystemFont, system-ui`                                                                        |
+| 按钮点击区域至少 44×44 pt；必须有按下态；主要样式用强调色，一屏一到两个                                  | [HIG Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)                                               | 默认高度 44px，按下 `scale(0.97)`                                                                                     |
+| 更小的按钮尺寸                                                                                           | HIG 只在 visionOS 表里公布了 28/32/44/52/64 pt                                                                                     | mini 28、sm 34、lg 50、xl 56 是近似，默认仍是 44                                                                      |
+| 胶囊按钮                                                                                                 | [Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass) 与 WWDC25 session 323 | `radius` 大到半高即变成胶囊                                                                                           |
+| 开关在列表里；复选框是 macOS 的小方框                                                                    | [HIG Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles)                                               | 复选框 20px、圆角 5px（圆角未公布，近似）                                                                             |
+| 开关尺寸 51×31                                                                                           | HIG 未给；沿用 UIKit `UISwitch` 的长期尺寸                                                                                         | 近似                                                                                                                  |
+| 分段控件等宽、iPhone 上大约不超过五个                                                                    | [HIG Segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls)                         | `Tabs`                                                                                                                |
+| 标签栏浮在内容上，内容从底下透出；用来导航而不是放操作                                                   | [HIG Tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars)                                             | `TabBar`                                                                                                              |
+| 工具栏图标不要再套一圈边框；主要操作单独用 prominent，放在末尾                                           | [HIG Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars)                                             | `Toolbar`                                                                                                             |
+| 文本框是矩形，占位符提示用途                                                                             | [HIG Text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields)                                       | 圆角 12px（未公布，近似）                                                                                             |
+| 警告框：标题、可选说明、最多三个按钮；Cancel 在前，默认操作在后                                          | [HIG Alerts](https://developer.apple.com/design/human-interface-guidelines/alerts)                                                 | 宽度 270px 来自 UIKit 惯例，HIG 未写                                                                                  |
+| 警告框、弹出层用 regular，因为文字多                                                                     | HIG Materials                                                                                                                      | `Dialog`、`Tooltip`、`Select` 菜单                                                                                    |
+| 折射、Snell n=1.5、SDF、LUT、LRU、分色、烘焙高光、`LiquiBackdrop`                                        | [liqui.design Glass](https://liqui.design/docs/handbook/glass)，MIT                                                                | `src/vendor/liqui/`                                                                                                   |
+| 按钮 bezel 11、折射约 48；菜单 bezel 更大                                                                | liqui 组件默认值，对着系统控件调过                                                                                                 | 见 `GlassSurface` 的 `BEZEL` / `REFRACTION`                                                                           |
+| 减少动效、减少透明度                                                                                     | HIG Materials，以及系统辅助功能                                                                                                    | `prefers-reduced-motion` / `prefers-reduced-transparency`                                                             |
 
 参考图在 `docs/references/`：Apple Newsroom 2025-06-09 的 Liquid Glass 主视觉、主屏幕、标签栏和锁屏海报，以及 iOS 26 主屏幕。
 

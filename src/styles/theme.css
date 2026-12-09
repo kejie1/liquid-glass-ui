@@ -4,8 +4,16 @@
   --color-label: var(--lg-label);
   --color-secondary-label: var(--lg-secondary);
   --color-tertiary-label: var(--lg-tertiary);
-  --color-accent: var(--lg-blue);
+  /* The accent follows --lg-accent (see tokens.css), so bg-accent, text-accent, ring-accent... follow
+     a ThemeProvider or data-accent scope. accent-text is the variant kept readable as text. */
+  --color-accent: var(--lg-accent-ui);
+  --color-accent-text: var(--lg-accent-text);
   --color-accent-fill: var(--lg-blue-fill);
+  --color-accent-on: var(--lg-accent-on);
+  --color-accent-hover: var(--lg-accent-hover);
+  --color-accent-pressed: var(--lg-accent-pressed);
+  --color-accent-subtle: var(--lg-accent-subtle);
+  --color-accent-border: var(--lg-accent-border);
   --color-danger: var(--lg-red);
   --color-success: var(--lg-green);
   --color-canvas: var(--lg-bg);

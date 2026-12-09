@@ -78,10 +78,7 @@
 .lg-surface:focus-visible,
 .lg-surface[data-elevation]:focus-visible {
   outline: none;
-  box-shadow:
-    var(--lg-shadow),
-    0 0 0 2px color-mix(in srgb, var(--lg-blue) 75%, transparent),
-    0 0 0 6px color-mix(in srgb, var(--lg-blue) 22%, transparent);
+  box-shadow: var(--lg-shadow), var(--lg-focus-ring);
 }
 .lg-button:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--lg-blue) 38%, transparent);
@@ -173,7 +170,8 @@
 .lg-button-prominent,
 .lg-button-destructive {
   --lg-solid: var(--lg-blue-fill);
-  color: #fff;
+  --lg-on-solid: var(--lg-accent-on, #fff);
+  color: var(--lg-on-solid);
   border: 0;
   /* A lit, tinted glass body: lighter at the top, a soft coloured glow beneath. No stroke. */
   background:
@@ -186,6 +184,7 @@
 }
 .lg-button-destructive {
   --lg-solid: var(--lg-red-fill);
+  --lg-on-solid: #fff;
 }
 .lg-button-prominent:hover:not(:disabled),
 .lg-button-destructive:hover:not(:disabled) {
@@ -260,10 +259,7 @@
   opacity: 1;
 }
 .lg-field:focus-within {
-  box-shadow:
-    var(--lg-shadow),
-    0 0 0 2px color-mix(in srgb, var(--lg-blue) 75%, transparent),
-    0 0 0 6px color-mix(in srgb, var(--lg-blue) 22%, transparent);
+  box-shadow: var(--lg-shadow), var(--lg-focus-ring);
 }
 .lg-field[data-invalid='true'] {
   box-shadow:
@@ -311,6 +307,7 @@
 .lg-check[data-state='checked'] {
   background: var(--lg-blue-fill);
   border-color: var(--lg-blue-fill);
+  color: var(--lg-accent-on, #fff);
 }
 .lg-check-icon {
   width: 13px;
@@ -341,7 +338,7 @@
   transition: background-color 0.4s var(--lg-ease);
 }
 .lg-switch[data-state='checked'] {
-  background: var(--lg-green-fill);
+  background: var(--lg-switch-fill, var(--lg-green-fill));
 }
 .lg-switch:focus-visible {
   outline: 2px solid var(--lg-blue);

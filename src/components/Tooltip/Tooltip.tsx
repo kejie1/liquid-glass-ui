@@ -2,6 +2,7 @@ import * as TooltipPrimitive from '@radix-ui/react-tooltip'
 import { forwardRef, type ComponentPropsWithoutRef } from 'react'
 import { cn } from '../../lib/cn'
 import { GlassSurface } from '../GlassSurface'
+import { usePortalContainer } from '../../theme'
 
 export function TooltipProvider({
   delayDuration = 300,
@@ -18,7 +19,7 @@ export const TooltipContent = forwardRef<
   ComponentPropsWithoutRef<typeof TooltipPrimitive.Content>
 >(function TooltipContent({ className, children, sideOffset = 8, ...props }, ref) {
   return (
-    <TooltipPrimitive.Portal>
+    <TooltipPrimitive.Portal container={usePortalContainer()}>
       <TooltipPrimitive.Content
         ref={ref}
         sideOffset={sideOffset}

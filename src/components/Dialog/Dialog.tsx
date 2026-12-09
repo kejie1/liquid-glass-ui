@@ -8,6 +8,7 @@ import {
 } from 'react'
 import { cn } from '../../lib/cn'
 import { GlassSurface } from '../GlassSurface'
+import { usePortalContainer } from '../../theme'
 
 type Appearance = 'alert' | 'sheet'
 const AppearanceContext = createContext<Appearance>('alert')
@@ -27,7 +28,7 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(func
   ref,
 ) {
   return (
-    <DialogPrimitive.Portal>
+    <DialogPrimitive.Portal container={usePortalContainer()}>
       <DialogPrimitive.Overlay className="lg-overlay" />
       <DialogPrimitive.Content
         ref={ref}

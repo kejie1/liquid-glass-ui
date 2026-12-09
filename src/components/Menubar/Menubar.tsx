@@ -2,6 +2,7 @@ import * as MenuPrimitive from '@radix-ui/react-menubar'
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 import { GlassSurface } from '../GlassSurface'
+import { usePortalContainer } from '../../theme'
 
 export const MenubarMenu = MenuPrimitive.Menu
 export const MenubarGroup = MenuPrimitive.Group
@@ -80,7 +81,7 @@ export const MenubarContent = forwardRef<
   ref,
 ) {
   return (
-    <MenuPrimitive.Portal>
+    <MenuPrimitive.Portal container={usePortalContainer()}>
       <MenuPrimitive.Content
         ref={ref}
         align={align}
@@ -103,7 +104,7 @@ export const MenubarSubContent = forwardRef<
   ref,
 ) {
   return (
-    <MenuPrimitive.Portal>
+    <MenuPrimitive.Portal container={usePortalContainer()}>
       <MenuPrimitive.SubContent
         ref={ref}
         sideOffset={sideOffset}
