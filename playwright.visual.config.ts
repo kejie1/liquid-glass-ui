@@ -53,6 +53,9 @@ export default defineConfig({
         viewport: { width: 900, height: 720 },
         deviceScaleFactor: 1,
         reducedMotion: 'reduce',
+        // Text on an opaque surface is drawn with LCD (sub-pixel) anti-aliasing when fontconfig
+        // says so — a CI runner does, a minimal container or dev box often doesn't. Force grayscale.
+        launchOptions: { args: ['--disable-lcd-text', '--font-render-hinting=none'] },
       },
     },
   ],
