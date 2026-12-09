@@ -1,21 +1,52 @@
 import * as NavPrimitive from '@radix-ui/react-navigation-menu'
-import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react'
+import { forwardRef, useEffect, useRef, type ComponentPropsWithoutRef, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
+import { mergeRefs } from '../../lib/merge-refs'
+import { useControllableState } from '../../lib/use-controllable'
 import { GlassSurface } from '../GlassSurface'
 
 /**
  * Site navigation: a glass capsule of links and section triggers. Each section opens a glass
- * panel under its trigger; hovering across triggers moves between panels.
+ * panel centred under its trigger (kept inside the viewport); moving to another trigger slides
+ * and resizes the same panel instead of replacing it.
  */
 export const NavigationMenu = forwardRef<
   HTMLElement,
   ComponentPropsWithoutRef<typeof NavPrimitive.Root>
->(function NavigationMenu({ className, children, delayDuration = 120, ...props }, ref) {
+>(function NavigationMenu(
+  { className, children, delayDuration = 120, value, defaultValue = '', onValueChange, ...props },
+  ref,
+) {
+  const rootRef = useRef<HTMLElement>(null)
+  const [current, setCurrent] = useControllableState(value, defaultValue, onValueChange)
+
+  // Aim the panel at the open trigger. The numbers go onto the root as custom properties (the
+  // viewport inherits them; it is not mounted while closed) so no render is needed. CSS clamps
+  // the position to the window and animates the move between triggers.
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root || current === '') return
+    const place = () => {
+      const trigger = root.querySelector<HTMLElement>('.lg-navmenu-trigger[data-state="open"]')
+      if (!trigger) return
+      const box = root.getBoundingClientRect()
+      const at = trigger.getBoundingClientRect()
+      root.style.setProperty('--lg-navmenu-center', `${at.left - box.left + at.width / 2}px`)
+      root.style.setProperty('--lg-navmenu-root-left', `${box.left}px`)
+      root.style.setProperty('--lg-navmenu-vw', `${document.documentElement.clientWidth}px`)
+    }
+    place()
+    window.addEventListener('resize', place)
+    return () => window.removeEventListener('resize', place)
+  }, [current])
+
   return (
     <NavPrimitive.Root
-      ref={ref}
+      ref={mergeRefs(ref, rootRef)}
       delayDuration={delayDuration}
       className={cn('lg-navmenu', className)}
+      value={current}
+      onValueChange={setCurrent}
       {...props}
     >
       {children}

@@ -1,0 +1,77 @@
+/* Vibrancy for labels that sit on glass or straight on a photo.
+ *
+ * Apple's secondary and tertiary labels are not a fixed gray: on glass they are blended with
+ * what is behind them so they stay legible over any picture. The web has no live blend with the
+ * backdrop, so this does the two things that carry most of it:
+ *   1. a firmer ink for secondary text than the plain `--lg-secondary` (still lighter than the
+ *      primary label, so hierarchy holds), and
+ *   2. a soft halo in the glass's own colour behind each glyph, white in light mode and black in
+ *      dark mode. Over a bright photo in dark mode, or a dark one in light mode, the halo is
+ *      what lifts the text; over a backdrop that already agrees with the text it is invisible.
+ * The glass itself is untouched: no extra tint, no grey wash.
+ */
+:root {
+  --lg-vibrant-secondary: rgba(40, 40, 52, 0.74);
+  --lg-vibrant-tertiary: rgba(40, 40, 52, 0.56);
+  --lg-halo: rgba(255, 255, 255, 0.62);
+  --lg-halo-tight: rgba(255, 255, 255, 0.5);
+}
+.dark,
+[data-theme='dark'] {
+  --lg-vibrant-secondary: rgba(244, 244, 255, 0.84);
+  --lg-vibrant-tertiary: rgba(244, 244, 255, 0.62);
+  --lg-halo: rgba(0, 0, 0, 0.5);
+  --lg-halo-tight: rgba(0, 0, 0, 0.36);
+}
+
+.lg-vibrant,
+.lg-popover-description,
+.lg-menu-shortcut,
+.lg-menu-section,
+.lg-toast-description,
+.lg-progress-value,
+.lg-card-description,
+.lg-alert-description,
+.lg-sheet-description,
+.lg-field-description,
+.lg-fieldset-legend,
+.lg-combobox-description,
+.lg-combobox-empty,
+.lg-navbar-subtitle,
+.lg-navmenu-link-description,
+.lg-list-header,
+.lg-list-footer,
+.lg-list-subtitle,
+.lg-list-detail,
+.lg-preview-meta,
+.lg-actionsheet-title,
+.lg-actionsheet-message {
+  color: var(--lg-vibrant-secondary);
+  text-shadow:
+    0 0 1.5px var(--lg-halo-tight),
+    0 0 10px var(--lg-halo);
+}
+
+/* Disabled and placeholder-weight text uses the tertiary ink. */
+.lg-vibrant-tertiary {
+  color: var(--lg-vibrant-tertiary);
+  text-shadow:
+    0 0 1.5px var(--lg-halo-tight),
+    0 0 10px var(--lg-halo);
+}
+
+/* Bar titles have no platter behind them: a wide soft halo only. */
+.lg-navbar-title,
+.lg-navbar-largetitle {
+  text-shadow: 0 0 14px var(--lg-halo);
+}
+
+/* Accent and destructive actions on dark glass: the system blue and red are tuned for solid
+   dark surfaces, so over a bright photo behind thick glass they sink. A brighter step of each
+   plus the halo keeps action rows readable without changing the glass. */
+.dark .lg-actionsheet-action,
+[data-theme='dark'] .lg-actionsheet-action {
+  --lg-blue: #5cb0ff;
+  --lg-red: #ff7c72;
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.32);
+}

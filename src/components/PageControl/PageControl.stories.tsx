@@ -31,3 +31,13 @@ export const States: Story = {
   ),
 }
 export const Interactive: Story = { render: () => <Pager /> }
+
+/** White dots for sitting directly over a photo; the platter keeps them readable on busy ones. */
+export const OnMedia: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 22, justifyItems: 'center', padding: 8 }}>
+      <PageControl count={5} defaultValue={1} variant="onMedia" />
+      <PageControl count={5} defaultValue={3} variant="onMedia" platter />
+    </div>
+  ),
+}

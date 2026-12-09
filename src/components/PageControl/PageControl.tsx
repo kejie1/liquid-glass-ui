@@ -15,6 +15,11 @@ export interface PageControlProps extends Omit<
   onValueChange?: (page: number) => void
   /** Sit the dots on a small glass capsule, for busy backgrounds. */
   platter?: boolean
+  /**
+   * `onMedia` draws white dots with a soft shadow, for sitting directly over a photo or video
+   * (a carousel, a story). `default` uses the label colour.
+   */
+  variant?: 'default' | 'onMedia'
   /** Accessible name for page n of N; receives 1-based numbers. */
   pageLabel?: (page: number, count: number) => string
 }
@@ -31,6 +36,7 @@ export const PageControl = forwardRef<HTMLDivElement, PageControlProps>(function
     defaultValue = 0,
     onValueChange,
     platter = false,
+    variant = 'default',
     pageLabel = (page, total) => `Page ${page} of ${total}`,
     'aria-label': ariaLabel = 'Pages',
     ...props
@@ -80,6 +86,7 @@ export const PageControl = forwardRef<HTMLDivElement, PageControlProps>(function
       aria-label={ariaLabel}
       className={cn('lg-pagecontrol', className)}
       data-platter={platter ? '' : undefined}
+      data-variant={variant}
       onKeyDown={onKeyDown}
       {...props}
     >

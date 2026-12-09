@@ -231,4 +231,8 @@ export {
   ActionSheetContent,
   ActionSheetTrigger,
 } from './components/ActionSheet'
-export type { ActionSheetActionProps, ActionSheetContentProps } from './components/ActionSheet'
+export type {
+  ActionSheetActionProps,
+  ActionSheetContentProps,
+  ActionSheetProps,
+} from './components/ActionSheet'

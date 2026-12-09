@@ -13,11 +13,34 @@ const meta = { title: 'Navigation/NavigationMenu' } satisfies Meta
 export default meta
 type Story = StoryObj
 
-function Demo({ open, cjk = false }: { open?: boolean; cjk?: boolean }) {
+function Demo({
+  open,
+  cjk = false,
+  value,
+  end = false,
+  narrow = false,
+}: {
+  open?: boolean
+  cjk?: boolean
+  value?: string
+  end?: boolean
+  narrow?: boolean
+}) {
   const t = (zh: string, en: string) => (cjk ? zh : en)
   return (
-    <div style={{ height: 340, width: 680 }}>
-      <NavigationMenu aria-label={t('主导航', 'Main')} defaultValue={open ? 'guides' : undefined}>
+    <div
+      style={{
+        height: 340,
+        width: end ? 780 : 680,
+        display: 'flex',
+        alignItems: 'flex-start',
+        justifyContent: end ? 'flex-end' : 'flex-start',
+      }}
+    >
+      <NavigationMenu
+        aria-label={t('主导航', 'Main')}
+        defaultValue={value ?? (open ? 'guides' : undefined)}
+      >
         <NavigationMenuList>
           <NavigationMenuItem value="guides">
             <NavigationMenuTrigger>{t('指南', 'Guides')}</NavigationMenuTrigger>
@@ -57,7 +80,10 @@ function Demo({ open, cjk = false }: { open?: boolean; cjk?: boolean }) {
           <NavigationMenuItem value="design">
             <NavigationMenuTrigger>{t('设计', 'Design')}</NavigationMenuTrigger>
             <NavigationMenuContent>
-              <div className="lg-navmenu-grid">
+              <div
+                className="lg-navmenu-grid"
+                style={narrow ? { gridTemplateColumns: '240px' } : undefined}
+              >
                 <NavigationMenuLink href="#" description="Materials, color, type.">
                   Foundations
                 </NavigationMenuLink>
@@ -84,3 +110,8 @@ function Demo({ open, cjk = false }: { open?: boolean; cjk?: boolean }) {
 export const Closed: Story = { render: () => <Demo /> }
 export const Open: Story = { render: () => <Demo open /> }
 export const OpenCJK: Story = { render: () => <Demo open cjk /> }
+
+/** Opens under its own trigger (the second one here), not under the first. */
+export const UnderSecondTrigger: Story = { render: () => <Demo value="design" narrow /> }
+/** Near the window's edge the panel is held 12px inside it instead of overflowing. */
+export const ClampedAtEdge: Story = { render: () => <Demo value="design" end /> }

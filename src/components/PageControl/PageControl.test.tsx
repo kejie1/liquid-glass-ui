@@ -18,4 +18,11 @@ describe('PageControl', () => {
     await user.click(screen.getByRole('button', { name: 'Page 1 of 4' }))
     expect(onValueChange).toHaveBeenLastCalledWith(0)
   })
+
+  it('exposes the on-media variant for styling', () => {
+    render(<PageControl count={3} variant="onMedia" platter />)
+    const group = screen.getByRole('group', { name: 'Pages' })
+    expect(group).toHaveAttribute('data-variant', 'onMedia')
+    expect(group).toHaveAttribute('data-platter')
+  })
 })

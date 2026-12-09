@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Fan Li
  * SPDX-License-Identifier: MIT
  */
-import * as React from 'react';
+import * as React from 'react'
 
 /**
  * Refraction where `backdrop-filter` cannot carry it.
@@ -33,33 +33,33 @@ import * as React from 'react';
  */
 export interface LiquiBackdropProps extends React.HTMLAttributes<HTMLDivElement> {
   /** What the box paints behind its children — an image, a gradient, a scene. */
-  backdrop: React.ReactNode;
+  backdrop: React.ReactNode
   /** Change it when something inside moves by a transform. */
-  revision?: number | string;
+  revision?: number | string
 }
 
 export interface BackdropHandle {
-  element: React.RefObject<HTMLDivElement | null>;
-  backdrop: React.ReactNode;
-  revision: number | string | undefined;
+  element: React.RefObject<HTMLDivElement | null>
+  backdrop: React.ReactNode
+  revision: number | string | undefined
 }
 
-export const BackdropContext = React.createContext<BackdropHandle | null>(null);
+export const BackdropContext = React.createContext<BackdropHandle | null>(null)
 
 /**
  * True inside a `LiquiGlass`, so a surface knows what is behind it is another
  * surface rather than the backdrop. Provided by LiquiGlass itself.
  */
-export const NestedGlassContext = React.createContext(false);
+export const NestedGlassContext = React.createContext(false)
 
 export const LiquiBackdrop = React.forwardRef<HTMLDivElement, LiquiBackdropProps>(
   function LiquiBackdrop({ backdrop, revision, style, children, ...rest }, forwardedRef) {
-    const element = React.useRef<HTMLDivElement | null>(null);
-    React.useImperativeHandle(forwardedRef, () => element.current as HTMLDivElement, []);
+    const element = React.useRef<HTMLDivElement | null>(null)
+    React.useImperativeHandle(forwardedRef, () => element.current as HTMLDivElement, [])
     const handle = React.useMemo<BackdropHandle>(
       () => ({ element, backdrop, revision }),
       [backdrop, revision],
-    );
+    )
     return (
       <div
         {...rest}
@@ -71,6 +71,6 @@ export const LiquiBackdrop = React.forwardRef<HTMLDivElement, LiquiBackdropProps
         {backdrop}
         <BackdropContext.Provider value={handle}>{children}</BackdropContext.Provider>
       </div>
-    );
+    )
   },
-);
+)

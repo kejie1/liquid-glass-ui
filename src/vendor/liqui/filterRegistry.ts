@@ -18,14 +18,14 @@
  * pays the one-off feImage decode, which the refract layer's fade-in masks.
  */
 
-const SVG_NS = 'http://www.w3.org/2000/svg';
+const SVG_NS = 'http://www.w3.org/2000/svg'
 
 interface FilterParams {
-  w: number;
-  h: number;
-  mapHref: string;
-  refraction: number;
-  dispersion: number;
+  w: number
+  h: number
+  mapHref: string
+  refraction: number
+  dispersion: number
   /**
    * Tone response of the material, applied after displacement: `toneLift`
    * raises the darkest backdrop tones, `toneRoll` compresses the brightest,
@@ -34,19 +34,19 @@ interface FilterParams {
    * contrast over any backdrop — this is what makes the surface read as a
    * material rather than a transparent hole. 0/0 skips the stage.
    */
-  toneLift?: number;
-  toneRoll?: number;
+  toneLift?: number
+  toneRoll?: number
 }
 
 const ISOLATE = {
   R: '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0',
   G: '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0',
   B: '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0',
-};
+}
 
-let host: SVGSVGElement | null = null;
-const filterIds = new Map<string, string>();
-let nextId = 0;
+let host: SVGSVGElement | null = null
+const filterIds = new Map<string, string>()
+let nextId = 0
 
 /**
  * Bounded LRU, matching the image cache: a surface animating its box requests a
@@ -60,27 +60,24 @@ let nextId = 0;
  * on size and optics, neither of which changed, so nothing re-requests it. That
  * is why the hit path below re-inserts.
  */
-const FILTER_CACHE_MAX = 256;
+const FILTER_CACHE_MAX = 256
 
 function ensureHost(): SVGSVGElement {
-  if (host && host.isConnected) return host;
-  host = document.createElementNS(SVG_NS, 'svg');
-  host.setAttribute('width', '0');
-  host.setAttribute('height', '0');
-  host.setAttribute('aria-hidden', 'true');
-  host.style.position = 'absolute';
-  host.style.pointerEvents = 'none';
-  document.body.appendChild(host);
-  return host;
+  if (host && host.isConnected) return host
+  host = document.createElementNS(SVG_NS, 'svg')
+  host.setAttribute('width', '0')
+  host.setAttribute('height', '0')
+  host.setAttribute('aria-hidden', 'true')
+  host.style.position = 'absolute'
+  host.style.pointerEvents = 'none'
+  document.body.appendChild(host)
+  return host
 }
 
-function el(
-  name: string,
-  attrs: Record<string, string | number>,
-): SVGElement {
-  const node = document.createElementNS(SVG_NS, name);
-  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
-  return node;
+function el(name: string, attrs: Record<string, string | number>): SVGElement {
+  const node = document.createElementNS(SVG_NS, name)
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v))
+  return node
 }
 
 function displacement(scale: number, result?: string): SVGElement {
@@ -90,9 +87,9 @@ function displacement(scale: number, result?: string): SVGElement {
     scale,
     xChannelSelector: 'R',
     yChannelSelector: 'B',
-  });
-  if (result) node.setAttribute('result', result);
-  return node;
+  })
+  if (result) node.setAttribute('result', result)
+  return node
 }
 
 /**
@@ -102,19 +99,19 @@ function displacement(scale: number, result?: string): SVGElement {
  * decide whether a masking fade-in is needed at all.
  */
 export function ensureFilter(params: FilterParams): { id: string; cold: boolean } {
-  const { w, h, mapHref, refraction, dispersion, toneLift = 0, toneRoll = 0 } = params;
+  const { w, h, mapHref, refraction, dispersion, toneLift = 0, toneRoll = 0 } = params
   // The map href fully encodes size/radius/bezel/profile (it's cached by
   // those in glassImages), so id dedup can key on it plus the optics.
-  const key = `${w}x${h}|r${refraction}|d${dispersion}|t${toneLift},${toneRoll}|${mapHref.length}:${mapHref.slice(-24)}`;
-  const existing = filterIds.get(key);
+  const key = `${w}x${h}|r${refraction}|d${dispersion}|t${toneLift},${toneRoll}|${mapHref.length}:${mapHref.slice(-24)}`
+  const existing = filterIds.get(key)
   if (existing) {
     // Re-insert to mark most-recently-used (Map preserves insertion order).
-    filterIds.delete(key);
-    filterIds.set(key, existing);
-    return { id: existing, cold: false };
+    filterIds.delete(key)
+    filterIds.set(key, existing)
+    return { id: existing, cold: false }
   }
 
-  const id = `lq-refract-${nextId++}`;
+  const id = `lq-refract-${nextId++}`
   const filter = el('filter', {
     id,
     x: 0,
@@ -123,55 +120,62 @@ export function ensureFilter(params: FilterParams): { id: string; cold: boolean 
     height: h,
     filterUnits: 'userSpaceOnUse',
     'color-interpolation-filters': 'sRGB',
-  });
+  })
 
-  const image = el('feImage', { x: 0, y: 0, width: w, height: h, result: 'map' });
-  image.setAttribute('href', mapHref);
-  filter.appendChild(image);
+  const image = el('feImage', { x: 0, y: 0, width: w, height: h, result: 'map' })
+  image.setAttribute('href', mapHref)
+  filter.appendChild(image)
 
   if (dispersion > 0) {
-    filter.appendChild(displacement(refraction * (1 - dispersion), 'dispR'));
-    filter.appendChild(el('feColorMatrix', { in: 'dispR', values: ISOLATE.R, result: 'chR' }));
-    filter.appendChild(displacement(refraction, 'dispG'));
-    filter.appendChild(el('feColorMatrix', { in: 'dispG', values: ISOLATE.G, result: 'chG' }));
-    filter.appendChild(displacement(refraction * (1 + dispersion), 'dispB'));
-    filter.appendChild(el('feColorMatrix', { in: 'dispB', values: ISOLATE.B, result: 'chB' }));
+    filter.appendChild(displacement(refraction * (1 - dispersion), 'dispR'))
+    filter.appendChild(el('feColorMatrix', { in: 'dispR', values: ISOLATE.R, result: 'chR' }))
+    filter.appendChild(displacement(refraction, 'dispG'))
+    filter.appendChild(el('feColorMatrix', { in: 'dispG', values: ISOLATE.G, result: 'chG' }))
+    filter.appendChild(displacement(refraction * (1 + dispersion), 'dispB'))
+    filter.appendChild(el('feColorMatrix', { in: 'dispB', values: ISOLATE.B, result: 'chB' }))
     filter.appendChild(
-      el('feComposite', { in: 'chR', in2: 'chG', operator: 'arithmetic', k2: 1, k3: 1, result: 'chRG' }),
-    );
+      el('feComposite', {
+        in: 'chR',
+        in2: 'chG',
+        operator: 'arithmetic',
+        k2: 1,
+        k3: 1,
+        result: 'chRG',
+      }),
+    )
     filter.appendChild(
       el('feComposite', { in: 'chRG', in2: 'chB', operator: 'arithmetic', k2: 1, k3: 1 }),
-    );
+    )
   } else {
-    filter.appendChild(displacement(refraction));
+    filter.appendChild(displacement(refraction))
   }
 
   if (toneLift > 0 || toneRoll > 0) {
     // Takes the previous primitive's output implicitly. Sampled into a lookup
     // table: v + lift·(1−v)³ − roll·v'³ — pure shadow lift at black, pure
     // rolloff at white, ~1/8 strength at midgray.
-    const STEPS = 17;
-    const samples: string[] = [];
+    const STEPS = 17
+    const samples: string[] = []
     for (let i = 0; i < STEPS; i++) {
-      const v = i / (STEPS - 1);
-      const lifted = v + toneLift * (1 - v) ** 3;
-      samples.push(String(Math.round((lifted - toneRoll * lifted ** 3) * 1000) / 1000));
+      const v = i / (STEPS - 1)
+      const lifted = v + toneLift * (1 - v) ** 3
+      samples.push(String(Math.round((lifted - toneRoll * lifted ** 3) * 1000) / 1000))
     }
-    const tone = el('feComponentTransfer', {});
+    const tone = el('feComponentTransfer', {})
     for (const name of ['feFuncR', 'feFuncG', 'feFuncB']) {
-      tone.appendChild(el(name, { type: 'table', tableValues: samples.join(' ') }));
+      tone.appendChild(el(name, { type: 'table', tableValues: samples.join(' ') }))
     }
-    filter.appendChild(tone);
+    filter.appendChild(tone)
   }
 
-  ensureHost().appendChild(filter);
-  filterIds.set(key, id);
+  ensureHost().appendChild(filter)
+  filterIds.set(key, id)
   if (filterIds.size > FILTER_CACHE_MAX) {
-    const [oldestKey, oldestId] = filterIds.entries().next().value!;
-    filterIds.delete(oldestKey);
-    host?.querySelector(`#${oldestId}`)?.remove();
+    const [oldestKey, oldestId] = filterIds.entries().next().value!
+    filterIds.delete(oldestKey)
+    host?.querySelector(`#${oldestId}`)?.remove()
   }
-  return { id, cold: true };
+  return { id, cold: true }
 }
 
 /**
@@ -179,14 +183,14 @@ export function ensureFilter(params: FilterParams): { id: string; cold: boolean 
  * pin the Image object so its decoded data isn't dropped while the surface
  * sits in a display:none keepMounted subtree.
  */
-const pinnedImages = new Map<string, HTMLImageElement>();
+const pinnedImages = new Map<string, HTMLImageElement>()
 
 export function prewarmImage(href: string) {
-  if (pinnedImages.has(href)) return;
-  const img = new Image();
-  img.src = href;
-  pinnedImages.set(href, img);
+  if (pinnedImages.has(href)) return
+  const img = new Image()
+  img.src = href
+  pinnedImages.set(href, img)
   if (pinnedImages.size > FILTER_CACHE_MAX) {
-    pinnedImages.delete(pinnedImages.keys().next().value!);
+    pinnedImages.delete(pinnedImages.keys().next().value!)
   }
 }

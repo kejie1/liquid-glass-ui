@@ -272,13 +272,24 @@
   padding-top: 10px;
 }
 .lg-navmenu-viewport {
+  --lg-navmenu-w: var(--radix-navigation-menu-viewport-width, 0px);
   position: relative;
-  width: var(--radix-navigation-menu-viewport-width);
+  width: var(--lg-navmenu-w);
   height: var(--radix-navigation-menu-viewport-height);
-  transform-origin: top left;
+  transform-origin: top center;
+  /* Centred under the open trigger, then held 12px inside the window on either side. */
+  translate: clamp(
+      calc(12px - var(--lg-navmenu-root-left, 0px)),
+      calc(var(--lg-navmenu-center, 0px) - var(--lg-navmenu-w) / 2),
+      calc(
+        var(--lg-navmenu-vw, 100vw) - 12px - var(--lg-navmenu-root-left, 0px) - var(--lg-navmenu-w)
+      )
+    )
+    0;
   transition:
-    width 0.35s var(--lg-ease),
-    height 0.35s var(--lg-ease);
+    translate 0.5s var(--lg-spring),
+    width 0.4s var(--lg-ease),
+    height 0.4s var(--lg-ease);
 }
 .lg-navmenu-viewport[data-state='open'] {
   animation: lg-menu-in 0.42s var(--lg-spring);
@@ -292,7 +303,7 @@
   left: 0;
 }
 .lg-navmenu-content[data-motion^='from-'] {
-  animation: lg-navmenu-fade-in 0.25s ease;
+  animation: lg-navmenu-fade-in 0.3s ease;
 }
 .lg-navmenu-content[data-motion^='to-'] {
   animation: lg-navmenu-fade-out 0.2s ease forwards;
@@ -834,15 +845,42 @@
   background: rgba(0, 0, 0, 0.45);
 }
 
-/* Bar titles have no platter behind them. In dark mode white type over a bright backdrop needs
-   a faint shadow to hold its edge; it is invisible over dark content. */
-.dark .lg-navbar-title,
-.dark .lg-navbar-largetitle,
-.dark .lg-navbar-subtitle,
-[data-theme='dark'] .lg-navbar-title,
-[data-theme='dark'] .lg-navbar-largetitle,
-[data-theme='dark'] .lg-navbar-subtitle {
-  text-shadow:
-    0 0 1px rgba(0, 0, 0, 0.3),
-    0 1px 14px rgba(0, 0, 0, 0.4);
+/* ActionSheet, anchored (iPad) presentation: the same choices as a glass panel with a tail. */
+.lg-actionsheet-popover-panel {
+  width: 280px;
+  max-width: calc(100vw - 24px);
+}
+.lg-actionsheet-popover-panel .lg-content {
+  display: flex;
+  flex-direction: column;
+}
+.lg-actionsheet-popover-panel .lg-actionsheet-action {
+  min-height: 48px;
+  font-size: 17px;
+}
+.lg-actionsheet-popover-panel .lg-actionsheet-header {
+  padding: 14px 20px 12px;
+}
+
+/* PageControl on media: white dots, a soft shadow that keeps them present on bright photos,
+   and a deeper glass platter so they hold on busy ones. */
+.lg-pagecontrol[data-variant='onMedia'] .lg-pagecontrol-dot::before {
+  background: #fff;
+  opacity: 0.5;
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.12),
+    0 1px 4px rgba(0, 0, 0, 0.35);
+}
+.lg-pagecontrol[data-variant='onMedia'] .lg-pagecontrol-dot:hover::before {
+  opacity: 0.75;
+}
+.lg-pagecontrol[data-variant='onMedia'] .lg-pagecontrol-dot[aria-current='page']::before {
+  opacity: 1;
+}
+.lg-pagecontrol[data-variant='onMedia'][data-platter] .lg-pagecontrol-platter {
+  --lq-tint: rgba(30, 32, 40, 0.34);
+  --lq-tint-deep: rgba(20, 22, 30, 0.2);
+}
+.lg-pagecontrol[data-variant='onMedia'][data-platter] .lg-pagecontrol-dot::before {
+  box-shadow: none;
 }

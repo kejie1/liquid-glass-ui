@@ -11,10 +11,18 @@ const meta = { title: 'Overlays/ActionSheet' } satisfies Meta
 export default meta
 type Story = StoryObj
 
-function Demo({ open, cjk = false }: { open?: boolean; cjk?: boolean }) {
+function Demo({
+  open,
+  cjk = false,
+  presentation = 'sheet',
+}: {
+  open?: boolean
+  cjk?: boolean
+  presentation?: 'sheet' | 'popover'
+}) {
   const t = (zh: string, en: string) => (cjk ? zh : en)
   return (
-    <ActionSheet defaultOpen={open}>
+    <ActionSheet defaultOpen={open} presentation={presentation}>
       <ActionSheetTrigger asChild>
         <Button>{t('管理照片', 'Manage Photo')}</Button>
       </ActionSheetTrigger>
@@ -37,3 +45,19 @@ function Demo({ open, cjk = false }: { open?: boolean; cjk?: boolean }) {
 export const Closed: Story = { render: () => <Demo /> }
 export const Open: Story = { render: () => <Demo open /> }
 export const OpenCJK: Story = { render: () => <Demo open cjk /> }
+
+/** iPad form: anchored to the trigger with a tail, no Cancel (tap outside to dismiss). */
+export const AnchoredPopover: Story = {
+  render: () => (
+    <div style={{ height: 360, width: 420 }}>
+      <Demo open presentation="popover" />
+    </div>
+  ),
+}
+export const AnchoredPopoverCJK: Story = {
+  render: () => (
+    <div style={{ height: 360, width: 420 }}>
+      <Demo open cjk presentation="popover" />
+    </div>
+  ),
+}
