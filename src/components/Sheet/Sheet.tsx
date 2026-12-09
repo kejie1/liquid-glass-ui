@@ -18,8 +18,9 @@ export const SheetClose = DialogPrimitive.Close
 export interface SheetContentProps extends ComponentPropsWithoutRef<
   typeof DialogPrimitive.Content
 > {
-  /** `bottom` is the iOS sheet; `right` is a side drawer for wide layouts. */
-  side?: 'bottom' | 'right'
+  /** `bottom` is the iOS sheet; `right` and `left` are side drawers for wide layouts (see
+   * Drawer). */
+  side?: 'bottom' | 'right' | 'left'
   /** Show the grabber and allow dragging the sheet away. Defaults to on for bottom sheets. */
   grabber?: boolean
 }
@@ -38,7 +39,9 @@ export const SheetContent = forwardRef<HTMLDivElement, SheetContentProps>(functi
   const sheetRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const drag = useRef<{ start: number; last: number; time: number; velocity: number } | null>(null)
-  const horizontal = side === 'right'
+  const horizontal = side !== 'bottom'
+  // Dragging toward the edge the sheet is attached to dismisses it.
+  const sign = side === 'left' ? -1 : 1
 
   const offsetOf = (event: PointerEvent<HTMLElement>) =>
     horizontal ? event.clientX : event.clientY
@@ -46,7 +49,7 @@ export const SheetContent = forwardRef<HTMLDivElement, SheetContentProps>(functi
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return
     event.currentTarget.setPointerCapture(event.pointerId)
-    const point = offsetOf(event)
+    const point = offsetOf(event) * sign
     drag.current = { start: point, last: point, time: event.timeStamp, velocity: 0 }
     sheetRef.current?.style.setProperty('transition', 'none')
   }
@@ -54,7 +57,7 @@ export const SheetContent = forwardRef<HTMLDivElement, SheetContentProps>(functi
     const state = drag.current
     const sheet = sheetRef.current
     if (!state || !sheet) return
-    const point = offsetOf(event)
+    const point = offsetOf(event) * sign
     const elapsed = Math.max(1, event.timeStamp - state.time)
     state.velocity = (point - state.last) / elapsed
     state.last = point
@@ -62,7 +65,9 @@ export const SheetContent = forwardRef<HTMLDivElement, SheetContentProps>(functi
     const distance = point - state.start
     // Past the resting edge the sheet resists, the way a rubber band does.
     const travel = distance > 0 ? distance : -Math.sqrt(-distance) * 2
-    sheet.style.transform = horizontal ? `translateX(${travel}px)` : `translateY(${travel}px)`
+    sheet.style.transform = horizontal
+      ? `translateX(${travel * sign}px)`
+      : `translateY(${travel}px)`
   }
   const onPointerUp = () => {
     const state = drag.current

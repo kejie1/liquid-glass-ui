@@ -37,6 +37,11 @@ const MAIN = [
   'forms-field--states',
   'forms-field--controls',
   'overview-accent-colors--board',
+  'forms-datepicker--open',
+  'content-table--grouped',
+  'navigation-pagination--states',
+  'content-empty--in-card',
+  'status-skeleton--list-loading',
 ]
 
 async function violations(page: Page) {
@@ -208,6 +213,52 @@ test.describe('keyboard', () => {
     await expect(trigger).toBeFocused()
   })
 
+  test('DatePicker: opens on the chosen day, arrows move, Enter picks and closes', async ({
+    page,
+  }) => {
+    await openStory(page, 'forms-datepicker--fields')
+    const trigger = page.getByRole('button', { name: /Check-in/ })
+    await trigger.focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('dialog', { name: 'Choose date' })).toBeVisible()
+    await expect(page.locator(':focus')).toHaveAccessibleName(/December 18, 2026/)
+    await page.keyboard.press('ArrowRight')
+    await page.keyboard.press('ArrowDown')
+    await expect(page.locator(':focus')).toHaveAccessibleName(/December 26, 2026/)
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('dialog')).toBeHidden()
+    await expect(trigger).toHaveAccessibleName(/Dec 26, 2026/)
+    await expect(trigger).toBeFocused()
+  })
+
+  test('Table: sort headers are buttons and aria-sort follows them', async ({ page }) => {
+    await openStory(page, 'content-table--grouped')
+    const name = page.getByRole('columnheader', { name: /Name/ })
+    await expect(name).toHaveAttribute('aria-sort', 'none')
+    await name.getByRole('button').focus()
+    await page.keyboard.press('Enter')
+    await expect(name).toHaveAttribute('aria-sort', 'ascending')
+    await expect(page.getByRole('columnheader', { name: /Miles/ })).toHaveAttribute(
+      'aria-sort',
+      'none',
+    )
+  })
+
+  test('a scrolling Table can be reached with the keyboard', async ({ page }) => {
+    await openStory(page, 'content-table--sticky-header')
+    const region = page.getByRole('region', { name: 'Trails' })
+    await region.focus()
+    await page.keyboard.press('PageDown')
+    await expect.poll(() => region.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
+    // The header stays put.
+    const top = await page.getByRole('columnheader', { name: /Name/ }).evaluate((el) => {
+      return (
+        el.getBoundingClientRect().top - el.closest('.lg-table-wrap')!.getBoundingClientRect().top
+      )
+    })
+    expect(Math.abs(top)).toBeLessThan(2)
+  })
+
   test('a scrolling ScrollArea can be reached with the keyboard', async ({ page }) => {
     await openStory(page, 'content-scrollarea--vertical')
     await page.keyboard.press('Tab')
@@ -217,6 +268,17 @@ test.describe('keyboard', () => {
 })
 
 test.describe('preferences', () => {
+  test('reduced motion stills the skeleton shimmer', async ({ page }) => {
+    await openStory(page, 'status-skeleton--list-loading')
+    const sk = page.locator('.lg-skeleton').first()
+    expect(await sk.evaluate((el) => getComputedStyle(el).animationName)).toBe(
+      'lg-skeleton-shimmer',
+    )
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    expect(await sk.evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
+    expect(await sk.evaluate((el) => getComputedStyle(el).backgroundImage)).toBe('none')
+  })
+
   test('reduced motion stops transitions and animations', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await openStory(page, 'controls-button--glass')

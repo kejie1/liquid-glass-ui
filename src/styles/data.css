@@ -1,0 +1,681 @@
+/* Components added in step 6: Calendar / DatePicker, Table, Pagination, Breadcrumb, Drawer,
+   Empty, Skeleton. The calendar lives in a glass popover, pagination and the glass breadcrumb
+   are floating capsules (glass); tables, empty states and skeletons sit in the content layer
+   (the frosted standard material, or nothing). */
+
+.lg-calendar,
+.lg-datepicker-compact,
+.lg-table-wrap,
+.lg-pagination,
+.lg-breadcrumb,
+.lg-empty {
+  font-family: var(--lg-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---------- Calendar ---------- */
+.lg-calendar {
+  width: max-content;
+  color: var(--lg-label);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lg-calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0 6px 10px;
+}
+.lg-calendar-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+}
+.lg-calendar-nav {
+  display: flex;
+  gap: 4px;
+}
+.lg-calendar-navbtn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lg-accent-text);
+  cursor: pointer;
+  outline: none;
+  transition: background-color 0.2s ease;
+}
+.lg-calendar-navbtn svg {
+  width: 18px;
+  height: 18px;
+}
+.lg-calendar-navbtn:hover:not(:disabled) {
+  background: var(--lg-fill-hover);
+}
+.lg-calendar-navbtn:active:not(:disabled) {
+  background: var(--lg-fill-pressed);
+}
+.lg-calendar-navbtn:disabled {
+  color: var(--lg-tertiary);
+  cursor: default;
+}
+.lg-calendar-navbtn:focus-visible,
+.lg-calendar-day:focus-visible {
+  box-shadow: var(--lg-focus-ring);
+}
+.lg-calendar-grid {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+.lg-calendar-weekday {
+  height: 26px;
+  padding: 0;
+  color: var(--lg-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+.lg-calendar-cell {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 2px 0;
+  text-align: center;
+}
+/* The range band: a tint behind the days between the ends, rounded off at the ends. */
+.lg-calendar-cell[data-band]::before {
+  content: '';
+  position: absolute;
+  inset: 2px 0;
+  background: var(--lg-accent-subtle);
+  pointer-events: none;
+}
+.lg-calendar-cell[data-band='start']::before {
+  left: 50%;
+}
+.lg-calendar-cell[data-band='end']::before {
+  right: 50%;
+}
+.lg-calendar-cell[data-preview]::before {
+  opacity: 0.6;
+}
+.lg-calendar-cell[data-band='middle']:first-child::before,
+.lg-calendar-cell[data-band='end']:first-child::before {
+  left: 2px;
+  border-radius: 999px 0 0 999px;
+}
+.lg-calendar-cell[data-band='middle']:last-child::before,
+.lg-calendar-cell[data-band='start']:last-child::before {
+  right: 2px;
+  border-radius: 0 999px 999px 0;
+}
+.lg-calendar-day {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lg-label);
+  font: 400 19px/1 var(--lg-font);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+.lg-calendar-day:hover:not(:disabled):not([data-selected]) {
+  background: var(--lg-fill-hover);
+}
+.lg-calendar-day[data-today] {
+  color: var(--lg-accent-text);
+  font-weight: 600;
+}
+/* iOS: the chosen day is a tinted disc with accent text, unless it is today (or a range
+   end), which is a solid accent disc with the on-accent ink. */
+.lg-calendar-day[data-selected] {
+  background: var(--lg-accent-subtle-strong);
+  color: var(--lg-accent-text);
+  font-weight: 600;
+}
+.lg-calendar-day[data-selected][data-today],
+.lg-calendar-day[data-selected][data-endpoint] {
+  background: var(--lg-accent-fill);
+  color: var(--lg-accent-fill-on);
+}
+.lg-calendar-day:disabled {
+  color: var(--lg-tertiary);
+  cursor: default;
+}
+.lg-calendar-day:disabled[data-today] {
+  color: color-mix(in srgb, var(--lg-accent-text) 45%, transparent);
+}
+
+/* ---------- DatePicker ---------- */
+.lg-datepicker-popover .lg-popover-panel {
+  width: max-content;
+}
+.lg-datepicker-popover .lg-popover-panel .lg-content {
+  padding: 12px 10px 10px;
+}
+.lg-datepicker-trigger {
+  min-width: 200px;
+}
+.lg-datepicker-trigger [data-placeholder] {
+  color: var(--lg-secondary);
+}
+.lg-datepicker-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--lg-secondary);
+}
+.lg-datepicker-trigger[data-invalid='true'] .lg-datepicker-icon {
+  color: var(--lg-red);
+}
+/* The iOS compact date picker: a small grey rounded rectangle; accent text while open. */
+.lg-datepicker-compact {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--lg-label) 9%, transparent);
+  color: var(--lg-label);
+  font-size: 17px;
+  letter-spacing: -0.022em;
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.lg-datepicker-compact:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--lg-label) 13%, transparent);
+}
+.lg-datepicker-compact[data-open] {
+  color: var(--lg-accent-text);
+}
+.lg-datepicker-compact[data-placeholder] {
+  color: var(--lg-secondary);
+}
+.lg-datepicker-compact[aria-invalid='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--lg-red);
+}
+.lg-datepicker-compact:focus-visible {
+  box-shadow: var(--lg-focus-ring);
+}
+.lg-datepicker-compact:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ---------- Table ---------- */
+.lg-table-wrap {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  overflow: auto;
+  color: var(--lg-label);
+  outline: none;
+}
+.lg-table-wrap:focus-visible {
+  box-shadow: var(--lg-focus-ring);
+}
+.lg-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 17px;
+  line-height: 1.3;
+  letter-spacing: -0.011em;
+}
+.lg-table-caption {
+  caption-side: top;
+  padding: 0 16px 7px;
+  color: var(--lg-secondary);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  text-align: start;
+  text-transform: uppercase;
+}
+.lg-table-wrap[data-variant='grouped'] .lg-table-caption {
+  padding-top: 12px;
+}
+.lg-table-th {
+  height: 36px;
+  padding: 8px 16px;
+  color: var(--lg-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-align: start;
+  white-space: nowrap;
+  vertical-align: bottom;
+  border-bottom: 0.5px solid var(--lg-separator);
+}
+.lg-table-th[data-align='center'],
+.lg-table-td[data-align='center'] {
+  text-align: center;
+}
+.lg-table-th[data-align='end'],
+.lg-table-td[data-align='end'] {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.lg-table-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: -4px -6px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  outline: none;
+}
+.lg-table-sort:hover,
+.lg-table-sort[data-active] {
+  color: var(--lg-label);
+}
+.lg-table-sort:focus-visible {
+  box-shadow: var(--lg-focus-ring);
+}
+.lg-table-sort-icon {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+.lg-table-sort-icon[data-direction='none'] {
+  opacity: 0.5;
+}
+.lg-table-sort[data-active] .lg-table-sort-icon {
+  color: var(--lg-accent-text);
+}
+.lg-table-td {
+  height: 52px;
+  box-sizing: border-box;
+  padding: 8px 16px;
+  vertical-align: middle;
+}
+.lg-table-wrap[data-density='compact'] .lg-table-td {
+  height: 44px;
+  padding-block: 6px;
+}
+.lg-table-td[data-muted] {
+  color: var(--lg-secondary);
+}
+/* Hairlines between body rows. Grouped tables inset them from the leading edge, as list rows
+   are; plain tables run them edge to edge. */
+.lg-table-body .lg-table-row + .lg-table-row > .lg-table-td {
+  background-image: linear-gradient(var(--lg-separator), var(--lg-separator));
+  background-repeat: no-repeat;
+  background-size: 100% 0.5px;
+}
+.lg-table-wrap[data-variant='grouped']
+  .lg-table-body
+  .lg-table-row
+  + .lg-table-row
+  > .lg-table-td:first-child {
+  background-position: 16px 0;
+  background-size: calc(100% - 16px) 0.5px;
+}
+.lg-table-wrap[data-variant='plain'] .lg-table-body .lg-table-row:last-child > .lg-table-td {
+  border-bottom: 0.5px solid var(--lg-separator);
+}
+.lg-table-row[data-interactive] {
+  cursor: pointer;
+}
+.lg-table-row[data-interactive]:hover > .lg-table-td {
+  background-color: var(--lg-fill-hover);
+}
+.lg-table-row[data-interactive]:active > .lg-table-td {
+  background-color: var(--lg-fill-pressed);
+}
+.lg-table-row[data-state='selected'] > .lg-table-td {
+  background-color: var(--lg-accent-subtle);
+}
+.lg-table-foot .lg-table-td {
+  color: var(--lg-secondary);
+  font-size: 15px;
+  border-top: 0.5px solid var(--lg-separator);
+}
+.lg-table-wrap[data-sticky] .lg-table-th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: color-mix(in srgb, var(--lg-bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+}
+.lg-table-empty {
+  padding: 8px 16px;
+}
+.lg-table-td .lg-check {
+  vertical-align: middle;
+}
+.lg-table-th:has(.lg-check),
+.lg-table-td:has(> .lg-check) {
+  width: 28px;
+  padding-inline-end: 0;
+}
+
+/* ---------- Pagination ---------- */
+.lg-pagination {
+  display: flex;
+  justify-content: center;
+}
+.lg-pagination-bar .lg-content {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 44px;
+  padding: 0 4px;
+  box-sizing: border-box;
+}
+.lg-pagination-list {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lg-pagination-btn {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lg-label);
+  font: 500 15px/1 var(--lg-font);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.lg-pagination-step {
+  color: var(--lg-accent-text);
+}
+.lg-pagination-step svg {
+  width: 17px;
+  height: 17px;
+}
+.lg-pagination-btn:hover:not(:disabled):not([aria-current]) {
+  background: var(--lg-fill-hover);
+}
+.lg-pagination-btn:active:not(:disabled):not([aria-current]) {
+  background: var(--lg-fill-pressed);
+}
+.lg-pagination-btn[aria-current='page'] {
+  background: var(--lg-accent-fill);
+  color: var(--lg-accent-fill-on);
+  font-weight: 600;
+  cursor: default;
+}
+.lg-pagination-btn:focus-visible {
+  box-shadow: var(--lg-focus-ring);
+}
+.lg-pagination-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.lg-pagination-gap {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 36px;
+  color: var(--lg-secondary);
+  font-size: 15px;
+}
+.lg-pagination-summary {
+  padding: 0 10px;
+  color: var(--lg-label);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- Breadcrumb ---------- */
+.lg-breadcrumb-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  line-height: 1.3;
+}
+.lg-breadcrumb-item {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+.lg-breadcrumb-link {
+  overflow: hidden;
+  max-width: 22ch;
+  border-radius: 6px;
+  color: var(--lg-accent-text);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  outline: none;
+}
+button.lg-breadcrumb-link {
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+button.lg-breadcrumb-link:hover {
+  background: var(--lg-fill-hover);
+}
+.lg-breadcrumb-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lg-breadcrumb-link:focus-visible {
+  box-shadow: var(--lg-focus-ring);
+}
+.lg-breadcrumb-page {
+  overflow: hidden;
+  color: var(--lg-label);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lg-breadcrumb-separator {
+  display: inline-grid;
+  place-items: center;
+  color: var(--lg-secondary);
+}
+.lg-breadcrumb-separator svg {
+  width: 12px;
+  height: 12px;
+}
+.lg-breadcrumb-ellipsis {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--lg-secondary);
+}
+.lg-breadcrumb-ellipsis svg {
+  width: 16px;
+  height: 16px;
+}
+.lg-breadcrumb-bar .lg-content {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 16px;
+}
+
+/* ---------- Drawer (the side form of Sheet) ---------- */
+.lg-sheet[data-side='left'] {
+  top: 8px;
+  bottom: 8px;
+  left: 8px;
+  width: min(var(--lg-drawer-size, 400px), calc(100vw - 16px));
+}
+.lg-sheet.lg-drawer[data-side='right'] {
+  width: min(var(--lg-drawer-size, 400px), calc(100vw - 16px));
+}
+.lg-sheet[data-side='left'] .lg-sheet-panel {
+  height: 100%;
+}
+.lg-sheet[data-side='left'][data-state='open'] {
+  animation: lg-drawer-in-left 0.55s var(--lg-ease);
+}
+.lg-sheet[data-side='left'][data-state='closed'] {
+  animation: lg-drawer-out-left 0.3s var(--lg-ease) forwards;
+}
+@keyframes lg-drawer-in-left {
+  from {
+    transform: translateX(calc(-100% - 16px));
+  }
+}
+@keyframes lg-drawer-out-left {
+  to {
+    transform: translateX(calc(-100% - 16px));
+  }
+}
+
+/* ---------- Empty (ContentUnavailableView) ---------- */
+.lg-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  padding: 40px 24px;
+  color: var(--lg-label);
+  text-align: center;
+}
+.lg-empty-icon {
+  display: grid;
+  place-items: center;
+  margin-bottom: 10px;
+  color: var(--lg-secondary);
+}
+.lg-empty-icon svg {
+  width: 52px;
+  height: 52px;
+}
+.lg-empty-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.lg-empty-description {
+  max-width: 34ch;
+  margin: 0;
+  color: var(--lg-secondary);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.lg-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* ---------- Skeleton ---------- */
+.lg-skeleton {
+  --lg-skeleton-fill: color-mix(in srgb, var(--lg-label) 9%, transparent);
+  --lg-skeleton-shine: rgba(255, 255, 255, 0.5);
+  display: block;
+  width: 100%;
+  height: 16px;
+  border-radius: 8px;
+  background-color: var(--lg-skeleton-fill);
+}
+.dark .lg-skeleton,
+[data-theme='dark'] .lg-skeleton {
+  --lg-skeleton-fill: color-mix(in srgb, var(--lg-label) 12%, transparent);
+  --lg-skeleton-shine: rgba(255, 255, 255, 0.09);
+}
+.lg-skeleton[data-shape='text'] {
+  height: 0.8em;
+  margin-block: 0.35em;
+  border-radius: 999px;
+}
+.lg-skeleton[data-shape='circle'] {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.lg-skeleton[data-animate] {
+  background-image: linear-gradient(
+    100deg,
+    transparent 20%,
+    var(--lg-skeleton-shine) 50%,
+    transparent 80%
+  );
+  background-repeat: no-repeat;
+  background-size: 200% 100%;
+  background-attachment: fixed;
+  animation: lg-skeleton-shimmer 1.8s ease-in-out infinite;
+}
+.lg-skeleton-text {
+  display: block;
+  width: 100%;
+  font-size: 17px;
+}
+@keyframes lg-skeleton-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+/* Reduce Motion: a still placeholder (no sweep, no pulse). */
+@media (prefers-reduced-motion: reduce) {
+  .lg-skeleton[data-animate] {
+    background-image: none;
+    animation: none;
+  }
+  .lg-sheet[data-side='left'] {
+    animation: none !important;
+  }
+}
+[data-motion='reduce'] .lg-skeleton[data-animate] {
+  background-image: none;
+  animation: none;
+}

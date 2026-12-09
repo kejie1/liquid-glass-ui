@@ -65,6 +65,21 @@ const MAIN = [
   'layout-card--widget',
   'material-glasssurface--materials',
   'overview-accent-colors--board',
+  // step 6 components
+  'forms-datepicker--open',
+  'forms-datepicker--range-open',
+  'forms-datepicker--compact',
+  'forms-datepicker--inline-cjk',
+  'content-table--grouped',
+  'content-table--plain',
+  'content-table--empty-state',
+  'navigation-pagination--states',
+  'navigation-breadcrumb--variants',
+  'overlays-drawer--left',
+  'overlays-drawer--right',
+  'content-empty--in-card',
+  'content-empty--search',
+  'status-skeleton--list-loading',
 ]
 
 /** A handful that show every glass mode: the material is what differs between them. */
@@ -75,6 +90,8 @@ const MODE_STORIES = [
   'overlays-dialog--alert-open',
   'navigation-tabbar--floating',
   'content-list--settings',
+  'forms-datepicker--open',
+  'content-table--grouped',
 ]
 
 /** Accent: one preset, and the custom brand colour. */

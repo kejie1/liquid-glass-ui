@@ -1,0 +1,291 @@
+import * as PopoverPrimitive from '@radix-ui/react-popover'
+import { forwardRef, useId, useMemo, type KeyboardEvent, type ReactNode } from 'react'
+import { cn } from '../../lib/cn'
+import { useField, useFieldControlProps } from '../../lib/field'
+import { useControllableState } from '../../lib/use-controllable'
+import { GlassSurface } from '../GlassSurface'
+import { PopoverContent } from '../Popover'
+import { Calendar, type CalendarLabels } from './Calendar'
+import { isChinese, toISODate, type DateRange } from './date'
+
+interface DatePickerBase {
+  /** `field`: a 44pt glass pill like Select. `compact`: the iOS compact date button. */
+  variant?: 'field' | 'compact'
+  locale?: string
+  weekStartsOn?: number
+  min?: Date | null
+  max?: Date | null
+  isDateDisabled?: (date: Date) => boolean
+  /** Shown when nothing is chosen. */
+  placeholder?: ReactNode
+  /** How the chosen date reads on the trigger. Defaults to `{ dateStyle: 'medium' }`. */
+  formatOptions?: Intl.DateTimeFormatOptions
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+  /** Close once a day (or both ends of a range) is chosen. Defaults to true. */
+  closeOnSelect?: boolean
+  /** Form field name: submits `YYYY-MM-DD` (a range submits `name` = start and `name`-end). */
+  name?: string
+  id?: string
+  disabled?: boolean
+  required?: boolean
+  invalid?: boolean
+  /** Accessible name when there is no surrounding Field label. */
+  'aria-label'?: string
+  /** Accessible name of the calendar popover. Defaults to "Choose date" / "选择日期". */
+  calendarLabel?: string
+  labels?: Partial<CalendarLabels>
+  today?: Date
+  className?: string
+  side?: 'top' | 'bottom' | 'left' | 'right'
+  align?: 'start' | 'center' | 'end'
+}
+
+export interface DatePickerSingleProps extends DatePickerBase {
+  mode?: 'single'
+  value?: Date | null
+  defaultValue?: Date | null
+  onValueChange?: (value: Date | null) => void
+}
+
+export interface DatePickerRangeProps extends DatePickerBase {
+  mode: 'range'
+  value?: DateRange
+  defaultValue?: DateRange
+  onValueChange?: (value: DateRange) => void
+}
+
+export type DatePickerProps = DatePickerSingleProps | DatePickerRangeProps
+
+function CalendarIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="lg-datepicker-icon" aria-hidden="true">
+      <rect
+        x="2.25"
+        y="3.25"
+        width="11.5"
+        height="10.5"
+        rx="2.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M2.5 6.5h11M5.5 1.75v3M10.5 1.75v3"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+const EMPTY: DateRange = { from: null, to: null }
+
+/**
+ * A date field that opens the iOS inline calendar in a glass popover. `mode="range"` picks a
+ * start and an end. Works inside <Field> like the other controls (label, description, error).
+ */
+export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
+  function DatePicker(props, ref) {
+    const {
+      mode = 'single',
+      variant = 'field',
+      value: valueProp,
+      defaultValue,
+      onValueChange,
+      locale = 'en-US',
+      weekStartsOn,
+      min,
+      max,
+      isDateDisabled,
+      placeholder,
+      formatOptions,
+      open: openProp,
+      defaultOpen = false,
+      onOpenChange,
+      closeOnSelect = true,
+      name: nameProp,
+      id: idProp,
+      disabled: disabledProp,
+      required: requiredProp,
+      invalid: invalidProp,
+      calendarLabel,
+      labels,
+      today,
+      className,
+      side = 'bottom',
+      align = 'start',
+      'aria-label': ariaLabel,
+    } = props as DatePickerBase & {
+      mode?: 'single' | 'range'
+      value?: Date | null | DateRange
+      defaultValue?: Date | null | DateRange
+      onValueChange?: (v: never) => void
+    }
+    const zh = isChinese(locale)
+    const field = useField()
+    const { props: control, invalid } = useFieldControlProps(
+      {
+        id: idProp,
+        name: nameProp,
+        required: requiredProp,
+        disabled: disabledProp,
+        'aria-describedby': undefined as string | undefined,
+      },
+      invalidProp,
+    )
+    const valueId = useId()
+    const [value, setValue] = useControllableState<Date | null | DateRange>(
+      valueProp,
+      defaultValue ?? (mode === 'range' ? EMPTY : null),
+      onValueChange as ((v: Date | null | DateRange) => void) | undefined,
+    )
+    const [open, setOpen] = useControllableState<boolean>(openProp, defaultOpen, onOpenChange)
+
+    const fmt = useMemo(
+      () => new Intl.DateTimeFormat(locale, formatOptions ?? { dateStyle: 'medium' }),
+      [locale, formatOptions],
+    )
+    const single = mode === 'single' ? ((value as Date | null) ?? null) : null
+    const range = mode === 'range' ? ((value as DateRange | null) ?? EMPTY) : EMPTY
+    const hasValue = mode === 'single' ? !!single : !!range.from
+    let text: string | null = null
+    if (single) text = fmt.format(single)
+    else if (range.from && range.to) {
+      const f = fmt as Intl.DateTimeFormat & { formatRange?: (a: Date, b: Date) => string }
+      text = f.formatRange
+        ? f.formatRange(range.from, range.to)
+        : `${fmt.format(range.from)} – ${fmt.format(range.to)}`
+    } else if (range.from) text = `${fmt.format(range.from)} –`
+
+    const fallback =
+      placeholder ??
+      (mode === 'range' ? (zh ? '选择日期范围' : 'Select dates') : zh ? '选择日期' : 'Select date')
+
+    const onCalendarChange = (next: Date | null | DateRange) => {
+      setValue(next)
+      if (!closeOnSelect) return
+      if (mode === 'single' && next) setOpen(false)
+      if (mode === 'range' && (next as DateRange).to) setOpen(false)
+    }
+
+    const labelledBy =
+      field && !ariaLabel ? `${field.labelId} ${valueId}` : ariaLabel ? undefined : undefined
+
+    return (
+      <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
+        <PopoverPrimitive.Trigger asChild disabled={Boolean(control.disabled)}>
+          {variant === 'compact' ? (
+            <button
+              ref={ref}
+              type="button"
+              id={control.id}
+              className={cn('lg-datepicker-compact', className)}
+              data-open={open ? '' : undefined}
+              data-placeholder={hasValue ? undefined : ''}
+              aria-label={ariaLabel ? `${ariaLabel}, ${text ?? fallback}` : undefined}
+              aria-labelledby={labelledBy}
+              aria-describedby={control['aria-describedby']}
+              aria-invalid={invalid || undefined}
+              disabled={control.disabled}
+            >
+              <span id={valueId}>{text ?? fallback}</span>
+            </button>
+          ) : (
+            <GlassSurface
+              as="button"
+              ref={ref}
+              id={control.id}
+              radius="pill"
+              material="regular"
+              elevation="raised"
+              specular="edge"
+              interactive
+              disabled={control.disabled}
+              // The glass surface is not a native <button>: give it the button role, a tab stop
+              // and Enter/Space, as Button does.
+              role="button"
+              tabIndex={control.disabled ? -1 : 0}
+              aria-disabled={control.disabled || undefined}
+              onKeyDown={(event: KeyboardEvent<HTMLElement>) => {
+                if (control.disabled) return
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  event.currentTarget.click()
+                }
+              }}
+              className={cn('lg-select-trigger lg-datepicker-trigger', className)}
+              aria-label={ariaLabel ? `${ariaLabel}, ${text ?? fallback}` : undefined}
+              aria-labelledby={labelledBy}
+              aria-describedby={control['aria-describedby']}
+              aria-invalid={invalid || undefined}
+              data-invalid={invalid ? 'true' : undefined}
+            >
+              <span id={valueId} data-placeholder={hasValue ? undefined : ''}>
+                {text ?? fallback}
+              </span>
+              <CalendarIcon />
+            </GlassSurface>
+          )}
+        </PopoverPrimitive.Trigger>
+        {control.name ? (
+          mode === 'single' ? (
+            <input type="hidden" name={control.name} value={single ? toISODate(single) : ''} />
+          ) : (
+            <>
+              <input
+                type="hidden"
+                name={control.name}
+                value={range.from ? toISODate(range.from) : ''}
+              />
+              <input
+                type="hidden"
+                name={`${control.name}-end`}
+                value={range.to ? toISODate(range.to) : ''}
+              />
+            </>
+          )
+        ) : null}
+        <PopoverContent
+          side={side}
+          align={align}
+          className="lg-datepicker-popover"
+          aria-label={calendarLabel ?? (zh ? '选择日期' : 'Choose date')}
+          // The calendar moves focus to the chosen day itself.
+          onOpenAutoFocus={(event) => event.preventDefault()}
+        >
+          {mode === 'range' ? (
+            <Calendar
+              mode="range"
+              value={range}
+              onValueChange={onCalendarChange}
+              locale={locale}
+              weekStartsOn={weekStartsOn}
+              min={min}
+              max={max}
+              isDateDisabled={isDateDisabled}
+              labels={labels}
+              today={today}
+              autoFocus
+            />
+          ) : (
+            <Calendar
+              value={single}
+              onValueChange={onCalendarChange}
+              locale={locale}
+              weekStartsOn={weekStartsOn}
+              min={min}
+              max={max}
+              isDateDisabled={isDateDisabled}
+              labels={labels}
+              today={today}
+              autoFocus
+            />
+          )}
+        </PopoverContent>
+      </PopoverPrimitive.Root>
+    )
+  },
+)

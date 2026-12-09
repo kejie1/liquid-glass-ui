@@ -410,7 +410,9 @@
   .lg-check[data-state='checked'],
   .lg-check[data-state='indeterminate'],
   .lg-radio[data-state='checked'],
-  .lg-switch[data-state='checked'] {
+  .lg-switch[data-state='checked'],
+  .lg-calendar-day[data-selected],
+  .lg-pagination-btn[aria-current='page'] {
     forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;
@@ -454,5 +456,23 @@
   .lg-separator,
   .lg-menu-separator {
     background: CanvasText;
+  }
+  .lg-calendar-cell[data-band]::before,
+  .lg-table-row[data-state='selected'] > .lg-table-td {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+  .lg-calendar-day[data-today]:not([data-selected]) {
+    text-decoration: underline;
+  }
+  .lg-skeleton {
+    background: transparent;
+    border: 1px solid GrayText;
+  }
+  .lg-table-wrap,
+  .lg-pagination-bar,
+  .lg-breadcrumb-bar {
+    border: 1px solid CanvasText;
   }
 }

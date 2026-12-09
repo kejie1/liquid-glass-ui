@@ -262,24 +262,109 @@ import { accentStyle } from 'liquid-glass-ui'
 
 ## 组件
 
-| 组件                     | 系统里的对应物                                                                                                                                |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Button`                 | `.glass` / `.glassProminent` 胶囊。变体：`glass`、`prominent`、`tinted`、`plain`、`destructive`。尺寸：`mini`、`sm`、`md`、`lg`、`xl`、`icon` |
-| `Input`                  | 搜索栏式胶囊玻璃字段                                                                                                                          |
-| `Textarea`               | 大圆角玻璃文本区                                                                                                                              |
-| `Checkbox`               | 圆形选择控件，选中后变为强调色并弹出对勾                                                                                                      |
-| `Switch`                 | 51×31 轨道，白色玻璃旋钮弹簧滑动                                                                                                              |
-| `Select`                 | 胶囊弹出按钮 + 玻璃菜单                                                                                                                       |
-| `Badge`                  | 小胶囊。`neutral`、`accent`、`success`、`warning`、`danger`                                                                                   |
-| `Card`                   | 内容层上的小组件 / 分组表面（regular 材质）                                                                                                   |
-| `Tabs`                   | 分段控件，选中项有弹簧滑块                                                                                                                    |
-| `Dialog`                 | `appearance="alert"` 为系统警告框；`sheet` 为更大的玻璃面板                                                                                   |
-| `Tooltip`                | macOS 帮助标签式小玻璃泡。需要 `TooltipProvider`                                                                                              |
-| `Toolbar`                | 多个图标共享一块浮动玻璃，而不是玻璃叠玻璃                                                                                                    |
-| `TabBar`                 | 浮在内容上方的标签栏，带图标、文字和滑动选中块                                                                                                |
-| `GlassSurface` / `Glass` | 上面所有表面的原语                                                                                                                            |
+| 组件                        | 系统里的对应物                                                                                                                                |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`                    | `.glass` / `.glassProminent` 胶囊。变体：`glass`、`prominent`、`tinted`、`plain`、`destructive`。尺寸：`mini`、`sm`、`md`、`lg`、`xl`、`icon` |
+| `Input`                     | 搜索栏式胶囊玻璃字段                                                                                                                          |
+| `Textarea`                  | 大圆角玻璃文本区                                                                                                                              |
+| `Checkbox`                  | 圆形选择控件，选中后变为强调色并弹出对勾                                                                                                      |
+| `Switch`                    | 51×31 轨道，白色玻璃旋钮弹簧滑动                                                                                                              |
+| `Select`                    | 胶囊弹出按钮 + 玻璃菜单                                                                                                                       |
+| `Badge`                     | 小胶囊。`neutral`、`accent`、`success`、`warning`、`danger`                                                                                   |
+| `Card`                      | 内容层上的小组件 / 分组表面（regular 材质）                                                                                                   |
+| `Tabs`                      | 分段控件，选中项有弹簧滑块                                                                                                                    |
+| `Dialog`                    | `appearance="alert"` 为系统警告框；`sheet` 为更大的玻璃面板                                                                                   |
+| `Tooltip`                   | macOS 帮助标签式小玻璃泡。需要 `TooltipProvider`                                                                                              |
+| `Toolbar`                   | 多个图标共享一块浮动玻璃，而不是玻璃叠玻璃                                                                                                    |
+| `TabBar`                    | 浮在内容上方的标签栏，带图标、文字和滑动选中块                                                                                                |
+| `DatePicker` / `Calendar`   | iOS 内联日历（`UIDatePicker` `.inline`）放进玻璃弹出层；单选和范围，`variant="compact"` 是 `.compact` 小按钮                                  |
+| `Table`                     | 数据表格：`grouped`（内嵌分组，像设置）或 `plain`（通栏）；排序表头、选中行、吸顶表头、空状态                                                 |
+| `Pagination`                | 玻璃胶囊里的页码；`compact` 只显示「3 / 12」                                                                                                  |
+| `Drawer`                    | 左右侧抽屉（`Sheet` 的侧边形态）；底部抽屉用 `Sheet`                                                                                          |
+| `Breadcrumb`                | 面包屑路径；`glass` 变体是浮动玻璃路径栏                                                                                                      |
+| `Empty` / `EmptySearch`     | `ContentUnavailableView`：图标、标题、说明、操作按钮                                                                                          |
+| `Skeleton` / `SkeletonText` | 加载占位，带缓慢的光泽扫过；减弱动态效果时静止                                                                                                |
+| `GlassSurface` / `Glass`    | 上面所有表面的原语                                                                                                                            |
 
 交互控件支持键盘：按钮和工具栏按钮是原生 `button`，开关 / 复选框 / 分段 / 菜单 / 对话框由 Radix 提供焦点和方向键，标签栏额外支持左右方向键、Home 和 End。
+
+### 日期、表格与状态组件
+
+**DatePicker / Calendar**。日历用原生 `Intl` 排版月份、星期和无障碍朗读名称，不依赖日期库；`locale="zh-CN"` 时周一开头、按钮文案为中文，`en-US` 周日开头（也可用 `weekStartsOn` 指定）。今天用强调色字，选中的日子是强调色淡底圆，若正好是今天或范围的两端则是实心强调色圆。
+
+```tsx
+import { Calendar, DatePicker, Field, FieldLabel } from 'liquid-glass-ui'
+
+<Field name="checkin">
+  <FieldLabel>入住日期</FieldLabel>
+  <DatePicker locale="zh-CN" value={date} onValueChange={setDate} min={new Date()} />
+</Field>
+
+<DatePicker mode="range" value={range} onValueChange={setRange} />   // { from, to }
+<DatePicker variant="compact" aria-label="开始" />                     // iOS 紧凑样式
+<Calendar value={date} onValueChange={setDate} isDateDisabled={(d) => d.getDay() === 0} />
+```
+
+- 主要属性：`mode`（`single` / `range`）、`value` / `defaultValue` / `onValueChange`、`locale`、`weekStartsOn`、`min` / `max`、`isDateDisabled`、`formatOptions`（触发器上的日期格式，默认 `dateStyle: 'medium'`）、`closeOnSelect`、`open` / `onOpenChange`、`name`（表单提交 `YYYY-MM-DD`，范围另有 `name-end`）。
+- 键盘（WAI-ARIA 日期网格）：方向键按天 / 按周移动，Home / End 到本周首尾，PageUp / PageDown 换月（加 Shift 换年），Enter / Space 选中。打开时焦点落在已选日期（或今天）。
+- 放在 `Field` 里会自动关联标签、说明和错误；单独使用时给 `aria-label`。
+- 辅助函数：`toISODate`、`parseISODate`、`weekStartFor`。
+
+**Table**。用法与 HTML 表格一一对应：`Table`、`TableHeader`、`TableBody`、`TableFooter`、`TableRow`、`TableHead`、`TableCell`、`TableCaption`、`TableEmpty`。
+
+```tsx
+<Table variant="grouped" stickyHeader maxHeight={360} scrollLabel="步道">
+  <TableHeader>
+    <TableRow>
+      <TableHead sort={sort} onSort={setSort}>
+        名称
+      </TableHead>
+      <TableHead align="end">里程</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    {sortRows(rows, 'name', sort).map((r) => (
+      <TableRow key={r.id} selected={picked.has(r.id)}>
+        <TableCell>{r.name}</TableCell>
+        <TableCell align="end" muted>
+          {r.miles}
+        </TableCell>
+      </TableRow>
+    ))}
+  </TableBody>
+</Table>
+```
+
+- `TableHead` 给了 `sort` 或 `onSort` 就变成排序按钮，并写 `aria-sort`；`sortRows(rows, key, direction, locale?)` 能比较数字、日期和文字（按语言排序、数字自然排序）。
+- 选中行：`TableRow selected` 画强调色淡底。选择语义请放一列 `Checkbox`（参见故事 `Content/Table`），这比在普通表格上加 `aria-selected` 更正确。
+- 有 `maxHeight` 时表格在自身内部滚动，滚动区域可用 Tab 聚焦并有名称（`scrollLabel`）；`stickyHeader` 让表头吸顶并磨砂。
+- 空状态：`<TableEmpty colSpan={n}><Empty … /></TableEmpty>`。`density="compact"` 行高 44pt。
+
+**Pagination**。`<Pagination count={12} page={page} onPageChange={setPage} />`，页码从 1 开始。`siblings`、`boundaries` 控制省略号两侧显示几页，`variant="compact"` 只显示「上一页 · 3 / 12 · 下一页」，`locale="zh-CN"` 用中文朗读名称，一页里有多个分页时用 `aria-label` 区分。`paginationRange(page, count)` 可单独拿来算要显示的页码。
+
+**Drawer**。`Sheet` 已经有底部弹层（带拖拽把手）和右侧面板，`Drawer` 不重复造：它就是 `Sheet` 的侧边形态，增加了左侧、`size` 宽度和不带把手的默认值。
+
+```tsx
+<Drawer>
+  <DrawerTrigger asChild>
+    <Button>菜单</Button>
+  </DrawerTrigger>
+  <DrawerContent side="left" size={320}>
+    <DrawerHeader>
+      <DrawerTitle>设置</DrawerTitle>
+    </DrawerHeader>
+    <DrawerBody>…</DrawerBody>
+  </DrawerContent>
+</Drawer>
+```
+
+**Breadcrumb**。`Breadcrumb`（`nav`，默认名称 “Breadcrumb”）> `BreadcrumbList` > `BreadcrumbItem` + `BreadcrumbSeparator`；链接用 `BreadcrumbLink`（`asChild` 可换成路由的 `Link`），当前页用 `BreadcrumbPage`（`aria-current="page"`），折叠的中间层用 `BreadcrumbEllipsis` 放进 `DropdownMenuTrigger`。`variant="glass"` 是浮动玻璃路径栏。
+
+**Empty**。`<Empty icon={…} title="没有邮件" description="…" actions={<Button>刷新</Button>} />`，`variant="card"` 放在内容材质上，`headingAs` 改标题层级。`<EmptySearch query="…" locale="zh-CN" />` 是 `ContentUnavailableView.search`。
+
+**Skeleton**。`<Skeleton shape="circle" />`、`<Skeleton width="60%" />`、`<SkeletonText lines={3} />`。占位本身 `aria-hidden`，请在加载中的区域上写 `aria-busy="true"` 和名称。光泽在「减弱动态效果」（媒体查询或 `data-motion="reduce"`）下关闭，也可以 `animate={false}`。
+
+这些组件沿用现有的令牌、强调色和玻璃模式：日历弹出层、分页和玻璃面包屑是玻璃（跟随 `full` / `lite` / `off`），表格、空状态和骨架屏在内容层（`off` 和「降低透明度」下是实心材质）；高对比度和强制颜色模式下选中日期、当前页、选中行用系统高亮色。
 
 ## 新增一个组件
 

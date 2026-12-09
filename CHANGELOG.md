@@ -13,6 +13,16 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ### Added
 
+- **New components.** `DatePicker` and `Calendar` (the iOS inline calendar in a glass popover,
+  single date or range, the `compact` trigger, `Intl` formatting with zh-CN and en locales and
+  locale week starts, min/max/disabled days, the WAI-ARIA date-grid keyboard, Field wiring and
+  ISO form values); `Table` (grouped and plain, sortable headers with `aria-sort`, selected
+  rows, sticky header in a focusable scroll region, empty row, `sortRows`); `Pagination` (glass
+  capsule, ellipsis ranges, compact form, `paginationRange`); `Drawer` (the left/right form of
+  Sheet, with a width); `Breadcrumb` (plain and glass, `asChild` links, ellipsis); `Empty` and
+  `EmptySearch` (ContentUnavailableView); `Skeleton` and `SkeletonText` (shimmer that stops
+  with Reduce Motion). Stories, unit tests, axe, keyboard and visual baselines for each; README
+  docs.
 - **Visual regression tests.** `npm run test:visual` (and `test:visual:update`) pixel-compares 94
   Storybook screenshots on Chromium against baselines committed in `e2e/__screenshots__`: 33 main
   stories in light and dark, six stories in the `lite` and `off` glass modes, three accents,
@@ -60,6 +70,7 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ### Changed
 
+- `SheetContent` accepts `side="left"` (used by Drawer).
 - `@playwright/test` is pinned to an exact version (1.65.2) so CI and local runs use the same
   browsers.
 - Contrast. Secondary and tertiary text are lighter in dark mode and the secondary grey is darker
