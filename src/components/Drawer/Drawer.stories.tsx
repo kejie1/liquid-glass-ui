@@ -72,7 +72,7 @@ function Inspector({ open }: { open?: boolean }) {
           <List>
             <ListSection>
               <ListItem detail="iPhone 17 Pro">Camera</ListItem>
-              <ListItem detail="24 mm · ƒ1.78">Lens</ListItem>
+              <ListItem detail="24 mm · f/1.78">Lens</ListItem>
               <ListItem accessory={<Switch aria-label="Show location" defaultChecked />}>
                 Show location
               </ListItem>
