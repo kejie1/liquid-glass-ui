@@ -226,6 +226,20 @@ import { accentStyle } from 'liquid-glass-ui'
 | `npm run storybook`       | 本地故事书，端口 6006                                        |
 | `npm run build-storybook` | 静态故事书                                                   |
 
+## 版本与发布
+
+版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。目前是 `0.x`：API 仍在调整，次版本号（`0.1.0` → `0.2.0`）可能包含不兼容改动，修订号（`0.1.0` → `0.1.1`）只做兼容的修复。到 `1.0.0` 之后，不兼容改动只出现在主版本号。每次发布的内容记在 [CHANGELOG.md](./CHANGELOG.md)（Keep a Changelog 格式）。
+
+发布步骤：
+
+1. 把 `CHANGELOG.md` 里 `[Unreleased]` 下的条目移到新版本标题下，写上日期。
+2. 升版本号并打 tag（会自动提交）：`npm version patch`（或 `minor` / `major`，`0.x` 阶段的不兼容改动用 `minor`）。
+3. 先看包里有什么：`npm pack --dry-run`。应该只有 `dist/`、`src/styles/tokens.css`、`src/styles/theme.css`、`README.md`、`LICENSE`、`CHANGELOG.md` 和 `package.json`。需要的话 `npm pack` 生成 `.tgz`，在一个空的 Vite React 项目里 `npm install ../liquid-glass-ui-x.y.z.tgz` 试装。
+4. 发布：`npm publish`。`prepublishOnly` 会先跑 `typecheck`、测试和构建，任何一步失败都不会发布。
+5. 推送提交和 tag：`git push --follow-tags`。
+
+还没有配置 `publishConfig`：确定发布到哪个 registry 之后再加。
+
 ## 规格来源
 
 数值能在公开文档里对上的，按文档；文档没给数字的，按 Apple 新闻稿图片和 liqui 在同一参考上调过的光学默认值，并在这里标明是近似。
