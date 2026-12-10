@@ -1,3 +1,4 @@
+'use client'
 import * as SelectPrimitive from '@radix-ui/react-select'
 import { forwardRef, type ComponentPropsWithoutRef } from 'react'
 import { cn } from '../../lib/cn'

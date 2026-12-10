@@ -1,3 +1,4 @@
+'use client'
 import * as HoverCardPrimitive from '@radix-ui/react-hover-card'
 import { forwardRef, type ComponentPropsWithoutRef } from 'react'
 import { cn } from '../../lib/cn'

@@ -8,8 +8,8 @@ export {
   TableHead,
   TableHeader,
   TableRow,
-  sortRows,
 } from './Table'
+export { sortRows } from './sort'
 export type {
   TableCellProps,
   TableEmptyProps,

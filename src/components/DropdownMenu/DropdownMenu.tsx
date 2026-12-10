@@ -1,3 +1,4 @@
+'use client'
 import * as MenuPrimitive from '@radix-ui/react-dropdown-menu'
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'

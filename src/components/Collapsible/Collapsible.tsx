@@ -1,3 +1,4 @@
+'use client'
 import * as CollapsiblePrimitive from '@radix-ui/react-collapsible'
 import { forwardRef, type ComponentPropsWithoutRef } from 'react'
 import { cn } from '../../lib/cn'

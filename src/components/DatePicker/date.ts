@@ -8,6 +8,17 @@ export interface DateRange {
   to: Date | null
 }
 
+/**
+ * A day as a `Date` or as `YYYY-MM-DD`. Strings are the way to hand a day from a Server
+ * Component to a client one: a `Date` made on the server is serialised as an instant, and the
+ * browser's time zone may then read it as the day before or after.
+ */
+export type DateInput = Date | string
+export interface DateRangeInput {
+  from?: DateInput | null
+  to?: DateInput | null
+}
+
 export const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate())
 export const startOfMonth = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1)
 export const addDays = (d: Date, n: number) =>
@@ -87,3 +98,16 @@ export function monthGrid(month: Date, weekStartsOn: number, fixedWeeks = false)
 }
 
 export const isChinese = (locale: string) => /^zh\b/i.test(locale)
+
+/** A `Date`, or `YYYY-MM-DD` read as a local day; anything else (or an invalid Date) is null. */
+export function toDate(value: DateInput | null | undefined): Date | null {
+  if (value == null) return null
+  if (typeof value === 'string') return parseISODate(value)
+  return Number.isNaN(value.getTime()) ? null : value
+}
+
+/** A range whose ends may be strings, as a range of `Date`s. */
+export function toRange(value: DateRangeInput | null | undefined): DateRange | undefined {
+  if (!value) return undefined
+  return { from: toDate(value.from), to: toDate(value.to) }
+}

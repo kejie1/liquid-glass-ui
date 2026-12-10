@@ -1,3 +1,4 @@
+'use client'
 /* Adapted from @liqui-design/glass
  * https://github.com/leefanv/liqui-design
  * Copyright (c) 2026 Fan Li

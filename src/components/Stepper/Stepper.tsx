@@ -1,7 +1,9 @@
+'use client'
 import { forwardRef, type HTMLAttributes } from 'react'
 import { cn } from '../../lib/cn'
 import { useAutoRepeat } from '../../lib/use-auto-repeat'
-import { stepNumber, useControllableState } from '../../lib/use-controllable'
+import { stepNumber } from '../../lib/number'
+import { useControllableState } from '../../lib/use-controllable'
 
 export interface StepperProps extends Omit<
   HTMLAttributes<HTMLDivElement>,

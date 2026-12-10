@@ -1,5 +1,3 @@
-import { createContext } from 'react'
-
 /**
  * How much of the glass to draw.
  *
@@ -16,9 +14,6 @@ export type GlassMode = 'auto' | 'full' | 'lite' | 'off'
 export type ResolvedGlassMode = Exclude<GlassMode, 'auto'>
 
 export const GLASS_MODES: readonly GlassMode[] = ['auto', 'full', 'lite', 'off']
-
-/** The mode of the nearest ThemeProvider that sets one; null when none does. */
-export const GlassModeContext = createContext<ResolvedGlassMode | null>(null)
 
 /** What `auto` looks at. Every field is optional: unknown never counts as weak. */
 export interface GlassEnvironment {

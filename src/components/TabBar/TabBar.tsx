@@ -1,9 +1,9 @@
+'use client'
 import {
   Children,
   cloneElement,
   forwardRef,
   isValidElement,
-  useLayoutEffect,
   useRef,
   useState,
   type HTMLAttributes,
@@ -13,6 +13,7 @@ import {
   type Ref,
 } from 'react'
 import { cn } from '../../lib/cn'
+import { useIsomorphicLayoutEffect } from '../../lib/use-isomorphic-layout-effect'
 import { mergeRefs } from '../../lib/merge-refs'
 import { GlassSurface } from '../GlassSurface'
 
@@ -66,7 +67,7 @@ export const TabBar = forwardRef<HTMLDivElement, TabBarProps>(function TabBar(
     onValueChange?.(next)
   }
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const root = rootRef.current
     const pill = pillRef.current
     if (!root || !pill) return

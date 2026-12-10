@@ -26,7 +26,8 @@ Usage
   npx github:${REPO} list                    list the components
 
 Options
-  --dir <path>        where the source goes (default ${DEFAULT_DIR})
+  --dir <path>        where the source goes (default ${DEFAULT_DIR}, or components/liquid-glass
+                      in an app/ project without src/, i.e. Next.js)
   --alias <alias>     import alias for that folder, e.g. @/components/liquid-glass
                       (default: relative imports)
   --tailwind <v4|v3|none>  your Tailwind setup (default: detected from package.json)
@@ -208,10 +209,30 @@ function addCssImports(config, cssFile, cwd) {
   log(`\u2714 Added the style imports to ${cssFile}.`)
 }
 
+/** Next.js without a src/ folder keeps app/ at the root, so the components go to ./components. */
+function defaultDir(cwd) {
+  const root =
+    !existsSync(join(cwd, 'src')) &&
+    (existsSync(join(cwd, 'app')) || existsSync(join(cwd, 'pages')))
+  return root ? 'components/liquid-glass' : DEFAULT_DIR
+}
+
+/** The global stylesheet of a Vite app (src/index.css) or a Next.js app (app/globals.css …). */
+function defaultCss(cwd) {
+  return [
+    'src/index.css',
+    'src/app/globals.css',
+    'app/globals.css',
+    'src/styles/globals.css',
+    'styles/globals.css',
+  ].find((f) => existsSync(join(cwd, f)))
+}
+
 async function init(flags, cwd) {
   const existing = readJson(join(cwd, CONFIG))
   const detected = detectTailwind(cwd)
-  const dir = flags.dir ?? (await ask('Components directory', existing?.dir ?? DEFAULT_DIR, flags))
+  const dir =
+    flags.dir ?? (await ask('Components directory', existing?.dir ?? defaultDir(cwd), flags))
   const alias = flags.alias ?? (await ask('Import alias for it', existing?.alias ?? '', flags))
   const tailwind = flags.tailwind ?? existing?.tailwind ?? detected
   if (!['v4', 'v3', 'none'].includes(tailwind)) fail('--tailwind must be v4, v3 or none')
@@ -228,15 +249,16 @@ async function init(flags, cwd) {
   )
   reportDeps(items, cwd, flags)
 
+  const css = defaultCss(cwd)
   const cssFile =
     flags.css ??
-    (existsSync(join(cwd, 'src/index.css')) && !flags.yes && process.stdin.isTTY
-      ? await ask('Add the style imports to', 'src/index.css', flags)
+    (css && !flags.yes && process.stdin.isTTY
+      ? await ask('Add the style imports to', css, flags)
       : null)
   if (cssFile) addCssImports(config, cssFile, cwd)
   else {
     log(`\nImport the styles once, in your main stylesheet (after Tailwind):`)
-    for (const l of cssLines(config, 'src/index.css', cwd)) log(`  ${l}`)
+    for (const l of cssLines(config, css ?? 'src/index.css', cwd)) log(`  ${l}`)
   }
   if (config.tailwind === 'v3') {
     log(

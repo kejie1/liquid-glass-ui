@@ -56,12 +56,45 @@ npx github:kejie1/liquid-glass-ui add button dialog select date-picker --install
 npx github:kejie1/liquid-glass-ui list
 ```
 
-- 默认复制到 `src/components/liquid-glass/`，导入全部是相对路径；`--dir` 换目录，`--alias @/components/liquid-glass` 改成别名导入。
+- 默认复制到 `src/components/liquid-glass/`（没有 `src/` 的 Next.js 项目是 `components/liquid-glass/`），导入全部是相对路径；`--dir` 换目录，`--alias @/components/liquid-glass` 改成别名导入。
 - `--install` 用 npm / pnpm / yarn / bun（按锁文件判断）装好需要的 npm 包；不加时只打印安装命令。
 - 源码默认来自 CLI 自己拉下来的那份（`npx github:kejie1/liquid-glass-ui#v0.2.0` 固定版本）；`--ref <tag/分支>` 改从 raw.githubusercontent.com 读取。
 - Tailwind 可选：组件样式全在 CSS 里。v4 额外引入 `styles/theme.css`，v3 用复制过来的 `tailwind-preset.ts`。
 - 文档站每个组件页都有 **源码 / 复制代码** 区块（完整源码、依赖、安装命令），手动复制的步骤见文档站的 [手动安装（复制代码）](https://kejie1.github.io/liquid-glass-ui/?path=/docs/开始使用-手动安装（复制代码）--docs)。
 - 清单由 `npm run manifest`（`scripts/build-manifest.mjs`）从源码的 import 生成，`npm run build` 会先跑它，CI 检查提交的清单没有过期；`npm run test:copy` 新建一个 Vite + React + TS + Tailwind 应用，用 CLI 装上 Button、Dialog、Select、DatePicker，构建并在 Chromium 里检查玻璃折射。
+
+## 在 Next.js 中使用
+
+支持 **App Router**（在 Server Component 页面里直接 import 组件）、Pages Router 和复制源码模式。每个用到 hooks、context、ref 或事件处理的模块都带 `"use client"`（构建用 `preserveModules`，指令按文件保留，摇树优化照常），纯函数放在不带指令的模块里，并从 `liquid-glass-ui/utils` 导出，Server Component 里可以直接调用。组件在服务端渲染时不访问 `window`、`document`、`matchMedia`，`ThemeProvider`、`glass="auto"`、`useId`、DatePicker 的“今天”不会产生水合不一致警告。
+
+```tsx
+// app/layout.tsx（Server Component）
+import { ThemeProvider } from 'liquid-glass-ui'
+import 'liquid-glass-ui/styles.css'
+import './globals.css'
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="zh-CN">
+      <body>
+        <ThemeProvider accent="purple" theme="system" glass="auto">
+          {children}
+        </ThemeProvider>
+      </body>
+    </html>
+  )
+}
+```
+
+```tsx
+// app/page.tsx（Server Component）：直接 import，日期用 'YYYY-MM-DD' 字符串
+import { Button, DatePicker } from 'liquid-glass-ui'
+import { buttonVariants } from 'liquid-glass-ui/utils'
+```
+
+- 复制源码模式：`npx github:kejie1/liquid-glass-ui init --css app/globals.css --alias @/components/liquid-glass`；没有 `src/` 的项目会复制到 `components/liquid-glass`，复制的文件保留 `"use client"`。
+- 注意：不能从 Server Component 给客户端组件传函数；日期传 `'YYYY-MM-DD'` 而不是 `Date`（`DatePicker`、`Calendar` 的 `value`、`defaultValue`、`min`、`max`、`today` 都接受字符串）；“今天”只有浏览器知道，服务端渲染的日历要等水合后才画今天的高亮（或传 `today`）。
+- 完整说明（Pages Router、Tailwind v3 / v4、注意事项）见文档站的 [在 Next.js 中使用](https://kejie1.github.io/liquid-glass-ui/?path=/docs/开始使用-在-next-js-中使用--docs)，可运行的例子在 [`examples/nextjs`](examples/nextjs)（`npm run test:next` 构建它并在 Chromium 里检查；`npm run test:next:copy` 在全新的 `create-next-app` 里测复制源码）。
 
 ## 玻璃原语
 
@@ -420,6 +453,8 @@ import { Calendar, DatePicker, Field, FieldLabel } from 'liquid-glass-ui'
 | `npm run a11y`                | 构建故事书，用 axe 扫每个故事，按规则汇总违规                                                 |
 | `npm run manifest`            | 重新生成复制源码用的 `cli/manifest.json`（`manifest:check` 只检查）                           |
 | `npm run test:copy`           | 新建 Vite 应用，用 CLI 复制组件、构建并在 Chromium 里检查（复制源码的端到端测试）             |
+| `npm run test:next`           | 构建并运行 `examples/nextjs`（Next 16 App Router），在 Chromium 里检查水合警告和玻璃折射      |
+| `npm run test:next:copy`      | 全新 `create-next-app` + CLI `init`/`add`，同样的检查                                         |
 
 ## 视觉回归测试与 CI
 
@@ -455,14 +490,15 @@ import { Calendar, DatePicker, Field, FieldLabel } from 'liquid-glass-ui'
 
 `.github/workflows/ci.yml` 在推送到 `main`、提给 `main` 的 PR 和手动触发时运行，同一分支上有新提交会取消还在跑的旧任务。依赖用 `npm ci` 并缓存 npm，Playwright 浏览器按锁文件缓存；`@playwright/test` 在 `package.json` 里固定为精确版本，第一个任务会检查这一点。
 
-| 任务                             | 内容                                                                             |
-| -------------------------------- | -------------------------------------------------------------------------------- |
-| Typecheck · lint · unit · build  | `tsc --noEmit`、ESLint、Prettier、清单检查、Vitest、库构建、`npm pack --dry-run` |
-| Build Storybook                  | 构建一次静态故事书，作为 artifact 给后面的浏览器任务用                           |
-| Browser tests · Chromium         | 冒烟、主题色/玻璃模式测试和 axe 无障碍测试（`chromium` 与 Safari UA 两个项目）   |
-| Visual regression · Chromium     | `npm run test:visual` 的 94 张截图比对                                           |
-| Browser tests · webkit / firefox | WebKit、Firefox 冒烟（矩阵，互不影响）                                           |
-| Copy-paste CLI · fresh Vite app  | `npm run test:copy`：全新 Vite 应用 + CLI `init`/`add`，构建并检查玻璃折射       |
+| 任务                             | 内容                                                                                                 |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Typecheck · lint · unit · build  | `tsc --noEmit`、ESLint、Prettier、清单检查、Vitest、库构建、`npm pack --dry-run`                     |
+| Build Storybook                  | 构建一次静态故事书，作为 artifact 给后面的浏览器任务用                                               |
+| Browser tests · Chromium         | 冒烟、主题色/玻璃模式测试和 axe 无障碍测试（`chromium` 与 Safari UA 两个项目）                       |
+| Visual regression · Chromium     | `npm run test:visual` 的 94 张截图比对                                                               |
+| Browser tests · webkit / firefox | WebKit、Firefox 冒烟（矩阵，互不影响）                                                               |
+| Copy-paste CLI · fresh Vite app  | `npm run test:copy`：全新 Vite 应用 + CLI `init`/`add`，构建并检查玻璃折射                           |
+| Next.js · example and copy-paste | `examples/nextjs` 的生产构建和 dev 服务器，全新 `create-next-app` 的复制源码，三个时区下检查水合警告 |
 
 失败时会上传 artifact：Playwright 的 HTML 报告和 trace（`playwright-report-*`），视觉回归的 expected / actual / diff 图片（`playwright-visual-diffs`，保留 14 天）。另有手动触发的 `update-visual-baselines.yml`，在 CI 同款的 Ubuntu 上重新生成基线。
 

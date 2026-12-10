@@ -1,3 +1,4 @@
+'use client'
 import { forwardRef, useRef, type HTMLAttributes, type KeyboardEvent } from 'react'
 import { cn } from '../../lib/cn'
 import { useControllableState } from '../../lib/use-controllable'

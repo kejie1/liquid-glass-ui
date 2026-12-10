@@ -1,3 +1,4 @@
+'use client'
 import { forwardRef, useId, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 

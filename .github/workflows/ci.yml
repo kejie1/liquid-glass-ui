@@ -204,3 +204,40 @@ jobs:
           name: copy-paste-app
           path: ${{ runner.temp }}/shots/
           retention-days: 7
+
+  # Next.js App Router end to end. examples/nextjs imports the built package from Server
+  # Components (next build + next start, Chromium in three time zones: no hydration warnings or
+  # console errors, glass refracts, controls work), and a fresh create-next-app uses the CLI's
+  # init and add (copy-paste mode) with the same checks. The dev server is checked as well,
+  # since React prints the full hydration diff there.
+  nextjs:
+    name: Next.js · example and copy-paste
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Playwright browsers (cached by version)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-chromium
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: examples/nextjs (production build and server)
+        run: node scripts/next-smoke.mjs example --screenshot ${{ runner.temp }}/shots/example.png
+      - name: examples/nextjs (dev server)
+        run: node scripts/next-smoke.mjs example --dev
+      - name: Fresh create-next-app with the copied source
+        run: node scripts/next-smoke.mjs copy ${{ runner.temp }}/next-copy --screenshot ${{ runner.temp }}/shots/copy.png
+      - name: Upload the screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: nextjs
+          path: ${{ runner.temp }}/shots/
+          retention-days: 7

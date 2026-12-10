@@ -1,20 +1,8 @@
 import { forwardRef, type HTMLAttributes } from 'react'
-import { cva, type VariantProps } from 'class-variance-authority'
+import { type VariantProps } from 'class-variance-authority'
+import { badgeVariants } from './variants'
 import { cn } from '../../lib/cn'
 import { GlassSurface } from '../GlassSurface'
-
-const badgeVariants = cva('lg-badge', {
-  variants: {
-    variant: {
-      neutral: 'lg-badge-neutral',
-      accent: 'lg-badge-accent',
-      success: 'lg-badge-success',
-      warning: 'lg-badge-warning',
-      danger: 'lg-badge-danger',
-    },
-  },
-  defaultVariants: { variant: 'neutral' },
-})
 
 export interface BadgeProps
   extends HTMLAttributes<HTMLSpanElement>, VariantProps<typeof badgeVariants> {}
@@ -37,4 +25,4 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
   )
 })
 
-export { badgeVariants }
+export { badgeVariants } from './variants'

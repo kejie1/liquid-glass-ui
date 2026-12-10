@@ -1,4 +1,5 @@
-﻿import * as DialogPrimitive from '@radix-ui/react-dialog'
+'use client'
+import * as DialogPrimitive from '@radix-ui/react-dialog'
 import * as PopoverPrimitive from '@radix-ui/react-popover'
 import {
   createContext,

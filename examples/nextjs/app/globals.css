@@ -1,0 +1,10 @@
+@import 'tailwindcss';
+@import 'liquid-glass-ui/tokens.css';
+@import 'liquid-glass-ui/theme.css';
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  background: linear-gradient(135deg, #5b7cfa 0%, #b06bf2 45%, #ff8a65 100%) fixed;
+}

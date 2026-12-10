@@ -1,3 +1,4 @@
+'use client'
 import {
   forwardRef,
   type ButtonHTMLAttributes,
@@ -5,35 +6,10 @@ import {
   type MouseEvent,
   type Ref,
 } from 'react'
-import { cva, type VariantProps } from 'class-variance-authority'
+import { type VariantProps } from 'class-variance-authority'
+import { buttonVariants } from './variants'
 import { cn } from '../../lib/cn'
 import { GlassSurface } from '../GlassSurface'
-
-const buttonVariants = cva('lg-button', {
-  variants: {
-    variant: {
-      glass: 'lg-button-glass',
-      prominent: 'lg-button-prominent',
-      tinted: 'lg-button-tinted',
-      plain: 'lg-button-plain',
-      destructive: 'lg-button-destructive',
-    },
-    size: {
-      mini: 'lg-button-mini',
-      sm: 'lg-button-sm',
-      md: 'lg-button-md',
-      lg: 'lg-button-lg',
-      xl: 'lg-button-xl',
-      icon: 'lg-button-icon',
-      'icon-sm': 'lg-button-icon-sm',
-      'icon-lg': 'lg-button-icon-lg',
-    },
-  },
-  defaultVariants: {
-    variant: 'glass',
-    size: 'md',
-  },
-})
 
 export interface ButtonProps
   extends ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
@@ -118,4 +94,4 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   )
 })
 
-export { buttonVariants }
+export { buttonVariants } from './variants'

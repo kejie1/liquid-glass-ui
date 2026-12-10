@@ -273,6 +273,7 @@ export {
   DatePicker,
   calendarLabels,
   parseISODate,
+  toDate,
   toISODate,
   weekStartFor,
 } from './components/DatePicker'
@@ -284,7 +285,9 @@ export type {
   DatePickerProps,
   DatePickerRangeProps,
   DatePickerSingleProps,
+  DateInput,
   DateRange,
+  DateRangeInput,
 } from './components/DatePicker'
 export {
   Table,

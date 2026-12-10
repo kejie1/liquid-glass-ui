@@ -1,0 +1,233 @@
+// End-to-end test of the Next.js (App Router) support. Two modes:
+//
+//   node scripts/next-smoke.mjs example [--dev] [--screenshot out.png]
+//       Builds the library, installs it into examples/nextjs as a packed copy, runs
+//       `next build` and `next start` (or `next dev`) and checks the page in Chromium.
+//   node scripts/next-smoke.mjs copy [workdir] [--screenshot out.png]
+//       Scaffolds a fresh app with create-next-app, runs the CLI's `init` and `add`, builds it
+//       and runs the same checks. The app never installs the liquid-glass-ui package.
+//
+// The check: the server-rendered HTML has the content; in Chromium (in three time zones) there
+// are no console errors or warnings (React reports hydration mismatches there), the glass
+// refracts, the controls work, and the DatePicker shows the same day everywhere.
+import { execFileSync, spawn } from 'node:child_process'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { chromium } from '@playwright/test'
+
+const repo = fileURLToPath(new URL('..', import.meta.url))
+const args = process.argv.slice(2)
+const mode = args[0]
+if (mode !== 'example' && mode !== 'copy') {
+  console.error('usage: node scripts/next-smoke.mjs <example|copy> [--dev] [--screenshot out.png]')
+  process.exit(2)
+}
+const flag = (name) => {
+  const i = args.indexOf(name)
+  return i === -1 ? null : (args[i + 1] ?? true)
+}
+const dev = args.includes('--dev')
+const shot = flag('--screenshot')
+const work = resolve(
+  args.slice(1).find((a, i, all) => !a.startsWith('--') && all[i - 1] !== '--screenshot') ??
+    join(tmpdir(), 'liquid-glass-next-smoke'),
+)
+const win = process.platform === 'win32'
+const port = mode === 'example' ? 4411 : 4412
+
+function run(cmd, cmdArgs, cwd) {
+  console.log(`\n$ ${cmd} ${cmdArgs.join(' ')}`)
+  execFileSync(cmd, cmdArgs, { cwd, stdio: 'inherit', shell: win })
+}
+
+let app
+if (mode === 'example') {
+  app = join(repo, 'examples/nextjs')
+  if (!existsSync(join(repo, 'dist/index.js'))) run('npm', ['run', 'build'], repo)
+  // A fresh copy of the library each time: install-links packs it, so a stale copy would stay.
+  rmSync(join(app, 'node_modules/liquid-glass-ui'), { recursive: true, force: true })
+  run('npm', ['install', '--no-audit', '--no-fund'], app)
+} else {
+  rmSync(work, { recursive: true, force: true })
+  mkdirSync(work, { recursive: true })
+  run(
+    'npx',
+    [
+      '--yes',
+      'create-next-app@latest',
+      'app',
+      '--ts',
+      '--tailwind',
+      '--app',
+      '--no-src-dir',
+      '--import-alias',
+      '@/*',
+      '--use-npm',
+      '--disable-git',
+      '--yes',
+    ],
+    work,
+  )
+  app = join(work, 'app')
+  writeCopyApp()
+  if (existsSync(join(app, 'node_modules/liquid-glass-ui')))
+    throw new Error('liquid-glass-ui got installed')
+}
+
+/** The example's pages, importing the copied source instead of the package. */
+function writeCopyApp() {
+  const cli = join(repo, 'cli/index.mjs')
+  const dir = '@/components/liquid-glass'
+  const example = (name) => readFileSync(join(repo, 'examples/nextjs/app', name), 'utf8')
+  const swap = (name, replacements) => {
+    let text = example(name)
+    for (const [from, to] of replacements) {
+      if (!from.test(text)) throw new Error(`${name}: ${from} not found`)
+      text = text.replace(from, to)
+    }
+    writeFileSync(join(app, 'app', name), text)
+  }
+  // The example's stylesheet without its package imports; the CLI adds its own.
+  const css = example('globals.css')
+    .split('\n')
+    .filter((l) => !l.startsWith('@import'))
+    .join('\n')
+  writeFileSync(join(app, 'app/globals.css'), `@import 'tailwindcss';\n${css}`)
+  run('node', [cli, 'init', '--yes', '--css', 'app/globals.css', '--alias', dir], app)
+  run(
+    'node',
+    [cli, 'add', 'button', 'dialog', 'select', 'date-picker', 'tabs', 'table', '--install'],
+    app,
+  )
+  swap('layout.tsx', [
+    [
+      /import \{ ThemeProvider \} from 'liquid-glass-ui'\nimport 'liquid-glass-ui\/styles.css'\n/,
+      `import { ThemeProvider } from '${dir}/theme'\n`,
+    ],
+  ])
+  swap('page.tsx', [
+    [
+      /import \{[^}]*\} from 'liquid-glass-ui'\n/,
+      `import { Button } from '${dir}/Button'
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '${dir}/Dialog'
+import { DatePicker } from '${dir}/DatePicker'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '${dir}/Select'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '${dir}/Table'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '${dir}/Tabs'
+`,
+    ],
+    [
+      /import \{ buttonVariants, sortRows \} from 'liquid-glass-ui\/utils'\n/,
+      `import { buttonVariants } from '${dir}/Button/variants'
+import { sortRows } from '${dir}/Table/sort'
+`,
+    ],
+  ])
+  swap('interactive.tsx', [
+    [
+      /import \{ Button, DatePicker, toast, Toaster \} from 'liquid-glass-ui'\n/,
+      `import { Button } from '${dir}/Button'\nimport { DatePicker } from '${dir}/DatePicker'\n`,
+    ],
+    [/ onClick=\{\(\) => toast\('Saved'\)\}/, ''],
+    [/\n\s*<Toaster \/>/, ''],
+  ])
+}
+
+if (!dev) run('npx', ['next', 'build'], app)
+const server = spawn('npx', ['next', dev ? 'dev' : 'start', '-p', String(port)], {
+  cwd: app,
+  shell: win,
+  stdio: 'ignore',
+  detached: !win,
+})
+let failure = null
+const fail = (m) => (failure ??= m)
+try {
+  const url = `http://localhost:${port}/`
+  let html = ''
+  for (let i = 0; i < 120; i++) {
+    try {
+      const res = await fetch(url)
+      if (res.ok) {
+        html = await res.text()
+        break
+      }
+    } catch {
+      // not listening yet
+    }
+    await new Promise((r) => setTimeout(r, 1000))
+  }
+  // Server-rendered, before any JavaScript runs.
+  for (const needle of ['Continue', 'Dec 10, 2026', 'Ada', 'lg-theme'])
+    if (!html.includes(needle)) fail(`the server-rendered HTML has no "${needle}"`)
+
+  const browser = await chromium.launch()
+  for (const timezoneId of ['UTC', 'America/Los_Angeles', 'Pacific/Auckland']) {
+    const context = await browser.newContext({
+      timezoneId,
+      locale: 'en-US',
+      viewport: { width: 1000, height: 900 },
+    })
+    const page = await context.newPage()
+    const messages = []
+    page.on('pageerror', (e) => messages.push(`pageerror: ${e.message}`))
+    page.on('console', (m) => {
+      if (['error', 'warning'].includes(m.type())) messages.push(`${m.type()}: ${m.text()}`)
+    })
+    await page.goto(url, { waitUntil: 'networkidle' })
+    await page.waitForTimeout(800)
+    const where = `[${timezoneId}]`
+    if (shot && timezoneId === 'UTC')
+      await page.screenshot({ path: resolve(String(shot).replace(/\.png$/, '-page.png')) })
+    const refract = await page.locator('.liqui-glass--refract').count()
+    console.log(`${where} refracting glass surfaces: ${refract}`)
+    if (refract < 1) fail(`${where} no refracting glass (.liqui-glass--refract)`)
+    if (!(await page.getByRole('button', { name: 'Dec 10, 2026' }).count()))
+      fail(`${where} the DatePicker does not show Dec 10, 2026`)
+    const prominent = await page
+      .getByRole('button', { name: 'Continue' })
+      .evaluate((el) => el.ownerDocument.defaultView.getComputedStyle(el).backgroundColor)
+    console.log(`${where} prominent fill: ${prominent}`)
+    if (prominent === 'rgba(0, 0, 0, 0)') fail(`${where} the stylesheet did not load`)
+
+    // Tabs, Table, Select, the dialog and the calendar all work after hydration.
+    await page.getByRole('tab', { name: 'About' }).click()
+    await page.getByText('Rendered on the server').waitFor()
+    await page.getByRole('tab', { name: 'People' }).click()
+    const first = await page.getByRole('row').nth(1).innerText()
+    if (!first.startsWith('Ada')) fail(`${where} the table is not sorted: ${first}`)
+    await page.getByRole('combobox', { name: 'Fruit' }).click()
+    await page.getByRole('option', { name: 'Pear' }).click()
+    await page.getByRole('combobox', { name: 'Fruit' }).filter({ hasText: 'Pear' }).waitFor()
+    await page.getByRole('button', { name: 'Open dialog' }).click()
+    await page.getByRole('dialog', { name: 'Hello from the server' }).waitFor()
+    await page.waitForTimeout(1000)
+    if (shot && timezoneId === 'UTC') await page.screenshot({ path: resolve(shot) })
+    await page.keyboard.press('Escape')
+    await page.getByRole('dialog').waitFor({ state: 'detached' })
+    await page.getByRole('button', { name: 'Pick a day' }).click()
+    await page.locator('[data-today]').first().waitFor()
+    await page.locator('.lg-calendar button[tabindex="0"]').first().click()
+    const picked = await page.getByTestId('picked').innerText()
+    if (picked === 'nothing picked')
+      fail(`${where} picking a day did not update the client component`)
+    console.log(`${where} picked: ${picked}`)
+    if (messages.length) {
+      console.log(`${where} console output:\n  ${messages.join('\n  ')}`)
+      fail(`${where} the browser console is not clean (hydration warnings or errors)`)
+    }
+    await context.close()
+  }
+  await browser.close()
+} finally {
+  // npx starts next as a child: stop the whole process group.
+  if (win) server.kill()
+  else process.kill(-server.pid)
+}
+if (failure) {
+  console.error(`\nFAILED: ${failure}`)
+  process.exit(1)
+}
+console.log(`\nOK: Next.js ${mode}${dev ? ' (dev)' : ''} renders, hydrates and works.`)

@@ -1,3 +1,4 @@
+'use client'
 import * as ScrollPrimitive from '@radix-ui/react-scroll-area'
 import { forwardRef, useEffect, useRef, useState, type ComponentPropsWithoutRef } from 'react'
 import { cn } from '../../lib/cn'

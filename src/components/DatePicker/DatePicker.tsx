@@ -1,3 +1,4 @@
+'use client'
 import * as PopoverPrimitive from '@radix-ui/react-popover'
 import { forwardRef, useId, useMemo, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
@@ -6,15 +7,23 @@ import { useControllableState } from '../../lib/use-controllable'
 import { GlassSurface } from '../GlassSurface'
 import { PopoverContent } from '../Popover'
 import { Calendar, type CalendarLabels } from './Calendar'
-import { isChinese, toISODate, type DateRange } from './date'
+import {
+  isChinese,
+  toDate,
+  toISODate,
+  toRange,
+  type DateInput,
+  type DateRange,
+  type DateRangeInput,
+} from './date'
 
 interface DatePickerBase {
   /** `field`: a 44pt glass pill like Select. `compact`: the iOS compact date button. */
   variant?: 'field' | 'compact'
   locale?: string
   weekStartsOn?: number
-  min?: Date | null
-  max?: Date | null
+  min?: DateInput | null
+  max?: DateInput | null
   isDateDisabled?: (date: Date) => boolean
   /** Shown when nothing is chosen. */
   placeholder?: ReactNode
@@ -36,7 +45,8 @@ interface DatePickerBase {
   /** Accessible name of the calendar popover. Defaults to "Choose date" / "选择日期". */
   calendarLabel?: string
   labels?: Partial<CalendarLabels>
-  today?: Date
+  /** Defaults to the browser's today (see Calendar). */
+  today?: DateInput
   className?: string
   side?: 'top' | 'bottom' | 'left' | 'right'
   align?: 'start' | 'center' | 'end'
@@ -44,15 +54,16 @@ interface DatePickerBase {
 
 export interface DatePickerSingleProps extends DatePickerBase {
   mode?: 'single'
-  value?: Date | null
-  defaultValue?: Date | null
+  /** A `Date` or `YYYY-MM-DD` (use the string when it comes from a Server Component). */
+  value?: DateInput | null
+  defaultValue?: DateInput | null
   onValueChange?: (value: Date | null) => void
 }
 
 export interface DatePickerRangeProps extends DatePickerBase {
   mode: 'range'
-  value?: DateRange
-  defaultValue?: DateRange
+  value?: DateRangeInput
+  defaultValue?: DateRangeInput
   onValueChange?: (value: DateRange) => void
 }
 
@@ -92,13 +103,13 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
     const {
       mode = 'single',
       variant = 'field',
-      value: valueProp,
-      defaultValue,
+      value: valueInput,
+      defaultValue: defaultInput,
       onValueChange,
       locale = 'en-US',
       weekStartsOn,
-      min,
-      max,
+      min: minInput,
+      max: maxInput,
       isDateDisabled,
       placeholder,
       formatOptions,
@@ -113,17 +124,31 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
       invalid: invalidProp,
       calendarLabel,
       labels,
-      today,
+      today: todayInput,
       className,
       side = 'bottom',
       align = 'start',
       'aria-label': ariaLabel,
-    } = props as DatePickerBase & {
+    } = props as unknown as Omit<DatePickerBase, 'min' | 'max' | 'today'> & {
       mode?: 'single' | 'range'
-      value?: Date | null | DateRange
-      defaultValue?: Date | null | DateRange
+      value?: DateInput | null | DateRangeInput
+      defaultValue?: DateInput | null | DateRangeInput
       onValueChange?: (v: never) => void
+      min?: DateInput | null
+      max?: DateInput | null
+      today?: DateInput
     }
+    const toValue = (v: DateInput | null | DateRangeInput | undefined) =>
+      mode === 'range'
+        ? toRange(v as DateRangeInput | undefined)
+        : v === undefined
+          ? undefined
+          : toDate(v as DateInput | null)
+    const valueProp = toValue(valueInput)
+    const defaultValue = toValue(defaultInput)
+    const min = toDate(minInput)
+    const max = toDate(maxInput)
+    const today = toDate(todayInput) ?? undefined
     const zh = isChinese(locale)
     const field = useField()
     const { props: control, invalid } = useFieldControlProps(

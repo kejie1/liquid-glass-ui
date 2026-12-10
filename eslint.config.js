@@ -9,6 +9,7 @@ export default tseslint.config(
   {
     ignores: [
       'dist/**',
+      'examples/**',
       'storybook-static/**',
       'test-results/**',
       'playwright-report/**',

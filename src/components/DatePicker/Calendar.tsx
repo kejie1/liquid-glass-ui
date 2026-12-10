@@ -1,3 +1,4 @@
+'use client'
 import {
   forwardRef,
   useEffect,
@@ -5,6 +6,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type HTMLAttributes,
   type KeyboardEvent,
 } from 'react'
@@ -22,24 +24,15 @@ import {
   startOfDay,
   startOfMonth,
   weekStartFor,
+  toDate,
+  toRange,
+  type DateInput,
   type DateRange,
+  type DateRangeInput,
 } from './date'
+import { calendarLabels, type CalendarLabels } from './labels'
 
-export interface CalendarLabels {
-  previousMonth: string
-  nextMonth: string
-  /** Appended to today's accessible name. */
-  today: string
-}
-
-const LABELS_EN: CalendarLabels = {
-  previousMonth: 'Previous month',
-  nextMonth: 'Next month',
-  today: 'Today',
-}
-const LABELS_ZH: CalendarLabels = { previousMonth: '上个月', nextMonth: '下个月', today: '今天' }
-
-export const calendarLabels = (locale: string) => (isChinese(locale) ? LABELS_ZH : LABELS_EN)
+export { calendarLabels, type CalendarLabels } from './labels'
 
 interface CalendarBase extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange'> {
   /** BCP 47 locale for month and weekday names and day labels, e.g. `zh-CN` or `en-US`. */
@@ -51,14 +44,19 @@ interface CalendarBase extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValu
   defaultMonth?: Date
   onMonthChange?: (month: Date) => void
   /** Earliest and latest selectable days. */
-  min?: Date | null
-  max?: Date | null
+  min?: DateInput | null
+  max?: DateInput | null
   /** Return true to make a day unavailable. */
   isDateDisabled?: (date: Date) => boolean
   /** Always draw six weeks, so the height does not change between months. */
   fixedWeeks?: boolean
-  /** The day drawn as today (accent). Defaults to the real today. */
-  today?: Date
+  /**
+   * The day drawn as today (accent). Defaults to the real today, which only the browser knows:
+   * a server-rendered calendar draws no "today" until it hydrates (and an empty one, when
+   * nothing else says which month to show), so pass `today`, a value or `defaultMonth` for a
+   * fully server-rendered calendar.
+   */
+  today?: DateInput
   labels?: Partial<CalendarLabels>
   /** Focus the selected day (or today) on mount, e.g. when it opens in a popover. */
   autoFocus?: boolean
@@ -66,15 +64,15 @@ interface CalendarBase extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValu
 
 export interface CalendarSingleProps extends CalendarBase {
   mode?: 'single'
-  value?: Date | null
-  defaultValue?: Date | null
+  value?: DateInput | null
+  defaultValue?: DateInput | null
   onValueChange?: (value: Date | null) => void
 }
 
 export interface CalendarRangeProps extends CalendarBase {
   mode: 'range'
-  value?: DateRange
-  defaultValue?: DateRange
+  value?: DateRangeInput
+  defaultValue?: DateRangeInput
   onValueChange?: (value: DateRange) => void
 }
 
@@ -97,15 +95,10 @@ function Chevron({ dir }: { dir: 'left' | 'right' }) {
 
 const EMPTY_RANGE: DateRange = { from: null, to: null }
 
-/**
- * The iOS inline calendar: month title, accent chevrons, weekday initials and a grid of days.
- * Today is drawn in the accent colour; the chosen day is an accent disc. With `mode="range"`
- * the first click picks the start, the second the end, and the days between are tinted.
- *
- * Keyboard (WAI-ARIA date grid): arrows move a day or a week, Home/End go to the start or end
- * of the week, PageUp/PageDown change month (with Shift, year), Enter or Space picks the day.
- */
-export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calendar(props, ref) {
+const CalendarView = forwardRef<
+  HTMLDivElement,
+  CalendarProps & { today: Date; showToday: boolean }
+>(function CalendarView(props, ref) {
   const {
     mode = 'single',
     value: valueProp,
@@ -120,20 +113,24 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
     max,
     isDateDisabled,
     fixedWeeks = false,
-    today: todayProp,
+    today,
+    showToday,
     labels: labelsProp,
     autoFocus = false,
     className,
     ...rest
-  } = props as CalendarBase & {
+  } = props as unknown as Omit<CalendarBase, 'min' | 'max' | 'today'> & {
     mode?: 'single' | 'range'
     value?: Date | null | DateRange
     defaultValue?: Date | null | DateRange
     onValueChange?: (value: never) => void
+    min?: Date | null
+    max?: Date | null
+    today: Date
+    showToday: boolean
   }
   const labels = { ...calendarLabels(locale), ...labelsProp }
   const weekStartsOn = weekStartProp ?? weekStartFor(locale)
-  const today = startOfDay(todayProp ?? new Date())
 
   const [value, setValue] = useControllableState<Date | null | DateRange>(
     valueProp,
@@ -314,7 +311,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
             <tr key={wi}>
               {week.map((d, di) => {
                 if (!d) return <td key={di} className="lg-calendar-cell" aria-hidden="true" />
-                const isToday = isSameDay(d, today)
+                const isToday = showToday && isSameDay(d, today)
                 const off = disabled(d)
                 const isStart = mode === 'range' && isSameDay(d, range.from)
                 const isEnd = mode === 'range' && !!rangeEnd && isSameDay(d, rangeEnd)
@@ -367,5 +364,81 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
         </tbody>
       </table>
     </div>
+  )
+})
+
+const noSubscribe = () => () => {}
+/** The start of the browser's today as a timestamp; null while rendering on the server. */
+const readToday = () => startOfDay(new Date()).getTime()
+const serverToday = () => null
+
+/**
+ * The iOS inline calendar: month title, accent chevrons, weekday initials and a grid of days.
+ * Today is drawn in the accent colour; the chosen day is an accent disc. With `mode="range"`
+ * the first click picks the start, the second the end, and the days between are tinted.
+ *
+ * Days are `Date`s or `YYYY-MM-DD` strings (use strings when the value comes from a Server
+ * Component). Which day is "today" is only known in the browser: pass `today` to render it on
+ * the server, otherwise it appears when the page hydrates.
+ *
+ * Keyboard (WAI-ARIA date grid): arrows move a day or a week, Home/End go to the start or end
+ * of the week, PageUp/PageDown change month (with Shift, year), Enter or Space picks the day.
+ */
+export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calendar(props, ref) {
+  const raw = props as unknown as Omit<CalendarBase, 'min' | 'max' | 'today'> & {
+    mode?: 'single' | 'range'
+    value?: DateInput | null | DateRangeInput
+    defaultValue?: DateInput | null | DateRangeInput
+    min?: DateInput | null
+    max?: DateInput | null
+    today?: DateInput
+  }
+  const range = raw.mode === 'range'
+  const normalize = (v: DateInput | null | DateRangeInput | undefined) =>
+    range
+      ? toRange(v as DateRangeInput | undefined)
+      : v === undefined
+        ? undefined
+        : toDate(v as DateInput | null)
+  const value = normalize(raw.value)
+  const defaultValue = normalize(raw.defaultValue)
+
+  // Today is the one thing the server cannot know. Before hydration the server and the first
+  // client render agree on "unknown"; the real day arrives right after.
+  const explicit = toDate(raw.today)
+  const clientToday = useSyncExternalStore(noSubscribe, readToday, serverToday)
+  const today = explicit
+    ? startOfDay(explicit)
+    : clientToday === null
+      ? null
+      : new Date(clientToday)
+
+  const first = (v: unknown) =>
+    range ? (v as DateRange | undefined)?.from : (v as Date | null | undefined)
+  const anchor = first(value) ?? first(defaultValue) ?? raw.month ?? raw.defaultMonth ?? null
+  if (!today && !anchor) {
+    // Nothing says which month to draw yet: an empty frame, identical on server and client.
+    const { className, ...divProps } = raw as unknown as HTMLAttributes<HTMLDivElement>
+    return (
+      <div
+        ref={ref}
+        className={cn('lg-calendar', className)}
+        aria-busy="true"
+        {...divProps}
+        style={{ minHeight: 300, ...divProps.style }}
+      />
+    )
+  }
+  return (
+    <CalendarView
+      {...(raw as unknown as CalendarProps)}
+      ref={ref}
+      value={value as never}
+      defaultValue={defaultValue as never}
+      min={toDate(raw.min)}
+      max={toDate(raw.max)}
+      today={today ?? (anchor as Date)}
+      showToday={today !== null}
+    />
   )
 })

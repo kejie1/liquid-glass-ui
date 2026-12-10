@@ -1,3 +1,4 @@
+'use client'
 import * as ToggleGroupPrimitive from '@radix-ui/react-toggle-group'
 import { forwardRef, type ComponentPropsWithoutRef } from 'react'
 import { cn } from '../../lib/cn'

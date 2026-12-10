@@ -1,3 +1,4 @@
+'use client'
 /* Adapted from @liqui-design/glass
  * https://github.com/leefanv/liqui-design
  * Copyright (c) 2026 Fan Li
@@ -7,9 +8,10 @@ import * as React from 'react'
 import { ensureFilter, prewarmImage, releaseFilter, retainFilter } from './filterRegistry'
 import { BackdropContext, NestedGlassContext } from './backdrop'
 import { useGlassTheme } from './theme'
+import { useIsomorphicLayoutEffect } from '../../lib/use-isomorphic-layout-effect'
 import { glassStats, registerStatsProbe } from './stats'
+import { GlassModeContext } from './modeContext'
 import {
-  GlassModeContext,
   reducedTransparencySnapshot,
   resolveGlassMode,
   subscribeReducedTransparency,
@@ -913,7 +915,7 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
     // once, after mount, for the same hydration reason), else full.
     const contextMode = React.useContext(GlassModeContext)
     const [attributeMode, setAttributeMode] = React.useState<ResolvedGlassMode | null>(null)
-    React.useLayoutEffect(() => {
+    useIsomorphicLayoutEffect(() => {
       if (supportsRefraction) setRefractionAllowed(true)
       if (supportsSquircle) setSquircleActive(true)
       if (!supportsBackdrop) setBackdropMissing(true)
@@ -970,7 +972,7 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
     const backdropHandle = React.useContext(BackdropContext)
     const nested = React.useContext(NestedGlassContext)
     const [copyAllowed, setCopyAllowed] = React.useState(false)
-    React.useLayoutEffect(() => {
+    useIsomorphicLayoutEffect(() => {
       const el = localRef.current
       const box = backdropHandle?.element.current
       setCopyAllowed(!supportsRefraction && !nested && !!el && !!box && box.contains(el))
@@ -1039,7 +1041,7 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
 
     const hasTail = tail !== undefined
     const first = React.useRef(true)
-    React.useLayoutEffect(() => {
+    useIsomorphicLayoutEffect(() => {
       // Measured for the map on the refraction and copy tiers, for the baked
       // rim on frost, and wherever corner-shape renders, for the capsule check
       // above. Only clear glass without a squircle has no use for its size.
@@ -1131,7 +1133,7 @@ export const LiquiGlass = React.forwardRef<HTMLDivElement, LiquiGlassProps>(
       h: number
     } | null>(null)
     const revision = backdropHandle?.revision
-    React.useLayoutEffect(() => {
+    useIsomorphicLayoutEffect(() => {
       const el = localRef.current
       const box = backdropHandle?.element.current
       if (tier !== 'copy' || !el || !box) return

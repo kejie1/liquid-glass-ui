@@ -1,3 +1,4 @@
+'use client'
 import * as TooltipPrimitive from '@radix-ui/react-tooltip'
 import { forwardRef, type ComponentPropsWithoutRef } from 'react'
 import { cn } from '../../lib/cn'

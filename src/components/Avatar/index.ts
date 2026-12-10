@@ -1,2 +1,3 @@
-export { Avatar, initialsOf } from './Avatar'
+export { Avatar } from './Avatar'
+export { initialsOf } from './initials'
 export type { AvatarProps } from './Avatar'

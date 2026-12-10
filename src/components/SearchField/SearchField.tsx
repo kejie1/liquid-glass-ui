@@ -1,3 +1,4 @@
+'use client'
 import { forwardRef, useRef, type InputHTMLAttributes, type KeyboardEvent } from 'react'
 import { cn } from '../../lib/cn'
 import { useFieldControlProps } from '../../lib/field'

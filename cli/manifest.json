@@ -33,6 +33,10 @@
           "target": "lib/merge-refs.ts"
         },
         {
+          "path": "src/lib/use-isomorphic-layout-effect.ts",
+          "target": "lib/use-isomorphic-layout-effect.ts"
+        },
+        {
           "path": "src/preset.ts",
           "target": "tailwind-preset.ts"
         },
@@ -111,6 +115,10 @@
         {
           "path": "src/vendor/liqui/mode.ts",
           "target": "vendor/liqui/mode.ts"
+        },
+        {
+          "path": "src/vendor/liqui/modeContext.ts",
+          "target": "vendor/liqui/modeContext.ts"
         },
         {
           "path": "src/vendor/liqui/stats.ts",
@@ -219,6 +227,10 @@
           "target": "Avatar/Avatar.tsx"
         },
         {
+          "path": "src/components/Avatar/initials.ts",
+          "target": "Avatar/initials.ts"
+        },
+        {
           "path": "src/components/Avatar/index.ts",
           "target": "Avatar/index.ts"
         }
@@ -237,6 +249,10 @@
         {
           "path": "src/components/Badge/Badge.tsx",
           "target": "Badge/Badge.tsx"
+        },
+        {
+          "path": "src/components/Badge/variants.ts",
+          "target": "Badge/variants.ts"
         },
         {
           "path": "src/components/Badge/index.ts",
@@ -277,6 +293,10 @@
         {
           "path": "src/components/Button/Button.tsx",
           "target": "Button/Button.tsx"
+        },
+        {
+          "path": "src/components/Button/variants.ts",
+          "target": "Button/variants.ts"
         },
         {
           "path": "src/components/Button/index.ts",
@@ -425,6 +445,10 @@
         {
           "path": "src/components/DatePicker/date.ts",
           "target": "DatePicker/date.ts"
+        },
+        {
+          "path": "src/components/DatePicker/labels.ts",
+          "target": "DatePicker/labels.ts"
         },
         {
           "path": "src/components/DatePicker/index.ts",
@@ -727,6 +751,7 @@
       "deps": [
         "core",
         "lib/field",
+        "lib/number",
         "lib/use-auto-repeat",
         "lib/use-controllable",
         "Stepper"
@@ -779,6 +804,10 @@
         {
           "path": "src/components/Pagination/Pagination.tsx",
           "target": "Pagination/Pagination.tsx"
+        },
+        {
+          "path": "src/components/Pagination/range.ts",
+          "target": "Pagination/range.ts"
         },
         {
           "path": "src/components/Pagination/index.ts",
@@ -1027,6 +1056,7 @@
       ],
       "deps": [
         "core",
+        "lib/number",
         "lib/use-auto-repeat",
         "lib/use-controllable"
       ],
@@ -1077,6 +1107,10 @@
         {
           "path": "src/components/Table/Table.tsx",
           "target": "Table/Table.tsx"
+        },
+        {
+          "path": "src/components/Table/sort.ts",
+          "target": "Table/sort.ts"
         },
         {
           "path": "src/components/Table/index.ts",
@@ -1233,6 +1267,20 @@
         {
           "path": "src/lib/field.tsx",
           "target": "lib/field.tsx"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "lib/number": {
+      "name": "lib/number",
+      "kind": "lib",
+      "files": [
+        {
+          "path": "src/lib/number.ts",
+          "target": "lib/number.ts"
         }
       ],
       "deps": [

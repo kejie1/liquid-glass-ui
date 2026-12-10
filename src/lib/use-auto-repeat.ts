@@ -1,3 +1,4 @@
+'use client'
 import { useCallback, useEffect, useRef, type MouseEvent, type PointerEvent } from 'react'
 
 const FIRST_DELAY = 400

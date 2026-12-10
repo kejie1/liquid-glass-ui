@@ -1,9 +1,9 @@
-﻿import {
+'use client'
+import {
   createContext,
   forwardRef,
   useCallback,
   useContext,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -12,9 +12,10 @@
   type HTMLAttributes,
 } from 'react'
 import { cn } from '../lib/cn'
+import { useIsomorphicLayoutEffect } from '../lib/use-isomorphic-layout-effect'
 import { accentStyle, isAccentPreset, type AccentColor } from './accent'
+import { GlassModeContext } from '../vendor/liqui/modeContext'
 import {
-  GlassModeContext,
   REDUCED_TRANSPARENCY_QUERY,
   resolveGlassMode,
   type GlassMode,
@@ -204,7 +205,7 @@ export const ThemeProvider = forwardRef<HTMLDivElement, ThemeProviderProps>(func
 
   const effData = effective?.data
   const effStyleKey = JSON.stringify(effective?.style ?? null)
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!host) return
     const inherited = mode ?? parent.theme ?? detectMode(wrapper?.parentElement ?? null)
     host.setAttribute('data-theme', inherited)

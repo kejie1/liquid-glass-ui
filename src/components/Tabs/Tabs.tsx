@@ -1,12 +1,8 @@
+'use client'
 import * as TabsPrimitive from '@radix-ui/react-tabs'
-import {
-  forwardRef,
-  useCallback,
-  useLayoutEffect,
-  useRef,
-  type ComponentPropsWithoutRef,
-} from 'react'
+import { forwardRef, useCallback, useRef, type ComponentPropsWithoutRef } from 'react'
 import { cn } from '../../lib/cn'
+import { useIsomorphicLayoutEffect } from '../../lib/use-isomorphic-layout-effect'
 import { GlassSurface } from '../GlassSurface'
 
 export const Tabs = TabsPrimitive.Root
@@ -18,7 +14,7 @@ export const TabsList = forwardRef<
   const shellRef = useRef<HTMLDivElement>(null)
   const indicatorRef = useRef<HTMLSpanElement>(null)
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const shell = shellRef.current
     const indicator = indicatorRef.current
     if (!shell || !indicator) return
@@ -75,7 +71,7 @@ export const TabsTrigger = forwardRef<
   // A segmented control is a tablist with no panels. Radix still points `aria-controls` at the
   // panel it expects, an id that is not in the document, which is an invalid ARIA reference.
   // Panels that are present (mounted when active) keep theirs.
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const node = el.current
     const target = node?.getAttribute('aria-controls')
     if (node && target && !node.ownerDocument.getElementById(target)) {

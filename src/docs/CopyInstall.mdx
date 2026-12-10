@@ -17,6 +17,7 @@ import { CoreFiles, ComponentCount } from './CoreFiles'
   - **Tailwind v4**：引入复制过来的 `styles/theme.css`；
   - **Tailwind v3**：在 `tailwind.config` 里加 `presets: [require('./src/components/liquid-glass/tailwind-preset')]`。
 - 用 CLI 需要 Node 18+ 和 git（`npx github:` 会从 GitHub 拉取本仓库）。
+- 用在 Next.js 里（App Router、`"use client"`、水合注意事项）见[在 Next.js 中使用](?path=/docs/开始使用-在-next-js-中使用--docs)。
 
 ## 用 CLI（推荐）
 
@@ -36,16 +37,16 @@ npx github:kejie1/liquid-glass-ui list
 
 常用选项：
 
-| 选项                        | 作用                                                                     |
-| --------------------------- | ------------------------------------------------------------------------ |
-| `--dir <路径>`              | 复制到哪里，默认 `src/components/liquid-glass`                           |
-| `--alias <别名>`            | 用别名导入，例如 `@/components/liquid-glass`；默认全部用相对路径         |
-| `--tailwind <v4\|v3\|none>` | Tailwind 版本，默认从 package.json 检测                                  |
-| `--css <文件>`              | `init` 时把样式导入写进这个 CSS 文件                                     |
-| `--overwrite`               | 覆盖已存在的文件（默认跳过，不会动你改过的代码）                         |
-| `--install`                 | 自动安装 npm 依赖                                                        |
-| `--ref <tag/分支/提交>`     | 从 GitHub 的指定版本复制，例如 `--ref v0.2.0`；默认用 CLI 自带的那份源码 |
-| `-y, --yes`                 | 不提问，全部用默认值                                                     |
+| 选项                        | 作用                                                                                                      |
+| --------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `--dir <路径>`              | 复制到哪里，默认 `src/components/liquid-glass`（没有 `src/` 的 Next.js 项目是 `components/liquid-glass`） |
+| `--alias <别名>`            | 用别名导入，例如 `@/components/liquid-glass`；默认全部用相对路径                                          |
+| `--tailwind <v4\|v3\|none>` | Tailwind 版本，默认从 package.json 检测                                                                   |
+| `--css <文件>`              | `init` 时把样式导入写进这个 CSS 文件                                                                      |
+| `--overwrite`               | 覆盖已存在的文件（默认跳过，不会动你改过的代码）                                                          |
+| `--install`                 | 自动安装 npm 依赖                                                                                         |
+| `--ref <tag/分支/提交>`     | 从 GitHub 的指定版本复制，例如 `--ref v0.2.0`；默认用 CLI 自带的那份源码                                  |
+| `-y, --yes`                 | 不提问，全部用默认值                                                                                      |
 
 `init` 写下的 `liquid-glass.json` 记录目录、别名和 Tailwind 版本，之后的 `add` 会沿用：
 

@@ -1,3 +1,4 @@
+'use client'
 import * as PopoverPrimitive from '@radix-ui/react-popover'
 import { useEffect, useRef, useState, type ComponentPropsWithoutRef } from 'react'
 import type { GlassTail, TailSide } from '../../vendor/liqui/tail'

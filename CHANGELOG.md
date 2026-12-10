@@ -13,6 +13,33 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ### Added
 
+- **Next.js App Router support.** Every module that uses hooks, context, refs or event handlers
+  now starts with `"use client"` (about 55 source files, kept in the copied source and in the CLI
+  manifest; a unit test and `scripts/use-client.mjs --check` fail on a missing or superfluous
+  directive). The library build uses `preserveModules`, so `dist/` keeps one file per module and
+  the directive survives per file (a single banner would have made the pure helpers client
+  modules too, and `dist/index.js` is a directive-less barrel) with tree-shaking intact. The
+  pure helpers live in modules without the directive and a new server-safe entry,
+  `liquid-glass-ui/utils`, exports them (`cn`, `buttonVariants`, `badgeVariants`, accent and
+  glass-mode helpers, `sortRows`, `paginationRange`, `initialsOf`, `calendarLabels`, the date
+  helpers); the old paths still re-export them. `useLayoutEffect` is an isomorphic effect, so
+  React 18 does not warn on the server; the glass-mode context moved into its own client module.
+  `examples/nextjs` (Next 16, React 19, Tailwind v4; Server Component layout and page importing
+  Button, Dialog, Select, DatePicker, Tabs and Table) is built with `next build` and run with
+  `next start` and `next dev` by `npm run test:next`, and a fresh `create-next-app` with the
+  copied source by `npm run test:next:copy`; both check Chromium in three time zones for console
+  errors, hydration warnings and refracting glass, and both are a CI job. New docs page
+  "在 Next.js 中使用" (App Router, Pages Router, ThemeProvider placement, Tailwind v3 / v4, copy
+  mode, gotchas), README section.
+- `DatePicker` and `Calendar` accept `'YYYY-MM-DD'` strings (new `DateInput` and
+  `DateRangeInput` types) for `value`, `defaultValue`, `min`, `max` and `today`, so a day can
+  cross from a Server Component without shifting with the time zone. A calendar rendered on the
+  server draws no "today" highlight until it hydrates (and an empty frame when nothing says which
+  month to show), so server and client markup always match; pass `today` to render it on the
+  server.
+- The CLI picks `components/liquid-glass` as the default directory in an `app/` project without
+  `src/` (Next.js) and finds `app/globals.css` for the style imports.
+
 - **Copy-paste distribution.** Components can be copied into a project as source instead of
   installed, shadcn-style but in our own format (not a shadcn registry). `cli/manifest.json`,
   generated from the source imports by `scripts/build-manifest.mjs` (run by `npm run build`,

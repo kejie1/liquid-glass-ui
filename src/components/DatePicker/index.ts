@@ -1,4 +1,5 @@
-export { Calendar, calendarLabels } from './Calendar'
+export { Calendar } from './Calendar'
+export { calendarLabels } from './labels'
 export type {
   CalendarLabels,
   CalendarProps,
@@ -7,4 +8,12 @@ export type {
 } from './Calendar'
 export { DatePicker } from './DatePicker'
 export type { DatePickerProps, DatePickerRangeProps, DatePickerSingleProps } from './DatePicker'
-export { parseISODate, toISODate, weekStartFor, type DateRange } from './date'
+export {
+  parseISODate,
+  toDate,
+  toISODate,
+  weekStartFor,
+  type DateInput,
+  type DateRange,
+  type DateRangeInput,
+} from './date'

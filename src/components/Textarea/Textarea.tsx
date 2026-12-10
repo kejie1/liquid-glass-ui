@@ -1,3 +1,4 @@
+'use client'
 import { forwardRef, type TextareaHTMLAttributes } from 'react'
 import { cn } from '../../lib/cn'
 import { useFieldControlProps } from '../../lib/field'

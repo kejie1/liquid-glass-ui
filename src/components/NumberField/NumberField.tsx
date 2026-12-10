@@ -1,3 +1,4 @@
+'use client'
 import {
   forwardRef,
   useState,
@@ -8,7 +9,8 @@ import {
 import { cn } from '../../lib/cn'
 import { useFieldControlProps } from '../../lib/field'
 import { useAutoRepeat } from '../../lib/use-auto-repeat'
-import { clampNumber, stepNumber, useControllableState } from '../../lib/use-controllable'
+import { clampNumber, stepNumber } from '../../lib/number'
+import { useControllableState } from '../../lib/use-controllable'
 import { GlassSurface } from '../GlassSurface'
 import { MinusGlyph, PlusGlyph } from '../Stepper/Stepper'
 

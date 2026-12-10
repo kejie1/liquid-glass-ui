@@ -23,6 +23,7 @@ export default defineConfig({
       entry: {
         index: 'src/index.ts',
         preset: 'src/preset.ts',
+        utils: 'src/utils.ts',
       },
       formats: ['es', 'cjs'],
       fileName: (format, entryName) => `${entryName}.${format === 'es' ? 'js' : 'cjs'}`,
@@ -45,6 +46,11 @@ export default defineConfig({
         assetFileNames: (info) =>
           info.names?.some((name) => name.endsWith('.css')) ? 'styles.css' : '[name][extname]',
         exports: 'named',
+        // One output file per source module, so each keeps (or lacks) its own "use client":
+        // the hooks and components are client modules, the helpers are not, and a Server
+        // Component can still call those. A single bundle would have to be all one or the other.
+        preserveModules: true,
+        preserveModulesRoot: 'src',
       },
     },
   },
