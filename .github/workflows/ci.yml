@@ -161,8 +161,10 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ matrix.browser }}
       - run: npx playwright install --with-deps ${{ matrix.browser }}
+      # Headless Firefox sometimes loses its content process ("Page crashed") when tests run in
+      # parallel; it does not happen serially, so Firefox runs one worker.
       - name: Smoke
-        run: npx playwright test --project=${{ matrix.browser }}
+        run: npx playwright test --project=${{ matrix.browser }} ${{ matrix.browser == 'firefox' && '--workers=1' || '' }}
       - name: Upload Playwright report and traces
         if: ${{ !cancelled() && failure() }}
         uses: actions/upload-artifact@v4
