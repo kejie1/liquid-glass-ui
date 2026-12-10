@@ -93,7 +93,7 @@ function corner(cx: number, cy: number, r: number, round: boolean, quadrant: 0 |
 /** Radius of the fillet where the tail meets the panel, px (the field's smooth union matches it). */
 export const JOIN_FILLET = 4
 /** How soft the union of panel and tail is in the distance field, px. */
-export const JOIN_SOFTNESS = 6
+export const JOIN_SOFTNESS = 4
 
 const f = (n: number) => Math.round(n * 100) / 100
 
@@ -113,29 +113,16 @@ export function outlinePath(
   if (!tail) {
     return outlineNoTail(panelW, panelH, r, round, pad)
   }
-  const { A, B, T, hw, c, map, mirrored } = frame(panelW, panelH, tail)
-  const tip = Math.min(tail.tip ?? 3.4, hw, T)
-  const len = Math.hypot(hw, T)
-  const apexY = (tip * len) / hw // shrunk apex: the rounded tip's centre
-  const tl: Pt = [c - (tip * T) / len, apexY - (tip * hw) / len]
-  const tr: Pt = [c + (tip * T) / len, apexY - (tip * hw) / len]
+  const { A, B, T, hw, c, map } = frame(panelW, panelH, tail)
   const P = (p: Pt) => {
     const [x, y] = map(p[0], p[1])
     return `${f(x + pad)} ${f(y + pad)}`
   }
   const cmds: string[] = []
-  const first = [r, T] as Pt
-  cmds.push(`M${P(first)}`)
-  // The tail flows into the panel through a small fillet on each side, like the field does.
-  const fr = Math.min(JOIN_FILLET, hw / 2, len / 3)
-  const sx = (tl[0] - (c - hw)) / Math.hypot(tl[0] - (c - hw), tl[1] - T)
-  const sy = (tl[1] - T) / Math.hypot(tl[0] - (c - hw), tl[1] - T)
-  cmds.push(`L${P([c - hw - fr, T])}`)
-  cmds.push(`Q${P([c - hw, T])} ${P([c - hw + sx * fr, T + sy * fr])}`)
-  cmds.push(`L${P(tl)}`)
-  cmds.push(`A${f(tip)} ${f(tip)} 0 0 ${mirrored ? 0 : 1} ${P(tr)}`)
-  cmds.push(`L${P([c + hw - sx * fr, T + sy * fr])}`)
-  cmds.push(`Q${P([c + hw, T])} ${P([c + hw + fr, T])}`)
+  cmds.push(`M${P([r, T])}`)
+  // The tail and its joins are the zero contour of the same field the rim and the refraction
+  // are generated from (see tailContour), so the clip never cuts into the rim.
+  for (const p of tailContour(A, T, r, tail, c, hw)) cmds.push(`L${P(p)}`)
   cmds.push(`L${P([A - r, T])}`)
   for (const p of corner(A - r, T + r, r, round, 0).slice(1)) cmds.push(`L${P(p)}`)
   cmds.push(`L${P([A, T + B - r])}`)
@@ -146,6 +133,60 @@ export function outlinePath(
   for (const p of corner(r, T + r, r, round, 3).slice(1)) cmds.push(`L${P(p)}`)
   cmds.push('Z')
   return cmds.join('')
+}
+
+/** The wedge in canonical orientation (tail on top, panel below y = T); see tailPolygon. */
+function canonicalWedge(T: number, hw: number, c: number, tail: GlassTail) {
+  const tip = Math.min(tail.tip ?? 3.4, hw, T)
+  const len = Math.hypot(hw, T)
+  const apexY = (tip * len) / hw
+  const y2 = T + 400
+  const spread = (hw * (y2 - apexY)) / T
+  const pts: Pt[] = [
+    [c, apexY],
+    [c - spread, y2],
+    [c + spread, y2],
+  ]
+  return { pts, tip }
+}
+
+/**
+ * The soft union of the panel's top edge and the tail, in canonical coordinates: the same
+ * formula LiquiGlass's field uses (panel distance, wedge distance minus the tip radius, blended
+ * over JOIN_SOFTNESS), so the outline drawn here and the rim baked there are one curve.
+ */
+export function unionField(a: number, b: number, k = JOIN_SOFTNESS) {
+  const h = Math.max(k - Math.abs(a - b), 0) / k
+  return Math.min(a, b) - (h * h * k) / 4
+}
+
+/**
+ * Points along the top of the panel + tail, from just before the left join to just after the
+ * right one, where the field is zero. Away from the tail the contour is the edge itself (y = T).
+ */
+function tailContour(A: number, T: number, r: number, tail: GlassTail, c: number, hw: number) {
+  const { pts, tip } = canonicalWedge(T, hw, c, tail)
+  const wf: PolygonField = { sd: 0, nx: 0, ny: 0 }
+  const field = (u: number, v: number) => {
+    polygonField(pts, u, v, wf)
+    return unionField(T - v, wf.sd - tip)
+  }
+  const from = Math.max(r, c - hw - JOIN_SOFTNESS - 2)
+  const to = Math.min(A - r, c + hw + JOIN_SOFTNESS + 2)
+  const step = 0.25
+  const out: Pt[] = []
+  for (let u = from; u <= to + 1e-9; u += step) {
+    // field(u, -1) > 0 (above everything), field(u, T) <= 0 (on or inside the panel's edge).
+    let lo = -1
+    let hi = T
+    for (let i = 0; i < 24; i++) {
+      const mid = (lo + hi) / 2
+      if (field(u, mid) > 0) lo = mid
+      else hi = mid
+    }
+    out.push([u, (lo + hi) / 2])
+  }
+  return out
 }
 
 function outlineNoTail(w: number, h: number, r: number, round: boolean, pad: number) {
@@ -230,18 +271,27 @@ export function polygonField(pts: Pt[], x: number, y: number, out: PolygonField,
     out.ny = len > 1e-6 ? dy / len : -1
     return
   }
-  let sum = 0
   let nx = 0
   let ny = 0
   for (let i = 0; i < n; i++) {
     const w = Math.exp(-(dist[i] - best) / soft)
     const l = Math.hypot(nrm[i][0], nrm[i][1]) || 1
-    sum += w
     nx += (w * -nrm[i][0]) / l
     ny += (w * -nrm[i][1]) / l
   }
-  out.sd = -(best - soft * Math.log(sum))
+  // The exact distance (continuous across the edge: a softened distance would jump there and
+  // draw a seam inside the tail), and a normal that eases from the nearest edge's, at the
+  // boundary, into the soft blend of all of them deeper in.
+  out.sd = -best
   const nl = Math.hypot(nx, ny)
-  out.nx = nl > 1e-6 ? nx / nl : -dx / (len || 1)
-  out.ny = nl > 1e-6 ? ny / nl : -dy / (len || 1)
+  const nearX = len > 1e-6 ? -dx / len : 0
+  const nearY = len > 1e-6 ? -dy / len : -1
+  const ease = Math.min(1, best / soft)
+  const bx2 = nl > 1e-6 ? nx / nl : nearX
+  const by2 = nl > 1e-6 ? ny / nl : nearY
+  const mx = nearX * (1 - ease) + bx2 * ease
+  const my = nearY * (1 - ease) + by2 * ease
+  const ml = Math.hypot(mx, my) || 1
+  out.nx = mx / ml
+  out.ny = my / ml
 }

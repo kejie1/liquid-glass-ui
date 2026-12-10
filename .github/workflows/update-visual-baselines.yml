@@ -4,7 +4,14 @@ name: Update visual baselines
 # intended and you have no Linux machine at hand. Run it from the Actions tab on your branch.
 # With "commit" ticked it pushes the new baselines to that branch (a push made with the default
 # token does not start CI by itself — re-run the CI workflow afterwards).
+#
+# It also runs, and commits, when a push changes e2e/.update-baselines: edit that file (say why
+# on a new line) in the commit that changes the look, then push one more commit once the bot's
+# baseline commit has landed, so CI runs against the new baselines.
 on:
+  push:
+    paths:
+      - e2e/.update-baselines
   workflow_dispatch:
     inputs:
       commit:
@@ -38,7 +45,7 @@ jobs:
           path: e2e/__screenshots__
           retention-days: 14
       - name: Commit baselines
-        if: ${{ inputs.commit }}
+        if: ${{ inputs.commit || github.event_name == 'push' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
