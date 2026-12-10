@@ -39,6 +39,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run format:check
+      - run: npm run manifest:check
       - run: npm test
       - run: npm run build
       - name: Package contents (npm pack --dry-run)
@@ -170,4 +171,36 @@ jobs:
           path: |
             playwright-report/
             test-results/
+          retention-days: 7
+
+  # The copy-paste distribution end to end: a fresh Vite + React + TS + Tailwind v4 app, the CLI's
+  # init and add (Button, Dialog, Select, DatePicker), tsc + vite build, and a Chromium check that
+  # the copied components render and refract. The app never installs liquid-glass-ui.
+  copy-paste:
+    name: Copy-paste CLI · fresh Vite app
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Playwright browsers (cached by version)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-chromium
+      - run: npx playwright install --with-deps chromium
+      - name: Scaffold, copy, build, check
+        run: node scripts/copy-smoke.mjs ${{ runner.temp }}/copy-smoke --screenshot ${{ runner.temp }}/shots/app.png
+      - name: Same with an import alias
+        run: node scripts/copy-smoke.mjs ${{ runner.temp }}/copy-smoke-alias --alias
+      - name: Upload the screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: copy-paste-app
+          path: ${{ runner.temp }}/shots/
           retention-days: 7

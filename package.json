@@ -11,8 +11,16 @@
   ],
   "files": [
     "dist",
-    "src/styles/tokens.css",
-    "src/styles/theme.css",
+    "cli",
+    "src/components",
+    "src/lib",
+    "src/theme",
+    "src/vendor",
+    "src/styles",
+    "src/preset.ts",
+    "!src/**/*.test.ts",
+    "!src/**/*.test.tsx",
+    "!src/**/*.stories.tsx",
     "README.md",
     "LICENSE",
     "CHANGELOG.md"
@@ -20,6 +28,9 @@
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "bin": {
+    "liquid-glass-ui": "./cli/index.mjs"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -36,7 +47,9 @@
     "./theme.css": "./src/styles/theme.css"
   },
   "scripts": {
-    "build": "vite build",
+    "build": "node scripts/build-manifest.mjs && vite build",
+    "manifest": "node scripts/build-manifest.mjs",
+    "manifest:check": "node scripts/build-manifest.mjs --check",
     "dev": "storybook dev -p 6006",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -53,7 +66,8 @@
     "test:visual": "npm run build-storybook && playwright test -c playwright.visual.config.ts",
     "test:visual:update": "npm run build-storybook && playwright test -c playwright.visual.config.ts --update-snapshots",
     "perf": "npm run build-storybook && node scripts/perf.mjs",
-    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+    "prepublishOnly": "npm run typecheck && npm test && npm run build",
+    "test:copy": "node scripts/copy-smoke.mjs"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",

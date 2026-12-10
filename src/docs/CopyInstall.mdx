@@ -1,0 +1,130 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import { CoreFiles, ComponentCount } from './CoreFiles'
+
+<Meta title="开始使用/手动安装（复制代码）" />
+
+# 手动安装（复制代码）
+
+除了 `npm install liquid-glass-ui`，也可以像 shadcn/ui 那样**把组件源码直接复制进项目**：代码归你所有，想改样式、改行为都直接改文件，不依赖我们的发版节奏。
+
+这套分发方式是我们自己的格式（`cli/manifest.json` + 自带的 CLI），**不是** shadcn registry，也不需要 `components.json`。
+
+## 前提
+
+- **React 18 或 19**，TypeScript（推荐）或 JavaScript 打包工具（Vite、Next.js 等）。
+- **Tailwind 不是必需的**：组件自己的样式全在 CSS 文件里（`lg-*` 类名），不用 Tailwind 也能工作。
+  装了 Tailwind 的话，可以额外得到 `bg-accent`、`text-label`、`rounded-card`、`shadow-glass` 这些工具类：
+  - **Tailwind v4**：引入复制过来的 `styles/theme.css`；
+  - **Tailwind v3**：在 `tailwind.config` 里加 `presets: [require('./src/components/liquid-glass/tailwind-preset')]`。
+- 用 CLI 需要 Node 18+ 和 git（`npx github:` 会从 GitHub 拉取本仓库）。
+
+## 用 CLI（推荐）
+
+```bash
+# 1. 复制核心文件，写入 liquid-glass.json，并把样式导入加到 src/index.css
+npx github:kejie1/liquid-glass-ui init --css src/index.css
+
+# 2. 按需添加组件：会递归带上它依赖的组件和辅助文件，并提示要装的 npm 包
+npx github:kejie1/liquid-glass-ui add button dialog select date-picker
+
+# 加 --install 直接用 npm / pnpm / yarn（按锁文件自动判断）安装依赖
+npx github:kejie1/liquid-glass-ui add date-picker --install
+
+# 查看全部组件
+npx github:kejie1/liquid-glass-ui list
+```
+
+常用选项：
+
+| 选项                        | 作用                                                                     |
+| --------------------------- | ------------------------------------------------------------------------ |
+| `--dir <路径>`              | 复制到哪里，默认 `src/components/liquid-glass`                           |
+| `--alias <别名>`            | 用别名导入，例如 `@/components/liquid-glass`；默认全部用相对路径         |
+| `--tailwind <v4\|v3\|none>` | Tailwind 版本，默认从 package.json 检测                                  |
+| `--css <文件>`              | `init` 时把样式导入写进这个 CSS 文件                                     |
+| `--overwrite`               | 覆盖已存在的文件（默认跳过，不会动你改过的代码）                         |
+| `--install`                 | 自动安装 npm 依赖                                                        |
+| `--ref <tag/分支/提交>`     | 从 GitHub 的指定版本复制，例如 `--ref v0.2.0`；默认用 CLI 自带的那份源码 |
+| `-y, --yes`                 | 不提问，全部用默认值                                                     |
+
+`init` 写下的 `liquid-glass.json` 记录目录、别名和 Tailwind 版本，之后的 `add` 会沿用：
+
+```json
+{
+  "dir": "src/components/liquid-glass",
+  "alias": "",
+  "tailwind": "v4"
+}
+```
+
+想固定在某个版本，可以 `npx github:kejie1/liquid-glass-ui#v0.2.0 add button`（`#` 后面是 git tag 或分支）。
+
+## 完全手动复制
+
+### 1. 复制核心文件（整个项目一次）
+
+核心是所有组件都要的部分：玻璃引擎（`vendor/liqui`）、`GlassSurface`、`cn`、`ThemeProvider` 与主题色、设计令牌和全部 CSS。把仓库里的这些文件复制到 `src/components/liquid-glass/` 下对应位置（左边是目标路径，右边是仓库路径）：
+
+<CoreFiles />
+
+核心文件之间都是相对导入，保持上面的目录结构就能直接用。
+
+### 2. 引入样式（一次）
+
+在全局样式表里，放在 Tailwind 之后：
+
+```css
+/* src/index.css */
+@import 'tailwindcss';
+@import './components/liquid-glass/styles/liquid-glass.css';
+@import './components/liquid-glass/styles/theme.css'; /* 只有 Tailwind v4 需要 */
+```
+
+Tailwind v3 或不用 Tailwind 时，只要 `liquid-glass.css` 这一行。
+
+### 3. 包一层 ThemeProvider
+
+```tsx
+import { ThemeProvider } from './components/liquid-glass/theme'
+
+export default function App() {
+  return <ThemeProvider accent="blue">{/* … */}</ThemeProvider>
+}
+```
+
+### 4. 逐个添加组件
+
+打开组件的文档页（例如「Controls / Button」），页面里的 **源码 / 复制代码** 区块列出了：
+
+- 全部源文件（多个文件分标签页，带复制按钮，导入路径已按 `src/components/liquid-glass/` 改好）；
+- 它还需要的其它组件和辅助文件；
+- 需要安装的 npm 包和对应的 `npm install` 命令；
+- 等价的 CLI 命令。
+
+复制后这样使用：
+
+```tsx
+import { Button } from './components/liquid-glass/Button'
+
+;<Button variant="prominent">继续</Button>
+```
+
+## 目录结构
+
+```text
+src/components/liquid-glass/
+├── vendor/liqui/     玻璃引擎（折射、位移图、背景）
+├── GlassSurface/     玻璃表面
+├── theme/            ThemeProvider、主题色
+├── lib/              cn 与各组件共用的 hooks
+├── styles/           tokens.css、theme.css、liquid-glass.css …
+├── tailwind-preset.ts  Tailwind v3 预设
+├── Button/           ← add 之后出现的组件
+└── Dialog/
+```
+
+## 和 npm 包的区别
+
+- 一共 <ComponentCount /> 个组件可以复制，API 和 npm 包完全一样，文档页的示例代码把导入路径换掉就能用。
+- 复制版的 CSS 一次带上全部组件的样式（压缩后约 21 KB），不按组件拆分。
+- 更新靠重新复制：`add <名字> --overwrite`（会覆盖你改过的地方，建议先提交再更新）。每个文件第一行注明了来源版本。

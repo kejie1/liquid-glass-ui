@@ -13,6 +13,24 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ### Added
 
+- **Copy-paste distribution.** Components can be copied into a project as source instead of
+  installed, shadcn-style but in our own format (not a shadcn registry). `cli/manifest.json`,
+  generated from the source imports by `scripts/build-manifest.mjs` (run by `npm run build`,
+  checked in CI), lists every component's files, the components, helpers and core it needs, and
+  its npm dependencies with the ranges from package.json. The core (glass engine, GlassSurface,
+  `cn`, ThemeProvider and accents, tokens and all CSS, the Tailwind v3 preset) is copied once.
+  A dependency-free CLI runs straight from GitHub: `npx github:kejie1/liquid-glass-ui init`
+  (`--dir`, `--alias`, `--tailwind`, `--css`; writes `liquid-glass.json`), `add <names...>`
+  (resolves dependencies recursively, rewrites imports to relative paths or the alias, skips
+  existing files unless `--overwrite`, prints or runs with `--install` the npm / pnpm / yarn /
+  bun install command) and `list`; `--ref` copies from GitHub at a tag or branch. Every component
+  docs page has a generated "源码 / 复制代码" block (the full source in tabs with copy buttons,
+  what else to copy, the npm and CLI commands), and a new guide "手动安装（复制代码）" covers the
+  manual route. `npm run test:copy` (also a CI job) scaffolds a fresh Vite + React + TS +
+  Tailwind v4 app, copies Button, Dialog, Select and DatePicker with the CLI, builds it and checks
+  the glass refracts in Chromium. The framework-free stylesheet is now its own file,
+  `src/styles/liquid-glass.css` (the package's `styles.css` output is unchanged).
+
 - **Docs site.** The Storybook is now a published docs site at
   <https://kejie1.github.io/liquid-glass-ui/>, deployed to GitHub Pages by
   `.github/workflows/pages.yml` on every push to `main` (official `configure-pages`,

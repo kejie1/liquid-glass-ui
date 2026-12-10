@@ -1,0 +1,1286 @@
+{
+  "name": "liquid-glass-ui",
+  "version": "0.1.0",
+  "repository": "kejie1/liquid-glass-ui",
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "items": {
+    "core": {
+      "name": "core",
+      "kind": "core",
+      "provides": [
+        "GlassSurface",
+        "ThemeProvider",
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "src/components/GlassSurface/GlassSurface.tsx",
+          "target": "GlassSurface/GlassSurface.tsx"
+        },
+        {
+          "path": "src/components/GlassSurface/index.ts",
+          "target": "GlassSurface/index.ts"
+        },
+        {
+          "path": "src/lib/cn.ts",
+          "target": "lib/cn.ts"
+        },
+        {
+          "path": "src/lib/merge-refs.ts",
+          "target": "lib/merge-refs.ts"
+        },
+        {
+          "path": "src/preset.ts",
+          "target": "tailwind-preset.ts"
+        },
+        {
+          "path": "src/styles/a11y.css",
+          "target": "styles/a11y.css"
+        },
+        {
+          "path": "src/styles/components.css",
+          "target": "styles/components.css"
+        },
+        {
+          "path": "src/styles/data.css",
+          "target": "styles/data.css"
+        },
+        {
+          "path": "src/styles/forms.css",
+          "target": "styles/forms.css"
+        },
+        {
+          "path": "src/styles/glass.css",
+          "target": "styles/glass.css"
+        },
+        {
+          "path": "src/styles/liquid-glass.css",
+          "target": "styles/liquid-glass.css"
+        },
+        {
+          "path": "src/styles/multiselect.css",
+          "target": "styles/multiselect.css"
+        },
+        {
+          "path": "src/styles/navigation.css",
+          "target": "styles/navigation.css"
+        },
+        {
+          "path": "src/styles/theme.css",
+          "target": "styles/theme.css"
+        },
+        {
+          "path": "src/styles/tokens.css",
+          "target": "styles/tokens.css"
+        },
+        {
+          "path": "src/styles/vibrancy.css",
+          "target": "styles/vibrancy.css"
+        },
+        {
+          "path": "src/theme/accent.ts",
+          "target": "theme/accent.ts"
+        },
+        {
+          "path": "src/theme/index.ts",
+          "target": "theme/index.ts"
+        },
+        {
+          "path": "src/theme/ThemeProvider.tsx",
+          "target": "theme/ThemeProvider.tsx"
+        },
+        {
+          "path": "src/vendor/liqui/backdrop.tsx",
+          "target": "vendor/liqui/backdrop.tsx"
+        },
+        {
+          "path": "src/vendor/liqui/filterRegistry.ts",
+          "target": "vendor/liqui/filterRegistry.ts"
+        },
+        {
+          "path": "src/vendor/liqui/glass.css",
+          "target": "vendor/liqui/glass.css"
+        },
+        {
+          "path": "src/vendor/liqui/LiquiGlass.tsx",
+          "target": "vendor/liqui/LiquiGlass.tsx"
+        },
+        {
+          "path": "src/vendor/liqui/mode.ts",
+          "target": "vendor/liqui/mode.ts"
+        },
+        {
+          "path": "src/vendor/liqui/stats.ts",
+          "target": "vendor/liqui/stats.ts"
+        },
+        {
+          "path": "src/vendor/liqui/tail.ts",
+          "target": "vendor/liqui/tail.ts"
+        },
+        {
+          "path": "src/vendor/liqui/theme.ts",
+          "target": "vendor/liqui/theme.ts"
+        }
+      ],
+      "deps": [],
+      "npm": {
+        "clsx": "^2.1.1",
+        "tailwind-merge": "^3.7.3"
+      }
+    },
+    "Accordion": {
+      "name": "Accordion",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Accordion/Accordion.tsx",
+          "target": "Accordion/Accordion.tsx"
+        },
+        {
+          "path": "src/components/Accordion/index.ts",
+          "target": "Accordion/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {
+        "@radix-ui/react-accordion": "^1.3.4"
+      }
+    },
+    "ActionSheet": {
+      "name": "ActionSheet",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/ActionSheet/ActionSheet.tsx",
+          "target": "ActionSheet/ActionSheet.tsx"
+        },
+        {
+          "path": "src/components/ActionSheet/index.ts",
+          "target": "ActionSheet/index.ts"
+        }
+      ],
+      "deps": [
+        "core",
+        "Popover"
+      ],
+      "npm": {
+        "@radix-ui/react-dialog": "^1.3.4",
+        "@radix-ui/react-popover": "^1.3.4"
+      }
+    },
+    "ActivityIndicator": {
+      "name": "ActivityIndicator",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/ActivityIndicator/ActivityIndicator.tsx",
+          "target": "ActivityIndicator/ActivityIndicator.tsx"
+        },
+        {
+          "path": "src/components/ActivityIndicator/index.ts",
+          "target": "ActivityIndicator/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "Autocomplete": {
+      "name": "Autocomplete",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Autocomplete/Autocomplete.tsx",
+          "target": "Autocomplete/Autocomplete.tsx"
+        },
+        {
+          "path": "src/components/Autocomplete/index.ts",
+          "target": "Autocomplete/index.ts"
+        }
+      ],
+      "deps": [
+        "core",
+        "Combobox"
+      ],
+      "npm": {}
+    },
+    "Avatar": {
+      "name": "Avatar",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Avatar/Avatar.tsx",
+          "target": "Avatar/Avatar.tsx"
+        },
+        {
+          "path": "src/components/Avatar/index.ts",
+          "target": "Avatar/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {
+        "@radix-ui/react-avatar": "^1.3.4"
+      }
+    },
+    "Badge": {
+      "name": "Badge",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Badge/Badge.tsx",
+          "target": "Badge/Badge.tsx"
+        },
+        {
+          "path": "src/components/Badge/index.ts",
+          "target": "Badge/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {
+        "class-variance-authority": "^0.7.1"
+      }
+    },
+    "Breadcrumb": {
+      "name": "Breadcrumb",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Breadcrumb/Breadcrumb.tsx",
+          "target": "Breadcrumb/Breadcrumb.tsx"
+        },
+        {
+          "path": "src/components/Breadcrumb/index.ts",
+          "target": "Breadcrumb/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {
+        "@radix-ui/react-slot": "^1.5.3"
+      }
+    },
+    "Button": {
+      "name": "Button",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Button/Button.tsx",
+          "target": "Button/Button.tsx"
+        },
+        {
+          "path": "src/components/Button/index.ts",
+          "target": "Button/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {
+        "class-variance-authority": "^0.7.1"
+      }
+    },
+    "Card": {
+      "name": "Card",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Card/Card.tsx",
+          "target": "Card/Card.tsx"
+        },
+        {
+          "path": "src/components/Card/index.ts",
+          "target": "Card/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "Checkbox": {
+      "name": "Checkbox",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Checkbox/Checkbox.tsx",
+          "target": "Checkbox/Checkbox.tsx"
+        },
+        {
+          "path": "src/components/Checkbox/index.ts",
+          "target": "Checkbox/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {
+        "@radix-ui/react-checkbox": "^1.4.4"
+      }
+    },
+    "CheckboxGroup": {
+      "name": "CheckboxGroup",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/CheckboxGroup/CheckboxGroup.tsx",
+          "target": "CheckboxGroup/CheckboxGroup.tsx"
+        },
+        {
+          "path": "src/components/CheckboxGroup/index.ts",
+          "target": "CheckboxGroup/index.ts"
+        }
+      ],
+      "deps": [
+        "core",
+        "Checkbox",
+        "lib/use-controllable"
+      ],
+      "npm": {}
+    },
+    "Collapsible": {
+      "name": "Collapsible",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Collapsible/Collapsible.tsx",
+          "target": "Collapsible/Collapsible.tsx"
+        },
+        {
+          "path": "src/components/Collapsible/index.ts",
+          "target": "Collapsible/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {
+        "@radix-ui/react-collapsible": "^1.2.4"
+      }
+    },
+    "Combobox": {
+      "name": "Combobox",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Combobox/Combobox.tsx",
+          "target": "Combobox/Combobox.tsx"
+        },
+        {
+          "path": "src/components/Combobox/index.ts",
+          "target": "Combobox/index.ts"
+        }
+      ],
+      "deps": [
+        "core",
+        "lib/field",
+        "lib/use-controllable"
+      ],
+      "npm": {
+        "@radix-ui/react-popover": "^1.3.4"
+      }
+    },
+    "ContextMenu": {
+      "name": "ContextMenu",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/ContextMenu/ContextMenu.tsx",
+          "target": "ContextMenu/ContextMenu.tsx"
+        },
+        {
+          "path": "src/components/ContextMenu/index.ts",
+          "target": "ContextMenu/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {
+        "@radix-ui/react-context-menu": "^2.4.4"
+      }
+    },
+    "DatePicker": {
+      "name": "DatePicker",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/DatePicker/DatePicker.tsx",
+          "target": "DatePicker/DatePicker.tsx"
+        },
+        {
+          "path": "src/components/DatePicker/Calendar.tsx",
+          "target": "DatePicker/Calendar.tsx"
+        },
+        {
+          "path": "src/components/DatePicker/date.ts",
+          "target": "DatePicker/date.ts"
+        },
+        {
+          "path": "src/components/DatePicker/index.ts",
+          "target": "DatePicker/index.ts"
+        }
+      ],
+      "deps": [
+        "core",
+        "lib/field",
+        "lib/use-controllable",
+        "Popover"
+      ],
+      "npm": {
+        "@radix-ui/react-popover": "^1.3.4"
+      }
+    },
+    "Dialog": {
+      "name": "Dialog",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Dialog/Dialog.tsx",
+          "target": "Dialog/Dialog.tsx"
+        },
+        {
+          "path": "src/components/Dialog/index.ts",
+          "target": "Dialog/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {
+        "@radix-ui/react-dialog": "^1.3.4"
+      }
+    },
+    "Drawer": {
+      "name": "Drawer",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Drawer/Drawer.tsx",
+          "target": "Drawer/Drawer.tsx"
+        },
+        {
+          "path": "src/components/Drawer/index.ts",
+          "target": "Drawer/index.ts"
+        }
+      ],
+      "deps": [
+        "core",
+        "Sheet"
+      ],
+      "npm": {}
+    },
+    "DropdownMenu": {
+      "name": "DropdownMenu",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/DropdownMenu/DropdownMenu.tsx",
+          "target": "DropdownMenu/DropdownMenu.tsx"
+        },
+        {
+          "path": "src/components/DropdownMenu/index.ts",
+          "target": "DropdownMenu/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {
+        "@radix-ui/react-dropdown-menu": "^2.2.4"
+      }
+    },
+    "Empty": {
+      "name": "Empty",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Empty/Empty.tsx",
+          "target": "Empty/Empty.tsx"
+        },
+        {
+          "path": "src/components/Empty/index.ts",
+          "target": "Empty/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "Field": {
+      "name": "Field",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Field/Field.tsx",
+          "target": "Field/Field.tsx"
+        },
+        {
+          "path": "src/components/Field/index.ts",
+          "target": "Field/index.ts"
+        }
+      ],
+      "deps": [
+        "core",
+        "lib/field"
+      ],
+      "npm": {}
+    },
+    "Fieldset": {
+      "name": "Fieldset",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Fieldset/Fieldset.tsx",
+          "target": "Fieldset/Fieldset.tsx"
+        },
+        {
+          "path": "src/components/Fieldset/index.ts",
+          "target": "Fieldset/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "Form": {
+      "name": "Form",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Form/Form.tsx",
+          "target": "Form/Form.tsx"
+        },
+        {
+          "path": "src/components/Form/index.ts",
+          "target": "Form/index.ts"
+        }
+      ],
+      "deps": [
+        "core",
+        "lib/field"
+      ],
+      "npm": {}
+    },
+    "Input": {
+      "name": "Input",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Input/Input.tsx",
+          "target": "Input/Input.tsx"
+        },
+        {
+          "path": "src/components/Input/index.ts",
+          "target": "Input/index.ts"
+        }
+      ],
+      "deps": [
+        "core",
+        "lib/field"
+      ],
+      "npm": {}
+    },
+    "List": {
+      "name": "List",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/List/List.tsx",
+          "target": "List/List.tsx"
+        },
+        {
+          "path": "src/components/List/index.ts",
+          "target": "List/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "Menubar": {
+      "name": "Menubar",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Menubar/Menubar.tsx",
+          "target": "Menubar/Menubar.tsx"
+        },
+        {
+          "path": "src/components/Menubar/index.ts",
+          "target": "Menubar/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {
+        "@radix-ui/react-menubar": "^1.2.4"
+      }
+    },
+    "Meter": {
+      "name": "Meter",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Meter/Meter.tsx",
+          "target": "Meter/Meter.tsx"
+        },
+        {
+          "path": "src/components/Meter/index.ts",
+          "target": "Meter/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "MultiSelect": {
+      "name": "MultiSelect",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/MultiSelect/MultiSelect.tsx",
+          "target": "MultiSelect/MultiSelect.tsx"
+        },
+        {
+          "path": "src/components/MultiSelect/index.ts",
+          "target": "MultiSelect/index.ts"
+        }
+      ],
+      "deps": [
+        "core",
+        "lib/field",
+        "lib/use-controllable"
+      ],
+      "npm": {
+        "@radix-ui/react-popover": "^1.3.4"
+      }
+    },
+    "NavigationBar": {
+      "name": "NavigationBar",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/NavigationBar/NavigationBar.tsx",
+          "target": "NavigationBar/NavigationBar.tsx"
+        },
+        {
+          "path": "src/components/NavigationBar/index.ts",
+          "target": "NavigationBar/index.ts"
+        }
+      ],
+      "deps": [
+        "core",
+        "Button"
+      ],
+      "npm": {}
+    },
+    "NavigationMenu": {
+      "name": "NavigationMenu",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/NavigationMenu/NavigationMenu.tsx",
+          "target": "NavigationMenu/NavigationMenu.tsx"
+        },
+        {
+          "path": "src/components/NavigationMenu/index.ts",
+          "target": "NavigationMenu/index.ts"
+        }
+      ],
+      "deps": [
+        "core",
+        "lib/use-controllable"
+      ],
+      "npm": {
+        "@radix-ui/react-navigation-menu": "^1.4.4"
+      }
+    },
+    "NumberField": {
+      "name": "NumberField",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/NumberField/NumberField.tsx",
+          "target": "NumberField/NumberField.tsx"
+        },
+        {
+          "path": "src/components/NumberField/index.ts",
+          "target": "NumberField/index.ts"
+        }
+      ],
+      "deps": [
+        "core",
+        "lib/field",
+        "lib/use-auto-repeat",
+        "lib/use-controllable",
+        "Stepper"
+      ],
+      "npm": {}
+    },
+    "OTPField": {
+      "name": "OTPField",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/OTPField/OTPField.tsx",
+          "target": "OTPField/OTPField.tsx"
+        },
+        {
+          "path": "src/components/OTPField/index.ts",
+          "target": "OTPField/index.ts"
+        }
+      ],
+      "deps": [
+        "core",
+        "lib/field",
+        "lib/use-controllable"
+      ],
+      "npm": {}
+    },
+    "PageControl": {
+      "name": "PageControl",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/PageControl/PageControl.tsx",
+          "target": "PageControl/PageControl.tsx"
+        },
+        {
+          "path": "src/components/PageControl/index.ts",
+          "target": "PageControl/index.ts"
+        }
+      ],
+      "deps": [
+        "core",
+        "lib/use-controllable"
+      ],
+      "npm": {}
+    },
+    "Pagination": {
+      "name": "Pagination",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Pagination/Pagination.tsx",
+          "target": "Pagination/Pagination.tsx"
+        },
+        {
+          "path": "src/components/Pagination/index.ts",
+          "target": "Pagination/index.ts"
+        }
+      ],
+      "deps": [
+        "core",
+        "lib/use-controllable"
+      ],
+      "npm": {}
+    },
+    "Popover": {
+      "name": "Popover",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Popover/Popover.tsx",
+          "target": "Popover/Popover.tsx"
+        },
+        {
+          "path": "src/components/Popover/PopoverPanel.tsx",
+          "target": "Popover/PopoverPanel.tsx"
+        },
+        {
+          "path": "src/components/Popover/index.ts",
+          "target": "Popover/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {
+        "@radix-ui/react-popover": "^1.3.4"
+      }
+    },
+    "PreviewCard": {
+      "name": "PreviewCard",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/PreviewCard/PreviewCard.tsx",
+          "target": "PreviewCard/PreviewCard.tsx"
+        },
+        {
+          "path": "src/components/PreviewCard/index.ts",
+          "target": "PreviewCard/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {
+        "@radix-ui/react-hover-card": "^1.2.4"
+      }
+    },
+    "Progress": {
+      "name": "Progress",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Progress/Progress.tsx",
+          "target": "Progress/Progress.tsx"
+        },
+        {
+          "path": "src/components/Progress/index.ts",
+          "target": "Progress/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "RadioGroup": {
+      "name": "RadioGroup",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/RadioGroup/RadioGroup.tsx",
+          "target": "RadioGroup/RadioGroup.tsx"
+        },
+        {
+          "path": "src/components/RadioGroup/index.ts",
+          "target": "RadioGroup/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {
+        "@radix-ui/react-radio-group": "^1.5.4"
+      }
+    },
+    "ScrollArea": {
+      "name": "ScrollArea",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/ScrollArea/ScrollArea.tsx",
+          "target": "ScrollArea/ScrollArea.tsx"
+        },
+        {
+          "path": "src/components/ScrollArea/index.ts",
+          "target": "ScrollArea/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {
+        "@radix-ui/react-scroll-area": "^1.4.3"
+      }
+    },
+    "SearchField": {
+      "name": "SearchField",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/SearchField/SearchField.tsx",
+          "target": "SearchField/SearchField.tsx"
+        },
+        {
+          "path": "src/components/SearchField/index.ts",
+          "target": "SearchField/index.ts"
+        }
+      ],
+      "deps": [
+        "core",
+        "lib/field",
+        "lib/use-controllable"
+      ],
+      "npm": {}
+    },
+    "Select": {
+      "name": "Select",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Select/Select.tsx",
+          "target": "Select/Select.tsx"
+        },
+        {
+          "path": "src/components/Select/index.ts",
+          "target": "Select/index.ts"
+        }
+      ],
+      "deps": [
+        "core",
+        "lib/field"
+      ],
+      "npm": {
+        "@radix-ui/react-select": "^2.4.4"
+      }
+    },
+    "Separator": {
+      "name": "Separator",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Separator/Separator.tsx",
+          "target": "Separator/Separator.tsx"
+        },
+        {
+          "path": "src/components/Separator/index.ts",
+          "target": "Separator/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {
+        "@radix-ui/react-separator": "^1.2.3"
+      }
+    },
+    "Sheet": {
+      "name": "Sheet",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Sheet/Sheet.tsx",
+          "target": "Sheet/Sheet.tsx"
+        },
+        {
+          "path": "src/components/Sheet/index.ts",
+          "target": "Sheet/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {
+        "@radix-ui/react-dialog": "^1.3.4"
+      }
+    },
+    "Skeleton": {
+      "name": "Skeleton",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Skeleton/Skeleton.tsx",
+          "target": "Skeleton/Skeleton.tsx"
+        },
+        {
+          "path": "src/components/Skeleton/index.ts",
+          "target": "Skeleton/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "Slider": {
+      "name": "Slider",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Slider/Slider.tsx",
+          "target": "Slider/Slider.tsx"
+        },
+        {
+          "path": "src/components/Slider/index.ts",
+          "target": "Slider/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {
+        "@radix-ui/react-slider": "^1.6.4"
+      }
+    },
+    "Stepper": {
+      "name": "Stepper",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Stepper/Stepper.tsx",
+          "target": "Stepper/Stepper.tsx"
+        },
+        {
+          "path": "src/components/Stepper/index.ts",
+          "target": "Stepper/index.ts"
+        }
+      ],
+      "deps": [
+        "core",
+        "lib/use-auto-repeat",
+        "lib/use-controllable"
+      ],
+      "npm": {}
+    },
+    "Switch": {
+      "name": "Switch",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Switch/Switch.tsx",
+          "target": "Switch/Switch.tsx"
+        },
+        {
+          "path": "src/components/Switch/index.ts",
+          "target": "Switch/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {
+        "@radix-ui/react-switch": "^1.4.4"
+      }
+    },
+    "TabBar": {
+      "name": "TabBar",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/TabBar/TabBar.tsx",
+          "target": "TabBar/TabBar.tsx"
+        },
+        {
+          "path": "src/components/TabBar/index.ts",
+          "target": "TabBar/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "Table": {
+      "name": "Table",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Table/Table.tsx",
+          "target": "Table/Table.tsx"
+        },
+        {
+          "path": "src/components/Table/index.ts",
+          "target": "Table/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "Tabs": {
+      "name": "Tabs",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Tabs/Tabs.tsx",
+          "target": "Tabs/Tabs.tsx"
+        },
+        {
+          "path": "src/components/Tabs/index.ts",
+          "target": "Tabs/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {
+        "@radix-ui/react-tabs": "^1.2.4"
+      }
+    },
+    "Textarea": {
+      "name": "Textarea",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Textarea/Textarea.tsx",
+          "target": "Textarea/Textarea.tsx"
+        },
+        {
+          "path": "src/components/Textarea/index.ts",
+          "target": "Textarea/index.ts"
+        }
+      ],
+      "deps": [
+        "core",
+        "lib/field"
+      ],
+      "npm": {}
+    },
+    "Toast": {
+      "name": "Toast",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Toast/Toast.tsx",
+          "target": "Toast/Toast.tsx"
+        },
+        {
+          "path": "src/components/Toast/index.ts",
+          "target": "Toast/index.ts"
+        }
+      ],
+      "deps": [
+        "core",
+        "lib/toast-store"
+      ],
+      "npm": {
+        "@radix-ui/react-toast": "^1.3.4"
+      }
+    },
+    "Toggle": {
+      "name": "Toggle",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Toggle/Toggle.tsx",
+          "target": "Toggle/Toggle.tsx"
+        },
+        {
+          "path": "src/components/Toggle/index.ts",
+          "target": "Toggle/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {
+        "@radix-ui/react-toggle": "^1.2.4"
+      }
+    },
+    "ToggleGroup": {
+      "name": "ToggleGroup",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/ToggleGroup/ToggleGroup.tsx",
+          "target": "ToggleGroup/ToggleGroup.tsx"
+        },
+        {
+          "path": "src/components/ToggleGroup/index.ts",
+          "target": "ToggleGroup/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {
+        "@radix-ui/react-toggle-group": "^1.2.4"
+      }
+    },
+    "Toolbar": {
+      "name": "Toolbar",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Toolbar/Toolbar.tsx",
+          "target": "Toolbar/Toolbar.tsx"
+        },
+        {
+          "path": "src/components/Toolbar/index.ts",
+          "target": "Toolbar/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "Tooltip": {
+      "name": "Tooltip",
+      "kind": "component",
+      "files": [
+        {
+          "path": "src/components/Tooltip/Tooltip.tsx",
+          "target": "Tooltip/Tooltip.tsx"
+        },
+        {
+          "path": "src/components/Tooltip/index.ts",
+          "target": "Tooltip/index.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {
+        "@radix-ui/react-tooltip": "^1.4.4"
+      }
+    },
+    "lib/field": {
+      "name": "lib/field",
+      "kind": "lib",
+      "files": [
+        {
+          "path": "src/lib/field.tsx",
+          "target": "lib/field.tsx"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "lib/toast-store": {
+      "name": "lib/toast-store",
+      "kind": "lib",
+      "files": [
+        {
+          "path": "src/lib/toast-store.ts",
+          "target": "lib/toast-store.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "lib/use-auto-repeat": {
+      "name": "lib/use-auto-repeat",
+      "kind": "lib",
+      "files": [
+        {
+          "path": "src/lib/use-auto-repeat.ts",
+          "target": "lib/use-auto-repeat.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "lib/use-controllable": {
+      "name": "lib/use-controllable",
+      "kind": "lib",
+      "files": [
+        {
+          "path": "src/lib/use-controllable.ts",
+          "target": "lib/use-controllable.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    }
+  }
+}

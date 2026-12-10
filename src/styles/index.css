@@ -1,12 +1,4 @@
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities);
-@import './tokens.css';
+@import './liquid-glass.css';
 @import './theme.css';
-@import './glass.css';
-@import './components.css';
-@import './forms.css';
-@import './navigation.css';
-@import './multiselect.css';
-@import './data.css';
-@import './vibrancy.css';
-@import './a11y.css';

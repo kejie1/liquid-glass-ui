@@ -1,5 +1,14 @@
 ﻿import { useEffect, useState } from 'react'
 import type { Decorator, Preview } from '@storybook/react-vite'
+import {
+  Controls,
+  Description,
+  Primary,
+  Stories,
+  Subtitle,
+  Title,
+} from '@storybook/addon-docs/blocks'
+import { CopySource } from './CopySource'
 import { TooltipProvider } from '../src/components/Tooltip'
 import {
   ACCENT_NAMES,
@@ -123,6 +132,18 @@ const preview: Preview = {
     docs: {
       // Stories render inline, so they follow the toolbar like the canvas does.
       canvas: { sourceState: 'hidden' },
+      // The default autodocs page plus the copy-paste block (see CopySource.tsx).
+      page: () => (
+        <>
+          <Title />
+          <Subtitle />
+          <Description />
+          <Primary />
+          <Controls />
+          <CopySource />
+          <Stories />
+        </>
+      ),
     },
   },
   initialGlobals: {

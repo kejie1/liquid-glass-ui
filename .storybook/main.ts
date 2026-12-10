@@ -12,7 +12,7 @@ const config: StorybookConfig = {
     {
       order: [
         '开始使用',
-        ['介绍', '主题与玻璃模式', '无障碍', '浏览器支持'],
+        ['介绍', '手动安装（复制代码）', '主题与玻璃模式', '无障碍', '浏览器支持'],
         'Overview',
         'Material',
         'Controls',

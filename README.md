@@ -41,6 +41,28 @@ export function Example() {
 document.documentElement.classList.toggle('dark', isDark)
 ```
 
+## 复制源码（不装包）
+
+也可以像 shadcn/ui 那样把组件源码直接复制进项目，代码归你所有、随便改。这是我们自己的格式（`cli/manifest.json` + 自带 CLI），不是 shadcn registry，也不需要 `components.json`。不用发布到 npm，`npx` 直接从 GitHub 运行：
+
+```bash
+# 复制核心（玻璃引擎、GlassSurface、cn、ThemeProvider、令牌和 CSS），写 liquid-glass.json，
+# 并把样式导入加到 src/index.css
+npx github:kejie1/liquid-glass-ui init --css src/index.css
+
+# 按需添加组件：递归带上依赖的组件和辅助文件；已存在的文件默认跳过（--overwrite 覆盖）
+npx github:kejie1/liquid-glass-ui add button dialog select date-picker --install
+
+npx github:kejie1/liquid-glass-ui list
+```
+
+- 默认复制到 `src/components/liquid-glass/`，导入全部是相对路径；`--dir` 换目录，`--alias @/components/liquid-glass` 改成别名导入。
+- `--install` 用 npm / pnpm / yarn / bun（按锁文件判断）装好需要的 npm 包；不加时只打印安装命令。
+- 源码默认来自 CLI 自己拉下来的那份（`npx github:kejie1/liquid-glass-ui#v0.2.0` 固定版本）；`--ref <tag/分支>` 改从 raw.githubusercontent.com 读取。
+- Tailwind 可选：组件样式全在 CSS 里。v4 额外引入 `styles/theme.css`，v3 用复制过来的 `tailwind-preset.ts`。
+- 文档站每个组件页都有 **源码 / 复制代码** 区块（完整源码、依赖、安装命令），手动复制的步骤见文档站的 [手动安装（复制代码）](https://kejie1.github.io/liquid-glass-ui/?path=/docs/开始使用-手动安装（复制代码）--docs)。
+- 清单由 `npm run manifest`（`scripts/build-manifest.mjs`）从源码的 import 生成，`npm run build` 会先跑它，CI 检查提交的清单没有过期；`npm run test:copy` 新建一个 Vite + React + TS + Tailwind 应用，用 CLI 装上 Button、Dialog、Select、DatePicker，构建并在 Chromium 里检查玻璃折射。
+
 ## 玻璃原语
 
 所有控件都建立在 `GlassSurface`（别名 `Glass`）上。
@@ -396,6 +418,8 @@ import { Calendar, DatePicker, Field, FieldLabel } from 'liquid-glass-ui'
 | `npm run test:visual:update`  | 同上，但重写基线截图（有意改了外观之后用）                                                    |
 | `npm run perf`                | 手机尺寸性能测量（Chromium，CPU 降速），结果写到 `perf-results/`                              |
 | `npm run a11y`                | 构建故事书，用 axe 扫每个故事，按规则汇总违规                                                 |
+| `npm run manifest`            | 重新生成复制源码用的 `cli/manifest.json`（`manifest:check` 只检查）                           |
+| `npm run test:copy`           | 新建 Vite 应用，用 CLI 复制组件、构建并在 Chromium 里检查（复制源码的端到端测试）             |
 
 ## 视觉回归测试与 CI
 
@@ -431,13 +455,14 @@ import { Calendar, DatePicker, Field, FieldLabel } from 'liquid-glass-ui'
 
 `.github/workflows/ci.yml` 在推送到 `main`、提给 `main` 的 PR 和手动触发时运行，同一分支上有新提交会取消还在跑的旧任务。依赖用 `npm ci` 并缓存 npm，Playwright 浏览器按锁文件缓存；`@playwright/test` 在 `package.json` 里固定为精确版本，第一个任务会检查这一点。
 
-| 任务                             | 内容                                                                           |
-| -------------------------------- | ------------------------------------------------------------------------------ |
-| Typecheck · lint · unit · build  | `tsc --noEmit`、ESLint、Prettier 检查、Vitest、库构建、`npm pack --dry-run`    |
-| Build Storybook                  | 构建一次静态故事书，作为 artifact 给后面的浏览器任务用                         |
-| Browser tests · Chromium         | 冒烟、主题色/玻璃模式测试和 axe 无障碍测试（`chromium` 与 Safari UA 两个项目） |
-| Visual regression · Chromium     | `npm run test:visual` 的 94 张截图比对                                         |
-| Browser tests · webkit / firefox | WebKit、Firefox 冒烟（矩阵，互不影响）                                         |
+| 任务                             | 内容                                                                             |
+| -------------------------------- | -------------------------------------------------------------------------------- |
+| Typecheck · lint · unit · build  | `tsc --noEmit`、ESLint、Prettier、清单检查、Vitest、库构建、`npm pack --dry-run` |
+| Build Storybook                  | 构建一次静态故事书，作为 artifact 给后面的浏览器任务用                           |
+| Browser tests · Chromium         | 冒烟、主题色/玻璃模式测试和 axe 无障碍测试（`chromium` 与 Safari UA 两个项目）   |
+| Visual regression · Chromium     | `npm run test:visual` 的 94 张截图比对                                           |
+| Browser tests · webkit / firefox | WebKit、Firefox 冒烟（矩阵，互不影响）                                           |
+| Copy-paste CLI · fresh Vite app  | `npm run test:copy`：全新 Vite 应用 + CLI `init`/`add`，构建并检查玻璃折射       |
 
 失败时会上传 artifact：Playwright 的 HTML 报告和 trace（`playwright-report-*`），视觉回归的 expected / actual / diff 图片（`playwright-visual-diffs`，保留 14 天）。另有手动触发的 `update-visual-baselines.yml`，在 CI 同款的 Ubuntu 上重新生成基线。
 
