@@ -505,6 +505,7 @@ import { Calendar, DatePicker, Field, FieldLabel } from 'liquid-glass-ui'
 | `npm run test:copy`           | 新建 Vite 应用，用 CLI 复制组件、构建并在 Chromium 里检查（复制源码的端到端测试）             |
 | `npm run test:next`           | 构建并运行 `examples/nextjs`（Next 16 App Router），在 Chromium 里检查水合警告和玻璃折射      |
 | `npm run test:next:copy`      | 全新 `create-next-app` + CLI `init`/`add`，同样的检查                                         |
+| `npm run size`                | 包体积检查（先 `npm run build`）：对照 `size-budget.json` 的 gzip 预算，超出则失败            |
 
 ## 视觉回归测试与 CI
 
@@ -549,8 +550,13 @@ import { Calendar, DatePicker, Field, FieldLabel } from 'liquid-glass-ui'
 | Browser tests · webkit / firefox | WebKit、Firefox 冒烟（矩阵，互不影响）                                                               |
 | Copy-paste CLI · fresh Vite app  | `npm run test:copy`：全新 Vite 应用 + CLI `init`/`add`，构建并检查玻璃折射                           |
 | Next.js · example and copy-paste | `examples/nextjs` 的生产构建和 dev 服务器，全新 `create-next-app` 的复制源码，三个时区下检查水合警告 |
+| Bundle size                      | `npm run size`：体积表写进任务摘要（Summary），超预算报错并失败，接近预算（95% 以上）给警告          |
 
 失败时会上传 artifact：Playwright 的 HTML 报告和 trace（`playwright-report-*`），视觉回归的 expected / actual / diff 图片（`playwright-visual-diffs`，保留 14 天）。另有手动触发的 `update-visual-baselines.yml`，在 CI 同款的 Ubuntu 上重新生成基线。
+
+**包体积预算**。`scripts/size.mjs` 用 esbuild 像应用打包器那样从 `dist/` 打包（压缩、摇树、遵守 `sideEffects`，`react` / `react-dom` 作为外部依赖，Radix 等依赖算在内），再计算 gzip 和 brotli；CSS 按发布的文件计算。预算写在 `size-budget.json`（gzip，单位 kB），覆盖：完整引入主入口、`liquid-glass-ui/utils`、只引入 `Button`（检验摇树）、`ThemeProvider + Button + Dialog`、`styles.css`。预算比设定时的实测大约 12%；有意增大体积时，在同一个改动里调高对应预算，并在 PR 里说明原因。
+
+**依赖自动更新**。`.github/dependabot.yml` 每周一检查根目录 npm、`examples/nextjs` 和 GitHub Actions。Storybook、Playwright、Radix 各自成组，其余开发依赖和运行依赖的次要 / 补丁版本各合成一个 PR，运行依赖的大版本单独提 PR。Playwright 升级可能改变渲染：在该 PR 里编辑 `e2e/.update-baselines` 重新生成视觉基线，版本仍保持精确固定。
 
 ## 版本与发布
 

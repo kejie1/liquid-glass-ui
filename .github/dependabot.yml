@@ -1,0 +1,68 @@
+# Dependency updates, weekly (Monday 09:00 Asia/Shanghai). Grouped so a normal week is a few PRs,
+# not dozens; major versions of runtime dependencies still come one PR each so they get looked at.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 8
+    commit-message:
+      prefix: deps
+      prefix-development: deps-dev
+    labels: [dependencies]
+    groups:
+      # Storybook packages must move together.
+      storybook:
+        patterns: ['storybook', '@storybook/*']
+      # A new Playwright can change rendering: expect to regenerate the visual baselines
+      # (edit e2e/.update-baselines in the PR). The version stays pinned exactly.
+      playwright:
+        patterns: ['@playwright/test', '@axe-core/playwright']
+      radix:
+        patterns: ['@radix-ui/*']
+        update-types: [minor, patch]
+      dev-minor-patch:
+        dependency-type: development
+        update-types: [minor, patch]
+        exclude-patterns: ['storybook', '@storybook/*', '@playwright/test', '@axe-core/playwright']
+      prod-minor-patch:
+        dependency-type: production
+        update-types: [minor, patch]
+        exclude-patterns: ['@radix-ui/*']
+
+  # The Next.js example (no lockfile; CI installs it fresh). The library itself is a file: link.
+  - package-ecosystem: npm
+    directory: /examples/nextjs
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: deps(example)
+    labels: [dependencies]
+    ignore:
+      - dependency-name: liquid-glass-ui
+    groups:
+      nextjs-example:
+        patterns: ['*']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: ci
+    labels: [dependencies]
+    groups:
+      actions:
+        patterns: ['*']

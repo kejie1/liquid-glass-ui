@@ -13,6 +13,8 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ### Added
 
+- **Bundle-size budget.** `npm run size` (`scripts/size.mjs`) bundles the main entry, `liquid-glass-ui/utils`, a tree-shaken `{ Button }`, a small app shell and measures `styles.css`, minified, gzip and brotli, against `size-budget.json` (about 12% headroom). The new CI job "Bundle size" writes the table to the job summary, warns within 5% of a budget and fails over it.
+- **Dependabot** for npm (root and `examples/nextjs`) and GitHub Actions, weekly, grouped (Storybook, Playwright, Radix, minor/patch dev and prod) with open-PR limits.
 - **No theme flash.** `<ThemeScript />` (and `getThemeScript(options)`, the same script as a
   string for Vite or plain HTML, from `liquid-glass-ui/utils`) is a small inline blocking script
   for `<head>`, in the style of next-themes and without cookies: before the first paint it sets
@@ -167,6 +169,7 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ### Changed
 
+- GitHub Actions moved to their Node 24 majors (checkout v7, setup-node v7, cache v6, upload-artifact v7, download-artifact v8, configure-pages v6, upload-pages-artifact v5, deploy-pages v5), which clears the Node 20 deprecation warnings.
 - The "Update visual baselines" workflow also runs on a push that edits `e2e/.update-baselines` and commits the regenerated baselines (Ubuntu), so an intended visual change no longer needs a manual dispatch; push once more afterwards so CI runs on the new baselines.
 - Drawers can now be dragged away like sheets (see above); the drag starts anywhere on the panel
   that is not a control, not only on the grabber.

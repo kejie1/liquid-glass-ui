@@ -53,6 +53,7 @@
   },
   "scripts": {
     "build": "node scripts/build-manifest.mjs && vite build",
+    "size": "node scripts/size.mjs",
     "manifest": "node scripts/build-manifest.mjs",
     "manifest:check": "node scripts/build-manifest.mjs --check",
     "dev": "storybook dev -p 6006",
@@ -124,6 +125,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-react": "^7.37.5",

@@ -1,0 +1,26 @@
+{
+  "$comment": "Gzip budgets in kB (1 kB = 1024 bytes) for `npm run size` (scripts/size.mjs), about 12% above the sizes measured when each was set. Raise one in the same change that grows it on purpose.",
+  "budgets": [
+    {
+      "name": "liquid-glass-ui (everything)",
+      "import": "export * from './dist/index.js'",
+      "gzipKB": 135
+    },
+    {
+      "name": "liquid-glass-ui/utils",
+      "import": "export * from './dist/utils.js'",
+      "gzipKB": 15.5
+    },
+    {
+      "name": "{ Button } only (tree-shaken)",
+      "import": "export { Button } from './dist/index.js'",
+      "gzipKB": 22
+    },
+    {
+      "name": "{ ThemeProvider, Button, Dialog }",
+      "import": "export { ThemeProvider, Button, Dialog, DialogContent, DialogTrigger } from './dist/index.js'",
+      "gzipKB": 40.5
+    },
+    { "name": "styles.css", "file": "dist/styles.css", "gzipKB": 23.5 }
+  ]
+}
