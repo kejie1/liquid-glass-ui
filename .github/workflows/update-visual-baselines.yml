@@ -10,6 +10,8 @@ name: Update visual baselines
 # baseline commit has landed, so CI runs against the new baselines.
 on:
   push:
+    # Branches only: a pushed tag (v*) is a release, not a baseline update.
+    branches: ['**']
     paths:
       - e2e/.update-baselines
   workflow_dispatch:

@@ -20,6 +20,7 @@ changes to the components.
 
 - README and the docs site's introduction: the package is on npm now; install commands for npm,
   pnpm, yarn and bun, and how to check provenance (`npm audit signatures`).
+- The "Update visual baselines" workflow no longer runs when a release tag is pushed.
 
 ## [0.2.0] - 2026-12-10
 
