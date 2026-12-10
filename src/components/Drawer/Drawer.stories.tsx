@@ -90,6 +90,15 @@ function Inspector({ open }: { open?: boolean }) {
 }
 
 export const Closed: Story = { render: () => <Sidebar /> }
-export const Left: Story = { render: () => <Sidebar open /> }
-export const Right: Story = { render: () => <Inspector open /> }
-export const LeftCJK: Story = { render: () => <Sidebar open cjk /> }
+export const Left: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
+  render: () => <Sidebar open />,
+}
+export const Right: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
+  render: () => <Inspector open />,
+}
+export const LeftCJK: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
+  render: () => <Sidebar open cjk />,
+}

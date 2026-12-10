@@ -137,3 +137,9 @@ body,
   border-radius: 34px;
   background: color-mix(in srgb, var(--lg-bg) 45%, transparent);
 }
+
+/* On a docs page the stage is a banner behind one example, not a full screen. */
+.docs-story .lg-stage {
+  min-height: 168px;
+  padding: 24px;
+}

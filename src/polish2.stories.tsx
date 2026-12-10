@@ -29,7 +29,11 @@ import { PreviewCard, PreviewCardContent, PreviewCardTrigger } from './component
 import { Toggle } from './components/Toggle'
 import { BellGlyph, GearGlyph, HeartIcon, MoonGlyph, WifiGlyph } from './stories/icons'
 
-const meta = { title: 'Overview/Polish 2', parameters: { layout: 'centered' } } satisfies Meta
+const meta = {
+  tags: ['!autodocs'],
+  title: 'Overview/Polish 2',
+  parameters: { layout: 'centered' },
+} satisfies Meta
 export default meta
 type Story = StoryObj
 

@@ -26,6 +26,7 @@ import { Toggle } from './components/Toggle'
 import { ToggleGroup, ToggleGroupItem } from './components/ToggleGroup'
 
 const meta = {
+  tags: ['!autodocs'],
   title: 'Overview/Forms & Selection',
   parameters: { layout: 'centered' },
 } satisfies Meta

@@ -108,8 +108,14 @@ function Demo({
 }
 
 export const Closed: Story = { render: () => <Demo /> }
-export const Open: Story = { render: () => <Demo open /> }
-export const OpenCJK: Story = { render: () => <Demo open cjk /> }
+export const Open: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
+  render: () => <Demo open />,
+}
+export const OpenCJK: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
+  render: () => <Demo open cjk />,
+}
 
 /** Opens under its own trigger (the second one here), not under the first. */
 export const UnderSecondTrigger: Story = { render: () => <Demo value="design" narrow /> }

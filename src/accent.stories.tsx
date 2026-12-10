@@ -18,6 +18,7 @@ import { Toggle } from './components/Toggle'
 import { ToggleGroup, ToggleGroupItem } from './components/ToggleGroup'
 
 const meta = {
+  tags: ['!autodocs'],
   title: 'Overview/Accent colors',
   parameters: { layout: 'centered' },
 } satisfies Meta

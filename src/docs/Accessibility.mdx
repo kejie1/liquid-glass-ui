@@ -1,0 +1,40 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks'
+import * as FieldStories from '../components/Field/Field.stories'
+
+<Meta title="开始使用/无障碍" />
+
+# 无障碍
+
+系统的辅助功能设置直接生效，也可以用属性强制（给应用自己的设置页用；本站工具栏的 **Contrast**、**Motion**、**Glass** 就是这样模拟的）。
+
+| 偏好                         | 媒体查询                               | 属性                                   | 效果                                                                          |
+| ---------------------------- | -------------------------------------- | -------------------------------------- | ----------------------------------------------------------------------------- |
+| 降低透明度                   | `prefers-reduced-transparency: reduce` | `data-glass="off"`（或 `glass="off"`） | 所有玻璃换成实色材质，无模糊无折射                                            |
+| 增强对比度                   | `prefers-contrast: more`               | `data-contrast="more"`                 | 玻璃底下垫近不透明的底，加发丝边；次要文字、分隔线、轨道加深；焦点环 3px 实线 |
+| 减弱动态效果                 | `prefers-reduced-motion: reduce`       | `data-motion="reduce"`                 | 过渡、弹簧、转圈都停掉（指示器改成缓慢明暗脉动，骨架屏不再扫光）              |
+| 强制颜色（Windows 高对比度） | `forced-colors: active`                | —                                      | 玻璃图层隐藏，用系统色画边框、选中态和焦点环                                  |
+
+```html
+<!-- 应用自己的“无障碍设置”页 -->
+<html data-contrast="more" data-motion="reduce" data-glass="off"></html>
+```
+
+属性可以放在任意祖先上（`<html>`、一个 `ThemeProvider` 的作用域）。
+
+## 对比度
+
+- 次要和三级文字在暗色下提亮，亮色下压深，达到 WCAG AA（正文 4.5:1）。
+- 带文字的主题色填充（`prominent` 按钮、开启的 `Toggle`、`Switch`、`Checkbox`）会加深，文字按明度选黑或白：橙、绿、黄上是黑字，蓝、紫、红上是白字。
+- 毛玻璃盖在亮照片上时，文字对比度取决于背景，普通模式不保证 AA；需要保证就用增强对比度或 `glass="off"`。
+
+## 键盘与语义
+
+- Radix 提供的组件沿用它的键盘行为；自己实现的 `TabBar`、`PageControl`、`Stepper`、`OTPField`、`Meter`、`NumberField`、`DatePicker` 都有键盘操作和对应的 ARIA 角色。
+- 所有可聚焦的组件都有 `:focus-visible` 焦点环。
+- 表单控件放进 `Field` 会自动关联标签、说明和错误信息：
+
+<Canvas of={FieldStories.States} />
+
+## 测试
+
+每个故事都在亮、暗两种外观下过 axe（WCAG 2.0–2.2 A/AA 加最佳实践），主要故事再在增强对比度、`off`、`lite` 和减弱动态下各扫一遍，并有键盘操作测试。`npm run a11y` 输出按规则汇总的违规表。

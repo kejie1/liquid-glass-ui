@@ -13,6 +13,16 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ### Added
 
+- **Docs site.** The Storybook is now a published docs site at
+  <https://kejie1.github.io/liquid-glass-ui/>, deployed to GitHub Pages by
+  `.github/workflows/pages.yml` on every push to `main` (official `configure-pages`,
+  `upload-pages-artifact` and `deploy-pages` actions; the build uses relative URLs, so it works
+  under `/liquid-glass-ui/`). It has a Chinese "开始使用" section (introduction and install,
+  styles and `ThemeProvider`, accent colours and glass modes, accessibility settings, browser
+  support table), autodocs pages for every component with prop descriptions, a sidebar ordered
+  by group, and the library's logo, favicon and page title. The toolbars for light / dark,
+  accent, glass mode, contrast and motion apply to the docs pages too.
+
 - **New components.** `DatePicker` and `Calendar` (the iOS inline calendar in a glass popover,
   single date or range, the `compact` trigger, `Intl` formatting with zh-CN and en locales and
   locale week starts, min/max/disabled days, the WAI-ARIA date-grid keyboard, Field wiring and

@@ -2,9 +2,27 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { Pagination } from './Pagination'
 
-const meta = { title: 'Navigation/Pagination', component: Pagination } satisfies Meta<
-  typeof Pagination
->
+const meta = {
+  title: 'Navigation/Pagination',
+  component: Pagination,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          '分页器。`full` 是玻璃胶囊里的数字页码，`compact` 是「第 3 页，共 12 页」加两个箭头，适合窄屏。可受控也可非受控，文案可通过 `labels` 与 `locale` 本地化。',
+      },
+    },
+  },
+  argTypes: {
+    count: { description: '总页数（至少为 1）。' },
+    page: { description: '当前页，从 1 开始（受控）。' },
+    defaultPage: { description: '非受控的初始页。' },
+    onPageChange: { description: '页码改变时调用。' },
+    siblings: { description: '当前页两侧显示的页数。' },
+    boundaries: { description: '首尾始终显示的页数。' },
+    variant: { description: '`full` 数字页码；`compact` 紧凑样式。' },
+  },
+} satisfies Meta<typeof Pagination>
 export default meta
 type Story = StoryObj<typeof meta>
 

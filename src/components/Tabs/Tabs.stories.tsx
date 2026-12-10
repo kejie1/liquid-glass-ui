@@ -4,6 +4,20 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from './Tabs'
 const meta = {
   title: 'Controls/Tabs',
   component: Tabs,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          '分段控制 / 标签页，基于 Radix Tabs，选中项下是一块会滑动的玻璃指示器。用 `TabsList`、`TabsTrigger`、`TabsContent` 组合。',
+      },
+    },
+  },
+  argTypes: {
+    defaultValue: { description: '非受控的初始标签。' },
+    value: { description: '受控的当前标签。' },
+    onValueChange: { description: '切换时调用。' },
+    orientation: { description: '方向：`horizontal` 或 `vertical`。' },
+  },
 } satisfies Meta<typeof Tabs>
 
 export default meta

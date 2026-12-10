@@ -22,6 +22,7 @@ export const Hint: Story = {
 }
 
 export const Open: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
   render: () => (
     <Tooltip defaultOpen>
       <TooltipTrigger asChild>

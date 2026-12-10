@@ -71,6 +71,15 @@ function Filters({
 }
 
 export const Closed: Story = { render: () => <Filters /> }
-export const Open: Story = { render: () => <Filters open /> }
-export const OpenCJK: Story = { render: () => <Filters open cjk /> }
-export const Drawer: Story = { render: () => <Filters open side="right" /> }
+export const Open: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
+  render: () => <Filters open />,
+}
+export const OpenCJK: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
+  render: () => <Filters open cjk />,
+}
+export const Drawer: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
+  render: () => <Filters open side="right" />,
+}

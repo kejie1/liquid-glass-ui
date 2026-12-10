@@ -43,11 +43,18 @@ function Demo({
 }
 
 export const Closed: Story = { render: () => <Demo /> }
-export const Open: Story = { render: () => <Demo open /> }
-export const OpenCJK: Story = { render: () => <Demo open cjk /> }
+export const Open: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
+  render: () => <Demo open />,
+}
+export const OpenCJK: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
+  render: () => <Demo open cjk />,
+}
 
 /** iPad form: anchored to the trigger with a tail, no Cancel (tap outside to dismiss). */
 export const AnchoredPopover: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
   render: () => (
     <div style={{ height: 360, width: 420 }}>
       <Demo open presentation="popover" />
@@ -55,6 +62,7 @@ export const AnchoredPopover: Story = {
   ),
 }
 export const AnchoredPopoverCJK: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
   render: () => (
     <div style={{ height: 360, width: 420 }}>
       <Demo open cjk presentation="popover" />

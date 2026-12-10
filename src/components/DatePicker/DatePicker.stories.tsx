@@ -6,7 +6,29 @@ import { Calendar } from './Calendar'
 import { DatePicker } from './DatePicker'
 import type { DateRange } from './date'
 
-const meta = { title: 'Forms/DatePicker', component: DatePicker } satisfies Meta<typeof DatePicker>
+const meta = {
+  title: 'Forms/DatePicker',
+  component: DatePicker,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          '日期选择器：触发按钮加日历弹层。`mode="single"` 选一天，`mode="range"` 选一个区间；支持表单提交（`name`）、本地化与 `Field` 集成。',
+      },
+    },
+  },
+  argTypes: {
+    mode: { description: '`single` 单日（默认）或 `range` 区间。' },
+    value: { description: '受控的值。' },
+    defaultValue: { description: '非受控的初始值。' },
+    onValueChange: { description: '选择改变时调用。' },
+    placeholder: { description: '未选择时触发按钮上的文字。' },
+    closeOnSelect: { description: '选好后关闭弹层，默认 true。' },
+    name: { description: '表单字段名，提交 `YYYY-MM-DD`。' },
+    side: { description: '弹层相对触发器的方向。' },
+    align: { description: '弹层的对齐方式。' },
+  },
+} satisfies Meta<typeof DatePicker>
 export default meta
 type Story = StoryObj<typeof meta>
 
@@ -91,6 +113,7 @@ export const Fields: Story = {
 }
 
 export const Open: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
   render: () => (
     <Field style={{ width: 320 }}>
       <FieldLabel>Check-in</FieldLabel>
@@ -100,6 +123,7 @@ export const Open: Story = {
 }
 
 export const RangeOpen: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
   render: () => (
     <Field style={{ width: 320 }}>
       <FieldLabel>Trip</FieldLabel>
@@ -115,6 +139,7 @@ export const RangeOpen: Story = {
 }
 
 export const OpenCJK: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
   render: () => (
     <Field style={{ width: 320 }}>
       <FieldLabel>入住日期</FieldLabel>

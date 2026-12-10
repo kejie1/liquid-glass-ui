@@ -1,6 +1,9 @@
 # liquid-glass-ui
 
 [![CI](https://github.com/kejie1/liquid-glass-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/kejie1/liquid-glass-ui/actions/workflows/ci.yml)
+[![Docs](https://github.com/kejie1/liquid-glass-ui/actions/workflows/pages.yml/badge.svg)](https://kejie1.github.io/liquid-glass-ui/)
+
+**📖 文档与在线示例：<https://kejie1.github.io/liquid-glass-ui/>**（Storybook：开始使用指南、全部 60 多个组件的文档页和可交互示例，顶部工具栏可切换亮 / 暗、主题色、玻璃模式、对比度和动态效果）
 
 一套面向 React 的 **Liquid Glass** 组件库，视觉规范对齐 Apple 在 iOS 26 / macOS Tahoe 中的系统控件：胶囊按钮、浮动标签栏与工具栏、分段控件、警告框，以及会随底层内容弯曲的玻璃边缘。
 

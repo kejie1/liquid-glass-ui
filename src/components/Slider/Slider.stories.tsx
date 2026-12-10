@@ -1,7 +1,27 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Slider } from './Slider'
 
-const meta = { title: 'Controls/Slider', component: Slider } satisfies Meta<typeof Slider>
+const meta = {
+  title: 'Controls/Slider',
+  component: Slider,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'iOS 滑块：扁平轨道、主题色填充、按住时变成透明镜头的白色胶囊把手。传两个值即可得到区间滑块。',
+      },
+    },
+  },
+  argTypes: {
+    thumbLabel: { description: '把手的无障碍名称：一个字符串用于所有把手，或每个把手一个。' },
+    min: { description: '最小值。' },
+    max: { description: '最大值。' },
+    step: { description: '步长。' },
+    defaultValue: { description: '非受控的初始值数组，例如 `[40]`。' },
+    onValueChange: { description: '拖动时调用。' },
+    onValueCommit: { description: '松手时调用。' },
+  },
+} satisfies Meta<typeof Slider>
 export default meta
 type Story = StoryObj<typeof meta>
 

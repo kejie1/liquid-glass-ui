@@ -4,6 +4,21 @@ import { Skeleton, SkeletonText } from './Skeleton'
 const meta = {
   title: 'Status/Skeleton',
   component: Skeleton,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          '加载占位：和内容形状一致的柔和色块，带缓慢的闪光。属于装饰元素（`aria-hidden`），请在加载区域上设置 `aria-busy="true"` 并提供状态说明。',
+      },
+    },
+  },
+  argTypes: {
+    shape: { description: '`text` 一行文字、`circle` 头像、`rect` 其它。' },
+    width: { description: '宽度，数字为 px。' },
+    height: { description: '高度，数字为 px。' },
+    radius: { description: '圆角，默认由 shape 决定。' },
+    animate: { description: '是否闪光。开启「减弱动态效果」时始终关闭。' },
+  },
   decorators: [
     (Story) => (
       <div style={{ width: 402, display: 'grid', gap: 18 }}>

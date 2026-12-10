@@ -4,6 +4,17 @@ import { Badge } from './Badge'
 const meta = {
   title: 'Controls/Badge',
   component: Badge,
+  parameters: {
+    docs: {
+      description: { component: '小号胶囊徽标，用来显示状态或数量；颜色语义跟随主题色与系统色。' },
+    },
+  },
+  argTypes: {
+    variant: {
+      description:
+        '语义：`neutral` 中性（默认）、`accent` 主题色、`success` 成功、`warning` 警告、`danger` 危险。',
+    },
+  },
   args: { children: 'New' },
 } satisfies Meta<typeof Badge>
 

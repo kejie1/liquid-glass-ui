@@ -48,5 +48,11 @@ function Demo({ open = false, cjk = false }: { open?: boolean; cjk?: boolean }) 
 }
 
 export const Default: Story = { render: () => <Demo /> }
-export const Open: Story = { render: () => <Demo open /> }
-export const OpenCJK: Story = { render: () => <Demo open cjk /> }
+export const Open: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
+  render: () => <Demo open />,
+}
+export const OpenCJK: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
+  render: () => <Demo open cjk />,
+}

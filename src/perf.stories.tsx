@@ -23,6 +23,7 @@ interface StressArgs {
 }
 
 const meta: Meta<StressArgs> = {
+  tags: ['!autodocs'],
   title: 'Overview/Performance',
   parameters: { layout: 'fullscreen' },
   args: { cards: 36, buttons: 24 },

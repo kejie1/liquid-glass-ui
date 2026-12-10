@@ -1,0 +1,95 @@
+import { Meta, Canvas, Story } from '@storybook/addon-docs/blocks'
+import * as ButtonStories from '../components/Button/Button.stories'
+import * as ListStories from '../components/List/List.stories'
+
+<Meta title="开始使用/介绍" />
+
+# liquid-glass-ui
+
+一套面向 React 的 **Liquid Glass** 组件库，视觉规范对齐 Apple 在 iOS 26 / macOS Tahoe 里的系统控件：胶囊按钮、浮动标签栏与工具栏、分段控件、警告框，以及会随背后内容弯曲的玻璃边缘。
+
+- **真折射**：Chromium 上用 SVG 位移图做透镜折射，Safari 和 Firefox 自动降级为磨砂，同一套形状、描边、高光和交互。
+- **主题色**：一个变量 `--lg-accent`，13 个 Apple 系统色预设，任意颜色都行；悬停、按下、淡底、焦点环、深色版和文字色全部自动推导。
+- **性能模式**：`glass="auto | full | lite | off"`，手机和低端设备可以少画玻璃。
+- **无障碍**：降低透明度、增强对比度、减弱动态效果、强制颜色都有对应的样式；每个故事都过了 axe。
+- **一套组件**：按钮、表单、日期选择、表格、导航栏、弹层、抽屉、面包屑、空状态、骨架屏……共 60 多个，每个都有亮色和暗色故事。
+
+<Canvas of={ButtonStories.Variants} />
+
+> 左侧栏顶部的工具栏可以切换**亮 / 暗**、**主题色**、**玻璃模式**、**对比度**、**动态效果**和背景壁纸；本站所有示例都会跟着变。
+
+## 安装
+
+```bash
+npm install liquid-glass-ui
+```
+
+对等依赖是 `react` 和 `react-dom`（18 或 19）。Radix、`class-variance-authority`、`clsx`、`tailwind-merge` 会作为依赖一起装上。
+
+> 包还没有发布到公共 npm。发布之前可以在仓库里 `npm run build && npm pack`，再在你的项目里 `npm install ../liquid-glass-ui-x.y.z.tgz`。
+
+## 引入样式
+
+在应用入口引入编译好的样式（只需一次）：
+
+```tsx
+import 'liquid-glass-ui/styles.css'
+import { Button } from 'liquid-glass-ui'
+
+export function Example() {
+  return <Button variant="prominent">继续</Button>
+}
+```
+
+发布的 CSS **不包含** Tailwind preflight，不会重置你的页面。用 Tailwind 的项目可以只拿令牌：
+
+```css
+/* Tailwind v4 */
+@import 'tailwindcss';
+@import 'liquid-glass-ui/tokens.css';
+@import 'liquid-glass-ui/theme.css';
+```
+
+```js
+// Tailwind v3: tailwind.config.js
+import preset from 'liquid-glass-ui/preset'
+export default { presets: [preset], content: ['./src/**/*.{ts,tsx}'] }
+```
+
+之后可以用 `text-label`、`bg-accent`、`rounded-card`、`shadow-glass` 这类工具类。组件的外观仍然来自 `styles.css`。
+
+## ThemeProvider
+
+`ThemeProvider` 一次设置主题色、外观（亮 / 暗）和玻璃模式。弹出的菜单、对话框、提示会渲染到带着同样设置的宿主节点里，所以和页面其余部分一致。
+
+```tsx
+import 'liquid-glass-ui/styles.css'
+import { ThemeProvider } from 'liquid-glass-ui'
+
+export function App() {
+  return (
+    <ThemeProvider accent="purple" theme="system" glass="auto">
+      <Routes />
+    </ThemeProvider>
+  )
+}
+```
+
+| 属性         | 取值                             | 说明                                       |
+| ------------ | -------------------------------- | ------------------------------------------ |
+| `accent`     | 预设名，或任意 CSS 颜色          | 主题色；默认系统蓝                         |
+| `theme`      | `light` · `dark` · `system`      | 外观；不写就沿用外层                       |
+| `glass`      | `auto` · `full` · `lite` · `off` | 玻璃模式                                   |
+| `tintSwitch` | `boolean`                        | 让 `Switch` 也跟随主题色（iOS 默认是绿色） |
+
+作用域可以嵌套，最内层生效；内层没写的项继承外层。不用 Provider 也行：把 `.dark` 放在 `<html>` 上，给任意祖先加 `data-accent`、`data-glass`。
+
+<Canvas of={ListStories.Settings} />
+
+## 下一步
+
+- [主题色与玻璃模式](?path=/docs/开始使用-主题与玻璃模式--docs)：13 个预设、自定义颜色、`auto` 怎么判断设备。
+- [无障碍](?path=/docs/开始使用-无障碍--docs)：系统偏好、对应的属性、对比度和键盘。
+- [浏览器支持](?path=/docs/开始使用-浏览器支持--docs)：各引擎画哪一档材质，哪里会降级。
+- 在左侧按分类浏览每个组件：每一页都有可交互的示例、属性表和亮 / 暗两种外观。
+- 源码、问题和更新记录在 [GitHub](https://github.com/kejie1/liquid-glass-ui)。

@@ -83,6 +83,7 @@ function Detail() {
 }
 
 const meta = {
+  tags: ['!autodocs'],
   title: 'Overview/Detail',
   component: Detail,
 } satisfies Meta<typeof Detail>

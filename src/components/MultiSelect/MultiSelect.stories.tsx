@@ -77,18 +77,28 @@ export const ChipsOverflow: Story = {
 export const Wrapping: Story = {
   args: { wrap: true, defaultValue: ['apple', 'pear', 'plum', 'peach', 'mango', 'fig'] },
 }
-export const Open: Story = { args: { defaultOpen: true } }
-export const Searchable: Story = { args: { searchable: true, defaultOpen: true } }
+export const Open: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
+  args: { defaultOpen: true },
+}
+export const Searchable: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
+  args: { searchable: true, defaultOpen: true },
+}
 export const SelectAll: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
   args: { selectAll: true, defaultOpen: true, defaultValue: ['apple', 'pear'] },
 }
 export const MaxLimit: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
   args: { max: 2, defaultOpen: true, defaultValue: ['apple', 'pear'] },
 }
 export const Grouped: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
   args: { options: grouped, defaultOpen: true, defaultValue: ['pear', 'leek', '荔枝'] },
 }
 export const CJK: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
   args: {
     'aria-label': '景点',
     options: cjk,

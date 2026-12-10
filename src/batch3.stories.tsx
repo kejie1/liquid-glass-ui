@@ -45,6 +45,7 @@ import { SearchField } from './components/SearchField'
 import { Switch } from './components/Switch'
 
 const meta = {
+  tags: ['!autodocs'],
   title: 'Overview/Navigation & Lists',
   parameters: { layout: 'centered' },
 } satisfies Meta

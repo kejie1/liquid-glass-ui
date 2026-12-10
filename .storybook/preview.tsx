@@ -1,4 +1,4 @@
-﻿import { useEffect } from 'react'
+﻿import { useEffect, useState } from 'react'
 import type { Decorator, Preview } from '@storybook/react-vite'
 import { TooltipProvider } from '../src/components/Tooltip'
 import {
@@ -16,16 +16,56 @@ import './preview.css'
 /** The toolbar's custom accent: a brand colour that is not one of Apple's. */
 const BRAND = '#d946ef'
 
+type Globals = Record<string, unknown>
+
+/**
+ * A story shown in its own frame on a docs page (overlays that open on load) does not get the
+ * toolbar's values from Storybook. They live in the docs page's frame, which is this frame's
+ * same-origin parent, so read them there and follow their changes. Anywhere else this returns
+ * the story's own globals.
+ */
+function useFramedGlobals(own: Globals): Globals {
+  const [framed, setFramed] = useState<Globals | null>(() => {
+    try {
+      if (window.parent === window) return null
+      const preview = (window.parent as never as { __STORYBOOK_PREVIEW__?: StoreHost })
+        .__STORYBOOK_PREVIEW__
+      return preview?.storyStoreValue?.userGlobals?.get?.() ?? null
+    } catch {
+      return null
+    }
+  })
+  const isFramed = framed !== null
+  useEffect(() => {
+    if (!isFramed) return
+    const channel = (window.parent as never as { __STORYBOOK_ADDONS_CHANNEL__?: ChannelLike })
+      .__STORYBOOK_ADDONS_CHANNEL__
+    const update = (e: { userGlobals?: Globals; globals?: Globals }) =>
+      setFramed(e.userGlobals ?? e.globals ?? null)
+    channel?.on('globalsUpdated', update)
+    return () => channel?.off('globalsUpdated', update)
+  }, [isFramed])
+  return framed ? { ...own, ...framed } : own
+}
+interface StoreHost {
+  storyStoreValue?: { userGlobals?: { get?: () => Globals } }
+}
+interface ChannelLike {
+  on: (event: string, cb: (e: never) => void) => void
+  off: (event: string, cb: (e: never) => void) => void
+}
+
 const Stage: Decorator = (Story, context) => {
-  const theme = String(context.globals.theme ?? 'light')
-  const wallpaper = String(context.globals.wallpaper ?? 'valley')
-  const accent = String(context.globals.accent ?? 'blue')
+  const globals = useFramedGlobals(context.globals)
+  const theme = String(globals.theme ?? 'light')
+  const wallpaper = String(globals.wallpaper ?? 'valley')
+  const accent = String(globals.accent ?? 'blue')
   // `system` leaves the ThemeProvider's `glass` unset: the OS's Reduce Transparency decides.
   const glass: GlassMode | undefined =
-    context.globals.glass === 'system'
+    globals.glass === 'system'
       ? undefined
-      : (GLASS_MODES as readonly string[]).includes(String(context.globals.glass))
-        ? (context.globals.glass as GlassMode)
+      : (GLASS_MODES as readonly string[]).includes(String(globals.glass))
+        ? (globals.glass as GlassMode)
         : 'full'
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
@@ -33,8 +73,8 @@ const Stage: Decorator = (Story, context) => {
   }, [theme])
   // Accessibility preferences, simulated: the same attributes an app would set from its own
   // settings (see src/styles/a11y.css). The OS settings still apply on top.
-  const contrast = String(context.globals.contrast ?? 'normal')
-  const motion = String(context.globals.motion ?? 'normal')
+  const contrast = String(globals.contrast ?? 'normal')
+  const motion = String(globals.motion ?? 'normal')
   useEffect(() => {
     const root = document.documentElement
     if (contrast === 'more') root.dataset.contrast = 'more'
@@ -73,10 +113,17 @@ const Stage: Decorator = (Story, context) => {
 }
 
 const preview: Preview = {
+  // Every component page gets an Autodocs page (props table, stories). The Overview boards are
+  // whole-screen compositions, not components: they opt out with `tags: ['!autodocs']`.
+  tags: ['autodocs'],
   parameters: {
     layout: 'fullscreen',
     controls: { expanded: true },
     backgrounds: { disable: true },
+    docs: {
+      // Stories render inline, so they follow the toolbar like the canvas does.
+      canvas: { sourceState: 'hidden' },
+    },
   },
   initialGlobals: {
     theme: 'light',

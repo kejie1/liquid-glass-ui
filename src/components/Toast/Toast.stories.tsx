@@ -19,6 +19,7 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Stack: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
   render: () => (
     <ToastProvider duration={Infinity}>
       <Toast defaultOpen icon={<HeartIcon />}>

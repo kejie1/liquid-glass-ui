@@ -5,6 +5,22 @@ import { Empty, EmptySearch } from './Empty'
 const meta = {
   title: 'Content/Empty',
   component: Empty,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'iOS 的 ContentUnavailableView：居中的图标、粗体标题、次级说明和可选操作，用于空列表、无搜索结果与离线状态。',
+      },
+    },
+  },
+  argTypes: {
+    icon: { description: '标题上方的大图标。' },
+    title: { description: '标题（必填）。' },
+    description: { description: '次级说明。' },
+    actions: { description: '文字下方的按钮。' },
+    variant: { description: '`plain` 直接放在页面上；`card` 放在内容材质上。' },
+    headingAs: { description: '标题使用的元素，默认 h2。' },
+  },
   decorators: [
     (Story) => (
       <div style={{ width: 402, display: 'grid', gap: 18 }}>

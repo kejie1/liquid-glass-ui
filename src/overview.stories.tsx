@@ -76,6 +76,7 @@ function Screen() {
 }
 
 const meta = {
+  tags: ['!autodocs'],
   title: 'Overview/Liquid Glass',
   component: Screen,
 } satisfies Meta<typeof Screen>

@@ -1,0 +1,26 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="开始使用/浏览器支持" />
+
+# 浏览器支持
+
+同一套形状、描边、高光、投影和交互在所有引擎上都一样；差别只在玻璃的“材质层”。`GlassSurface` 在客户端挂载后按能力选档位（服务端渲染和首帧一律是磨砂，避免水合不一致），档位写在类名 `liqui-glass--refract | copy | frost | clear` 上。
+
+| 浏览器                                       | 材质档位                                                          | 说明                                                                                       |
+| -------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Chrome / Edge / Arc / Opera（Chromium 111+） | **refract**：`backdrop-filter: url(#svg)` 透镜折射 + 模糊         | 完整效果；`corner-shape: squircle` 的连续圆角也只有 Chromium 画                            |
+| Safari 16.4+（macOS、iOS）                   | `LiquiBackdrop` 里是 **copy**（复制背景再折射），其余是 **frost** | WebKit 不接受 `backdrop-filter` 里的 `url()`，所以弹层、面板没有边缘折射；圆角退回普通圆角 |
+| Firefox 121+                                 | 同 Safari：**copy** / **frost**                                   | 同上                                                                                       |
+| 没有任何 `backdrop-filter` 的环境            | **clear**                                                         | 例如 Firefox < 103：自动换成更密的底色，保证文字可读                                       |
+
+## 其它降级
+
+- **主题色**分三级：不支持 `color-mix` 时用纯色和固定的灰色描边；支持 `color-mix` 时派生悬停、按下、淡底和焦点环；再支持相对颜色语法（`oklch(from …)`）时加上自动的深色版、可读的文字色和黑 / 白前景。
+- **输入框**统一去掉原生外观：数字框没有上下箭头，搜索框没有 WebKit 的圆角和清除按钮。
+- `prefers-reduced-motion` 在三家都生效；`prefers-reduced-transparency` 只在支持这个媒体查询的浏览器里换成不透明材质。
+
+> 提示：如果你在 Safari 或 Firefox 里看这个站，磨砂档看起来和 Chrome 里的折射档不同，这是预期的降级，不是 bug。
+
+## 测试
+
+`npm run test:browsers` 先构建静态故事书，再用 Playwright 在 Chromium、WebKit、Firefox 上跑冒烟测试；`npm run test:visual` 在 Chromium 上做逐像素的视觉回归。CI 里每次提交都会跑。

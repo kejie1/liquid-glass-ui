@@ -60,6 +60,7 @@ export const Sheet: Story = {
 }
 
 export const AlertOpen: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
   render: () => (
     <Dialog defaultOpen>
       <DialogContent>
@@ -77,6 +78,7 @@ export const AlertOpen: Story = {
 }
 
 export const SheetOpen: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
   render: () => (
     <Dialog defaultOpen>
       <DialogContent appearance="sheet">

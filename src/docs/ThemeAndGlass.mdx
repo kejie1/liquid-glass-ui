@@ -1,0 +1,67 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks'
+import * as AccentStories from '../accent.stories'
+import * as SurfaceStories from '../components/GlassSurface/GlassSurface.stories'
+
+<Meta title="开始使用/主题与玻璃模式" />
+
+# 主题色与玻璃模式
+
+## 主题色
+
+和 iOS 的 App 主题色一样：只有一个来源 `--lg-accent`（默认系统蓝），其余颜色全部用 CSS 推导，不需要 JS。
+
+<Canvas of={AccentStories.Board} />
+
+### 用法
+
+```tsx
+import { ThemeProvider, accentStyle } from 'liquid-glass-ui'
+
+<ThemeProvider accent="purple">…</ThemeProvider>   {/* 系统色预设 */}
+<ThemeProvider accent="#ff4d00">…</ThemeProvider>  {/* 任意 CSS 颜色 */}
+<ThemeProvider accent="green" tintSwitch>…</ThemeProvider>  {/* Switch 也用主题色 */}
+
+<div style={accentStyle('#ff4d00')}>…</div>  {/* 不用 Provider 的写法 */}
+```
+
+```html
+<div data-accent="teal">…</div>
+<div data-accent="custom" style="--lg-accent: #ff4d00">…</div>
+```
+
+预设有 `blue purple pink red orange yellow green mint teal cyan indigo brown graphite`，亮色和暗色值取自 HIG 的系统颜色。自定义颜色的暗色版会自动调亮，也可以用 `accentDark` 指定；填充色上的文字（黑或白）按明度自动选，也可以用 `accentOn` 强制。
+
+### 推导出来的变量
+
+| 变量                                            | 含义                                    |
+| ----------------------------------------------- | --------------------------------------- |
+| `--lg-accent` / `--lg-accent-dark`              | 亮 / 暗色下的主题色（你设置的唯一来源） |
+| `--lg-accent-ui`                                | 当前外观下实际用的颜色                  |
+| `--lg-accent-text`                              | 用作文字的版本，黄色不会糊在白底上      |
+| `--lg-accent-on`                                | 填充色上的文字：明度高用黑，否则用白    |
+| `--lg-accent-hover` / `--lg-accent-pressed`     | 悬停提亮、按下压暗                      |
+| `--lg-accent-subtle` / `-border` / `-selection` | 14% / 34% / 30% 透明度的染色            |
+| `--lg-focus-ring`                               | 两层焦点光环                            |
+
+不随主题色变化的：危险红、成功绿、警告橙，以及默认绿色的 `Switch`。
+
+## 玻璃模式
+
+玻璃是整个库里最贵的东西：完整档位下每块表面有两层 `backdrop-filter`，再加上位移图和高光图的生成。`glass` 决定画多少。
+
+```tsx
+<ThemeProvider glass="auto">…</ThemeProvider>
+```
+
+| 值             | 画什么                                                                                   |
+| -------------- | ---------------------------------------------------------------------------------------- |
+| `full`（默认） | 完整的 Liquid Glass：Chromium 上是 SVG 折射，其余引擎按浏览器支持表选档位                |
+| `lite`         | 一律磨砂档：模糊 + 染色 + 烘焙的描边高光，没有位移图和 SVG 滤镜；渲染通道减半            |
+| `off`          | 对应 iOS 的“降低透明度”：没有 `backdrop-filter`，实色材质 + 同样的形状、描边、高光和投影 |
+| `auto`         | 按设备选：系统要求降低透明度 → `off`；省流量或弱设备 → `lite`；否则 `full`               |
+
+生效范围是作用域：`glass` 写在 `data-glass` 属性上，弹层和菜单一起变。`useGlassMode()` 返回当前生效的值，`detectGlassMode()` 和 `resolveGlassMode()` 是纯函数，方便测试。
+
+<Canvas of={SurfaceStories.Materials} />
+
+**性能建议**：手机上的长列表和一屏几十块玻璃的页面用 `auto`，要最稳的帧率直接 `lite`；小面积控件用 `GlassSurface material="frost"`；避免玻璃叠玻璃，浮动条和弹层各用一块就够。

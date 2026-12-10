@@ -92,6 +92,15 @@ function SortMenu({ open, cjk = false }: { open?: boolean; cjk?: boolean }) {
 }
 
 export const Closed: Story = { render: () => <Actions /> }
-export const Open: Story = { render: () => <Actions open /> }
-export const SelectionOpen: Story = { render: () => <SortMenu open /> }
-export const SelectionOpenCJK: Story = { render: () => <SortMenu open cjk /> }
+export const Open: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
+  render: () => <Actions open />,
+}
+export const SelectionOpen: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
+  render: () => <SortMenu open />,
+}
+export const SelectionOpenCJK: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
+  render: () => <SortMenu open cjk />,
+}

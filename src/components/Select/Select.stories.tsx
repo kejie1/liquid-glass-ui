@@ -25,10 +25,14 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Closed: Story = {}
-export const Disabled: Story = { args: { disabled: true } }
+export const Disabled: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
+  args: { disabled: true },
+}
 
 /** Menu held open so the selected row, check column and corners can be inspected. */
 export const Open: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
   render: () => (
     <Select defaultValue="pear" defaultOpen>
       <SelectTrigger aria-label="Fruit">

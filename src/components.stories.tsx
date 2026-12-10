@@ -191,7 +191,9 @@ function Overlays() {
   )
 }
 
-const meta = { title: 'Overview/Components', component: Board } satisfies Meta<typeof Board>
+const meta = { tags: ['!autodocs'], title: 'Overview/Components', component: Board } satisfies Meta<
+  typeof Board
+>
 export default meta
 type Story = StoryObj<typeof meta>
 

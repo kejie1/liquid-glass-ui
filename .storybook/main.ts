@@ -1,9 +1,39 @@
 import type { StorybookConfig } from '@storybook/react-vite'
 import tailwindcss from '@tailwindcss/vite'
+import remarkGfm from 'remark-gfm'
 
 const config: StorybookConfig = {
-  stories: ['../src/**/*.stories.tsx'],
-  addons: ['@storybook/addon-a11y', '@storybook/addon-docs'],
+  stories: ['../src/**/*.mdx', '../src/**/*.stories.tsx'],
+  // logo.svg and favicon.svg; copied to the build root, so they resolve under any base path.
+  staticDirs: ['../public'],
+  // Sidebar order: the guides first (and in reading order), then the component groups, each
+  // sorted by name. A component's own stories keep the order they are written in.
+  storySorts: [
+    {
+      order: [
+        '开始使用',
+        ['介绍', '主题与玻璃模式', '无障碍', '浏览器支持'],
+        'Overview',
+        'Material',
+        'Controls',
+        'Forms',
+        'Content',
+        'Navigation',
+        'Overlays',
+        'Status',
+        'Layout',
+      ],
+    },
+    { method: 'alphabetical' },
+  ],
+  addons: [
+    '@storybook/addon-a11y',
+    {
+      name: '@storybook/addon-docs',
+      // GitHub-flavoured Markdown, for the tables on the guide pages.
+      options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } },
+    },
+  ],
   framework: {
     name: '@storybook/react-vite',
     options: {},
