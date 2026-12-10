@@ -1,6 +1,6 @@
 {
   "name": "liquid-glass-elements",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Apple Liquid Glass (iOS 26 / macOS Tahoe) React component kit. Translucent controls with lens refraction, specular rims, and light/dark materials.",
   "type": "module",
   "license": "MIT",

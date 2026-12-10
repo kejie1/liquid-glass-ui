@@ -11,6 +11,16 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-10
+
+The first version published by GitHub Actions (npm Trusted Publishing, with provenance). No
+changes to the components.
+
+### Changed
+
+- README and the docs site's introduction: the package is on npm now; install commands for npm,
+  pnpm, yarn and bun, and how to check provenance (`npm audit signatures`).
+
 ## [0.2.0] - 2026-12-10
 
 The first release on npm, as **`liquid-glass-elements`** (the GitHub repository stays

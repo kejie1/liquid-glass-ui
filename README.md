@@ -21,9 +21,13 @@
 
 ```bash
 npm install liquid-glass-elements
+# 或
+pnpm add liquid-glass-elements
+yarn add liquid-glass-elements
+bun add liquid-glass-elements
 ```
 
-npm 包名是 **`liquid-glass-elements`**（npm 上的 `liquid-glass-ui` 是别人的包，与本项目无关）；GitHub 仓库仍是 `kejie1/liquid-glass-ui`。
+已发布到 npm：[`liquid-glass-elements`](https://www.npmjs.com/package/liquid-glass-elements)（npm 上的 `liquid-glass-ui` 是别人的包，与本项目无关）；GitHub 仓库仍是 `kejie1/liquid-glass-ui`。从 0.2.1 起每个版本都由 GitHub Actions 发布并带 [provenance](https://docs.npmjs.com/generating-provenance-statements)，可以用 `npm audit signatures` 校验。
 
 对等依赖：`react`、`react-dom`（18 或 19）。Radix、`class-variance-authority`、`clsx`、`tailwind-merge` 会作为依赖一并安装。
 
