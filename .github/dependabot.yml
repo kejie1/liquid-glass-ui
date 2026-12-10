@@ -14,6 +14,17 @@ updates:
       prefix: deps
       prefix-development: deps-dev
     labels: [dependencies]
+    # Held back majors. Remove each rule once the ecosystem supports the new major:
+    # - eslint / @eslint/js 10: the ESLint plugins used here (eslint-plugin-react and others)
+    #   do not support ESLint 10 yet, so `npm ci` fails on their peer range (PR #4).
+    # - typescript: typescript-eslint allows only typescript < 6.1 so far.
+    ignore:
+      - dependency-name: eslint
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@eslint/js'
+        update-types: ['version-update:semver-major']
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
     groups:
       # Storybook packages must move together.
       storybook:
