@@ -593,6 +593,8 @@ npm publish --dry-run          # 先确认要发的内容
 npm publish --access public    # prepublishOnly 会先跑 typecheck、测试和构建
 ```
 
+`prepublishOnly` 还会先跑 `scripts/check-eol.mjs`：要发布的文本文件里有 CRLF 换行就报错（CLI 的 shebang 在 macOS / Linux 上会坏，复制进项目的源码也会带上 CRLF）。仓库的 `.gitattributes` 强制 LF，Windows 上 `core.autocrlf=true` 的检出也一样。
+
 本机发布不带 provenance（没有 CI 的 OIDC 身份），这是正常的；从下一个版本起由 CI 发布，就会带上。
 
 然后在 npmjs.com 打开包的 **Settings → Trusted Publisher → GitHub Actions**，填写：Organization or user `kejie1`，Repository `liquid-glass-ui`，Workflow filename `release.yml`，Environment 留空。保存后，后续版本都走上面的 tag 流程。之后可以在同一页把 **Publishing access** 改为 “Require two-factor authentication and disallow tokens”，只允许 Trusted Publishing 发布。

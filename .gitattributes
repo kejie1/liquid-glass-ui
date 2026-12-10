@@ -1,0 +1,4 @@
+# LF everywhere, also in Windows checkouts (core.autocrlf=true would otherwise turn text files
+# into CRLF). The npm tarball is packed from the working tree, and its CLI (shebang) and the
+# component source that the copy-paste CLI writes into apps must stay LF.
+* text=auto eol=lf

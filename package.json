@@ -59,7 +59,7 @@
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "liquid-glass-elements": "./cli/index.mjs"
+    "liquid-glass-elements": "cli/index.mjs"
   },
   "exports": {
     ".": {
@@ -102,10 +102,11 @@
     "test:visual": "npm run build-storybook && playwright test -c playwright.visual.config.ts",
     "test:visual:update": "npm run build-storybook && playwright test -c playwright.visual.config.ts --update-snapshots",
     "perf": "npm run build-storybook && node scripts/perf.mjs",
-    "prepublishOnly": "npm run typecheck && npm test && npm run build",
+    "prepublishOnly": "node scripts/check-eol.mjs && npm run typecheck && npm test && npm run build",
     "test:copy": "node scripts/copy-smoke.mjs",
     "test:next": "node scripts/next-smoke.mjs example",
-    "test:next:copy": "node scripts/next-smoke.mjs copy"
+    "test:next:copy": "node scripts/next-smoke.mjs copy",
+    "check:eol": "node scripts/check-eol.mjs"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",

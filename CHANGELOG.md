@@ -39,6 +39,8 @@ The details follow.
   npm Trusted Publishing (OIDC, `--provenance`), after typecheck, lint, tests, build and the size
   check, and creates a GitHub Release from this file's section for the version. README section
   "版本与发布" covers the release steps and the trusted-publisher setup on npmjs.com.
+  `.gitattributes` forces LF line endings (also in Windows checkouts), and `prepublishOnly` first
+  runs `scripts/check-eol.mjs`, which fails if a published text file has CRLF.
 - **Bundle-size budget.** `npm run size` (`scripts/size.mjs`) bundles the main entry, `liquid-glass-elements/utils`, a tree-shaken `{ Button }`, a small app shell and measures `styles.css`, minified, gzip and brotli, against `size-budget.json` (about 12% headroom). The new CI job "Bundle size" writes the table to the job summary, warns within 5% of a budget and fails over it.
 - **Dependabot** for npm (root and `examples/nextjs`) and GitHub Actions, weekly, grouped (Storybook, Playwright, Radix, minor/patch dev and prod) with open-PR limits.
 - **No theme flash.** `<ThemeScript />` (and `getThemeScript(options)`, the same script as a
