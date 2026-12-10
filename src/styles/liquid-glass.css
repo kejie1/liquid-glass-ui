@@ -1,6 +1,6 @@
 /* The library's styles without Tailwind: tokens, the glass engine and every component.
  * The package's styles.css (index.css) adds Tailwind's theme and utilities on top; copied
- * source (`npx github:kejie1/liquid-glass-ui init`) imports this file next to the app's own
+ * source (`npx liquid-glass-elements@latest init`) imports this file next to the app's own
  * Tailwind, plus theme.css for the Tailwind v4 utilities (bg-accent, rounded-card...). */
 @import './tokens.css';
 @import './glass.css';

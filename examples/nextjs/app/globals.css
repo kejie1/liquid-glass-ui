@@ -1,6 +1,6 @@
 @import 'tailwindcss';
-@import 'liquid-glass-ui/tokens.css';
-@import 'liquid-glass-ui/theme.css';
+@import 'liquid-glass-elements/tokens.css';
+@import 'liquid-glass-elements/theme.css';
 
 body {
   margin: 0;

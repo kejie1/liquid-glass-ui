@@ -193,7 +193,7 @@ jobs:
 
   # The copy-paste distribution end to end: a fresh Vite + React + TS + Tailwind v4 app, the CLI's
   # init and add (Button, Dialog, Select, DatePicker), tsc + vite build, and a Chromium check that
-  # the copied components render and refract. The app never installs liquid-glass-ui.
+  # the copied components render and refract. The app never installs liquid-glass-elements.
   copy-paste:
     name: Copy-paste CLI · fresh Vite app
     runs-on: ubuntu-latest

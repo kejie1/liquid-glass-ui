@@ -6,7 +6,7 @@
 //       `next build` and `next start` (or `next dev`) and checks the page in Chromium.
 //   node scripts/next-smoke.mjs copy [workdir] [--screenshot out.png]
 //       Scaffolds a fresh app with create-next-app, runs the CLI's `init` and `add`, builds it
-//       and runs the same checks. The app never installs the liquid-glass-ui package.
+//       and runs the same checks. The app never installs the liquid-glass-elements package.
 //
 // The check: the server-rendered HTML has the content; in Chromium (in three time zones) there
 // are no console errors or warnings (React reports hydration mismatches there), the glass
@@ -48,7 +48,7 @@ if (mode === 'example') {
   app = join(repo, 'examples/nextjs')
   if (!existsSync(join(repo, 'dist/index.js'))) run('npm', ['run', 'build'], repo)
   // A fresh copy of the library each time: install-links packs it, so a stale copy would stay.
-  rmSync(join(app, 'node_modules/liquid-glass-ui'), { recursive: true, force: true })
+  rmSync(join(app, 'node_modules/liquid-glass-elements'), { recursive: true, force: true })
   run('npm', ['install', '--no-audit', '--no-fund'], app)
 } else {
   rmSync(work, { recursive: true, force: true })
@@ -73,8 +73,8 @@ if (mode === 'example') {
   )
   app = join(work, 'app')
   writeCopyApp()
-  if (existsSync(join(app, 'node_modules/liquid-glass-ui')))
-    throw new Error('liquid-glass-ui got installed')
+  if (existsSync(join(app, 'node_modules/liquid-glass-elements')))
+    throw new Error('liquid-glass-elements got installed')
 }
 
 /** The example's pages, importing the copied source instead of the package. */
@@ -104,13 +104,13 @@ function writeCopyApp() {
   )
   swap('layout.tsx', [
     [
-      /import \{ ThemeProvider, ThemeScript \} from 'liquid-glass-ui'\nimport 'liquid-glass-ui\/styles.css'\n/,
+      /import \{ ThemeProvider, ThemeScript \} from 'liquid-glass-elements'\nimport 'liquid-glass-elements\/styles.css'\n/,
       `import { ThemeProvider, ThemeScript } from '${dir}/theme'\n`,
     ],
   ])
   swap('page.tsx', [
     [
-      /import \{[^}]*\} from 'liquid-glass-ui'\n/,
+      /import \{[^}]*\} from 'liquid-glass-elements'\n/,
       `import { Button } from '${dir}/Button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '${dir}/Dialog'
 import { DatePicker } from '${dir}/DatePicker'
@@ -120,7 +120,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '${dir}/Tabs'
 `,
     ],
     [
-      /import \{ buttonVariants, sortRows \} from 'liquid-glass-ui\/utils'\n/,
+      /import \{ buttonVariants, sortRows \} from 'liquid-glass-elements\/utils'\n/,
       `import { buttonVariants } from '${dir}/Button/variants'
 import { sortRows } from '${dir}/Table/sort'
 `,
@@ -128,7 +128,7 @@ import { sortRows } from '${dir}/Table/sort'
   ])
   swap('interactive.tsx', [
     [
-      /import \{ Button, DatePicker, toast, Toaster, useTheme \} from 'liquid-glass-ui'\n/,
+      /import \{ Button, DatePicker, toast, Toaster, useTheme \} from 'liquid-glass-elements'\n/,
       `import { Button } from '${dir}/Button'\nimport { DatePicker } from '${dir}/DatePicker'\nimport { useTheme } from '${dir}/theme'\n`,
     ],
     [/ onClick=\{\(\) => toast\('Saved'\)\}/, ''],

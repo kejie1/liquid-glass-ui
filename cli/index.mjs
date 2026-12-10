@@ -1,12 +1,13 @@
 #!/usr/bin/env node
-// liquid-glass-ui: copy the components' source into your project (no package install).
+// liquid-glass-elements: copy the components' source into your project (no package install).
 //
-//   npx github:kejie1/liquid-glass-ui init
-//   npx github:kejie1/liquid-glass-ui add button dialog
-//   npx github:kejie1/liquid-glass-ui list
+//   npx liquid-glass-elements@latest init
+//   npx liquid-glass-elements@latest add button dialog
+//   npx liquid-glass-elements@latest list
 //
-// Plain Node (>= 18), no dependencies and no build step, so it runs straight from the git
-// checkout that `npx github:...` makes.
+// The same CLI also runs straight from GitHub: `npx github:kejie1/liquid-glass-ui add button`.
+// Plain Node (>= 18), no dependencies and no build step, so it runs from the npm tarball and from
+// the git checkout that `npx github:...` makes.
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve, sep } from 'node:path'
@@ -17,13 +18,16 @@ import { DEFAULT_DIR, npmDeps, resolveItems, transformFile } from './lib/transfo
 const PKG_ROOT = fileURLToPath(new URL('..', import.meta.url))
 const CONFIG = 'liquid-glass.json'
 const REPO = 'kejie1/liquid-glass-ui'
+const CMD = 'npx liquid-glass-elements@latest'
 
-const HELP = `liquid-glass-ui: copy Liquid Glass components into your project
+const HELP = `liquid-glass-elements: copy Liquid Glass components into your project
 
 Usage
-  npx github:${REPO} init [options]          copy the core (glass engine, theme, CSS)
-  npx github:${REPO} add <names...> [options] copy components and what they need
-  npx github:${REPO} list                    list the components
+  ${CMD} init [options]          copy the core (glass engine, theme, CSS)
+  ${CMD} add <names...> [options] copy components and what they need
+  ${CMD} list                    list the components
+
+  From GitHub instead of npm (needs git): npx github:${REPO} <command> [options]
 
 Options
   --dir <path>        where the source goes (default ${DEFAULT_DIR}, or components/liquid-glass
@@ -270,12 +274,12 @@ async function init(flags, cwd) {
       `\nMake sure "${alias}" resolves to ${config.dir} (tsconfig "paths" and your bundler alias).`,
     )
   }
-  log(`\nNext: npx github:${REPO} add button dialog`)
+  log(`\nNext: ${CMD} add button dialog`)
 }
 
 async function add(names, flags, cwd) {
   const config = readJson(join(cwd, CONFIG))
-  if (!config) fail(`No ${CONFIG} here. Run \`npx github:${REPO} init\` first.`)
+  if (!config) fail(`No ${CONFIG} here. Run \`${CMD} init\` first.`)
   if (flags.dir) config.dir = flags.dir
   if (flags.alias !== undefined) config.alias = flags.alias === true ? '' : flags.alias
   const source = await openSource(flags.ref ?? config.ref)
@@ -297,7 +301,7 @@ async function add(names, flags, cwd) {
 async function list(flags) {
   const source = await openSource(flags.ref)
   const items = Object.values(source.manifest.items).filter((i) => i.kind === 'component')
-  log(`liquid-glass-ui ${source.label}: ${items.length} components\n`)
+  log(`liquid-glass-elements ${source.label}: ${items.length} components\n`)
   for (const i of items) {
     const deps = i.deps.filter((d) => d !== 'core' && !d.startsWith('lib/'))
     log(`  ${i.name.padEnd(18)}${deps.length ? `needs ${deps.join(', ')}` : ''}`)

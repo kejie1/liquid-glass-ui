@@ -1,4 +1,4 @@
-// Bundle-size check: what an app pays for liquid-glass-ui, minified and compressed.
+// Bundle-size check: what an app pays for liquid-glass-elements, minified and compressed.
 //
 //   npm run build && npm run size            # check against size-budget.json
 //   npm run size -- --json                    # machine-readable

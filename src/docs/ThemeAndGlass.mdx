@@ -15,7 +15,7 @@ import * as SurfaceStories from '../components/GlassSurface/GlassSurface.stories
 ### 用法
 
 ```tsx
-import { ThemeProvider, accentStyle } from 'liquid-glass-ui'
+import { ThemeProvider, accentStyle } from 'liquid-glass-elements'
 
 <ThemeProvider accent="purple">…</ThemeProvider>   {/* 系统色预设 */}
 <ThemeProvider accent="#ff4d00">…</ThemeProvider>  {/* 任意 CSS 颜色 */}
@@ -63,11 +63,11 @@ import { ThemeProvider, accentStyle } from 'liquid-glass-ui'
 </html>
 ```
 
-Vite 或纯 HTML 没有 React 渲染的 `<head>`，用 `getThemeScript()` 拿到同一段脚本字符串（服务端可用，来自 `liquid-glass-ui/utils`）：
+Vite 或纯 HTML 没有 React 渲染的 `<head>`，用 `getThemeScript()` 拿到同一段脚本字符串（服务端可用，来自 `liquid-glass-elements/utils`）：
 
 ```ts
 // vite.config.ts
-import { getThemeScript } from 'liquid-glass-ui/utils'
+import { getThemeScript } from 'liquid-glass-elements/utils'
 
 export default defineConfig({
   plugins: [

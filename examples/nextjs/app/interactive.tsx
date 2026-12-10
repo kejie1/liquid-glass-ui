@@ -1,7 +1,7 @@
 'use client'
 // Event handlers and state need a client component of your own.
 import { useState } from 'react'
-import { Button, DatePicker, toast, Toaster, useTheme } from 'liquid-glass-ui'
+import { Button, DatePicker, toast, Toaster, useTheme } from 'liquid-glass-elements'
 
 export function Interactive() {
   const [day, setDay] = useState<Date | null>(null)

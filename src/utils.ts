@@ -1,10 +1,10 @@
 // The server-safe part of the library: no hooks, context or browser access, and none of these
 // modules carries "use client", so a React Server Component can call them directly:
 //
-//   import { accentStyle, buttonVariants, sortRows } from 'liquid-glass-ui/utils'
+//   import { accentStyle, buttonVariants, sortRows } from 'liquid-glass-elements/utils'
 //
 // The main entry re-exports all of them too (the same modules), so `import { sortRows } from
-// 'liquid-glass-ui'` works in a Server Component as well.
+// 'liquid-glass-elements'` works in a Server Component as well.
 export { cn } from './lib/cn'
 export {
   ACCENT_NAMES,

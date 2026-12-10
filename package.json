@@ -1,9 +1,39 @@
 {
-  "name": "liquid-glass-ui",
-  "version": "0.1.0",
+  "name": "liquid-glass-elements",
+  "version": "0.2.0",
   "description": "Apple Liquid Glass (iOS 26 / macOS Tahoe) React component kit. Translucent controls with lens refraction, specular rims, and light/dark materials.",
   "type": "module",
   "license": "MIT",
+  "author": "kejie1 (https://github.com/kejie1)",
+  "homepage": "https://kejie1.github.io/liquid-glass-ui/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kejie1/liquid-glass-ui.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kejie1/liquid-glass-ui/issues"
+  },
+  "keywords": [
+    "react",
+    "liquid-glass",
+    "liquid glass",
+    "glassmorphism",
+    "ios",
+    "ios-26",
+    "macos-tahoe",
+    "apple",
+    "tailwind",
+    "tailwindcss",
+    "radix-ui",
+    "nextjs",
+    "components",
+    "ui",
+    "component-library",
+    "design-system"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "sideEffects": [
     "**/*.css",
     "./dist/index.js",
@@ -29,7 +59,7 @@
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "liquid-glass-ui": "./cli/index.mjs"
+    "liquid-glass-elements": "./cli/index.mjs"
   },
   "exports": {
     ".": {
@@ -143,13 +173,5 @@
     "vite": "^8.4.1",
     "vite-plugin-dts": "^5.1.2",
     "vitest": "^5.1.2"
-  },
-  "keywords": [
-    "react",
-    "liquid-glass",
-    "ios",
-    "tailwind",
-    "component-library",
-    "design-system"
-  ]
+  }
 }

@@ -1,7 +1,7 @@
 // End-to-end test of the copy-paste distribution: scaffold a fresh Vite + React + TS app with
 // Tailwind v4, run the CLI's `init` and `add`, build the app (tsc -b && vite build), serve it and
 // check in Chromium that the components render and the glass refracts. The app never installs
-// the liquid-glass-ui package.
+// the liquid-glass-elements package.
 //
 //   node scripts/copy-smoke.mjs [workdir] [--screenshot out.png] [--alias]
 //
@@ -63,7 +63,7 @@ if (useAlias) {
 }
 writeFileSync(join(app, 'src/index.css'), `@import 'tailwindcss';\n`)
 
-// The CLI exactly as `npx github:kejie1/liquid-glass-ui` runs it (bin → cli/index.mjs).
+// The CLI exactly as `npx liquid-glass-elements` (or `npx github:kejie1/liquid-glass-ui`) runs it (bin → cli/index.mjs).
 const cli = join(repo, 'cli/index.mjs')
 run('node', [
   cli,
@@ -183,8 +183,8 @@ writeFileSync(
 for (const f of ['src/App.css', 'src/assets'])
   rmSync(join(app, f), { recursive: true, force: true })
 
-if (existsSync(join(app, 'node_modules/liquid-glass-ui')))
-  throw new Error('liquid-glass-ui got installed')
+if (existsSync(join(app, 'node_modules/liquid-glass-elements')))
+  throw new Error('liquid-glass-elements got installed')
 run('npm', ['run', 'build'])
 
 // Serve the production build and look at it.

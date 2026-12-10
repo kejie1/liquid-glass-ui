@@ -24,9 +24,9 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
-} from 'liquid-glass-ui'
+} from 'liquid-glass-elements'
 // Plain functions and data, usable on the server.
-import { buttonVariants, sortRows } from 'liquid-glass-ui/utils'
+import { buttonVariants, sortRows } from 'liquid-glass-elements/utils'
 import { Interactive } from './interactive'
 
 const people = [
@@ -41,7 +41,7 @@ export default function Page() {
     <main
       style={{ maxWidth: 720, margin: '0 auto', padding: '48px 20px', display: 'grid', gap: 24 }}
     >
-      <h1 style={{ margin: 0, fontSize: 34, color: 'white' }}>liquid-glass-ui in Next.js</h1>
+      <h1 style={{ margin: 0, fontSize: 34, color: 'white' }}>Liquid Glass UI in Next.js</h1>
 
       <section style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
         <Button variant="prominent">Continue</Button>

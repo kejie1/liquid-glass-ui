@@ -11,12 +11,38 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-10
+
+The first release on npm, as **`liquid-glass-elements`** (the GitHub repository stays
+`kejie1/liquid-glass-ui`). Since 0.1.0:
+
+- **Performance mode** (`glass="auto | full | lite | off"`) and a faster glass engine for phones.
+- **Accessibility**: reduced transparency, increased contrast, reduced motion and forced colours
+  honoured from the OS or an attribute, AA contrast, axe over every story, ARIA fixes.
+- **Tests and CI**: Vitest, cross-browser Playwright smoke tests (Chromium, WebKit, Firefox),
+  pixel-compared visual regression baselines, GitHub Actions for all of it.
+- **New components**: DatePicker / Calendar (with time and month / year wheels), TimePicker,
+  Table (sorting, selection), Pagination, Drawer, Breadcrumb, Empty, Skeleton; drag to dismiss
+  for Sheet and Drawer.
+- **Docs site** on GitHub Pages: <https://kejie1.github.io/liquid-glass-ui/>.
+- **Copy-paste distribution**: `npx liquid-glass-elements@latest add button` copies the source.
+- **Next.js App Router** support (`"use client"` per module, `liquid-glass-elements/utils` for
+  Server Components, SSR-safe theming with `<ThemeScript />`, an example app).
+- **Polish** across popovers, inputs and pickers, and a **bundle-size budget** checked in CI.
+
+The details follow.
+
 ### Added
 
-- **Bundle-size budget.** `npm run size` (`scripts/size.mjs`) bundles the main entry, `liquid-glass-ui/utils`, a tree-shaken `{ Button }`, a small app shell and measures `styles.css`, minified, gzip and brotli, against `size-budget.json` (about 12% headroom). The new CI job "Bundle size" writes the table to the job summary, warns within 5% of a budget and fails over it.
+- **npm release setup.** `package.json` has `repository`, `homepage`, `bugs`, keywords and
+  `publishConfig.access: public`. `.github/workflows/release.yml` publishes on a `v*` tag with
+  npm Trusted Publishing (OIDC, `--provenance`), after typecheck, lint, tests, build and the size
+  check, and creates a GitHub Release from this file's section for the version. README section
+  "版本与发布" covers the release steps and the trusted-publisher setup on npmjs.com.
+- **Bundle-size budget.** `npm run size` (`scripts/size.mjs`) bundles the main entry, `liquid-glass-elements/utils`, a tree-shaken `{ Button }`, a small app shell and measures `styles.css`, minified, gzip and brotli, against `size-budget.json` (about 12% headroom). The new CI job "Bundle size" writes the table to the job summary, warns within 5% of a budget and fails over it.
 - **Dependabot** for npm (root and `examples/nextjs`) and GitHub Actions, weekly, grouped (Storybook, Playwright, Radix, minor/patch dev and prod) with open-PR limits.
 - **No theme flash.** `<ThemeScript />` (and `getThemeScript(options)`, the same script as a
-  string for Vite or plain HTML, from `liquid-glass-ui/utils`) is a small inline blocking script
+  string for Vite or plain HTML, from `liquid-glass-elements/utils`) is a small inline blocking script
   for `<head>`, in the style of next-themes and without cookies: before the first paint it sets
   `data-theme`, the `dark` class and `color-scheme`, `data-glass` (`auto` resolved like
   `detectGlassMode()`) and `data-contrast="more"` on `<html>`. Options: `theme`, `glass`,
@@ -64,7 +90,7 @@ From `1.0.0` on, breaking changes only come with a major bump.
   the directive survives per file (a single banner would have made the pure helpers client
   modules too, and `dist/index.js` is a directive-less barrel) with tree-shaking intact. The
   pure helpers live in modules without the directive and a new server-safe entry,
-  `liquid-glass-ui/utils`, exports them (`cn`, `buttonVariants`, `badgeVariants`, accent and
+  `liquid-glass-elements/utils`, exports them (`cn`, `buttonVariants`, `badgeVariants`, accent and
   glass-mode helpers, `sortRows`, `paginationRange`, `initialsOf`, `calendarLabels`, the date
   helpers); the old paths still re-export them. `useLayoutEffect` is an isomorphic effect, so
   React 18 does not warn on the server; the glass-mode context moved into its own client module.
@@ -169,6 +195,12 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ### Changed
 
+- **The npm package is named `liquid-glass-elements`** (`liquid-glass-ui` on npm belongs to
+  someone else). Imports are `liquid-glass-elements`, `liquid-glass-elements/utils`,
+  `liquid-glass-elements/preset`, `liquid-glass-elements/styles.css` and so on, and the CLI command
+  is `liquid-glass-elements` (`npx liquid-glass-elements@latest add button`); running it from
+  GitHub with `npx github:kejie1/liquid-glass-ui` still works. The display name stays
+  "Liquid Glass UI".
 - GitHub Actions moved to their Node 24 majors (checkout v7, setup-node v7, cache v6, upload-artifact v7, download-artifact v8, configure-pages v6, upload-pages-artifact v5, deploy-pages v5), which clears the Node 20 deprecation warnings.
 - The "Update visual baselines" workflow also runs on a push that edits `e2e/.update-baselines` and commits the regenerated baselines (Ubuntu), so an intended visual change no longer needs a manual dispatch; push once more afterwards so CI runs on the new baselines.
 - Drawers can now be dragged away like sheets (see above); the drag starts anywhere on the panel
@@ -247,8 +279,8 @@ primitives, with light and dark materials and Tailwind v3/v4 integration.
   colour, `ThemeProvider` (accent and light / dark / system appearance, nestable, overlays follow
   the scope) and `accentStyle()`.
 - **Theme tokens** as CSS custom properties (`tokens.css`), a Tailwind v4 theme (`theme.css`)
-  and a Tailwind v3 preset (`liquid-glass-ui/preset`); the compiled stylesheet is
-  `liquid-glass-ui/styles.css` and ships without Tailwind preflight.
+  and a Tailwind v3 preset (`liquid-glass-elements/preset`); the compiled stylesheet is
+  `liquid-glass-elements/styles.css` and ships without Tailwind preflight.
 - Storybook with light / dark, wallpaper and accent toolbars and overview boards.
 
 ### Attribution

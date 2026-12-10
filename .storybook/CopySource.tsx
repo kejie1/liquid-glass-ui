@@ -10,7 +10,7 @@ import {
 } from '../cli/lib/transform.mjs'
 
 const manifest = manifestJson as Manifest
-const CLI = 'npx github:kejie1/liquid-glass-ui'
+const CLI = 'npx liquid-glass-elements@latest'
 const known = new Set(Object.values(manifest.items).flatMap((i) => i.files.map((f) => f.path)))
 
 // Every copyable source file, loaded on demand as text.

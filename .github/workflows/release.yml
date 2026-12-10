@@ -1,0 +1,104 @@
+# Publish to npm and create a GitHub Release when a version tag is pushed.
+#
+#   npm version minor --no-git-tag-version && npm run manifest   # bump, update CHANGELOG.md
+#   git commit -am "release: v0.3.0" && git tag v0.3.0 && git push origin main v0.3.0
+#
+# npm Trusted Publishing (OIDC): no NPM_TOKEN secret. On npmjs.com the package's
+# Settings → Trusted Publisher → GitHub Actions must name owner kejie1, repository
+# liquid-glass-ui and workflow release.yml. npm only offers that for an existing package, so the
+# first version is published by hand; if the tag's version is already on npm (e.g. that first
+# manual publish), the publish step is skipped and only the GitHub Release is created.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Publish to npm · GitHub Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # create the GitHub Release
+      id-token: write # npm Trusted Publishing (OIDC) and provenance
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          # Trusted Publishing needs Node >= 22.14 and npm >= 11.5.1.
+          node-version: 24
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      - name: npm >= 11.5.1
+        run: |
+          if ! node -e "const [a,b,c]=process.argv[1].split('.').map(Number);process.exit(a>11||(a===11&&(b>5||(b===5&&c>=1)))?0:1)" "$(npm -v)"; then
+            npm install -g npm@latest
+          fi
+          node -v && npm -v
+      - name: Tag matches package.json
+        id: version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          name=$(node -p "require('./package.json').name")
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          # Prereleases (1.0.0-beta.1) go to the "next" dist-tag, not "latest".
+          case "$version" in *-*) echo "dist_tag=next" >> "$GITHUB_OUTPUT" ;; *) echo "dist_tag=latest" >> "$GITHUB_OUTPUT" ;; esac
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run manifest:check
+      - run: npm test
+      - run: npm run build
+      - run: npm run size
+      - name: Package contents
+        run: npm pack --dry-run
+      - name: Publish to npm
+        env:
+          NAME: ${{ steps.version.outputs.name }}
+          VERSION: ${{ steps.version.outputs.version }}
+          DIST_TAG: ${{ steps.version.outputs.dist_tag }}
+        run: |
+          if [ -n "$(npm view "$NAME@$VERSION" version 2>/dev/null)" ]; then
+            echo "::notice::$NAME@$VERSION is already on npm; skipping publish"
+          else
+            npm publish --provenance --access public --tag "$DIST_TAG"
+          fi
+      - name: Release notes from CHANGELOG.md
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          awk -v v="$VERSION" '
+            /^## \[/ { if (found) exit; if (index($0, "## [" v "]") == 1) { found = 1; next } }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "::error::No '## [$VERSION]' section in CHANGELOG.md"
+            exit 1
+          fi
+          printf '\n---\n\n```bash\nnpm install %s@%s\n```\n' "$(node -p "require('./package.json').name")" "$VERSION" >> release-notes.md
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          prerelease=""
+          case "$VERSION" in *-*) prerelease="--prerelease" ;; esac
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file release-notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file release-notes.md --verify-tag $prerelease
+          fi

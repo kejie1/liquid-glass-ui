@@ -1,5 +1,6 @@
-# liquid-glass-ui
+# Liquid Glass UI
 
+[![npm](https://img.shields.io/npm/v/liquid-glass-elements?logo=npm&label=npm)](https://www.npmjs.com/package/liquid-glass-elements)
 [![CI](https://github.com/kejie1/liquid-glass-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/kejie1/liquid-glass-ui/actions/workflows/ci.yml)
 [![Docs](https://github.com/kejie1/liquid-glass-ui/actions/workflows/pages.yml/badge.svg)](https://kejie1.github.io/liquid-glass-ui/)
 
@@ -19,16 +20,18 @@
 ## 安装
 
 ```bash
-npm install liquid-glass-ui
+npm install liquid-glass-elements
 ```
+
+npm 包名是 **`liquid-glass-elements`**（npm 上的 `liquid-glass-ui` 是别人的包，与本项目无关）；GitHub 仓库仍是 `kejie1/liquid-glass-ui`。
 
 对等依赖：`react`、`react-dom`（18 或 19）。Radix、`class-variance-authority`、`clsx`、`tailwind-merge` 会作为依赖一并安装。
 
 在应用入口引入编译好的样式（只需一次）：
 
 ```tsx
-import 'liquid-glass-ui/styles.css'
-import { Button, TabBar, TabBarItem } from 'liquid-glass-ui'
+import 'liquid-glass-elements/styles.css'
+import { Button, TabBar, TabBarItem } from 'liquid-glass-elements'
 
 export function Example() {
   return <Button variant="prominent">继续</Button>
@@ -43,34 +46,36 @@ document.documentElement.classList.toggle('dark', isDark)
 
 ## 复制源码（不装包）
 
-也可以像 shadcn/ui 那样把组件源码直接复制进项目，代码归你所有、随便改。这是我们自己的格式（`cli/manifest.json` + 自带 CLI），不是 shadcn registry，也不需要 `components.json`。不用发布到 npm，`npx` 直接从 GitHub 运行：
+也可以像 shadcn/ui 那样把组件源码直接复制进项目，代码归你所有、随便改。这是我们自己的格式（`cli/manifest.json` + 自带 CLI），不是 shadcn registry，也不需要 `components.json`。CLI 随 npm 包一起发布，`npx` 直接运行：
 
 ```bash
 # 复制核心（玻璃引擎、GlassSurface、cn、ThemeProvider、令牌和 CSS），写 liquid-glass.json，
 # 并把样式导入加到 src/index.css
-npx github:kejie1/liquid-glass-ui init --css src/index.css
+npx liquid-glass-elements@latest init --css src/index.css
 
 # 按需添加组件：递归带上依赖的组件和辅助文件；已存在的文件默认跳过（--overwrite 覆盖）
-npx github:kejie1/liquid-glass-ui add button dialog select date-picker --install
+npx liquid-glass-elements@latest add button dialog select date-picker --install
 
-npx github:kejie1/liquid-glass-ui list
+npx liquid-glass-elements@latest list
 ```
+
+不经过 npm 也可以：把 `npx liquid-glass-elements@latest` 换成 `npx github:kejie1/liquid-glass-ui`（需要 git），直接从 GitHub 运行同一个 CLI。
 
 - 默认复制到 `src/components/liquid-glass/`（没有 `src/` 的 Next.js 项目是 `components/liquid-glass/`），导入全部是相对路径；`--dir` 换目录，`--alias @/components/liquid-glass` 改成别名导入。
 - `--install` 用 npm / pnpm / yarn / bun（按锁文件判断）装好需要的 npm 包；不加时只打印安装命令。
-- 源码默认来自 CLI 自己拉下来的那份（`npx github:kejie1/liquid-glass-ui#v0.2.0` 固定版本）；`--ref <tag/分支>` 改从 raw.githubusercontent.com 读取。
+- 源码默认来自 CLI 自己那份（`npx liquid-glass-elements@0.2.0` 或 `npx github:kejie1/liquid-glass-ui#v0.2.0` 固定版本）；`--ref <tag/分支>` 改从 raw.githubusercontent.com 读取。
 - Tailwind 可选：组件样式全在 CSS 里。v4 额外引入 `styles/theme.css`，v3 用复制过来的 `tailwind-preset.ts`。
 - 文档站每个组件页都有 **源码 / 复制代码** 区块（完整源码、依赖、安装命令），手动复制的步骤见文档站的 [手动安装（复制代码）](https://kejie1.github.io/liquid-glass-ui/?path=/docs/开始使用-手动安装（复制代码）--docs)。
 - 清单由 `npm run manifest`（`scripts/build-manifest.mjs`）从源码的 import 生成，`npm run build` 会先跑它，CI 检查提交的清单没有过期；`npm run test:copy` 新建一个 Vite + React + TS + Tailwind 应用，用 CLI 装上 Button、Dialog、Select、DatePicker，构建并在 Chromium 里检查玻璃折射。
 
 ## 在 Next.js 中使用
 
-支持 **App Router**（在 Server Component 页面里直接 import 组件）、Pages Router 和复制源码模式。每个用到 hooks、context、ref 或事件处理的模块都带 `"use client"`（构建用 `preserveModules`，指令按文件保留，摇树优化照常），纯函数放在不带指令的模块里，并从 `liquid-glass-ui/utils` 导出，Server Component 里可以直接调用。组件在服务端渲染时不访问 `window`、`document`、`matchMedia`，`ThemeProvider`、`glass="auto"`、`useId`、DatePicker 的“今天”不会产生水合不一致警告。
+支持 **App Router**（在 Server Component 页面里直接 import 组件）、Pages Router 和复制源码模式。每个用到 hooks、context、ref 或事件处理的模块都带 `"use client"`（构建用 `preserveModules`，指令按文件保留，摇树优化照常），纯函数放在不带指令的模块里，并从 `liquid-glass-elements/utils` 导出，Server Component 里可以直接调用。组件在服务端渲染时不访问 `window`、`document`、`matchMedia`，`ThemeProvider`、`glass="auto"`、`useId`、DatePicker 的“今天”不会产生水合不一致警告。
 
 ```tsx
 // app/layout.tsx（Server Component）
-import { ThemeProvider, ThemeScript } from 'liquid-glass-ui'
-import 'liquid-glass-ui/styles.css'
+import { ThemeProvider, ThemeScript } from 'liquid-glass-elements'
+import 'liquid-glass-elements/styles.css'
 import './globals.css'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -93,11 +98,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
 ```tsx
 // app/page.tsx（Server Component）：直接 import，日期用 'YYYY-MM-DD' 字符串
-import { Button, DatePicker } from 'liquid-glass-ui'
-import { buttonVariants } from 'liquid-glass-ui/utils'
+import { Button, DatePicker } from 'liquid-glass-elements'
+import { buttonVariants } from 'liquid-glass-elements/utils'
 ```
 
-- 复制源码模式：`npx github:kejie1/liquid-glass-ui init --css app/globals.css --alias @/components/liquid-glass`；没有 `src/` 的项目会复制到 `components/liquid-glass`，复制的文件保留 `"use client"`。
+- 复制源码模式：`npx liquid-glass-elements@latest init --css app/globals.css --alias @/components/liquid-glass`；没有 `src/` 的项目会复制到 `components/liquid-glass`，复制的文件保留 `"use client"`。
 - 注意：不能从 Server Component 给客户端组件传函数；日期传 `'YYYY-MM-DD'` 而不是 `Date`（`DatePicker`、`Calendar` 的 `value`、`defaultValue`、`min`、`max`、`today` 都接受字符串）；“今天”只有浏览器知道，服务端渲染的日历要等水合后才画今天的高亮（或传 `today`）。
 - 完整说明（Pages Router、Tailwind v3 / v4、注意事项）见文档站的 [在 Next.js 中使用](https://kejie1.github.io/liquid-glass-ui/?path=/docs/开始使用-在-next-js-中使用--docs)，可运行的例子在 [`examples/nextjs`](examples/nextjs)（`npm run test:next` 构建它并在 Chromium 里检查；`npm run test:next:copy` 在全新的 `create-next-app` 里测复制源码）。
 
@@ -106,7 +111,7 @@ import { buttonVariants } from 'liquid-glass-ui/utils'
 所有控件都建立在 `GlassSurface`（别名 `Glass`）上。
 
 ```tsx
-import { GlassSurface } from 'liquid-glass-ui'
+import { GlassSurface } from 'liquid-glass-elements'
 
 ;<GlassSurface material="regular" radius="card" elevation="float" specular="pointer">
   标题放在更实的中心，边缘仍然折射背景。
@@ -239,8 +244,8 @@ Tailwind v4：
 
 ```css
 @import 'tailwindcss';
-@import 'liquid-glass-ui/tokens.css';
-@import 'liquid-glass-ui/theme.css';
+@import 'liquid-glass-elements/tokens.css';
+@import 'liquid-glass-elements/theme.css';
 ```
 
 之后可以使用 `text-label`、`bg-accent`、`rounded-card`、`shadow-glass`、`p-lg`、`text-body` 等工具类，以及 `dark:` 变体。
@@ -249,7 +254,7 @@ Tailwind v3：
 
 ```js
 // tailwind.config.js
-import preset from 'liquid-glass-ui/preset'
+import preset from 'liquid-glass-elements/preset'
 
 export default {
   presets: [preset],
@@ -257,7 +262,7 @@ export default {
 }
 ```
 
-预设只映射变量，不包含预编译的组件样式。组件外观仍来自 `liquid-glass-ui/styles.css`。发布的 CSS **不包含** Tailwind preflight，避免重置宿主页面。
+预设只映射变量，不包含预编译的组件样式。组件外观仍来自 `liquid-glass-elements/styles.css`。发布的 CSS **不包含** Tailwind preflight，避免重置宿主页面。
 
 对比度：实心主按钮使用 `#0066cc` 配白字；危险实心按钮使用 `#d70015`。玻璃中心的染色在纯黑底上仍能让 `#1c1c1e` 正文超过 4.5:1。暗色材质同理，保证浅色文字。次要说明文字使用 `#3a3a3c` / `#e5e5ea`，而不是系统里偏淡、经常不达标的 60% 标签色。
 
@@ -271,7 +276,7 @@ export default {
 
 ```ts
 // vite.config.ts
-import { getThemeScript } from 'liquid-glass-ui/utils'
+import { getThemeScript } from 'liquid-glass-elements/utils'
 export default defineConfig({
   plugins: [
     react(),
@@ -296,7 +301,7 @@ export default defineConfig({
 **用法 1：`ThemeProvider`**
 
 ```tsx
-import { ThemeProvider } from 'liquid-glass-ui'
+import { ThemeProvider } from 'liquid-glass-elements'
 
 <ThemeProvider accent="purple">...</ThemeProvider>        // 系统色预设
 <ThemeProvider accent="#ff4d00">...</ThemeProvider>       // 任意 CSS 颜色
@@ -320,7 +325,7 @@ import { ThemeProvider } from 'liquid-glass-ui'
 ```
 
 ```tsx
-import { accentStyle } from 'liquid-glass-ui'
+import { accentStyle } from 'liquid-glass-elements'
 
 <div style={accentStyle('#ff4d00')}>...</div>             // 自定义颜色
 <div style={accentStyle('#ff4d00', { dark: '#ff7a3d' })}> // 指定暗色变体
@@ -385,7 +390,7 @@ import { accentStyle } from 'liquid-glass-ui'
 **DatePicker / Calendar**。日历用原生 `Intl` 排版月份、星期和无障碍朗读名称，不依赖日期库；`locale="zh-CN"` 时周一开头、按钮文案为中文，`en-US` 周日开头（也可用 `weekStartsOn` 指定）。今天用强调色字，选中的日子是强调色淡底圆，若正好是今天或范围的两端则是实心强调色圆。
 
 ```tsx
-import { Calendar, DatePicker, Field, FieldLabel } from 'liquid-glass-ui'
+import { Calendar, DatePicker, Field, FieldLabel } from 'liquid-glass-elements'
 
 <Field name="checkin">
   <FieldLabel>入住日期</FieldLabel>
@@ -402,7 +407,7 @@ import { Calendar, DatePicker, Field, FieldLabel } from 'liquid-glass-ui'
 - 放在 `Field` 里会自动关联标签、说明和错误；单独使用时给 `aria-label`。
 - 带时间：`withTime` 在日历下面加一排时间滚轮，值带上时间（`onValueChange` 给 `Date`，字符串写 `'YYYY-MM-DDTHH:mm'`，表单提交同样格式）；`minuteStep`、`hourCycle`（12 / 24，默认按语言）、`defaultTime`（没选时间时的起点，默认 `09:00`）。选日期不改时间，弹层默认不自动关。
 - 选年月：点日历标题（「2026年12月 ›」）切换成月份、年份两个滚轮（`role="spinbutton"`，方向键、PageUp / PageDown、Home / End），Enter 回到日期并聚焦，Esc 只退回日期而不关闭弹层。`Calendar defaultView="months"` 直接显示滚轮。
-- 辅助函数：`toISODate`、`parseISODate`、`toISODateTime`、`parseISODateTime`、`weekStartFor`（都在 `liquid-glass-ui/utils`，服务端可用）。
+- 辅助函数：`toISODate`、`parseISODate`、`toISODateTime`、`parseISODateTime`、`weekStartFor`（都在 `liquid-glass-elements/utils`，服务端可用）。
 
 **TimePicker**。单独的时间选择，值是 `'HH:mm'` 字符串（与时区无关，服务端渲染安全）：
 
@@ -554,7 +559,7 @@ import { Calendar, DatePicker, Field, FieldLabel } from 'liquid-glass-ui'
 
 失败时会上传 artifact：Playwright 的 HTML 报告和 trace（`playwright-report-*`），视觉回归的 expected / actual / diff 图片（`playwright-visual-diffs`，保留 14 天）。另有手动触发的 `update-visual-baselines.yml`，在 CI 同款的 Ubuntu 上重新生成基线。
 
-**包体积预算**。`scripts/size.mjs` 用 esbuild 像应用打包器那样从 `dist/` 打包（压缩、摇树、遵守 `sideEffects`，`react` / `react-dom` 作为外部依赖，Radix 等依赖算在内），再计算 gzip 和 brotli；CSS 按发布的文件计算。预算写在 `size-budget.json`（gzip，单位 kB），覆盖：完整引入主入口、`liquid-glass-ui/utils`、只引入 `Button`（检验摇树）、`ThemeProvider + Button + Dialog`、`styles.css`。预算比设定时的实测大约 12%；有意增大体积时，在同一个改动里调高对应预算，并在 PR 里说明原因。
+**包体积预算**。`scripts/size.mjs` 用 esbuild 像应用打包器那样从 `dist/` 打包（压缩、摇树、遵守 `sideEffects`，`react` / `react-dom` 作为外部依赖，Radix 等依赖算在内），再计算 gzip 和 brotli；CSS 按发布的文件计算。预算写在 `size-budget.json`（gzip，单位 kB），覆盖：完整引入主入口、`liquid-glass-elements/utils`、只引入 `Button`（检验摇树）、`ThemeProvider + Button + Dialog`、`styles.css`。预算比设定时的实测大约 12%；有意增大体积时，在同一个改动里调高对应预算，并在 PR 里说明原因。
 
 **依赖自动更新**。`.github/dependabot.yml` 每周一检查根目录 npm、`examples/nextjs` 和 GitHub Actions。Storybook、Playwright、Radix 各自成组，其余开发依赖和运行依赖的次要 / 补丁版本各合成一个 PR，运行依赖的大版本单独提 PR。Playwright 升级可能改变渲染：在该 PR 里编辑 `e2e/.update-baselines` 重新生成视觉基线，版本仍保持精确固定。
 
@@ -562,15 +567,35 @@ import { Calendar, DatePicker, Field, FieldLabel } from 'liquid-glass-ui'
 
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。目前是 `0.x`：API 仍在调整，次版本号（`0.1.0` → `0.2.0`）可能包含不兼容改动，修订号（`0.1.0` → `0.1.1`）只做兼容的修复。到 `1.0.0` 之后，不兼容改动只出现在主版本号。每次发布的内容记在 [CHANGELOG.md](./CHANGELOG.md)（Keep a Changelog 格式）。
 
+发布由 GitHub Actions 完成（`.github/workflows/release.yml`）：推送 `v*` tag 后，它检查 tag 和 `package.json` 的版本一致，跑 typecheck、lint、单元测试、构建和包体积检查，用 [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers)（OIDC，不需要 npm token）执行 `npm publish --provenance --access public`，再用 CHANGELOG 里这个版本的段落创建 GitHub Release。`package.json` 的 `publishConfig` 设为 `access: public`；provenance 只在 CI 里打开（命令行的 `--provenance`），因为它需要 GitHub Actions 的 OIDC 身份，本机发布时打开会报错。
+
 发布步骤：
 
-1. 把 `CHANGELOG.md` 里 `[Unreleased]` 下的条目移到新版本标题下，写上日期。
-2. 升版本号并打 tag（会自动提交）：`npm version patch`（或 `minor` / `major`，`0.x` 阶段的不兼容改动用 `minor`）。
-3. 先看包里有什么：`npm pack --dry-run`。应该只有 `dist/`、`src/styles/tokens.css`、`src/styles/theme.css`、`README.md`、`LICENSE`、`CHANGELOG.md` 和 `package.json`。需要的话 `npm pack` 生成 `.tgz`，在一个空的 Vite React 项目里 `npm install ../liquid-glass-ui-x.y.z.tgz` 试装。
-4. 发布：`npm publish`。`prepublishOnly` 会先跑 `typecheck`、测试和构建，任何一步失败都不会发布。
-5. 推送提交和 tag：`git push --follow-tags`。
+1. 把 `CHANGELOG.md` 里 `[Unreleased]` 下的条目移到新版本标题下（`## [x.y.z] - YYYY-MM-DD`），写上日期。
+2. 升版本号：`npm version minor --no-git-tag-version`（或 `patch` / `major`；`0.x` 阶段的不兼容改动用 `minor`），再 `npm run manifest` 同步 `cli/manifest.json`。
+3. 看包里有什么：`npm pack --dry-run`。应该只有 `dist/`、`cli/`（CLI 和清单）、组件源码 `src/components`、`src/lib`、`src/theme`、`src/vendor`、`src/styles`、`src/preset.ts`（复制源码模式用，不含测试和故事）、`README.md`、`LICENSE`、`CHANGELOG.md` 和 `package.json`。
+4. 提交、打 tag、推送：
 
-还没有配置 `publishConfig`：确定发布到哪个 registry 之后再加。
+   ```bash
+   git commit -am "release: vX.Y.Z"
+   git tag vX.Y.Z
+   git push origin main --follow-tags   # 或 git push origin main && git push origin vX.Y.Z
+   ```
+
+5. 在 Actions 里看 “Release” 工作流；成功后 npm 上会出现新版本（带 provenance 标记），GitHub 上会出现同名 Release。
+
+**首次发布与 Trusted Publisher 配置**。npm 只能给已经存在的包配置 Trusted Publisher，所以第一个版本要在本机手动发布一次：
+
+```bash
+npm login                      # 浏览器里登录 npmjs.com
+npm whoami
+npm publish --dry-run          # 先确认要发的内容
+npm publish --access public    # prepublishOnly 会先跑 typecheck、测试和构建
+```
+
+本机发布不带 provenance（没有 CI 的 OIDC 身份），这是正常的；从下一个版本起由 CI 发布，就会带上。
+
+然后在 npmjs.com 打开包的 **Settings → Trusted Publisher → GitHub Actions**，填写：Organization or user `kejie1`，Repository `liquid-glass-ui`，Workflow filename `release.yml`，Environment 留空。保存后，后续版本都走上面的 tag 流程。之后可以在同一页把 **Publishing access** 改为 “Require two-factor authentication and disallow tokens”，只允许 Trusted Publishing 发布。
 
 ## 规格来源
 

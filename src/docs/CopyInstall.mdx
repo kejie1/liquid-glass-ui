@@ -5,7 +5,7 @@ import { CoreFiles, ComponentCount } from './CoreFiles'
 
 # 手动安装（复制代码）
 
-除了 `npm install liquid-glass-ui`，也可以像 shadcn/ui 那样**把组件源码直接复制进项目**：代码归你所有，想改样式、改行为都直接改文件，不依赖我们的发版节奏。
+除了 `npm install liquid-glass-elements`，也可以像 shadcn/ui 那样**把组件源码直接复制进项目**：代码归你所有，想改样式、改行为都直接改文件，不依赖我们的发版节奏。
 
 这套分发方式是我们自己的格式（`cli/manifest.json` + 自带的 CLI），**不是** shadcn registry，也不需要 `components.json`。
 
@@ -16,24 +16,26 @@ import { CoreFiles, ComponentCount } from './CoreFiles'
   装了 Tailwind 的话，可以额外得到 `bg-accent`、`text-label`、`rounded-card`、`shadow-glass` 这些工具类：
   - **Tailwind v4**：引入复制过来的 `styles/theme.css`；
   - **Tailwind v3**：在 `tailwind.config` 里加 `presets: [require('./src/components/liquid-glass/tailwind-preset')]`。
-- 用 CLI 需要 Node 18+ 和 git（`npx github:` 会从 GitHub 拉取本仓库）。
+- 用 CLI 需要 Node 18+。`npx liquid-glass-elements@latest` 从 npm 下载 CLI 和它自带的组件源码；从 GitHub 运行（`npx github:kejie1/liquid-glass-ui`）还需要 git。
 - 用在 Next.js 里（App Router、`"use client"`、水合注意事项）见[在 Next.js 中使用](?path=/docs/开始使用-在-next-js-中使用--docs)。
 
 ## 用 CLI（推荐）
 
 ```bash
 # 1. 复制核心文件，写入 liquid-glass.json，并把样式导入加到 src/index.css
-npx github:kejie1/liquid-glass-ui init --css src/index.css
+npx liquid-glass-elements@latest init --css src/index.css
 
 # 2. 按需添加组件：会递归带上它依赖的组件和辅助文件，并提示要装的 npm 包
-npx github:kejie1/liquid-glass-ui add button dialog select date-picker
+npx liquid-glass-elements@latest add button dialog select date-picker
 
 # 加 --install 直接用 npm / pnpm / yarn（按锁文件自动判断）安装依赖
-npx github:kejie1/liquid-glass-ui add date-picker --install
+npx liquid-glass-elements@latest add date-picker --install
 
 # 查看全部组件
-npx github:kejie1/liquid-glass-ui list
+npx liquid-glass-elements@latest list
 ```
+
+> 也可以不经过 npm，直接从 GitHub 运行同一个 CLI：把 `npx liquid-glass-elements@latest` 换成 `npx github:kejie1/liquid-glass-ui`（需要 git），例如 `npx github:kejie1/liquid-glass-ui add button`。
 
 常用选项：
 
@@ -58,7 +60,7 @@ npx github:kejie1/liquid-glass-ui list
 }
 ```
 
-想固定在某个版本，可以 `npx github:kejie1/liquid-glass-ui#v0.2.0 add button`（`#` 后面是 git tag 或分支）。
+想固定在某个版本，可以 `npx liquid-glass-elements@0.2.0 add button`，或从 GitHub `npx github:kejie1/liquid-glass-ui#v0.2.0 add button`（`#` 后面是 git tag 或分支）。
 
 ## 完全手动复制
 

@@ -4,12 +4,12 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # 在 Next.js 中使用
 
-liquid-glass-ui 可以直接用在 Next.js 的 **App Router**（Server Component 页面里直接 import 组件）和 **Pages Router** 里，也支持[复制代码](?path=/docs/开始使用-手动安装（复制代码）--docs)模式。仓库里的 [`examples/nextjs`](https://github.com/kejie1/liquid-glass-ui/tree/main/examples/nextjs) 是一个完整的可运行例子（Next 16、React 19、Tailwind v4）。
+Liquid Glass UI（`liquid-glass-elements`）可以直接用在 Next.js 的 **App Router**（Server Component 页面里直接 import 组件）和 **Pages Router** 里，也支持[复制代码](?path=/docs/开始使用-手动安装（复制代码）--docs)模式。仓库里的 [`examples/nextjs`](https://github.com/kejie1/liquid-glass-ui/tree/main/examples/nextjs) 是一个完整的可运行例子（Next 16、React 19、Tailwind v4）。
 
 ## 它是怎么做到的
 
-- **每个用到 hooks、context、ref 或事件处理的模块都带 `"use client"`**。构建用 `preserveModules`，产物里每个组件文件各自保留指令，不是在整个包顶部写一个。这样 Server Component 可以直接 `import { Button } from 'liquid-glass-ui'`，也不会把不需要的组件拖进客户端包（摇树优化照常工作）。
-- **纯函数和数据不带指令**，在 Server Component 里可以直接调用：从 `liquid-glass-ui/utils` 导入 `cn`、`buttonVariants`、`badgeVariants`、`accentStyle`、`sortRows`、`paginationRange`、`parseISODate`、`toISODate`、`initialsOf` 等。
+- **每个用到 hooks、context、ref 或事件处理的模块都带 `"use client"`**。构建用 `preserveModules`，产物里每个组件文件各自保留指令，不是在整个包顶部写一个。这样 Server Component 可以直接 `import { Button } from 'liquid-glass-elements'`，也不会把不需要的组件拖进客户端包（摇树优化照常工作）。
+- **纯函数和数据不带指令**，在 Server Component 里可以直接调用：从 `liquid-glass-elements/utils` 导入 `cn`、`buttonVariants`、`badgeVariants`、`accentStyle`、`sortRows`、`paginationRange`、`parseISODate`、`toISODate`、`initialsOf` 等。
 - **服务端渲染安全**：渲染期间和模块顶层不访问 `window`、`document`、`matchMedia`；`useLayoutEffect` 在服务端自动退化为 `useEffect`；弹层（Dialog、Popover、Select、Tooltip、Toast……）只在客户端挂载。
 
 ## App Router
@@ -21,8 +21,8 @@ liquid-glass-ui 可以直接用在 Next.js 的 **App Router**（Server Component
 ```tsx
 // app/layout.tsx（Server Component，不需要 "use client"）
 import type { ReactNode } from 'react'
-import { ThemeProvider, ThemeScript } from 'liquid-glass-ui'
-import 'liquid-glass-ui/styles.css'
+import { ThemeProvider, ThemeScript } from 'liquid-glass-elements'
+import 'liquid-glass-elements/styles.css'
 import './globals.css'
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -51,8 +51,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
 ```css
 @import 'tailwindcss';
-@import 'liquid-glass-ui/tokens.css';
-@import 'liquid-glass-ui/theme.css';
+@import 'liquid-glass-elements/tokens.css';
+@import 'liquid-glass-elements/theme.css';
 ```
 
 postcss 用 `@tailwindcss/postcss`（`create-next-app` 已配好）。
@@ -61,7 +61,7 @@ postcss 用 `@tailwindcss/postcss`（`create-next-app` 已配好）。
 
 ```ts
 // tailwind.config.ts
-import preset from 'liquid-glass-ui/preset'
+import preset from 'liquid-glass-elements/preset'
 import type { Config } from 'tailwindcss'
 
 export default {
@@ -70,7 +70,7 @@ export default {
 } satisfies Config
 ```
 
-`globals.css` 里照常写 `@tailwind base; @tailwind components; @tailwind utilities;`，并在 `layout.tsx` 里 `import 'liquid-glass-ui/styles.css'`。
+`globals.css` 里照常写 `@tailwind base; @tailwind components; @tailwind utilities;`，并在 `layout.tsx` 里 `import 'liquid-glass-elements/styles.css'`。
 
 ### 3. ThemeProvider 放在哪
 
@@ -95,8 +95,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from 'liquid-glass-ui'
-import { buttonVariants } from 'liquid-glass-ui/utils'
+} from 'liquid-glass-elements'
+import { buttonVariants } from 'liquid-glass-elements/utils'
 
 export default function Page() {
   return (
@@ -119,8 +119,8 @@ export default function Page() {
 
 ```tsx
 import type { AppProps } from 'next/app'
-import { ThemeProvider } from 'liquid-glass-ui'
-import 'liquid-glass-ui/styles.css'
+import { ThemeProvider } from 'liquid-glass-elements'
+import 'liquid-glass-elements/styles.css'
 import '../styles/globals.css'
 
 export default function App({ Component, pageProps }: AppProps) {
@@ -132,15 +132,15 @@ export default function App({ Component, pageProps }: AppProps) {
 }
 ```
 
-页面里照常 `import { Button } from 'liquid-glass-ui'`。Pages Router 里所有组件都是普通的服务端渲染 + 水合，没有 Server Component 的限制。
+页面里照常 `import { Button } from 'liquid-glass-elements'`。Pages Router 里所有组件都是普通的服务端渲染 + 水合，没有 Server Component 的限制。
 
 ## 复制代码模式
 
 在一个全新的 `create-next-app` 项目里：
 
 ```bash
-npx github:kejie1/liquid-glass-ui init --css app/globals.css --alias @/components/liquid-glass
-npx github:kejie1/liquid-glass-ui add button dialog select date-picker tabs table --install
+npx liquid-glass-elements@latest init --css app/globals.css --alias @/components/liquid-glass
+npx liquid-glass-elements@latest add button dialog select date-picker tabs table --install
 ```
 
 - 没有 `src/` 目录的项目（`create-next-app` 默认），源码会放进 `components/liquid-glass`；有 `src/` 就放 `src/components/liquid-glass`。要换位置用 `--dir`。
@@ -155,6 +155,6 @@ npx github:kejie1/liquid-glass-ui add button dialog select date-picker tabs tabl
 2. **日期用 `'YYYY-MM-DD'` 字符串**。`Date` 经过 Server Component 传给客户端会被序列化成一个时刻，浏览器时区不同就可能差一天。`DatePicker`、`Calendar` 的 `value`、`defaultValue`、`min`、`max`、`today`（区间的 `from`、`to` 也一样）都接受字符串；`onValueChange` 回调给的仍是 `Date`。
 3. **“今天”只有浏览器知道**。服务端渲染的日历不画“今天”高亮，水合后才出现（没有任何值、月份或 `today` 时，服务端先输出一个同样大小的空框）。要让服务端也画，传 `today="2026-12-10"`。
 4. **`toast()` 和 `Toaster`** 属于客户端，放在你的客户端组件里；不要在 Server Component 里调用 `toast()`。
-5. **Server Component 里调用的函数要从 `liquid-glass-ui/utils` 导入**。从带 `"use client"` 的组件模块导入的函数在服务端是“客户端引用”，不能调用。`/utils` 不含任何指令，也不引入 React 组件。
+5. **Server Component 里调用的函数要从 `liquid-glass-elements/utils` 导入**。从带 `"use client"` 的组件模块导入的函数在服务端是“客户端引用”，不能调用。`/utils` 不含任何指令，也不引入 React 组件。
 6. **本地联调不要用符号链接**（`npm link`、`file:../..` 默认行为）：库会从自己的仓库根解析 `react`，页面里出现两份 React，hooks 报错。用 `npm pack` 出来的 tarball，或者 npm 的 `install-links=true`（例子的 `.npmrc` 里就是这样）。
 7. 已测试：Next 16.5（Turbopack 和 webpack）、React 19、Chromium 在 UTC、洛杉矶、奥克兰三个时区下没有水合警告。peer 依赖是 React 18 或 19，更老的 Next 版本没有专门测试。

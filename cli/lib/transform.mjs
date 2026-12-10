@@ -83,7 +83,7 @@ export function rewriteImports(code, repoPath, known, { alias } = {}) {
 /** The banner put on top of every copied file. */
 export function banner(repoPath, { version, ref } = {}) {
   const at = ref ? `@${ref}` : version ? ` v${version}` : ''
-  const text = `liquid-glass-ui${at} · ${repoPath} · MIT · https://github.com/kejie1/liquid-glass-ui`
+  const text = `liquid-glass-elements${at} · ${repoPath} · MIT · https://github.com/kejie1/liquid-glass-ui`
   return repoPath.endsWith('.css') ? `/* ${text} */\n` : `// ${text}\n`
 }
 

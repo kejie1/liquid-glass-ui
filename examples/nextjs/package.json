@@ -1,5 +1,5 @@
 {
-  "name": "liquid-glass-ui-nextjs-example",
+  "name": "liquid-glass-elements-nextjs-example",
   "private": true,
   "version": "0.0.0",
   "scripts": {
@@ -8,7 +8,7 @@
     "start": "next start"
   },
   "dependencies": {
-    "liquid-glass-ui": "file:../..",
+    "liquid-glass-elements": "file:../..",
     "next": "^16.5.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"

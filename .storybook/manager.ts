@@ -6,7 +6,7 @@ const dark = window.matchMedia?.('(prefers-color-scheme: dark)').matches
 const brandImage = dark ? './logo-dark.svg' : './logo.svg'
 
 const common = {
-  brandTitle: 'liquid-glass-ui',
+  brandTitle: 'Liquid Glass UI',
   brandUrl: 'https://github.com/kejie1/liquid-glass-ui',
   brandImage,
   brandTarget: '_blank',
@@ -46,7 +46,7 @@ addons.setConfig({
 // Storybook titles every page "<page> ⋅ Storybook"; keep the page, name the site.
 const retitle = () => {
   const next = document.title
-    .replace(/\s*⋅\s*Storybook$/, ' ⋅ liquid-glass-ui')
+    .replace(/\s*⋅\s*Storybook$/, ' ⋅ Liquid Glass UI')
     .replace(/^(.+? \/ )?(.+?) - \2 ⋅/, '$1$2 ⋅')
   if (next !== document.title) document.title = next
 }

@@ -4,9 +4,9 @@ import * as ListStories from '../components/List/List.stories'
 
 <Meta title="开始使用/介绍" />
 
-# liquid-glass-ui
+# Liquid Glass UI
 
-一套面向 React 的 **Liquid Glass** 组件库，视觉规范对齐 Apple 在 iOS 26 / macOS Tahoe 里的系统控件：胶囊按钮、浮动标签栏与工具栏、分段控件、警告框，以及会随背后内容弯曲的玻璃边缘。
+一套面向 React 的 **Liquid Glass** 组件库（npm 包名 `liquid-glass-elements`），视觉规范对齐 Apple 在 iOS 26 / macOS Tahoe 里的系统控件：胶囊按钮、浮动标签栏与工具栏、分段控件、警告框，以及会随背后内容弯曲的玻璃边缘。
 
 - **真折射**：Chromium 上用 SVG 位移图做透镜折射，Safari 和 Firefox 自动降级为磨砂，同一套形状、描边、高光和交互。
 - **主题色**：一个变量 `--lg-accent`，13 个 Apple 系统色预设，任意颜色都行；悬停、按下、淡底、焦点环、深色版和文字色全部自动推导。
@@ -21,20 +21,20 @@ import * as ListStories from '../components/List/List.stories'
 ## 安装
 
 ```bash
-npm install liquid-glass-ui
+npm install liquid-glass-elements
 ```
 
 对等依赖是 `react` 和 `react-dom`（18 或 19）。Radix、`class-variance-authority`、`clsx`、`tailwind-merge` 会作为依赖一起装上。
 
-> 包还没有发布到公共 npm。发布之前可以在仓库里 `npm run build && npm pack`，再在你的项目里 `npm install ../liquid-glass-ui-x.y.z.tgz`。
+> 包名是 `liquid-glass-elements`（npm 上的 `liquid-glass-ui` 是别人的包，与本项目无关）。想试未发布的改动，可以在仓库里 `npm run build && npm pack`，再在你的项目里 `npm install ../liquid-glass-elements-x.y.z.tgz`。
 
 ## 引入样式
 
 在应用入口引入编译好的样式（只需一次）：
 
 ```tsx
-import 'liquid-glass-ui/styles.css'
-import { Button } from 'liquid-glass-ui'
+import 'liquid-glass-elements/styles.css'
+import { Button } from 'liquid-glass-elements'
 
 export function Example() {
   return <Button variant="prominent">继续</Button>
@@ -46,13 +46,13 @@ export function Example() {
 ```css
 /* Tailwind v4 */
 @import 'tailwindcss';
-@import 'liquid-glass-ui/tokens.css';
-@import 'liquid-glass-ui/theme.css';
+@import 'liquid-glass-elements/tokens.css';
+@import 'liquid-glass-elements/theme.css';
 ```
 
 ```js
 // Tailwind v3: tailwind.config.js
-import preset from 'liquid-glass-ui/preset'
+import preset from 'liquid-glass-elements/preset'
 export default { presets: [preset], content: ['./src/**/*.{ts,tsx}'] }
 ```
 
@@ -63,8 +63,8 @@ export default { presets: [preset], content: ['./src/**/*.{ts,tsx}'] }
 `ThemeProvider` 一次设置主题色、外观（亮 / 暗）和玻璃模式。弹出的菜单、对话框、提示会渲染到带着同样设置的宿主节点里，所以和页面其余部分一致。
 
 ```tsx
-import 'liquid-glass-ui/styles.css'
-import { ThemeProvider } from 'liquid-glass-ui'
+import 'liquid-glass-elements/styles.css'
+import { ThemeProvider } from 'liquid-glass-elements'
 
 export function App() {
   return (
