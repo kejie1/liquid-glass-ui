@@ -167,6 +167,7 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ### Changed
 
+- The "Update visual baselines" workflow also runs on a push that edits `e2e/.update-baselines` and commits the regenerated baselines (Ubuntu), so an intended visual change no longer needs a manual dispatch; push once more afterwards so CI runs on the new baselines.
 - Drawers can now be dragged away like sheets (see above); the drag starts anywhere on the panel
   that is not a control, not only on the grabber.
 - `SheetContent` accepts `side="left"` (used by Drawer).
