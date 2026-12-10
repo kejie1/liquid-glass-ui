@@ -22,13 +22,25 @@ updates:
       # (edit e2e/.update-baselines in the PR). The version stays pinned exactly.
       playwright:
         patterns: ['@playwright/test', '@axe-core/playwright']
+      # ESLint and its config packages share majors (eslint 10 needs @eslint/js 10).
+      eslint:
+        patterns: ['eslint', '@eslint/*', 'typescript-eslint', 'eslint-plugin-*', 'eslint-config-*']
       radix:
         patterns: ['@radix-ui/*']
         update-types: [minor, patch]
       dev-minor-patch:
         dependency-type: development
         update-types: [minor, patch]
-        exclude-patterns: ['storybook', '@storybook/*', '@playwright/test', '@axe-core/playwright']
+        exclude-patterns:
+          - 'storybook'
+          - '@storybook/*'
+          - '@playwright/test'
+          - '@axe-core/playwright'
+          - 'eslint'
+          - '@eslint/*'
+          - 'typescript-eslint'
+          - 'eslint-plugin-*'
+          - 'eslint-config-*'
       prod-minor-patch:
         dependency-type: production
         update-types: [minor, patch]
