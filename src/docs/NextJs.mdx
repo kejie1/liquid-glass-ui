@@ -21,15 +21,18 @@ liquid-glass-ui 可以直接用在 Next.js 的 **App Router**（Server Component
 ```tsx
 // app/layout.tsx（Server Component，不需要 "use client"）
 import type { ReactNode } from 'react'
-import { ThemeProvider } from 'liquid-glass-ui'
+import { ThemeProvider, ThemeScript } from 'liquid-glass-ui'
 import 'liquid-glass-ui/styles.css'
 import './globals.css'
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="zh-CN">
+    <html lang="zh-CN" suppressHydrationWarning>
+      <head>
+        <ThemeScript theme="system" glass="auto" storageKey="lg-theme" />
+      </head>
       <body>
-        <ThemeProvider accent="purple" theme="system" glass="auto">
+        <ThemeProvider accent="purple" theme="system" glass="auto" storageKey="lg-theme">
           {children}
         </ThemeProvider>
       </body>
@@ -75,7 +78,10 @@ export default {
 
 - 一个就够：弹出的菜单、对话框、提示会渲染进带着同样主题的宿主节点，和页面其余部分一致。
 - 不同区域要不同主题色时，可以在子树里再嵌一个 `ThemeProvider`（`accent`、`theme`、`glass` 不写就继承父级）。
-- `theme="system"` 和 `glass="auto"` 要等浏览器告诉我们系统外观和设备能力。服务端先按**亮色、完整玻璃**渲染，水合之后再切换，所以**不会有水合不一致警告**，但深色系统上可能闪一下亮色。不想闪就写死 `theme="light"` 或 `"dark"`，用 `glass="full"`。
+- `theme="system"` 和 `glass="auto"` 要等浏览器告诉我们系统外观和设备能力。`<head>` 里的 `<ThemeScript />` 是一段内联阻塞脚本（同 next-themes 的做法，不用 cookie），在首帧之前把 `data-theme`、`dark` 类、`color-scheme`、`data-glass` 和增强对比度写到 `<html>` 上，深色系统**首帧就是深色**；`ThemeProvider` 在服务端不写这些属性、水合时沿用 `<html>` 上的值，所以没有水合不一致。`<html>` 要加 `suppressHydrationWarning`（脚本改了它的属性，只影响这一个元素）。
+- `storageKey` 两边写同一个键，就会在 localStorage 里记住用户选的深浅色：`const { theme, setTheme } = useTheme()`，`setTheme('dark' | 'light' | 'system')`，刷新后首帧就是用户的选择。
+- 不用 `ThemeScript` 也可以：服务端先按亮色、完整玻璃渲染，水合后再切换（深色系统可能闪一下白）。或者写死 `theme="light"` / `"dark"`、`glass="full"`。
+- CSP 用 nonce 的话：`<ThemeScript nonce={nonce} />`。`npm run test:next` 会在模拟深色系统、禁用 JavaScript 的情况下检查首帧就是深色。
 
 ### 4. 在 Server Component 里直接用
 

@@ -1,10 +1,11 @@
 'use client'
 // Event handlers and state need a client component of your own.
 import { useState } from 'react'
-import { Button, DatePicker, toast, Toaster } from 'liquid-glass-ui'
+import { Button, DatePicker, toast, Toaster, useTheme } from 'liquid-glass-ui'
 
 export function Interactive() {
   const [day, setDay] = useState<Date | null>(null)
+  const { theme, setTheme } = useTheme()
   return (
     <section style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
       <DatePicker
@@ -17,6 +18,9 @@ export function Interactive() {
       <span style={{ color: 'white' }} data-testid="picked">
         {day ? day.toDateString() : 'nothing picked'}
       </span>
+      <Button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+        {theme === 'dark' ? 'Light' : 'Dark'} mode
+      </Button>
       <Toaster />
     </section>
   )

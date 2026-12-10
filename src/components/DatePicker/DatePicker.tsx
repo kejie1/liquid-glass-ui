@@ -6,11 +6,14 @@ import { useField, useFieldControlProps } from '../../lib/field'
 import { useControllableState } from '../../lib/use-controllable'
 import { GlassSurface } from '../GlassSurface'
 import { PopoverContent } from '../Popover'
-import { Calendar, type CalendarLabels } from './Calendar'
+import { Calendar, calendarLabels, type CalendarLabels } from './Calendar'
+import { TimeWheels } from '../TimePicker/TimePicker'
+import { parseTime, timeOf, withTime as atTime, type TimeOfDay } from '../TimePicker/time'
 import {
   isChinese,
   toDate,
   toISODate,
+  toISODateTime,
   toRange,
   type DateInput,
   type DateRange,
@@ -32,7 +35,7 @@ interface DatePickerBase {
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
-  /** Close once a day (or both ends of a range) is chosen. Defaults to true. */
+  /** Close once a day (or both ends of a range) is chosen. Defaults to true (false with `withTime`). */
   closeOnSelect?: boolean
   /** Form field name: submits `YYYY-MM-DD` (a range submits `name` = start and `name`-end). */
   name?: string
@@ -54,10 +57,24 @@ interface DatePickerBase {
 
 export interface DatePickerSingleProps extends DatePickerBase {
   mode?: 'single'
-  /** A `Date` or `YYYY-MM-DD` (use the string when it comes from a Server Component). */
+  /**
+   * A `Date` or `YYYY-MM-DD` (use the string when it comes from a Server Component); with
+   * `withTime`, `YYYY-MM-DDTHH:mm`.
+   */
   value?: DateInput | null
   defaultValue?: DateInput | null
   onValueChange?: (value: Date | null) => void
+  /**
+   * Choose a time too: time wheels under the calendar, the time on the trigger, and the value
+   * (and the form value, `YYYY-MM-DDTHH:mm`) carries it.
+   */
+  withTime?: boolean
+  /** 12 (AM/PM) or 24-hour wheels. Defaults to the locale's. */
+  hourCycle?: 12 | 24
+  /** Minutes between choices on the wheel, e.g. 5 or 15. Default 1. */
+  minuteStep?: number
+  /** The time a newly picked day gets when none is set yet. Default `"09:00"`. */
+  defaultTime?: string
 }
 
 export interface DatePickerRangeProps extends DatePickerBase {
@@ -116,7 +133,11 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
       open: openProp,
       defaultOpen = false,
       onOpenChange,
-      closeOnSelect = true,
+      withTime = false,
+      hourCycle,
+      minuteStep = 1,
+      defaultTime,
+      closeOnSelect = !withTime,
       name: nameProp,
       id: idProp,
       disabled: disabledProp,
@@ -137,7 +158,12 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
       min?: DateInput | null
       max?: DateInput | null
       today?: DateInput
+      withTime?: boolean
+      hourCycle?: 12 | 24
+      minuteStep?: number
+      defaultTime?: string
     }
+    const timed = withTime && mode === 'single'
     const toValue = (v: DateInput | null | DateRangeInput | undefined) =>
       mode === 'range'
         ? toRange(v as DateRangeInput | undefined)
@@ -170,8 +196,19 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
     const [open, setOpen] = useControllableState<boolean>(openProp, defaultOpen, onOpenChange)
 
     const fmt = useMemo(
-      () => new Intl.DateTimeFormat(locale, formatOptions ?? { dateStyle: 'medium' }),
-      [locale, formatOptions],
+      () =>
+        new Intl.DateTimeFormat(
+          locale,
+          formatOptions ??
+            (timed
+              ? {
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                  ...(hourCycle ? { hourCycle: hourCycle === 12 ? 'h12' : 'h23' } : {}),
+                }
+              : { dateStyle: 'medium' }),
+        ),
+      [locale, formatOptions, timed, hourCycle],
     )
     const single = mode === 'single' ? ((value as Date | null) ?? null) : null
     const range = mode === 'range' ? ((value as DateRange | null) ?? EMPTY) : EMPTY
@@ -189,7 +226,10 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
       placeholder ??
       (mode === 'range' ? (zh ? '选择日期范围' : 'Select dates') : zh ? '选择日期' : 'Select date')
 
+    const startTime: TimeOfDay = parseTime(defaultTime) ?? { hours: 9, minutes: 0 }
     const onCalendarChange = (next: Date | null | DateRange) => {
+      // A new day keeps the time already chosen.
+      if (timed && next) next = atTime(next as Date, single ? timeOf(single) : startTime)
       setValue(next)
       if (!closeOnSelect) return
       if (mode === 'single' && next) setOpen(false)
@@ -257,7 +297,11 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
         </PopoverPrimitive.Trigger>
         {control.name ? (
           mode === 'single' ? (
-            <input type="hidden" name={control.name} value={single ? toISODate(single) : ''} />
+            <input
+              type="hidden"
+              name={control.name}
+              value={single ? (timed ? toISODateTime(single) : toISODate(single)) : ''}
+            />
           ) : (
             <>
               <input
@@ -280,6 +324,11 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
           aria-label={calendarLabel ?? (zh ? '选择日期' : 'Choose date')}
           // The calendar moves focus to the chosen day itself.
           onOpenAutoFocus={(event) => event.preventDefault()}
+          // Escape in the month and year wheels goes back to the days, not out of the popover.
+          onEscapeKeyDown={(event) => {
+            if ((event.target as Element | null)?.closest?.('.lg-calendar-months'))
+              event.preventDefault()
+          }}
         >
           {mode === 'range' ? (
             <Calendar
@@ -309,6 +358,22 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
               autoFocus
             />
           )}
+          {timed ? (
+            <div className="lg-datepicker-time" role="group" aria-labelledby={`${valueId}-time`}>
+              <span id={`${valueId}-time`} className="lg-datepicker-time-label">
+                {labels?.time ?? calendarLabels(locale).time}
+              </span>
+              <TimeWheels
+                rows={3}
+                value={single ? timeOf(single) : null}
+                placeholderTime={startTime}
+                onValueChange={(t) => setValue(atTime(single ?? today ?? new Date(), t))}
+                locale={locale}
+                hourCycle={hourCycle}
+                minuteStep={minuteStep}
+              />
+            </div>
+          ) : null}
         </PopoverContent>
       </PopoverPrimitive.Root>
     )

@@ -187,3 +187,30 @@ export const Compact: Story = {
     </div>
   ),
 }
+
+/** Tap the month title: the month and year wheels (keyboard: arrows, Enter back to the days). */
+export const MonthYearPicker: Story = {
+  render: () => (
+    <Inline>
+      <Calendar aria-label="Date" today={TODAY} defaultValue={d(18)} defaultView="months" />
+    </Inline>
+  ),
+}
+
+/** `withTime`: time wheels under the calendar; the value is `YYYY-MM-DDTHH:mm`. */
+export const WithTimeOpen: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 560 } } },
+  render: () => (
+    <Field style={{ width: 320 }}>
+      <FieldLabel>Meeting</FieldLabel>
+      <DatePicker
+        withTime
+        minuteStep={5}
+        today={TODAY}
+        defaultValue="2026-12-18T09:30"
+        name="meeting"
+        defaultOpen
+      />
+    </Field>
+  ),
+}

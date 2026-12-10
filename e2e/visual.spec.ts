@@ -80,6 +80,11 @@ const MAIN = [
   'content-empty--in-card',
   'content-empty--search',
   'status-skeleton--list-loading',
+  // experience polish
+  'forms-datepicker--with-time-open',
+  'forms-datepicker--month-year-picker',
+  'forms-timepicker--inline',
+  'content-table--select-all',
 ]
 
 /** A handful that show every glass mode: the material is what differs between them. */

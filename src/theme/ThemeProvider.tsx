@@ -32,7 +32,12 @@ interface AccentScope {
 }
 
 interface ThemeContextValue {
+  /** False only for the default value, outside every ThemeProvider. */
+  scoped: boolean
   accent: AccentScope | undefined
+  /** What the nearest provider was asked for (or the user chose): light, dark or system. */
+  setting: ThemeMode | undefined
+  setTheme: (theme: ThemeMode) => void
   /** The appearance this scope sets, once `system` is resolved (undefined: inherited). */
   theme: 'light' | 'dark' | undefined
   tintSwitch: boolean
@@ -41,16 +46,23 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
+  scoped: false,
   accent: undefined,
+  setting: undefined,
+  setTheme: () => {},
   theme: undefined,
   tintSwitch: false,
   container: null,
 })
 
-/** The accent and appearance of the nearest ThemeProvider. */
+/**
+ * The accent and appearance of the nearest ThemeProvider. `theme` is the resolved appearance
+ * (undefined until the browser has said, for `system`); `setting` is what was asked for, and
+ * `setTheme` changes it (and stores it, when the provider has a `storageKey`).
+ */
 export function useTheme() {
-  const { accent, theme } = useContext(ThemeContext)
-  return { accent: accent?.accent, theme }
+  const { accent, theme, setting, setTheme } = useContext(ThemeContext)
+  return { accent: accent?.accent, theme, setting, setTheme }
 }
 
 /**
@@ -76,6 +88,54 @@ const systemDark = () =>
 /** Is the operating system in dark mode? (False on the server.) */
 export function useSystemDark() {
   return useSyncExternalStore(subscribeSystem, systemDark, () => false)
+}
+
+/** The system appearance, or null while rendering on the server and hydrating. */
+function useSystemMode(): 'light' | 'dark' | null {
+  return useSyncExternalStore(
+    subscribeSystem,
+    () => (systemDark() ? 'dark' : 'light'),
+    () => null,
+  )
+}
+
+const hydratedSnapshot = () => true
+const serverSnapshot = () => false
+/** False on the server and during hydration, true afterwards. */
+function useHydrated() {
+  return useSyncExternalStore(noSubscribeStore, hydratedSnapshot, serverSnapshot)
+}
+function noSubscribeStore() {
+  return () => {}
+}
+
+/** The theme stored under a key: the user's choice, kept across visits. */
+const STORAGE_EVENT = 'lg-theme-storage'
+const isThemeMode = (v: unknown): v is ThemeMode => v === 'light' || v === 'dark' || v === 'system'
+function readStored(key: string): ThemeMode | null {
+  try {
+    const v = window.localStorage.getItem(key)
+    return isThemeMode(v) ? v : null
+  } catch {
+    return null
+  }
+}
+function subscribeStorage(onChange: () => void) {
+  if (typeof window === 'undefined') return () => {}
+  window.addEventListener('storage', onChange)
+  window.addEventListener(STORAGE_EVENT, onChange)
+  return () => {
+    window.removeEventListener('storage', onChange)
+    window.removeEventListener(STORAGE_EVENT, onChange)
+  }
+}
+/** undefined: not known yet (server, hydration); null: nothing stored. */
+function useStoredTheme(key: string | undefined): ThemeMode | null | undefined {
+  return useSyncExternalStore(
+    key ? subscribeStorage : noSubscribeStore,
+    () => (key ? readStored(key) : null),
+    () => (key ? undefined : null),
+  )
 }
 
 /** The environment `auto` reads can change at runtime; these are the parts that say so. */
@@ -120,8 +180,16 @@ export interface ThemeProviderProps extends Omit<HTMLAttributes<HTMLDivElement>,
   accentDark?: string
   /** Force the ink on the accent instead of choosing black or white by contrast. */
   accentOn?: string
-  /** `system` follows the OS. Unset inherits the parent scope's appearance. */
+  /**
+   * `system` follows the OS. Unset inherits the parent scope's appearance. For `system` (or a
+   * stored choice), render `<ThemeScript>` in the document head so the first paint is right.
+   */
   theme?: ThemeMode
+  /**
+   * Keep the user's choice (`useTheme().setTheme`) in localStorage under this key; a stored
+   * choice wins over `theme`. Give `<ThemeScript>` the same key.
+   */
+  storageKey?: string
   /** Let switches follow the accent (they are green on iOS). */
   tintSwitch?: boolean
   /**
@@ -162,16 +230,53 @@ function detectMode(el: Element | null): 'light' | 'dark' {
  * It renders a `display: contents` wrapper, so it takes no box of its own.
  */
 export const ThemeProvider = forwardRef<HTMLDivElement, ThemeProviderProps>(function ThemeProvider(
-  { accent, accentDark, accentOn, theme, tintSwitch, glass, className, style, children, ...rest },
+  {
+    accent,
+    accentDark,
+    accentOn,
+    theme,
+    storageKey,
+    tintSwitch,
+    glass,
+    className,
+    style,
+    children,
+    ...rest
+  },
   forwardedRef,
 ) {
   const parent = useContext(ThemeContext)
   const parentGlass = useContext(GlassModeContext)
   const ownGlass = useResolvedGlass(glass)
   const glassMode = ownGlass ?? parentGlass
-  const sysDark = useSystemDark()
-  const mode: 'light' | 'dark' | undefined =
-    theme === 'system' ? (sysDark ? 'dark' : 'light') : theme
+  const hydrated = useHydrated()
+  const sysMode = useSystemMode()
+  const stored = useStoredTheme(storageKey)
+  const [chosen, setChosen] = useState<ThemeMode | null>(null)
+  // What is asked for: the user's choice (stored or not), else the prop. While the server
+  // renders and the page hydrates, a stored choice and the system appearance are unknown: the
+  // scope then sets no appearance of its own and shows what <html> has (set by ThemeScript
+  // before the first paint), so server and client markup match and nothing flashes.
+  const setting: ThemeMode | undefined = (storageKey ? stored : chosen) ?? theme
+  const unknown = stored === undefined
+  const mode: 'light' | 'dark' | undefined = unknown
+    ? undefined
+    : setting === 'system'
+      ? (sysMode ?? undefined)
+      : setting
+  const setTheme = useCallback(
+    (next: ThemeMode) => {
+      if (!storageKey) return setChosen(next)
+      try {
+        window.localStorage.setItem(storageKey, next)
+      } catch {
+        // storage denied (private mode): keep the choice for this page only
+        setChosen(next)
+      }
+      window.dispatchEvent(new Event(STORAGE_EVENT))
+    },
+    [storageKey],
+  )
   const ownAccent = useMemo(
     () => (accent ? accentScope(accent, accentDark, accentOn) : undefined),
     [accent, accentDark, accentOn],
@@ -223,14 +328,43 @@ export const ThemeProvider = forwardRef<HTMLDivElement, ThemeProviderProps>(func
     }
   }, [host, wrapper, mode, parent.theme, effData, effStyleKey, tint, glassMode])
 
+  // The top-level provider keeps <html> in step with what ThemeScript set before the first paint
+  // (the user may switch the theme, the system may change).
+  const top = !parent.scoped
+  useIsomorphicLayoutEffect(() => {
+    const root = document.documentElement
+    if (!top || !root.hasAttribute('data-lg-theme-script')) return
+    if (mode) {
+      root.setAttribute('data-theme', mode)
+      root.classList.toggle('dark', mode === 'dark')
+      root.style.colorScheme = mode
+    }
+    if (glass && hydrated && ownGlass) root.setAttribute('data-glass', ownGlass)
+  }, [top, mode, glass, hydrated, ownGlass])
+
   const value = useMemo<ThemeContextValue>(
     () => ({
+      scoped: true,
       accent: effective,
+      setting: setting ?? parent.setting,
+      setTheme: theme !== undefined || storageKey ? setTheme : parent.setTheme,
       theme: mode ?? parent.theme,
       tintSwitch: tint,
       container: host,
     }),
-    [effective, mode, parent.theme, tint, host],
+    [
+      effective,
+      setting,
+      parent.setting,
+      theme,
+      storageKey,
+      setTheme,
+      parent.setTheme,
+      mode,
+      parent.theme,
+      tint,
+      host,
+    ],
   )
 
   return (
@@ -240,7 +374,8 @@ export const ThemeProvider = forwardRef<HTMLDivElement, ThemeProviderProps>(func
           {...rest}
           data-accent={ownAccent?.data}
           data-theme={mode}
-          data-glass={ownGlass}
+          // `auto` is unknown until hydration: until then <html> (ThemeScript) decides.
+          data-glass={glass === 'auto' && !hydrated ? undefined : ownGlass}
           data-lg-tint-switch={tintSwitch ? '' : undefined}
           ref={wrapperRef}
           className={cn('lg-theme', mode === 'dark' && 'dark', className)}

@@ -69,15 +69,20 @@ npx github:kejie1/liquid-glass-ui list
 
 ```tsx
 // app/layout.tsx（Server Component）
-import { ThemeProvider } from 'liquid-glass-ui'
+import { ThemeProvider, ThemeScript } from 'liquid-glass-ui'
 import 'liquid-glass-ui/styles.css'
 import './globals.css'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="zh-CN">
+    // suppressHydrationWarning：ThemeScript 在水合前就改了 <html> 的属性
+    <html lang="zh-CN" suppressHydrationWarning>
+      <head>
+        {/* 首帧之前按系统外观（或用户保存的选择）设好深浅色和玻璃档位，深色系统不闪白 */}
+        <ThemeScript theme="system" glass="auto" storageKey="lg-theme" />
+      </head>
       <body>
-        <ThemeProvider accent="purple" theme="system" glass="auto">
+        <ThemeProvider accent="purple" theme="system" glass="auto" storageKey="lg-theme">
           {children}
         </ThemeProvider>
       </body>
@@ -256,6 +261,34 @@ export default {
 
 对比度：实心主按钮使用 `#0066cc` 配白字；危险实心按钮使用 `#d70015`。玻璃中心的染色在纯黑底上仍能让 `#1c1c1e` 正文超过 4.5:1。暗色材质同理，保证浅色文字。次要说明文字使用 `#3a3a3c` / `#e5e5ea`，而不是系统里偏淡、经常不达标的 60% 标签色。
 
+### 首屏不闪（ThemeScript）
+
+`theme="system"` 和 `glass="auto"` 要靠浏览器才知道答案。只用 `ThemeProvider` 时，服务端按亮色渲染、水合后再切，深色系统上会闪一下白。在 `<head>` 里放 `<ThemeScript />`（类似 next-themes 的内联阻塞脚本，不用 cookie），它在首帧之前给 `<html>` 写好 `data-theme`、`dark` 类、`color-scheme`、`data-glass`（`auto` 与 `detectGlassMode()` 同样判断）和「增强对比度」时的 `data-contrast="more"`；`ThemeProvider` 水合时直接沿用，不会有水合不一致。
+
+- `storageKey`：在 localStorage 里记住用户的选择（`light` / `dark` / `system`），脚本和 `ThemeProvider` 用同一个键；`useTheme()` 返回 `{ theme, setting, setTheme }`，`setTheme('dark')` 会保存并同步其他标签页。
+- `<html>` 要加 `suppressHydrationWarning`（只影响这一个元素的属性）。CSP 严格时传 `nonce`。
+- 不是 React 渲染的 `<head>`（Vite、纯 HTML、模板引擎）用 `getThemeScript(options)` 拿到同一段脚本字符串，放进 `<head>` 最前面的 `<script>`。纯 HTML 可以把它的输出原样贴进去；Vite 用 `transformIndexHtml` 注入：
+
+```ts
+// vite.config.ts
+import { getThemeScript } from 'liquid-glass-ui/utils'
+export default defineConfig({
+  plugins: [
+    react(),
+    {
+      name: 'lg-theme-script',
+      transformIndexHtml: () => [
+        {
+          tag: 'script',
+          children: getThemeScript({ theme: 'system', glass: 'auto', storageKey: 'lg-theme' }),
+          injectTo: 'head-prepend',
+        },
+      ],
+    },
+  ],
+})
+```
+
 ### 主题色（Accent）
 
 和 iOS 的 App 主题色一样：只有一个来源 `--lg-accent`（默认是系统蓝），其余全部由它用 CSS 推导，不需要 JS。
@@ -335,10 +368,11 @@ import { accentStyle } from 'liquid-glass-ui'
 | `Tooltip`                   | macOS 帮助标签式小玻璃泡。需要 `TooltipProvider`                                                                                              |
 | `Toolbar`                   | 多个图标共享一块浮动玻璃，而不是玻璃叠玻璃                                                                                                    |
 | `TabBar`                    | 浮在内容上方的标签栏，带图标、文字和滑动选中块                                                                                                |
-| `DatePicker` / `Calendar`   | iOS 内联日历（`UIDatePicker` `.inline`）放进玻璃弹出层；单选和范围，`variant="compact"` 是 `.compact` 小按钮                                  |
-| `Table`                     | 数据表格：`grouped`（内嵌分组，像设置）或 `plain`（通栏）；排序表头、选中行、吸顶表头、空状态                                                 |
+| `DatePicker` / `Calendar`   | iOS 内联日历（`UIDatePicker` `.inline`）放进玻璃弹出层；单选和范围，`variant="compact"` 是 `.compact` 小按钮；`withTime` 带时间，点标题选年月 |
+| `TimePicker`                | iOS 时间滚轮（`UIDatePicker` `.time`）：输入框、紧凑按钮或内联；按语言 12 / 24 小时，`minuteStep` 分钟步长                                    |
+| `Table`                     | 数据表格：`grouped`（内嵌分组，像设置）或 `plain`（通栏）；排序表头、多选（全选 / 半选、Shift 区间）、吸顶表头、空状态                        |
 | `Pagination`                | 玻璃胶囊里的页码；`compact` 只显示「3 / 12」                                                                                                  |
-| `Drawer`                    | 左右侧抽屉（`Sheet` 的侧边形态）；底部抽屉用 `Sheet`                                                                                          |
+| `Drawer`                    | 左右侧抽屉（`Sheet` 的侧边形态），可拖动关闭；底部抽屉用 `Sheet`                                                                              |
 | `Breadcrumb`                | 面包屑路径；`glass` 变体是浮动玻璃路径栏                                                                                                      |
 | `Empty` / `EmptySearch`     | `ContentUnavailableView`：图标、标题、说明、操作按钮                                                                                          |
 | `Skeleton` / `SkeletonText` | 加载占位，带缓慢的光泽扫过；减弱动态效果时静止                                                                                                |
@@ -366,7 +400,20 @@ import { Calendar, DatePicker, Field, FieldLabel } from 'liquid-glass-ui'
 - 主要属性：`mode`（`single` / `range`）、`value` / `defaultValue` / `onValueChange`、`locale`、`weekStartsOn`、`min` / `max`、`isDateDisabled`、`formatOptions`（触发器上的日期格式，默认 `dateStyle: 'medium'`）、`closeOnSelect`、`open` / `onOpenChange`、`name`（表单提交 `YYYY-MM-DD`，范围另有 `name-end`）。
 - 键盘（WAI-ARIA 日期网格）：方向键按天 / 按周移动，Home / End 到本周首尾，PageUp / PageDown 换月（加 Shift 换年），Enter / Space 选中。打开时焦点落在已选日期（或今天）。
 - 放在 `Field` 里会自动关联标签、说明和错误；单独使用时给 `aria-label`。
-- 辅助函数：`toISODate`、`parseISODate`、`weekStartFor`。
+- 带时间：`withTime` 在日历下面加一排时间滚轮，值带上时间（`onValueChange` 给 `Date`，字符串写 `'YYYY-MM-DDTHH:mm'`，表单提交同样格式）；`minuteStep`、`hourCycle`（12 / 24，默认按语言）、`defaultTime`（没选时间时的起点，默认 `09:00`）。选日期不改时间，弹层默认不自动关。
+- 选年月：点日历标题（「2026年12月 ›」）切换成月份、年份两个滚轮（`role="spinbutton"`，方向键、PageUp / PageDown、Home / End），Enter 回到日期并聚焦，Esc 只退回日期而不关闭弹层。`Calendar defaultView="months"` 直接显示滚轮。
+- 辅助函数：`toISODate`、`parseISODate`、`toISODateTime`、`parseISODateTime`、`weekStartFor`（都在 `liquid-glass-ui/utils`，服务端可用）。
+
+**TimePicker**。单独的时间选择，值是 `'HH:mm'` 字符串（与时区无关，服务端渲染安全）：
+
+```tsx
+<TimePicker aria-label="闹钟" value={time} onValueChange={setTime} minuteStep={5} />  // 输入框 + 弹层
+<TimePicker variant="compact" locale="zh-CN" />                                        // iOS 灰色小按钮
+<TimePicker variant="inline" locale="de-DE" />                                         // 直接放滚轮，24 小时
+```
+
+- 小时、分钟（和 12 小时制的上午 / 下午）各是一个滚轮：可以滑动、点选上下两行，或用键盘（↑↓ 一格，PageUp / PageDown 五格，Home / End 到头）。中文、日文、韩文把「上午 / 下午」放在前面。
+- `hourCycle` 覆盖语言默认，`name` 提交 `HH:mm`，放在 `Field` 里自动关联标签。辅助函数 `parseTime`、`toISOTime`、`formatTime`、`hourCycleFor`。
 
 **Table**。用法与 HTML 表格一一对应：`Table`、`TableHeader`、`TableBody`、`TableFooter`、`TableRow`、`TableHead`、`TableCell`、`TableCaption`、`TableEmpty`。
 
@@ -394,13 +441,16 @@ import { Calendar, DatePicker, Field, FieldLabel } from 'liquid-glass-ui'
 ```
 
 - `TableHead` 给了 `sort` 或 `onSort` 就变成排序按钮，并写 `aria-sort`；`sortRows(rows, key, direction, locale?)` 能比较数字、日期和文字（按语言排序、数字自然排序）。
-- 选中行：`TableRow selected` 画强调色淡底。选择语义请放一列 `Checkbox`（参见故事 `Content/Table`），这比在普通表格上加 `aria-selected` 更正确。
+- 多选（可选，不写就和以前一样）：`<Table selectable selectedKeys={keys} onSelectionChange={setKeys}>`，每个 `TableRow` 给 `value`（行的键）。表格自动在最前面加一列复选框：表头是全选（全部选中 / 部分选中显示「−」/ 未选），Shift 点击（或 Shift + 空格）选中上一次点的行到这一行之间的区间，空格切换当前复选框。顺序按屏幕上的行（排序、筛选之后也对），不在屏幕上的已选键会保留。也可以不受控：`defaultSelectedKeys`。复选框名称默认是「Select + 第一列文字」，中文用 `selectLabel` / `selectAllLabel`。`TableEmpty` 的 `colSpan` 会自动加上复选框那一列。纯函数 `nextSelection`、`toggleAllSelection`、`selectAllState` 可单独使用。
+- 只想画选中样式：`TableRow selected` 画强调色淡底，自己放一列 `Checkbox`。
 - 有 `maxHeight` 时表格在自身内部滚动，滚动区域可用 Tab 聚焦并有名称（`scrollLabel`）；`stickyHeader` 让表头吸顶并磨砂。
 - 空状态：`<TableEmpty colSpan={n}><Empty … /></TableEmpty>`。`density="compact"` 行高 44pt。
 
 **Pagination**。`<Pagination count={12} page={page} onPageChange={setPage} />`，页码从 1 开始。`siblings`、`boundaries` 控制省略号两侧显示几页，`variant="compact"` 只显示「上一页 · 3 / 12 · 下一页」，`locale="zh-CN"` 用中文朗读名称，一页里有多个分页时用 `aria-label` 区分。`paginationRange(page, count)` 可单独拿来算要显示的页码。
 
 **Drawer**。`Sheet` 已经有底部弹层（带拖拽把手）和右侧面板，`Drawer` 不重复造：它就是 `Sheet` 的侧边形态，增加了左侧、`size` 宽度和不带把手的默认值。
+
+**拖动关闭（Sheet / Drawer）**。底部弹层往下拖、左侧抽屉往左拖、右侧抽屉往右拖：面板跟手移动，遮罩随之变淡；超过尺寸的约 28% 或快速一甩就关闭（从松手的位置继续飞出去），否则弹回；往反方向拖有橡皮筋阻尼。鼠标、触摸、触控笔都可以；按在按钮、输入框、滑块等控件上不会触发拖动，可滚动内容里只有滚到顶再往下拉才拖面板（触摸时从把手或标题处拖）。「减弱动态效果」下不做飞出和回弹动画。`draggable={false}` 只关掉拖动；`dismissible={false}` 连 Esc 和点外部也不关闭，只能由代码关。Esc、点遮罩、焦点锁定不受影响。
 
 ```tsx
 <Drawer>

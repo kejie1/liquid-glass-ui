@@ -10,6 +10,7 @@ export {
   TableRow,
 } from './Table'
 export { sortRows } from './sort'
+export { nextSelection, selectAllState, toggleAllSelection } from './selection'
 export type {
   TableCellProps,
   TableEmptyProps,

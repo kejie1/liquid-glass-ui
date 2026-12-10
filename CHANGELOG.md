@@ -13,6 +13,48 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ### Added
 
+- **No theme flash.** `<ThemeScript />` (and `getThemeScript(options)`, the same script as a
+  string for Vite or plain HTML, from `liquid-glass-ui/utils`) is a small inline blocking script
+  for `<head>`, in the style of next-themes and without cookies: before the first paint it sets
+  `data-theme`, the `dark` class and `color-scheme`, `data-glass` (`auto` resolved like
+  `detectGlassMode()`) and `data-contrast="more"` on `<html>`. Options: `theme`, `glass`,
+  `storageKey` (remember the user's choice in localStorage) and `nonce`. `ThemeProvider` renders
+  none of those attributes on the server while they are unknown and adopts the ones on `<html>`
+  when it hydrates (no mismatch; put `suppressHydrationWarning` on `<html>`), keeps `<html>` in
+  step afterwards, and takes the same `storageKey`; `useTheme()` now also returns `setting` and
+  `setTheme()` (stored, synced across tabs). `examples/nextjs` uses it, and `npm run test:next`
+  checks with a dark system colour scheme and JavaScript disabled that the first paint is dark,
+  and that a stored choice survives a reload.
+- **TimePicker**: iOS time wheels (hour, minute and, for 12-hour locales, the day period; zh / ja /
+  ko put the period first) as a field, a compact button (`variant="compact"`) or inline. The value
+  is an `HH:mm` string; `locale`, `hourCycle` (12 / 24, default from the locale), `minuteStep`,
+  `placeholderTime`, `name`, `Field` integration. Each wheel is a `spinbutton` (arrows, Page Up /
+  Down, Home / End) that scrolls with snap and takes taps on its neighbours. `TimeWheels` and the
+  generic `Wheel` are exported, plus `parseTime`, `toISOTime`, `formatTime` and `hourCycleFor`.
+- **DatePicker `withTime`**: a time row under the calendar; the value carries the time
+  (`'YYYY-MM-DDTHH:mm'` strings in, `Date` out, the same format submitted by `name`), with
+  `minuteStep`, `hourCycle` and `defaultTime`. Picking a day keeps the time; `closeOnSelect`
+  defaults to false with a time. New helpers `toISODateTime` and `parseISODateTime` (time-zone
+  safe, server-safe).
+- **Month and year picker**: the calendar title is a button; it swaps the grid for month and year
+  wheels (keyboard as above; Enter returns to the days, Escape returns without closing the
+  popover). `Calendar defaultView="months"` opens on them. Years run from `min` to `max`, else
+  1900–2100.
+- **Drag to dismiss for Sheet and Drawer** (bottom, left and right): pointer, touch and pen; the
+  panel follows the finger and the overlay fades with it; it dismisses past 28% of its size or on
+  a flick (velocity, only when the last sample is fresh) by finishing the throw, and springs back
+  otherwise, with rubber-band resistance the wrong way. Presses on controls are left alone, and in
+  scrolled content only a pull from the top drags. Reduced motion skips the throw and spring.
+  `draggable={false}` turns it off; `dismissible={false}` also ignores Escape and outside clicks.
+  Escape, the overlay and the focus trap are unchanged.
+- **Table selection**: `selectable`, `selectedKeys` / `defaultSelectedKeys` /
+  `onSelectionChange` and a row `value`. A checkbox column is added: a select-all header
+  (checked, mixed, clear), Shift-click or Shift+Space for a range from the last toggled row (in
+  on-screen order, so sorting is respected), Space to toggle; keys not on screen are kept.
+  `selectLabel` and `selectAllLabel` name the checkboxes; footer rows get a spacer cell and
+  `TableEmpty` spans the extra column. Pure helpers `nextSelection`, `toggleAllSelection` and
+  `selectAllState`. Tables without `selectable` render as before.
+
 - **Next.js App Router support.** Every module that uses hooks, context, refs or event handlers
   now starts with `"use client"` (about 55 source files, kept in the copied source and in the CLI
   manifest; a unit test and `scripts/use-client.mjs --check` fail on a missing or superfluous
@@ -125,6 +167,8 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ### Changed
 
+- Drawers can now be dragged away like sheets (see above); the drag starts anywhere on the panel
+  that is not a control, not only on the grabber.
 - `SheetContent` accepts `side="left"` (used by Drawer).
 - `@playwright/test` is pinned to an exact version (1.65.2) so CI and local runs use the same
   browsers.
@@ -145,6 +189,11 @@ From `1.0.0` on, breaking changes only come with a major bump.
   updates once per frame and ignores touch; the copy tier measures once per frame.
 
 ### Fixed
+
+- **Popover tail rim.** The tail's clip path is now traced from the same field the glass rim is
+  drawn from, so the rim is the same width on the slanted edges as on the body, and the faint
+  "v" seam under the tip (a discontinuity in the wedge's interior distance) is gone, in light
+  and dark, on all four sides.
 
 - Accessible names and relations found by axe: `Popover` content is named (title, else
   trigger); `Select` inside a `Field` is named by its label; `TabsTrigger` no longer points

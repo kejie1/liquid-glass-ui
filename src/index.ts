@@ -7,6 +7,8 @@ export {
   ON_ACCENT_LIGHTNESS_CUT,
   GLASS_MODES,
   ThemeProvider,
+  ThemeScript,
+  getThemeScript,
   accentStyle,
   detectGlassMode,
   isAccentPreset,
@@ -25,6 +27,8 @@ export type {
   ResolvedGlassMode,
   ThemeMode,
   ThemeProviderProps,
+  ThemeScriptOptions,
+  ThemeScriptProps,
 } from './theme'
 export { default as tailwindPreset } from './preset'
 export { Glass, GlassSurface } from './components/GlassSurface'
@@ -273,10 +277,30 @@ export {
   DatePicker,
   calendarLabels,
   parseISODate,
+  parseISODateTime,
   toDate,
   toISODate,
+  toISODateTime,
   weekStartFor,
 } from './components/DatePicker'
+export {
+  TimePicker,
+  TimeWheels,
+  Wheel,
+  formatTime,
+  hourCycleFor,
+  parseTime,
+  timeLabels,
+  toISOTime,
+} from './components/TimePicker'
+export type {
+  TimeLabels,
+  TimeOfDay,
+  TimePickerProps,
+  TimeWheelsProps,
+  WheelOption,
+  WheelProps,
+} from './components/TimePicker'
 export type {
   CalendarLabels,
   CalendarProps,
@@ -299,7 +323,10 @@ export {
   TableHead,
   TableHeader,
   TableRow,
+  nextSelection,
+  selectAllState,
   sortRows,
+  toggleAllSelection,
 } from './components/Table'
 export type {
   TableCellProps,

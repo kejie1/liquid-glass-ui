@@ -1,3 +1,4 @@
+/* global document, getComputedStyle */
 // End-to-end test of the Next.js (App Router) support. Two modes:
 //
 //   node scripts/next-smoke.mjs example [--dev] [--screenshot out.png]
@@ -103,8 +104,8 @@ function writeCopyApp() {
   )
   swap('layout.tsx', [
     [
-      /import \{ ThemeProvider \} from 'liquid-glass-ui'\nimport 'liquid-glass-ui\/styles.css'\n/,
-      `import { ThemeProvider } from '${dir}/theme'\n`,
+      /import \{ ThemeProvider, ThemeScript \} from 'liquid-glass-ui'\nimport 'liquid-glass-ui\/styles.css'\n/,
+      `import { ThemeProvider, ThemeScript } from '${dir}/theme'\n`,
     ],
   ])
   swap('page.tsx', [
@@ -127,8 +128,8 @@ import { sortRows } from '${dir}/Table/sort'
   ])
   swap('interactive.tsx', [
     [
-      /import \{ Button, DatePicker, toast, Toaster \} from 'liquid-glass-ui'\n/,
-      `import { Button } from '${dir}/Button'\nimport { DatePicker } from '${dir}/DatePicker'\n`,
+      /import \{ Button, DatePicker, toast, Toaster, useTheme \} from 'liquid-glass-ui'\n/,
+      `import { Button } from '${dir}/Button'\nimport { DatePicker } from '${dir}/DatePicker'\nimport { useTheme } from '${dir}/theme'\n`,
     ],
     [/ onClick=\{\(\) => toast\('Saved'\)\}/, ''],
     [/\n\s*<Toaster \/>/, ''],
@@ -164,6 +165,54 @@ try {
     if (!html.includes(needle)) fail(`the server-rendered HTML has no "${needle}"`)
 
   const browser = await chromium.launch()
+
+  // No theme flash: on a dark system the very first paint is dark. The page's JavaScript is
+  // blocked, so this is what ThemeScript (inline, in <head>) and the server HTML do alone.
+  {
+    const context = await browser.newContext({ colorScheme: 'dark' })
+    const page = await context.newPage()
+    await page.route(/\/_next\/static\/.*\.js/, (route) => route.abort())
+    await page.goto(url, { waitUntil: 'domcontentloaded' })
+    const first = await page.evaluate(() => {
+      const td = document.querySelector('td')
+      const rgb = (td ? getComputedStyle(td).color : '').match(/[\d.]+/g)?.map(Number) ?? []
+      return {
+        theme: document.documentElement.getAttribute('data-theme'),
+        scheme: getComputedStyle(document.documentElement).colorScheme,
+        ink: rgb.length ? (rgb[0] + rgb[1] + rgb[2]) / 3 : -1,
+        hydrated: !!document.querySelector('[data-glass]:not(html)'),
+      }
+    })
+    console.log(`[dark, no JS] first paint: ${JSON.stringify(first)}`)
+    if (first.theme !== 'dark' || first.scheme !== 'dark')
+      fail('[dark] <html> is not dark before hydration (theme flash)')
+    // Light ink on dark material (values are 0-255 for rgb(), 0-1 for color()).
+    if (!(first.ink > 0.6 && (first.ink <= 1 || first.ink > 150)))
+      fail(`[dark] table text is not light before hydration: ${first.ink}`)
+    await context.close()
+
+    // With JavaScript: hydrates as dark without a warning; the choice is stored and kept.
+    const live = await browser.newContext({ colorScheme: 'dark' })
+    const p2 = await live.newPage()
+    const messages = []
+    p2.on('pageerror', (e) => messages.push(`pageerror: ${e.message}`))
+    p2.on('console', (m) => {
+      if (['error', 'warning'].includes(m.type())) messages.push(`${m.type()}: ${m.text()}`)
+    })
+    await p2.goto(url, { waitUntil: 'networkidle' })
+    await p2.locator('.lg-theme[data-theme="dark"]').first().waitFor()
+    await p2.getByRole('button', { name: 'Light mode' }).click()
+    await p2.locator('html[data-theme="light"]').waitFor()
+    await p2.reload({ waitUntil: 'domcontentloaded' })
+    const kept = await p2.evaluate(() => document.documentElement.getAttribute('data-theme'))
+    if (kept !== 'light') fail(`[dark] the stored choice was not applied before paint: ${kept}`)
+    await p2.waitForLoadState('networkidle')
+    if (messages.length) {
+      console.log(`[dark] console output:\n  ${messages.join('\n  ')}`)
+      fail('[dark] the browser console is not clean')
+    }
+    await live.close()
+  }
   for (const timezoneId of ['UTC', 'America/Los_Angeles', 'Pacific/Auckland']) {
     const context = await browser.newContext({
       timezoneId,

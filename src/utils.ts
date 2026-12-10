@@ -27,9 +27,21 @@ export { badgeVariants } from './components/Badge/variants'
 export { initialsOf } from './components/Avatar/initials'
 export { calendarLabels } from './components/DatePicker/labels'
 export type { CalendarLabels } from './components/DatePicker/labels'
-export { parseISODate, toDate, toISODate, weekStartFor } from './components/DatePicker/date'
+export {
+  parseISODate,
+  parseISODateTime,
+  toDate,
+  toISODate,
+  toISODateTime,
+  weekStartFor,
+} from './components/DatePicker/date'
+export { formatTime, hourCycleFor, parseTime, toISOTime } from './components/TimePicker/time'
+export type { TimeOfDay } from './components/TimePicker/time'
 export type { DateInput, DateRange, DateRangeInput } from './components/DatePicker/date'
 export { paginationRange } from './components/Pagination/range'
 export { sortRows } from './components/Table/sort'
+export { nextSelection, selectAllState, toggleAllSelection } from './components/Table/selection'
 export { toast } from './lib/toast-store'
 export type { ToastOptions } from './lib/toast-store'
+export { ThemeScript, getThemeScript } from './theme/script'
+export type { ThemeScriptOptions, ThemeScriptProps } from './theme/script'

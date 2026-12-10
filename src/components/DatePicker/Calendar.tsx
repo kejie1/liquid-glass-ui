@@ -31,6 +31,7 @@ import {
   type DateRangeInput,
 } from './date'
 import { calendarLabels, type CalendarLabels } from './labels'
+import { Wheel } from '../TimePicker/Wheel'
 
 export { calendarLabels, type CalendarLabels } from './labels'
 
@@ -60,6 +61,8 @@ interface CalendarBase extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValu
   labels?: Partial<CalendarLabels>
   /** Focus the selected day (or today) on mount, e.g. when it opens in a popover. */
   autoFocus?: boolean
+  /** Start on the month and year wheels instead of the days (the title toggles them). */
+  defaultView?: 'days' | 'months'
 }
 
 export interface CalendarSingleProps extends CalendarBase {
@@ -78,9 +81,9 @@ export interface CalendarRangeProps extends CalendarBase {
 
 export type CalendarProps = CalendarSingleProps | CalendarRangeProps
 
-function Chevron({ dir }: { dir: 'left' | 'right' }) {
+function Chevron({ dir, className }: { dir: 'left' | 'right'; className?: string }) {
   return (
-    <svg viewBox="0 0 16 16" aria-hidden="true">
+    <svg viewBox="0 0 16 16" aria-hidden="true" className={className}>
       <path
         d={dir === 'left' ? 'M10 3.5 5.5 8l4.5 4.5' : 'm6 3.5 4.5 4.5L6 12.5'}
         fill="none"
@@ -117,6 +120,7 @@ const CalendarView = forwardRef<
     showToday,
     labels: labelsProp,
     autoFocus = false,
+    defaultView = 'days',
     className,
     ...rest
   } = props as unknown as Omit<CalendarBase, 'min' | 'max' | 'today'> & {
@@ -153,7 +157,18 @@ const CalendarView = forwardRef<
   const focusDay = isSameMonth(focused, month) ? focused : startOfMonth(month)
   const pendingFocus = useRef(autoFocus)
   const gridRef = useRef<HTMLTableElement>(null)
+  const titleRef = useRef<HTMLButtonElement>(null)
+  const monthsRef = useRef<HTMLDivElement>(null)
   const titleId = useId()
+  const monthsId = useId()
+  // `months`: the month and year wheels, opened from the title as on iOS.
+  const [view, setView] = useState<'days' | 'months'>(defaultView)
+  const focusWheel = useRef(false)
+  useEffect(() => {
+    if (view !== 'months' || !focusWheel.current) return
+    focusWheel.current = false
+    monthsRef.current?.querySelector<HTMLElement>('[role="spinbutton"]')?.focus()
+  }, [view])
 
   useEffect(() => {
     if (!pendingFocus.current) return
@@ -255,6 +270,61 @@ const CalendarView = forwardRef<
 
   const weeks = monthGrid(month, weekStartsOn, fixedWeeks)
 
+  // Month and year wheels. Years run from min/max when given, else 1900–2100 (and the shown one).
+  const fmtMonthName = useMemo(() => new Intl.DateTimeFormat(locale, { month: 'long' }), [locale])
+  const monthOptions = useMemo(
+    () =>
+      Array.from({ length: 12 }, (_, i) => ({
+        value: i,
+        label: fmtMonthName.format(new Date(2023, i, 1)),
+      })),
+    [fmtMonthName],
+  )
+  const year = month.getFullYear()
+  const firstYear = min ? min.getFullYear() : Math.min(1900, year)
+  const lastYear = max ? max.getFullYear() : Math.max(2100, year)
+  const fmtYear = useMemo(() => new Intl.DateTimeFormat(locale, { year: 'numeric' }), [locale])
+  const yearOptions = useMemo(
+    () =>
+      Array.from({ length: lastYear - firstYear + 1 }, (_, i) => ({
+        value: firstYear + i,
+        label: fmtYear.format(new Date(firstYear + i, 6, 1)),
+      })),
+    [firstYear, lastYear, fmtYear],
+  )
+  const jumpTo = (y: number, m: number) => {
+    let next = new Date(y, m, 1)
+    if (min && compareDays(addMonths(next, 1), startOfMonth(min)) <= 0) next = startOfMonth(min)
+    if (max && compareDays(next, max) > 0) next = startOfMonth(max)
+    setMonthState(next)
+    const day = Math.min(
+      focusDay.getDate(),
+      new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate(),
+    )
+    setFocused(clampDay(new Date(next.getFullYear(), next.getMonth(), day), min, max))
+  }
+  const toggleView = (focusAfter = false) => {
+    if (view === 'days') {
+      focusWheel.current = focusAfter
+      setView('months')
+    } else {
+      setView('days')
+      if (focusAfter) pendingFocus.current = true
+    }
+  }
+  const onMonthsKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
+      // Back to the days, without closing a surrounding popover.
+      event.preventDefault()
+      event.stopPropagation()
+      setView('days')
+      titleRef.current?.focus()
+    } else if (event.key === 'Enter') {
+      event.preventDefault()
+      toggleView(true)
+    }
+  }
+
   return (
     <div
       ref={ref}
@@ -264,10 +334,30 @@ const CalendarView = forwardRef<
       {...rest}
     >
       <div className="lg-calendar-header">
-        <h2 id={titleId} className="lg-calendar-title" aria-live="polite">
-          {fmtTitle.format(month)}
+        <h2 className="lg-calendar-heading">
+          <button
+            ref={titleRef}
+            type="button"
+            className="lg-calendar-title"
+            aria-expanded={view === 'months'}
+            aria-controls={view === 'months' ? monthsId : undefined}
+            aria-label={`${fmtTitle.format(month)}, ${labels.chooseMonthYear}`}
+            onClick={() => toggleView()}
+            onKeyDown={(event) => {
+              // Keyboard users land on the first wheel (a click keeps the focus here).
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault()
+                toggleView(true)
+              }
+            }}
+          >
+            <span id={titleId} aria-live="polite">
+              {fmtTitle.format(month)}
+            </span>
+            <Chevron dir="right" className="lg-calendar-title-chevron" />
+          </button>
         </h2>
-        <div className="lg-calendar-nav">
+        <div className="lg-calendar-nav" hidden={view === 'months'}>
           <button
             type="button"
             className="lg-calendar-navbtn"
@@ -288,81 +378,106 @@ const CalendarView = forwardRef<
           </button>
         </div>
       </div>
-      <table
-        ref={gridRef}
-        role="grid"
-        className="lg-calendar-grid"
-        aria-labelledby={titleId}
-        aria-multiselectable={mode === 'range' || undefined}
-        onKeyDown={onKeyDown}
-      >
-        <thead>
-          <tr>
-            {weekdays.map((w) => (
-              <th key={w.long} scope="col" abbr={w.long} className="lg-calendar-weekday">
-                <span aria-hidden="true">{w.short}</span>
-                <span className="lg-sr-only">{w.long}</span>
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {weeks.map((week, wi) => (
-            <tr key={wi}>
-              {week.map((d, di) => {
-                if (!d) return <td key={di} className="lg-calendar-cell" aria-hidden="true" />
-                const isToday = showToday && isSameDay(d, today)
-                const off = disabled(d)
-                const isStart = mode === 'range' && isSameDay(d, range.from)
-                const isEnd = mode === 'range' && !!rangeEnd && isSameDay(d, rangeEnd)
-                const selected =
-                  mode === 'single'
-                    ? isSameDay(d, single)
-                    : isStart || (isEnd && !!range.to) || (inRange(d) && !!range.to)
-                const band =
-                  mode === 'range' &&
-                  (inRange(d) ||
-                    ((isStart || isEnd) && !!rangeEnd && !isSameDay(range.from, rangeEnd)))
-                return (
-                  <td
-                    key={di}
-                    role="gridcell"
-                    aria-selected={selected}
-                    className="lg-calendar-cell"
-                    data-band={band ? (isStart ? 'start' : isEnd ? 'end' : 'middle') : undefined}
-                    data-preview={band && !range.to ? '' : undefined}
-                  >
-                    <button
-                      type="button"
-                      className="lg-calendar-day"
-                      tabIndex={isSameDay(d, focusDay) ? 0 : -1}
-                      disabled={off}
-                      data-today={isToday ? '' : undefined}
-                      data-selected={
-                        mode === 'single'
-                          ? isSameDay(d, single)
-                            ? ''
-                            : undefined
-                          : isStart || (isEnd && !!range.to)
-                            ? ''
-                            : undefined
-                      }
-                      data-endpoint={isStart || isEnd ? '' : undefined}
-                      aria-label={`${fmtDay.format(d)}${isToday ? `, ${labels.today}` : ''}`}
-                      aria-current={isToday ? 'date' : undefined}
-                      onClick={() => pick(d)}
-                      onFocus={() => setFocused(d)}
-                      onMouseEnter={() => setHovered(d)}
-                    >
-                      {fmtNum.format(d).replace(/日$/, '')}
-                    </button>
-                  </td>
-                )
-              })}
+      {view === 'months' ? (
+        <div
+          ref={monthsRef}
+          id={monthsId}
+          className="lg-calendar-months"
+          role="group"
+          aria-label={labels.chooseMonthYear}
+          onKeyDown={onMonthsKeyDown}
+        >
+          <Wheel
+            options={monthOptions}
+            value={month.getMonth()}
+            onValueChange={(m) => jumpTo(year, m)}
+            aria-label={labels.month}
+            className="lg-wheel-month"
+          />
+          <Wheel
+            options={yearOptions}
+            value={year}
+            onValueChange={(y) => jumpTo(y, month.getMonth())}
+            aria-label={labels.year}
+          />
+        </div>
+      ) : (
+        <table
+          ref={gridRef}
+          role="grid"
+          className="lg-calendar-grid"
+          aria-labelledby={titleId}
+          aria-multiselectable={mode === 'range' || undefined}
+          onKeyDown={onKeyDown}
+        >
+          <thead>
+            <tr>
+              {weekdays.map((w) => (
+                <th key={w.long} scope="col" abbr={w.long} className="lg-calendar-weekday">
+                  <span aria-hidden="true">{w.short}</span>
+                  <span className="lg-sr-only">{w.long}</span>
+                </th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {weeks.map((week, wi) => (
+              <tr key={wi}>
+                {week.map((d, di) => {
+                  if (!d) return <td key={di} className="lg-calendar-cell" aria-hidden="true" />
+                  const isToday = showToday && isSameDay(d, today)
+                  const off = disabled(d)
+                  const isStart = mode === 'range' && isSameDay(d, range.from)
+                  const isEnd = mode === 'range' && !!rangeEnd && isSameDay(d, rangeEnd)
+                  const selected =
+                    mode === 'single'
+                      ? isSameDay(d, single)
+                      : isStart || (isEnd && !!range.to) || (inRange(d) && !!range.to)
+                  const band =
+                    mode === 'range' &&
+                    (inRange(d) ||
+                      ((isStart || isEnd) && !!rangeEnd && !isSameDay(range.from, rangeEnd)))
+                  return (
+                    <td
+                      key={di}
+                      role="gridcell"
+                      aria-selected={selected}
+                      className="lg-calendar-cell"
+                      data-band={band ? (isStart ? 'start' : isEnd ? 'end' : 'middle') : undefined}
+                      data-preview={band && !range.to ? '' : undefined}
+                    >
+                      <button
+                        type="button"
+                        className="lg-calendar-day"
+                        tabIndex={isSameDay(d, focusDay) ? 0 : -1}
+                        disabled={off}
+                        data-today={isToday ? '' : undefined}
+                        data-selected={
+                          mode === 'single'
+                            ? isSameDay(d, single)
+                              ? ''
+                              : undefined
+                            : isStart || (isEnd && !!range.to)
+                              ? ''
+                              : undefined
+                        }
+                        data-endpoint={isStart || isEnd ? '' : undefined}
+                        aria-label={`${fmtDay.format(d)}${isToday ? `, ${labels.today}` : ''}`}
+                        aria-current={isToday ? 'date' : undefined}
+                        onClick={() => pick(d)}
+                        onFocus={() => setFocused(d)}
+                        onMouseEnter={() => setHovered(d)}
+                      >
+                        {fmtNum.format(d).replace(/日$/, '')}
+                      </button>
+                    </td>
+                  )
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </div>
   )
 })

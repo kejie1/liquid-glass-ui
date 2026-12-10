@@ -83,3 +83,54 @@ export const Drawer: Story = {
   parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
   render: () => <Filters open side="right" />,
 }
+
+const trails = Array.from({ length: 24 }, (_, i) => `Trail ${i + 1}`)
+
+/** A scrolling body: scroll the list, then pull down from its top (or drag the header) to
+ * dismiss. On touch, drag the grabber or the header. */
+export const DragToDismiss: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 560 } } },
+  render: () => (
+    <Sheet defaultOpen>
+      <SheetTrigger asChild>
+        <Button>Trails</Button>
+      </SheetTrigger>
+      <SheetContent>
+        <SheetHeader>
+          <SheetTitle>Nearby Trails</SheetTitle>
+          <SheetDescription>Drag down past a quarter of the height, or flick.</SheetDescription>
+        </SheetHeader>
+        <SheetBody style={{ maxHeight: 300 }} tabIndex={0} aria-label="Trails">
+          {trails.map((name) => (
+            <div key={name} className="lg-sheet-demo-row">
+              <span>{name}</span>
+            </div>
+          ))}
+        </SheetBody>
+      </SheetContent>
+    </Sheet>
+  ),
+}
+
+/** `dismissible={false}`: no drag, Escape or click outside; only the button closes it. */
+export const NotDismissible: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
+  render: () => (
+    <Sheet defaultOpen>
+      <SheetTrigger asChild>
+        <Button>Terms</Button>
+      </SheetTrigger>
+      <SheetContent dismissible={false} grabber={false}>
+        <SheetHeader>
+          <SheetTitle>Accept the Terms</SheetTitle>
+          <SheetDescription>This sheet stays until you choose.</SheetDescription>
+        </SheetHeader>
+        <SheetFooter>
+          <SheetClose asChild>
+            <Button variant="prominent">Accept</Button>
+          </SheetClose>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
+  ),
+}

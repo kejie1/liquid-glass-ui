@@ -45,6 +45,58 @@ import { ThemeProvider, accentStyle } from 'liquid-glass-ui'
 
 不随主题色变化的：危险红、成功绿、警告橙，以及默认绿色的 `Switch`。
 
+## 首屏不闪（ThemeScript）
+
+`theme="system"` 和 `glass="auto"` 只有浏览器知道答案。把 `<ThemeScript />` 放进 `<head>`，它在首帧之前给 `<html>` 写好 `data-theme`、`dark` 类、`color-scheme`、`data-glass`（`auto` 与 `detectGlassMode()` 判断方式相同）和 `data-contrast="more"`，`ThemeProvider` 水合时直接沿用，不闪也不报水合不一致。
+
+```tsx
+// React 渲染 <head> 的框架（Next.js App Router 等）
+<html lang="zh-CN" suppressHydrationWarning>
+  <head>
+    <ThemeScript theme="system" glass="auto" storageKey="lg-theme" />
+  </head>
+  <body>
+    <ThemeProvider theme="system" glass="auto" storageKey="lg-theme">
+      …
+    </ThemeProvider>
+  </body>
+</html>
+```
+
+Vite 或纯 HTML 没有 React 渲染的 `<head>`，用 `getThemeScript()` 拿到同一段脚本字符串（服务端可用，来自 `liquid-glass-ui/utils`）：
+
+```ts
+// vite.config.ts
+import { getThemeScript } from 'liquid-glass-ui/utils'
+
+export default defineConfig({
+  plugins: [
+    react(),
+    {
+      name: 'lg-theme-script',
+      transformIndexHtml: () => [
+        {
+          tag: 'script',
+          children: getThemeScript({ theme: 'system', glass: 'auto', storageKey: 'lg-theme' }),
+          injectTo: 'head-prepend',
+        },
+      ],
+    },
+  ],
+})
+```
+
+纯 HTML 把 `getThemeScript({...})` 的输出原样贴进 `<head>` 最前面的 `<script>` 即可。
+
+| 选项         | 作用                                                                             |
+| ------------ | -------------------------------------------------------------------------------- |
+| `theme`      | `light` / `dark` / `system`（默认）；和 `ThemeProvider` 的 `theme` 写成一样      |
+| `glass`      | 玻璃档位；`auto` 按系统设置和设备判断                                            |
+| `storageKey` | 记住用户选择的 localStorage 键；`useTheme().setTheme('dark')` 写入，脚本优先读它 |
+| `nonce`      | 仅 `<ThemeScript>`：CSP nonce                                                    |
+
+`useTheme()` 返回 `{ accent, theme, setting, setTheme }`：`theme` 是生效的深浅色（水合前未知时为 `undefined`），`setting` 是用户的设置（可能是 `system`）。
+
 ## 玻璃模式
 
 玻璃是整个库里最贵的东西：完整档位下每块表面有两层 `backdrop-filter`，再加上位移图和高光图的生成。`glass` 决定画多少。

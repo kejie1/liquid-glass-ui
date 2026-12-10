@@ -8,3 +8,7 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
   background: linear-gradient(135deg, #5b7cfa 0%, #b06bf2 45%, #ff8a65 100%) fixed;
 }
+
+html[data-theme='dark'] body {
+  background: linear-gradient(135deg, #18214d 0%, #3a1b5a 45%, #5c2a24 100%) fixed;
+}

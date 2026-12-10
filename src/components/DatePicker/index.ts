@@ -10,8 +10,10 @@ export { DatePicker } from './DatePicker'
 export type { DatePickerProps, DatePickerRangeProps, DatePickerSingleProps } from './DatePicker'
 export {
   parseISODate,
+  parseISODateTime,
   toDate,
   toISODate,
+  toISODateTime,
   weekStartFor,
   type DateInput,
   type DateRange,

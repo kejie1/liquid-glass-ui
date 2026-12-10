@@ -24,3 +24,5 @@ export {
 } from '../vendor/liqui/mode'
 export type { GlassEnvironment, GlassMode, ResolvedGlassMode } from '../vendor/liqui/mode'
 export type { ThemeMode, ThemeProviderProps } from './ThemeProvider'
+export { ThemeScript, getThemeScript } from './script'
+export type { ThemeScriptOptions, ThemeScriptProps } from './script'

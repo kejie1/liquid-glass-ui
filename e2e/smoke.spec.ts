@@ -114,6 +114,47 @@ test.describe('interactions', () => {
     expect(errors).toEqual([])
   })
 
+  test('Sheet and Drawer drag away, and spring back from a short drag', async ({ page }, {
+    project,
+  }) => {
+    // Headless Firefox (Linux, no GPU) intermittently loses its content process while a
+    // full-glass sheet animates away from a dragged position; not seen with glass lite / off or
+    // under reduced motion. Covered there by the unit tests; check real Firefox by hand.
+    test.skip(project.name === 'firefox', 'headless Firefox content-process crash')
+    const errors = collectErrors(page)
+    // A drag that starts while the panel is still sliding in is ignored, so wait for it.
+    const settled = () =>
+      page
+        .locator('.lg-sheet')
+        .evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
+    const drag = async (selector: string, dx: number, dy: number, rest = 0) => {
+      await settled()
+      const box = (await page.locator(selector).first().boundingBox())!
+      const x = box.x + box.width / 2
+      const y = box.y + Math.min(12, box.height / 2)
+      await page.mouse.move(x, y)
+      await page.mouse.down()
+      await page.mouse.move(x + dx, y + dy, { steps: 12 })
+      if (rest) await page.waitForTimeout(rest)
+      await page.mouse.up()
+    }
+    await openStory(page, 'overlays-sheet--drag-to-dismiss')
+    const sheet = page.getByRole('dialog')
+    await expect(sheet).toBeVisible()
+    await drag('.lg-sheet-grabber', 0, 40, 200)
+    await page.waitForTimeout(500)
+    await expect(sheet).toBeVisible()
+    await drag('.lg-sheet-grabber', 0, 260)
+    await expect(sheet).toBeHidden()
+
+    await openStory(page, 'overlays-drawer--left')
+    const drawer = page.getByRole('dialog')
+    await expect(drawer).toBeVisible()
+    await drag('.lg-sheet', -240, 0)
+    await expect(drawer).toBeHidden()
+    expect(errors).toEqual([])
+  })
+
   test('Toast appears and can be dismissed', async ({ page }) => {
     const errors = collectErrors(page)
     await openStory(page, 'overlays-toast--imperative')

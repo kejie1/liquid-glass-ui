@@ -9,7 +9,7 @@ export interface DateRange {
 }
 
 /**
- * A day as a `Date` or as `YYYY-MM-DD`. Strings are the way to hand a day from a Server
+ * A day as a `Date` or as `YYYY-MM-DD` (with a time: `YYYY-MM-DDTHH:mm`, local). Strings are the way to hand a day from a Server
  * Component to a client one: a `Date` made on the server is serialised as an instant, and the
  * browser's time zone may then read it as the day before or after.
  */
@@ -99,10 +99,32 @@ export function monthGrid(month: Date, weekStartsOn: number, fixedWeeks = false)
 
 export const isChinese = (locale: string) => /^zh\b/i.test(locale)
 
-/** A `Date`, or `YYYY-MM-DD` read as a local day; anything else (or an invalid Date) is null. */
+/** `YYYY-MM-DDTHH:mm`, local, the value of `<input type="datetime-local">`. */
+export function toISODateTime(d: Date) {
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${toISODate(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+/** Parses `YYYY-MM-DDTHH:mm` (optionally `:ss`) as local time; a plain date is midnight. */
+export function parseISODateTime(value: string | null | undefined) {
+  const m = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}):(\d{2})(?::\d{2})?)?$/.exec(value ?? '')
+  if (!m) return null
+  const day = parseISODate(m[1])
+  if (!day) return null
+  if (m[2] === undefined) return day
+  const h = Number(m[2])
+  const min = Number(m[3])
+  if (h > 23 || min > 59) return null
+  return new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, min)
+}
+
+/**
+ * A `Date`, or `YYYY-MM-DD` / `YYYY-MM-DDTHH:mm` read as local time; anything else (or an
+ * invalid Date) is null.
+ */
 export function toDate(value: DateInput | null | undefined): Date | null {
   if (value == null) return null
-  if (typeof value === 'string') return parseISODate(value)
+  if (typeof value === 'string') return parseISODateTime(value)
   return Number.isNaN(value.getTime()) ? null : value
 }
 

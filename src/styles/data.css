@@ -28,11 +28,65 @@
   gap: 8px;
   padding: 2px 0 6px 10px;
 }
-.lg-calendar-title {
+.lg-calendar-heading {
   margin: 0;
+  font: inherit;
+}
+/* The month title is a button (iOS): it opens the month and year wheels; its chevron turns and
+   the title takes the accent while they are open. */
+.lg-calendar-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 0 -6px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
   font-size: 17px;
   font-weight: 600;
   letter-spacing: -0.022em;
+  cursor: pointer;
+  outline: none;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+.lg-calendar-title:hover {
+  background: var(--lg-fill-hover);
+}
+.lg-calendar-title:focus-visible {
+  box-shadow: var(--lg-focus-ring);
+}
+.lg-calendar-title-chevron {
+  width: 14px;
+  height: 14px;
+  color: var(--lg-accent-text);
+  transition: transform 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.lg-calendar-title[aria-expanded='true'] {
+  color: var(--lg-accent-text);
+}
+.lg-calendar-title[aria-expanded='true'] .lg-calendar-title-chevron {
+  transform: rotate(90deg);
+}
+.lg-calendar-nav[hidden] {
+  display: flex;
+  visibility: hidden;
+}
+/* Month and year wheels, as tall as six weeks of days so the popover keeps its size. */
+.lg-calendar-months {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  width: 308px;
+  height: 278px;
+}
+.lg-calendar-months .lg-wheel-month {
+  width: 150px;
 }
 .lg-calendar-nav {
   display: flex;
@@ -223,6 +277,121 @@
 .lg-datepicker-compact:disabled {
   opacity: 0.45;
   cursor: default;
+}
+
+/* ---------- Wheel (iOS picker column), TimePicker ---------- */
+.lg-wheel {
+  --lg-wheel-row: 32px;
+  --lg-wheel-rows: 5;
+  position: relative;
+  flex: none;
+  min-width: 56px;
+  height: calc(var(--lg-wheel-row) * var(--lg-wheel-rows));
+  padding-block: calc(var(--lg-wheel-row) * (var(--lg-wheel-rows) - 1) / 2);
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  border-radius: 8px;
+  color: var(--lg-label);
+  font-family: var(--lg-font);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  text-align: center;
+  outline: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent);
+  mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+.lg-wheel::-webkit-scrollbar {
+  display: none;
+}
+.lg-wheel[data-rows='3'] {
+  --lg-wheel-rows: 3;
+  -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+}
+.lg-wheel-item {
+  height: var(--lg-wheel-row);
+  line-height: var(--lg-wheel-row);
+  padding: 0 10px;
+  white-space: nowrap;
+  scroll-snap-align: center;
+  color: var(--lg-secondary);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.lg-wheel-item[data-selected] {
+  color: var(--lg-label);
+}
+.lg-wheel:focus-visible {
+  box-shadow: var(--lg-focus-ring);
+}
+.lg-wheel[aria-disabled='true'] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+/* The selection band behind the middle row of all the columns. */
+.lg-time-wheels,
+.lg-calendar-months {
+  position: relative;
+}
+.lg-time-wheels {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+}
+.lg-time-wheels::before,
+.lg-calendar-months::before {
+  content: '';
+  position: absolute;
+  inset-inline: 4px;
+  top: 50%;
+  height: 32px;
+  transform: translateY(-50%);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--lg-label) 8%, transparent);
+  pointer-events: none;
+}
+.lg-time-wheels > *,
+.lg-calendar-months > * {
+  position: relative;
+}
+.lg-time-colon {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--lg-label);
+}
+.lg-wheel-period {
+  min-width: 64px;
+}
+.lg-time-wheels[data-placeholder] .lg-wheel-item[data-selected] {
+  color: var(--lg-secondary);
+}
+.lg-timepicker-trigger {
+  min-width: 150px;
+}
+.lg-timepicker-inline {
+  display: inline-block;
+}
+.lg-datepicker-time {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  padding: 6px 4px 0 10px;
+  border-top: 0.5px solid var(--lg-separator, color-mix(in srgb, var(--lg-label) 14%, transparent));
+}
+.lg-datepicker-time-label {
+  font-size: 17px;
+  letter-spacing: -0.022em;
+  color: var(--lg-label);
 }
 
 /* ---------- Table ---------- */

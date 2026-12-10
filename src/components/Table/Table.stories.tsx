@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { Button } from '../Button'
-import { Checkbox } from '../Checkbox'
 import { Empty } from '../Empty'
 import {
   Table,
@@ -60,7 +59,7 @@ function TrailTable({
     key: 'miles',
     dir: 'ascending',
   })
-  const [selected, setSelected] = useState<Set<string>>(() => new Set(['t3']))
+  const [selected, setSelected] = useState<string[]>(['t3'])
   const sorted = sortRows(rows, sort.key, sort.dir)
   const head = (key: Key, label: string, align?: 'end') => (
     <TableHead
@@ -71,25 +70,20 @@ function TrailTable({
       {label}
     </TableHead>
   )
-  const all = rows.length > 0 && rows.every((r) => selected.has(r.id))
-  const some = rows.some((r) => selected.has(r.id))
   return (
     <Table
       variant={variant}
       stickyHeader={maxHeight !== undefined}
       maxHeight={maxHeight}
       scrollLabel="Trails"
+      selectable
+      selectedKeys={selected}
+      onSelectionChange={setSelected}
+      selectAllLabel="Select all trails"
     >
       <TableCaption>Trails</TableCaption>
       <TableHeader>
         <TableRow>
-          <TableHead>
-            <Checkbox
-              aria-label="Select all trails"
-              checked={all ? true : some ? 'indeterminate' : false}
-              onCheckedChange={() => setSelected(all ? new Set() : new Set(rows.map((r) => r.id)))}
-            />
-          </TableHead>
           {head('name', 'Name')}
           {head('park', 'Park')}
           {head('miles', 'Miles', 'end')}
@@ -98,7 +92,7 @@ function TrailTable({
       </TableHeader>
       <TableBody>
         {sorted.length === 0 ? (
-          <TableEmpty colSpan={5}>
+          <TableEmpty colSpan={4}>
             <Empty
               title="No Trails"
               description="Trails you save appear here."
@@ -107,19 +101,7 @@ function TrailTable({
           </TableEmpty>
         ) : (
           sorted.map((t) => (
-            <TableRow key={t.id} selected={selected.has(t.id)}>
-              <TableCell>
-                <Checkbox
-                  aria-label={`Select ${t.name}`}
-                  checked={selected.has(t.id)}
-                  onCheckedChange={(on) => {
-                    const next = new Set(selected)
-                    if (on) next.add(t.id)
-                    else next.delete(t.id)
-                    setSelected(next)
-                  }}
-                />
-              </TableCell>
+            <TableRow key={t.id} value={t.id}>
               <TableCell>{t.name}</TableCell>
               <TableCell muted>{t.park}</TableCell>
               <TableCell align="end">{t.miles.toFixed(1)}</TableCell>
@@ -135,6 +117,45 @@ function TrailTable({
 }
 
 export const Grouped: Story = { render: () => <TrailTable /> }
+
+/** Built-in selection: the header checkbox selects every row (mixed when some are), Shift-click
+ * or Shift+Space selects a range, and Space toggles the focused checkbox. */
+export const SelectAll: Story = {
+  render: function Render() {
+    const [keys, setKeys] = useState<string[]>(['t2', 't4'])
+    return (
+      <div style={{ display: 'grid', gap: 12 }}>
+        <Table
+          selectable
+          selectedKeys={keys}
+          onSelectionChange={setKeys}
+          selectAllLabel="全选"
+          aria-label="步道"
+        >
+          <TableHeader>
+            <TableRow>
+              <TableHead>名称</TableHead>
+              <TableHead>公园</TableHead>
+              <TableHead align="end">里程</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {TRAILS.map((t) => (
+              <TableRow key={t.id} value={t.id} selectLabel={`选择 ${t.name}`}>
+                <TableCell>{t.name}</TableCell>
+                <TableCell muted>{t.park}</TableCell>
+                <TableCell align="end">{t.miles.toFixed(1)}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        <p style={{ margin: 0, font: '15px var(--lg-font)' }} aria-live="polite">
+          已选 {keys.length} 项{keys.length ? `：${keys.join(', ')}` : ''}
+        </p>
+      </div>
+    )
+  },
+}
 export const Plain: Story = { render: () => <TrailTable variant="plain" /> }
 
 const MANY: Trail[] = Array.from({ length: 24 }, (_, i) => ({
