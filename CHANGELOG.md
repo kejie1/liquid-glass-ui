@@ -9,7 +9,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 (`0.1.0` → `0.2.0`) may contain breaking changes, a patch bump (`0.1.0` → `0.1.1`) never does.
 From `1.0.0` on, breaking changes only come with a major bump.
 
-## [Unreleased]
+## [0.4.0] - 2026-12-11
 
 ### Added
 
@@ -402,3 +402,8 @@ primitives, with light and dark materials and Tailwind v3/v4 integration.
 The refraction kernel in `src/vendor/liqui/` is adapted from
 [@liqui-design/glass](https://github.com/leefanv/liqui-design) (see
 [liqui.design](https://liqui.design/docs/handbook/glass)), Copyright (c) 2026 Fan Li, MIT License.
+
+[0.4.0]: https://github.com/kejie1/liquid-glass-ui/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/kejie1/liquid-glass-ui/compare/v0.2.1...v0.3.0
+[0.2.1]: https://github.com/kejie1/liquid-glass-ui/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/kejie1/liquid-glass-ui/releases/tag/v0.2.0
