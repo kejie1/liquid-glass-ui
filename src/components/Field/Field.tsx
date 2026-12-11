@@ -7,7 +7,7 @@ import {
   type LabelHTMLAttributes,
   type ReactNode,
 } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { FieldContext, FormErrorsContext, useField } from '../../lib/field'
 
 export interface FieldProps extends HTMLAttributes<HTMLDivElement> {
@@ -50,7 +50,7 @@ export const Field = forwardRef<HTMLDivElement, FieldProps>(function Field(
     >
       <div
         ref={ref}
-        className={cn('lg-form-field', className)}
+        className={cx('lg-form-field', className)}
         data-invalid={isInvalid ? 'true' : undefined}
         data-disabled={disabled ? '' : undefined}
         {...props}
@@ -67,7 +67,7 @@ export const FieldLabel = forwardRef<HTMLLabelElement, LabelHTMLAttributes<HTMLL
         ref={ref}
         id={field?.labelId}
         htmlFor={field?.controlId}
-        className={cn('lg-field-label', className)}
+        className={cx('lg-field-label', className)}
         {...props}
       >
         {children}
@@ -90,7 +90,7 @@ export const FieldDescription = forwardRef<
     <p
       ref={ref}
       id={field?.descriptionId}
-      className={cn('lg-field-description', className)}
+      className={cx('lg-field-description', className)}
       {...props}
     />
   )
@@ -107,7 +107,7 @@ export const FieldError = forwardRef<HTMLParagraphElement, HTMLAttributes<HTMLPa
         ref={ref}
         id={field.errorId}
         role="alert"
-        className={cn('lg-field-error', className)}
+        className={cx('lg-field-error', className)}
         {...props}
       >
         <svg viewBox="0 0 16 16" aria-hidden="true">

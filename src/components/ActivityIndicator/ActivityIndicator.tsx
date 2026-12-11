@@ -1,5 +1,5 @@
 import { forwardRef, type HTMLAttributes } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 
 export interface ActivityIndicatorProps extends HTMLAttributes<HTMLSpanElement> {
   size?: 'medium' | 'large'
@@ -23,7 +23,7 @@ export const ActivityIndicator = forwardRef<HTMLSpanElement, ActivityIndicatorPr
         role="status"
         aria-label={label}
         data-animating={animating ? 'true' : 'false'}
-        className={cn('lg-activity', `lg-activity-${size}`, className)}
+        className={cx('lg-activity', `lg-activity-${size}`, className)}
         {...props}
       >
         <svg viewBox="0 0 32 32" aria-hidden="true">

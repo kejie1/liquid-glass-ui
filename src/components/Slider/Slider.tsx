@@ -1,7 +1,7 @@
 'use client'
 import * as SliderPrimitive from '@radix-ui/react-slider'
 import { forwardRef, type ComponentPropsWithoutRef } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 
 export interface SliderProps extends ComponentPropsWithoutRef<typeof SliderPrimitive.Root> {
   /** Accessible name for the thumbs: one string for all of them, or one per thumb. */
@@ -24,7 +24,7 @@ export const Slider = forwardRef<HTMLSpanElement, SliderProps>(function Slider(
   return (
     <SliderPrimitive.Root
       ref={ref}
-      className={cn('lg-slider', className)}
+      className={cx('lg-slider', className)}
       value={value}
       defaultValue={defaultValue}
       {...props}

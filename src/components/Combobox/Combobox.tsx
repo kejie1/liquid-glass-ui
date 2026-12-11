@@ -9,7 +9,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { useFieldControlProps } from '../../lib/field'
 import { mergeRefs } from '../../lib/merge-refs'
 import { useControllableState } from '../../lib/use-controllable'
@@ -163,7 +163,7 @@ const ComboCore = forwardRef<HTMLInputElement, ComboCoreProps>(function ComboCor
           material="regular"
           elevation="raised"
           specular="edge"
-          className={cn('lg-field lg-combobox', className)}
+          className={cx('lg-field lg-combobox', className)}
           style={style}
           data-invalid={invalid ? 'true' : undefined}
           data-disabled={disabled ? '' : undefined}

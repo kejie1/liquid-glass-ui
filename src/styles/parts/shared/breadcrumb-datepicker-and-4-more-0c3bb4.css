@@ -1,0 +1,15 @@
+/* Components added in step 6: Calendar / DatePicker, Table, Pagination, Breadcrumb, Drawer,
+   Empty, Skeleton. The calendar lives in a glass popover, pagination and the glass breadcrumb
+   are floating capsules (glass); tables, empty states and skeletons sit in the content layer
+   (the frosted standard material, or nothing). */
+
+.lg-calendar,
+.lg-datepicker-compact,
+.lg-table-wrap,
+.lg-pagination,
+.lg-breadcrumb,
+.lg-empty {
+  font-family: var(--lg-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

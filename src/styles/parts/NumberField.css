@@ -1,0 +1,27 @@
+/* ---------- NumberField ---------- */
+.lg-number-field .lg-content {
+  display: flex;
+  align-items: center;
+  height: 44px;
+}
+.lg-number-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px 0 18px;
+  font-variant-numeric: tabular-nums;
+}
+.lg-number-steppers {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding-right: 6px;
+}
+.lg-number-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+}
+.lg-number-field[data-disabled] {
+  opacity: 0.45;
+}

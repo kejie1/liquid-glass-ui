@@ -10,7 +10,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { useField, useFieldControlProps } from '../../lib/field'
 import { mergeRefs } from '../../lib/merge-refs'
 import { useControllableState } from '../../lib/use-controllable'
@@ -390,7 +390,7 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(function
           elevation="raised"
           specular="edge"
           interactive
-          className={cn('lg-select-trigger lg-multiselect', className)}
+          className={cx('lg-select-trigger lg-multiselect', className)}
           style={style}
           data-open={open ? '' : undefined}
           data-wrap={wrap ? '' : undefined}

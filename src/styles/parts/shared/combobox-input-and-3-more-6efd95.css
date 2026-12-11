@@ -1,0 +1,43 @@
+.lg-field {
+  display: flex;
+  width: 100%;
+}
+.lg-field .lg-content {
+  width: 100%;
+}
+.lg-field-control,
+.lg-area-control {
+  box-sizing: border-box;
+  width: 100%;
+  border: 0;
+  margin: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--lg-text-body);
+  font-weight: 400;
+  outline: none;
+}
+/* Disabled text: one secondary-label grey everywhere. Safari otherwise paints its own
+   fill colour and opacity, while Chromium and Firefox (color: inherit above) did not dim. */
+.lg-field-control:disabled,
+.lg-area-control:disabled {
+  color: var(--lg-secondary);
+  -webkit-text-fill-color: currentColor;
+  opacity: 1;
+  cursor: not-allowed;
+}
+.lg-field-control::placeholder,
+.lg-area-control::placeholder {
+  color: var(--lg-secondary);
+  color: color-mix(in srgb, var(--lg-label) 42%, transparent);
+  opacity: 1;
+}
+.lg-field:focus-within {
+  box-shadow: var(--lg-shadow), var(--lg-focus-ring);
+}
+.lg-field[data-invalid='true'] {
+  box-shadow:
+    var(--lg-shadow),
+    inset 0 0 14px color-mix(in srgb, var(--lg-red) 45%, transparent);
+}

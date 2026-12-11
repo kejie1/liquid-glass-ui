@@ -1,14 +1,14 @@
 'use client'
 import * as CollapsiblePrimitive from '@radix-ui/react-collapsible'
 import { forwardRef, type ComponentPropsWithoutRef } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 
 export const Collapsible = forwardRef<
   HTMLDivElement,
   ComponentPropsWithoutRef<typeof CollapsiblePrimitive.Root>
 >(function Collapsible({ className, ...props }, ref) {
   return (
-    <CollapsiblePrimitive.Root ref={ref} className={cn('lg-collapsible', className)} {...props} />
+    <CollapsiblePrimitive.Root ref={ref} className={cx('lg-collapsible', className)} {...props} />
   )
 })
 
@@ -27,7 +27,7 @@ export const CollapsibleTrigger = forwardRef<
   return (
     <CollapsiblePrimitive.Trigger
       ref={ref}
-      className={cn('lg-collapsible-trigger', className)}
+      className={cx('lg-collapsible-trigger', className)}
       {...props}
     >
       <span>{children}</span>
@@ -53,7 +53,7 @@ export const CollapsibleContent = forwardRef<
   return (
     <CollapsiblePrimitive.Content
       ref={ref}
-      className={cn('lg-collapsible-content', className)}
+      className={cx('lg-collapsible-content', className)}
       {...props}
     >
       <div className="lg-collapsible-inner">{children}</div>

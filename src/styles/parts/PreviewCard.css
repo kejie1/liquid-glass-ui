@@ -1,0 +1,80 @@
+/* ---------- PreviewCard ---------- */
+.lg-preview {
+  z-index: 50;
+  outline: none;
+  transform-origin: var(--radix-hover-card-content-transform-origin);
+}
+.lg-preview[data-state='open'] {
+  animation: lg-menu-in 0.42s var(--lg-spring);
+}
+.lg-preview[data-state='closed'] {
+  animation: lg-menu-out 0.16s ease-in forwards;
+}
+.lg-preview-panel {
+  width: 300px;
+  max-width: calc(100vw - 24px);
+}
+.lg-preview-panel .lg-content {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px;
+  color: var(--lg-label);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.lg-preview-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lg-preview-title {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.lg-preview-meta {
+  color: var(--lg-secondary);
+  font-size: 13px;
+}
+.lg-preview-body {
+  margin: 0;
+}
+.lg-preview-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.lg-preview-link {
+  color: var(--lg-blue);
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: 4px;
+}
+.lg-preview-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lg-preview-link:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--lg-blue) 60%, transparent);
+}
+@keyframes lg-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes lg-menu-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}

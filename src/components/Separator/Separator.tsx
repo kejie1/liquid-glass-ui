@@ -1,7 +1,7 @@
 'use client'
 import * as SeparatorPrimitive from '@radix-ui/react-separator'
 import { forwardRef, type ComponentPropsWithoutRef } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 
 /**
  * A hairline groove: a dark line with a faint lit line beside it. It is one pixel wide, so it
@@ -16,7 +16,7 @@ export const Separator = forwardRef<
       ref={ref}
       orientation={orientation}
       decorative={decorative}
-      className={cn('lg-separator', className)}
+      className={cx('lg-separator', className)}
       {...props}
     />
   )

@@ -1,0 +1,4 @@
+.lg-checkbox-group-parent ~ .lg-choice,
+.lg-checkbox-group-parent ~ .lg-check {
+  margin-left: 30px;
+}

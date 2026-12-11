@@ -1,0 +1,16 @@
+.lg-menubar {
+  display: inline-flex;
+  flex: none;
+}
+.lg-menubar .lg-content {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+}
+.lg-menubar-trigger[data-disabled],
+.lg-menubar-trigger:disabled {
+  opacity: 0.4;
+  cursor: default;
+  background: transparent;
+}

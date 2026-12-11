@@ -121,7 +121,14 @@ describe('ThemeProvider with the script', () => {
       hydrateRoot(container, tree)
     })
     expect(wrapper.getAttribute('data-theme')).toBe('dark')
-    expect(errors).not.toHaveBeenCalled()
+    // React 18 warns about layout effects in renderToString when `document` exists, which only
+    // happens here (a server render inside jsdom); a real server has no document and the hooks
+    // fall back to useEffect. Everything else (a hydration mismatch) still fails the test.
+    const real = errors.mock.calls.filter(
+      ([msg]) =>
+        !(typeof msg === 'string' && msg.includes('useLayoutEffect does nothing on the server')),
+    )
+    expect(real).toEqual([])
     container.remove()
     errors.mockRestore()
   })

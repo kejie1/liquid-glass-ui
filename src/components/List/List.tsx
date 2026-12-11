@@ -7,14 +7,14 @@ import {
   type ReactNode,
   type Ref,
 } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 
 /** A stack of inset-grouped sections, as in Settings. */
 export const List = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(function List(
   { className, ...props },
   ref,
 ) {
-  return <div ref={ref} className={cn('lg-list', className)} {...props} />
+  return <div ref={ref} className={cx('lg-list', className)} {...props} />
 })
 
 export interface ListSectionProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
@@ -30,7 +30,7 @@ export const ListSection = forwardRef<HTMLElement, ListSectionProps>(function Li
   ref,
 ) {
   return (
-    <section ref={ref} className={cn('lg-list-section', className)} {...props}>
+    <section ref={ref} className={cx('lg-list-section', className)} {...props}>
       {header ? <h3 className="lg-list-header">{header}</h3> : null}
       <div role="list" className="lg-standard lg-list-group">
         {children}
@@ -192,7 +192,7 @@ export const ListItem = forwardRef<HTMLElement, ListItemProps>(function ListItem
   return (
     <div
       role="listitem"
-      className={cn('lg-list-item', className)}
+      className={cx('lg-list-item', className)}
       data-inset={icon ? 'icon' : 'text'}
       style={style}
     >

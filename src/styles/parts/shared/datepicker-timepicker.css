@@ -1,0 +1,73 @@
+.lg-datepicker-trigger {
+  min-width: 200px;
+}
+.lg-datepicker-trigger [data-placeholder] {
+  color: var(--lg-secondary);
+}
+.lg-datepicker-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--lg-secondary);
+}
+.lg-datepicker-trigger[data-invalid='true'] .lg-datepicker-icon {
+  color: var(--lg-red);
+}
+/* The iOS compact date picker: a small grey rounded rectangle; accent text while open. */
+.lg-datepicker-compact {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--lg-label) 9%, transparent);
+  color: var(--lg-label);
+  font-size: 17px;
+  letter-spacing: -0.022em;
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.lg-datepicker-compact:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--lg-label) 13%, transparent);
+}
+.lg-datepicker-compact[data-open] {
+  color: var(--lg-accent-text);
+}
+.lg-datepicker-compact[data-placeholder] {
+  color: var(--lg-secondary);
+}
+.lg-datepicker-compact[aria-invalid='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--lg-red);
+}
+.lg-datepicker-compact:focus-visible {
+  box-shadow: var(--lg-focus-ring);
+}
+.lg-datepicker-compact:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+/* The selection band behind the middle row of all the columns. */
+.lg-time-wheels,
+.lg-calendar-months {
+  position: relative;
+}
+.lg-time-wheels::before,
+.lg-calendar-months::before {
+  content: '';
+  position: absolute;
+  inset-inline: 4px;
+  top: 50%;
+  height: 32px;
+  transform: translateY(-50%);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--lg-label) 8%, transparent);
+  pointer-events: none;
+}
+.lg-time-wheels > *,
+.lg-calendar-months > * {
+  position: relative;
+}

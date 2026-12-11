@@ -3,8 +3,102 @@
   "version": "0.2.1",
   "repository": "kejie1/liquid-glass-ui",
   "peerDependencies": {
-    "react": "^18.0.0 || ^19.0.0",
-    "react-dom": "^18.0.0 || ^19.0.0"
+    "react": "^18.2.0 || ^19.0.0",
+    "react-dom": "^18.2.0 || ^19.0.0"
+  },
+  "styles": {
+    "entry": "styles/liquid-glass.css",
+    "order": [
+      "styles/tokens.css",
+      "styles/parts/Button.css",
+      "styles/parts/Dialog.css",
+      "styles/parts/shared/combobox-input-and-2-more-0140d4.css",
+      "styles/parts/shared/combobox-input-and-3-more-6efd95.css",
+      "styles/parts/Textarea.css",
+      "styles/parts/Checkbox.css",
+      "styles/parts/Switch.css",
+      "styles/parts/shared/checkbox-radiogroup-switch.css",
+      "styles/parts/Badge.css",
+      "styles/parts/Card.css",
+      "styles/parts/shared/accordion-card-and-3-more-3c07b3.css",
+      "styles/parts/shared/card-dialog.css",
+      "styles/parts/Tabs.css",
+      "styles/parts/shared/datepicker-multiselect-and-2-more-00f1b4.css",
+      "styles/parts/shared/multiselect-select.css",
+      "styles/parts/Select.css",
+      "styles/parts/shared/combobox-contextmenu-and-4-more-9fb43d.css",
+      "styles/parts/shared/combobox-multiselect-select.css",
+      "styles/parts/shared/actionsheet-dialog-sheet.css",
+      "styles/parts/shared/dialog-sheet.css",
+      "styles/parts/Tooltip.css",
+      "styles/parts/Toolbar.css",
+      "styles/parts/TabBar.css",
+      "styles/parts/base-glass.css",
+      "styles/parts/shared/badge-button.css",
+      "styles/parts/shared/actionsheet-breadcrumb-and-2-more-56934d.css",
+      "styles/parts/shared/accordion-avatar-and-11-more-08cced.css",
+      "styles/parts/Slider.css",
+      "styles/parts/shared/numberfield-stepper.css",
+      "styles/parts/Stepper.css",
+      "styles/parts/NumberField.css",
+      "styles/parts/RadioGroup.css",
+      "styles/parts/Progress.css",
+      "styles/parts/shared/meter-progress.css",
+      "styles/parts/ActivityIndicator.css",
+      "styles/parts/shared/actionsheet-combobox-and-5-more-195a08.css",
+      "styles/parts/shared/actionsheet-popover.css",
+      "styles/parts/Popover.css",
+      "styles/parts/shared/combobox-contextmenu-and-3-more-156a99.css",
+      "styles/parts/shared/contextmenu-dropdownmenu-menubar.css",
+      "styles/parts/shared/actionsheet-sheet.css",
+      "styles/parts/Sheet.css",
+      "styles/parts/Toast.css",
+      "styles/parts/Avatar.css",
+      "styles/parts/Accordion.css",
+      "styles/parts/SearchField.css",
+      "styles/parts/base-components.css",
+      "styles/parts/shared/accordion-actionsheet-and-13-more-f6a526.css",
+      "styles/parts/shared/collapsible-combobox-and-7-more-5a374d.css",
+      "styles/parts/Toggle.css",
+      "styles/parts/shared/collapsible-toggle-togglegroup.css",
+      "styles/parts/ToggleGroup.css",
+      "styles/parts/CheckboxGroup.css",
+      "styles/parts/shared/checkbox-checkboxgroup.css",
+      "styles/parts/Form.css",
+      "styles/parts/Field.css",
+      "styles/parts/Fieldset.css",
+      "styles/parts/Combobox.css",
+      "styles/parts/shared/combobox-multiselect.css",
+      "styles/parts/OTPField.css",
+      "styles/parts/Meter.css",
+      "styles/parts/Collapsible.css",
+      "styles/parts/shared/collapsible-combobox-and-4-more-e0980d.css",
+      "styles/parts/shared/actionsheet-list-and-6-more-d10f61.css",
+      "styles/parts/shared/menubar-navigationbar-and-2-more-ea1437.css",
+      "styles/parts/NavigationBar.css",
+      "styles/parts/shared/menubar-navigationmenu.css",
+      "styles/parts/Menubar.css",
+      "styles/parts/NavigationMenu.css",
+      "styles/parts/PageControl.css",
+      "styles/parts/List.css",
+      "styles/parts/ScrollArea.css",
+      "styles/parts/PreviewCard.css",
+      "styles/parts/ActionSheet.css",
+      "styles/parts/shared/actionsheet-navigationbar-and-3-more-9e851b.css",
+      "styles/parts/MultiSelect.css",
+      "styles/parts/shared/breadcrumb-datepicker-and-4-more-0c3bb4.css",
+      "styles/parts/DatePicker.css",
+      "styles/parts/shared/datepicker-timepicker.css",
+      "styles/parts/TimePicker.css",
+      "styles/parts/Table.css",
+      "styles/parts/Pagination.css",
+      "styles/parts/Breadcrumb.css",
+      "styles/parts/Drawer.css",
+      "styles/parts/Empty.css",
+      "styles/parts/Skeleton.css",
+      "styles/vibrancy.css",
+      "styles/a11y.css"
+    ]
   },
   "items": {
     "core": {
@@ -29,6 +123,10 @@
           "target": "lib/cn.ts"
         },
         {
+          "path": "src/lib/cx.ts",
+          "target": "lib/cx.ts"
+        },
+        {
           "path": "src/lib/merge-refs.ts",
           "target": "lib/merge-refs.ts"
         },
@@ -43,34 +141,6 @@
         {
           "path": "src/styles/a11y.css",
           "target": "styles/a11y.css"
-        },
-        {
-          "path": "src/styles/components.css",
-          "target": "styles/components.css"
-        },
-        {
-          "path": "src/styles/data.css",
-          "target": "styles/data.css"
-        },
-        {
-          "path": "src/styles/forms.css",
-          "target": "styles/forms.css"
-        },
-        {
-          "path": "src/styles/glass.css",
-          "target": "styles/glass.css"
-        },
-        {
-          "path": "src/styles/liquid-glass.css",
-          "target": "styles/liquid-glass.css"
-        },
-        {
-          "path": "src/styles/multiselect.css",
-          "target": "styles/multiselect.css"
-        },
-        {
-          "path": "src/styles/navigation.css",
-          "target": "styles/navigation.css"
         },
         {
           "path": "src/styles/theme.css",
@@ -135,6 +205,14 @@
         {
           "path": "src/vendor/liqui/theme.ts",
           "target": "vendor/liqui/theme.ts"
+        },
+        {
+          "path": "src/styles/parts/base-glass.css",
+          "target": "styles/parts/base-glass.css"
+        },
+        {
+          "path": "src/styles/parts/base-components.css",
+          "target": "styles/parts/base-components.css"
         }
       ],
       "deps": [],
@@ -152,12 +230,19 @@
           "target": "Accordion/Accordion.tsx"
         },
         {
+          "path": "src/styles/parts/Accordion.css",
+          "target": "styles/parts/Accordion.css"
+        },
+        {
           "path": "src/components/Accordion/index.ts",
           "target": "Accordion/index.ts"
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "css/accordion-actionsheet-and-13-more-f6a526",
+        "css/accordion-avatar-and-11-more-08cced",
+        "css/accordion-card-and-3-more-3c07b3"
       ],
       "npm": {
         "@radix-ui/react-accordion": "^1.3.4"
@@ -172,12 +257,24 @@
           "target": "ActionSheet/ActionSheet.tsx"
         },
         {
+          "path": "src/styles/parts/ActionSheet.css",
+          "target": "styles/parts/ActionSheet.css"
+        },
+        {
           "path": "src/components/ActionSheet/index.ts",
           "target": "ActionSheet/index.ts"
         }
       ],
       "deps": [
         "core",
+        "css/accordion-actionsheet-and-13-more-f6a526",
+        "css/actionsheet-breadcrumb-and-2-more-56934d",
+        "css/actionsheet-combobox-and-5-more-195a08",
+        "css/actionsheet-dialog-sheet",
+        "css/actionsheet-list-and-6-more-d10f61",
+        "css/actionsheet-navigationbar-and-3-more-9e851b",
+        "css/actionsheet-popover",
+        "css/actionsheet-sheet",
         "Popover"
       ],
       "npm": {
@@ -192,6 +289,10 @@
         {
           "path": "src/components/ActivityIndicator/ActivityIndicator.tsx",
           "target": "ActivityIndicator/ActivityIndicator.tsx"
+        },
+        {
+          "path": "src/styles/parts/ActivityIndicator.css",
+          "target": "styles/parts/ActivityIndicator.css"
         },
         {
           "path": "src/components/ActivityIndicator/index.ts",
@@ -231,6 +332,10 @@
           "target": "Avatar/Avatar.tsx"
         },
         {
+          "path": "src/styles/parts/Avatar.css",
+          "target": "styles/parts/Avatar.css"
+        },
+        {
           "path": "src/components/Avatar/initials.ts",
           "target": "Avatar/initials.ts"
         },
@@ -240,7 +345,8 @@
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "css/accordion-avatar-and-11-more-08cced"
       ],
       "npm": {
         "@radix-ui/react-avatar": "^1.3.4"
@@ -255,6 +361,10 @@
           "target": "Badge/Badge.tsx"
         },
         {
+          "path": "src/styles/parts/Badge.css",
+          "target": "styles/parts/Badge.css"
+        },
+        {
           "path": "src/components/Badge/variants.ts",
           "target": "Badge/variants.ts"
         },
@@ -264,7 +374,8 @@
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "css/badge-button"
       ],
       "npm": {
         "class-variance-authority": "^0.7.1"
@@ -279,12 +390,18 @@
           "target": "Breadcrumb/Breadcrumb.tsx"
         },
         {
+          "path": "src/styles/parts/Breadcrumb.css",
+          "target": "styles/parts/Breadcrumb.css"
+        },
+        {
           "path": "src/components/Breadcrumb/index.ts",
           "target": "Breadcrumb/index.ts"
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "css/actionsheet-breadcrumb-and-2-more-56934d",
+        "css/breadcrumb-datepicker-and-4-more-0c3bb4"
       ],
       "npm": {
         "@radix-ui/react-slot": "^1.5.3"
@@ -299,6 +416,10 @@
           "target": "Button/Button.tsx"
         },
         {
+          "path": "src/styles/parts/Button.css",
+          "target": "styles/parts/Button.css"
+        },
+        {
           "path": "src/components/Button/variants.ts",
           "target": "Button/variants.ts"
         },
@@ -308,7 +429,8 @@
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "css/badge-button"
       ],
       "npm": {
         "class-variance-authority": "^0.7.1"
@@ -323,12 +445,18 @@
           "target": "Card/Card.tsx"
         },
         {
+          "path": "src/styles/parts/Card.css",
+          "target": "styles/parts/Card.css"
+        },
+        {
           "path": "src/components/Card/index.ts",
           "target": "Card/index.ts"
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "css/accordion-card-and-3-more-3c07b3",
+        "css/card-dialog"
       ],
       "npm": {}
     },
@@ -341,12 +469,18 @@
           "target": "Checkbox/Checkbox.tsx"
         },
         {
+          "path": "src/styles/parts/Checkbox.css",
+          "target": "styles/parts/Checkbox.css"
+        },
+        {
           "path": "src/components/Checkbox/index.ts",
           "target": "Checkbox/index.ts"
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "css/checkbox-checkboxgroup",
+        "css/checkbox-radiogroup-switch"
       ],
       "npm": {
         "@radix-ui/react-checkbox": "^1.4.4"
@@ -361,6 +495,10 @@
           "target": "CheckboxGroup/CheckboxGroup.tsx"
         },
         {
+          "path": "src/styles/parts/CheckboxGroup.css",
+          "target": "styles/parts/CheckboxGroup.css"
+        },
+        {
           "path": "src/components/CheckboxGroup/index.ts",
           "target": "CheckboxGroup/index.ts"
         }
@@ -368,6 +506,7 @@
       "deps": [
         "core",
         "Checkbox",
+        "css/checkbox-checkboxgroup",
         "lib/use-controllable"
       ],
       "npm": {}
@@ -381,12 +520,19 @@
           "target": "Collapsible/Collapsible.tsx"
         },
         {
+          "path": "src/styles/parts/Collapsible.css",
+          "target": "styles/parts/Collapsible.css"
+        },
+        {
           "path": "src/components/Collapsible/index.ts",
           "target": "Collapsible/index.ts"
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "css/collapsible-combobox-and-4-more-e0980d",
+        "css/collapsible-combobox-and-7-more-5a374d",
+        "css/collapsible-toggle-togglegroup"
       ],
       "npm": {
         "@radix-ui/react-collapsible": "^1.2.4"
@@ -401,12 +547,26 @@
           "target": "Combobox/Combobox.tsx"
         },
         {
+          "path": "src/styles/parts/Combobox.css",
+          "target": "styles/parts/Combobox.css"
+        },
+        {
           "path": "src/components/Combobox/index.ts",
           "target": "Combobox/index.ts"
         }
       ],
       "deps": [
         "core",
+        "css/accordion-actionsheet-and-13-more-f6a526",
+        "css/actionsheet-combobox-and-5-more-195a08",
+        "css/collapsible-combobox-and-4-more-e0980d",
+        "css/collapsible-combobox-and-7-more-5a374d",
+        "css/combobox-contextmenu-and-3-more-156a99",
+        "css/combobox-contextmenu-and-4-more-9fb43d",
+        "css/combobox-input-and-2-more-0140d4",
+        "css/combobox-input-and-3-more-6efd95",
+        "css/combobox-multiselect",
+        "css/combobox-multiselect-select",
         "lib/field",
         "lib/use-controllable"
       ],
@@ -428,7 +588,13 @@
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "css/accordion-actionsheet-and-13-more-f6a526",
+        "css/accordion-avatar-and-11-more-08cced",
+        "css/actionsheet-combobox-and-5-more-195a08",
+        "css/combobox-contextmenu-and-3-more-156a99",
+        "css/combobox-contextmenu-and-4-more-9fb43d",
+        "css/contextmenu-dropdownmenu-menubar"
       ],
       "npm": {
         "@radix-ui/react-context-menu": "^2.4.4"
@@ -441,6 +607,10 @@
         {
           "path": "src/components/DatePicker/DatePicker.tsx",
           "target": "DatePicker/DatePicker.tsx"
+        },
+        {
+          "path": "src/styles/parts/DatePicker.css",
+          "target": "styles/parts/DatePicker.css"
         },
         {
           "path": "src/components/DatePicker/Calendar.tsx",
@@ -461,6 +631,10 @@
       ],
       "deps": [
         "core",
+        "css/actionsheet-breadcrumb-and-2-more-56934d",
+        "css/breadcrumb-datepicker-and-4-more-0c3bb4",
+        "css/datepicker-multiselect-and-2-more-00f1b4",
+        "css/datepicker-timepicker",
         "lib/field",
         "lib/use-controllable",
         "Popover",
@@ -479,12 +653,19 @@
           "target": "Dialog/Dialog.tsx"
         },
         {
+          "path": "src/styles/parts/Dialog.css",
+          "target": "styles/parts/Dialog.css"
+        },
+        {
           "path": "src/components/Dialog/index.ts",
           "target": "Dialog/index.ts"
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "css/actionsheet-dialog-sheet",
+        "css/card-dialog",
+        "css/dialog-sheet"
       ],
       "npm": {
         "@radix-ui/react-dialog": "^1.3.4"
@@ -497,6 +678,10 @@
         {
           "path": "src/components/Drawer/Drawer.tsx",
           "target": "Drawer/Drawer.tsx"
+        },
+        {
+          "path": "src/styles/parts/Drawer.css",
+          "target": "styles/parts/Drawer.css"
         },
         {
           "path": "src/components/Drawer/index.ts",
@@ -523,7 +708,13 @@
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "css/accordion-actionsheet-and-13-more-f6a526",
+        "css/accordion-avatar-and-11-more-08cced",
+        "css/actionsheet-combobox-and-5-more-195a08",
+        "css/combobox-contextmenu-and-3-more-156a99",
+        "css/combobox-contextmenu-and-4-more-9fb43d",
+        "css/contextmenu-dropdownmenu-menubar"
       ],
       "npm": {
         "@radix-ui/react-dropdown-menu": "^2.2.4"
@@ -538,12 +729,18 @@
           "target": "Empty/Empty.tsx"
         },
         {
+          "path": "src/styles/parts/Empty.css",
+          "target": "styles/parts/Empty.css"
+        },
+        {
           "path": "src/components/Empty/index.ts",
           "target": "Empty/index.ts"
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "css/accordion-card-and-3-more-3c07b3",
+        "css/breadcrumb-datepicker-and-4-more-0c3bb4"
       ],
       "npm": {}
     },
@@ -556,12 +753,17 @@
           "target": "Field/Field.tsx"
         },
         {
+          "path": "src/styles/parts/Field.css",
+          "target": "styles/parts/Field.css"
+        },
+        {
           "path": "src/components/Field/index.ts",
           "target": "Field/index.ts"
         }
       ],
       "deps": [
         "core",
+        "css/collapsible-combobox-and-7-more-5a374d",
         "lib/field"
       ],
       "npm": {}
@@ -575,12 +777,17 @@
           "target": "Fieldset/Fieldset.tsx"
         },
         {
+          "path": "src/styles/parts/Fieldset.css",
+          "target": "styles/parts/Fieldset.css"
+        },
+        {
           "path": "src/components/Fieldset/index.ts",
           "target": "Fieldset/index.ts"
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "css/collapsible-combobox-and-7-more-5a374d"
       ],
       "npm": {}
     },
@@ -591,6 +798,10 @@
         {
           "path": "src/components/Form/Form.tsx",
           "target": "Form/Form.tsx"
+        },
+        {
+          "path": "src/styles/parts/Form.css",
+          "target": "styles/parts/Form.css"
         },
         {
           "path": "src/components/Form/index.ts",
@@ -618,6 +829,8 @@
       ],
       "deps": [
         "core",
+        "css/combobox-input-and-2-more-0140d4",
+        "css/combobox-input-and-3-more-6efd95",
         "lib/field"
       ],
       "npm": {}
@@ -631,12 +844,18 @@
           "target": "List/List.tsx"
         },
         {
+          "path": "src/styles/parts/List.css",
+          "target": "styles/parts/List.css"
+        },
+        {
           "path": "src/components/List/index.ts",
           "target": "List/index.ts"
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "css/accordion-card-and-3-more-3c07b3",
+        "css/actionsheet-list-and-6-more-d10f61"
       ],
       "npm": {}
     },
@@ -649,12 +868,25 @@
           "target": "Menubar/Menubar.tsx"
         },
         {
+          "path": "src/styles/parts/Menubar.css",
+          "target": "styles/parts/Menubar.css"
+        },
+        {
           "path": "src/components/Menubar/index.ts",
           "target": "Menubar/index.ts"
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "css/accordion-actionsheet-and-13-more-f6a526",
+        "css/accordion-avatar-and-11-more-08cced",
+        "css/actionsheet-combobox-and-5-more-195a08",
+        "css/actionsheet-list-and-6-more-d10f61",
+        "css/combobox-contextmenu-and-3-more-156a99",
+        "css/combobox-contextmenu-and-4-more-9fb43d",
+        "css/contextmenu-dropdownmenu-menubar",
+        "css/menubar-navigationbar-and-2-more-ea1437",
+        "css/menubar-navigationmenu"
       ],
       "npm": {
         "@radix-ui/react-menubar": "^1.2.4"
@@ -669,12 +901,19 @@
           "target": "Meter/Meter.tsx"
         },
         {
+          "path": "src/styles/parts/Meter.css",
+          "target": "styles/parts/Meter.css"
+        },
+        {
           "path": "src/components/Meter/index.ts",
           "target": "Meter/index.ts"
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "css/collapsible-combobox-and-4-more-e0980d",
+        "css/collapsible-combobox-and-7-more-5a374d",
+        "css/meter-progress"
       ],
       "npm": {}
     },
@@ -687,12 +926,25 @@
           "target": "MultiSelect/MultiSelect.tsx"
         },
         {
+          "path": "src/styles/parts/MultiSelect.css",
+          "target": "styles/parts/MultiSelect.css"
+        },
+        {
           "path": "src/components/MultiSelect/index.ts",
           "target": "MultiSelect/index.ts"
         }
       ],
       "deps": [
         "core",
+        "css/accordion-actionsheet-and-13-more-f6a526",
+        "css/actionsheet-combobox-and-5-more-195a08",
+        "css/collapsible-combobox-and-7-more-5a374d",
+        "css/combobox-contextmenu-and-3-more-156a99",
+        "css/combobox-contextmenu-and-4-more-9fb43d",
+        "css/combobox-multiselect",
+        "css/combobox-multiselect-select",
+        "css/datepicker-multiselect-and-2-more-00f1b4",
+        "css/multiselect-select",
         "lib/field",
         "lib/use-controllable"
       ],
@@ -709,13 +961,20 @@
           "target": "NavigationBar/NavigationBar.tsx"
         },
         {
+          "path": "src/styles/parts/NavigationBar.css",
+          "target": "styles/parts/NavigationBar.css"
+        },
+        {
           "path": "src/components/NavigationBar/index.ts",
           "target": "NavigationBar/index.ts"
         }
       ],
       "deps": [
         "core",
-        "Button"
+        "Button",
+        "css/actionsheet-list-and-6-more-d10f61",
+        "css/actionsheet-navigationbar-and-3-more-9e851b",
+        "css/menubar-navigationbar-and-2-more-ea1437"
       ],
       "npm": {}
     },
@@ -728,12 +987,20 @@
           "target": "NavigationMenu/NavigationMenu.tsx"
         },
         {
+          "path": "src/styles/parts/NavigationMenu.css",
+          "target": "styles/parts/NavigationMenu.css"
+        },
+        {
           "path": "src/components/NavigationMenu/index.ts",
           "target": "NavigationMenu/index.ts"
         }
       ],
       "deps": [
         "core",
+        "css/actionsheet-list-and-6-more-d10f61",
+        "css/actionsheet-navigationbar-and-3-more-9e851b",
+        "css/menubar-navigationbar-and-2-more-ea1437",
+        "css/menubar-navigationmenu",
         "lib/use-controllable"
       ],
       "npm": {
@@ -749,12 +1016,20 @@
           "target": "NumberField/NumberField.tsx"
         },
         {
+          "path": "src/styles/parts/NumberField.css",
+          "target": "styles/parts/NumberField.css"
+        },
+        {
           "path": "src/components/NumberField/index.ts",
           "target": "NumberField/index.ts"
         }
       ],
       "deps": [
         "core",
+        "css/accordion-actionsheet-and-13-more-f6a526",
+        "css/combobox-input-and-2-more-0140d4",
+        "css/combobox-input-and-3-more-6efd95",
+        "css/numberfield-stepper",
         "lib/field",
         "lib/number",
         "lib/use-auto-repeat",
@@ -772,12 +1047,18 @@
           "target": "OTPField/OTPField.tsx"
         },
         {
+          "path": "src/styles/parts/OTPField.css",
+          "target": "styles/parts/OTPField.css"
+        },
+        {
           "path": "src/components/OTPField/index.ts",
           "target": "OTPField/index.ts"
         }
       ],
       "deps": [
         "core",
+        "css/collapsible-combobox-and-4-more-e0980d",
+        "css/collapsible-combobox-and-7-more-5a374d",
         "lib/field",
         "lib/use-controllable"
       ],
@@ -792,12 +1073,19 @@
           "target": "PageControl/PageControl.tsx"
         },
         {
+          "path": "src/styles/parts/PageControl.css",
+          "target": "styles/parts/PageControl.css"
+        },
+        {
           "path": "src/components/PageControl/index.ts",
           "target": "PageControl/index.ts"
         }
       ],
       "deps": [
         "core",
+        "css/actionsheet-list-and-6-more-d10f61",
+        "css/actionsheet-navigationbar-and-3-more-9e851b",
+        "css/menubar-navigationbar-and-2-more-ea1437",
         "lib/use-controllable"
       ],
       "npm": {}
@@ -811,6 +1099,10 @@
           "target": "Pagination/Pagination.tsx"
         },
         {
+          "path": "src/styles/parts/Pagination.css",
+          "target": "styles/parts/Pagination.css"
+        },
+        {
           "path": "src/components/Pagination/range.ts",
           "target": "Pagination/range.ts"
         },
@@ -821,6 +1113,7 @@
       ],
       "deps": [
         "core",
+        "css/breadcrumb-datepicker-and-4-more-0c3bb4",
         "lib/use-controllable"
       ],
       "npm": {}
@@ -834,6 +1127,10 @@
           "target": "Popover/Popover.tsx"
         },
         {
+          "path": "src/styles/parts/Popover.css",
+          "target": "styles/parts/Popover.css"
+        },
+        {
           "path": "src/components/Popover/PopoverPanel.tsx",
           "target": "Popover/PopoverPanel.tsx"
         },
@@ -843,7 +1140,11 @@
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "css/accordion-actionsheet-and-13-more-f6a526",
+        "css/accordion-avatar-and-11-more-08cced",
+        "css/actionsheet-combobox-and-5-more-195a08",
+        "css/actionsheet-popover"
       ],
       "npm": {
         "@radix-ui/react-popover": "^1.3.4"
@@ -858,12 +1159,18 @@
           "target": "PreviewCard/PreviewCard.tsx"
         },
         {
+          "path": "src/styles/parts/PreviewCard.css",
+          "target": "styles/parts/PreviewCard.css"
+        },
+        {
           "path": "src/components/PreviewCard/index.ts",
           "target": "PreviewCard/index.ts"
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "css/actionsheet-list-and-6-more-d10f61",
+        "css/actionsheet-navigationbar-and-3-more-9e851b"
       ],
       "npm": {
         "@radix-ui/react-hover-card": "^1.2.4"
@@ -878,12 +1185,19 @@
           "target": "Progress/Progress.tsx"
         },
         {
+          "path": "src/styles/parts/Progress.css",
+          "target": "styles/parts/Progress.css"
+        },
+        {
           "path": "src/components/Progress/index.ts",
           "target": "Progress/index.ts"
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "css/accordion-actionsheet-and-13-more-f6a526",
+        "css/accordion-avatar-and-11-more-08cced",
+        "css/meter-progress"
       ],
       "npm": {}
     },
@@ -896,12 +1210,19 @@
           "target": "RadioGroup/RadioGroup.tsx"
         },
         {
+          "path": "src/styles/parts/RadioGroup.css",
+          "target": "styles/parts/RadioGroup.css"
+        },
+        {
           "path": "src/components/RadioGroup/index.ts",
           "target": "RadioGroup/index.ts"
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "css/accordion-actionsheet-and-13-more-f6a526",
+        "css/accordion-avatar-and-11-more-08cced",
+        "css/checkbox-radiogroup-switch"
       ],
       "npm": {
         "@radix-ui/react-radio-group": "^1.5.4"
@@ -916,12 +1237,17 @@
           "target": "ScrollArea/ScrollArea.tsx"
         },
         {
+          "path": "src/styles/parts/ScrollArea.css",
+          "target": "styles/parts/ScrollArea.css"
+        },
+        {
           "path": "src/components/ScrollArea/index.ts",
           "target": "ScrollArea/index.ts"
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "css/actionsheet-list-and-6-more-d10f61"
       ],
       "npm": {
         "@radix-ui/react-scroll-area": "^1.4.3"
@@ -936,12 +1262,19 @@
           "target": "SearchField/SearchField.tsx"
         },
         {
+          "path": "src/styles/parts/SearchField.css",
+          "target": "styles/parts/SearchField.css"
+        },
+        {
           "path": "src/components/SearchField/index.ts",
           "target": "SearchField/index.ts"
         }
       ],
       "deps": [
         "core",
+        "css/accordion-avatar-and-11-more-08cced",
+        "css/combobox-input-and-2-more-0140d4",
+        "css/combobox-input-and-3-more-6efd95",
         "lib/field",
         "lib/use-controllable"
       ],
@@ -956,12 +1289,20 @@
           "target": "Select/Select.tsx"
         },
         {
+          "path": "src/styles/parts/Select.css",
+          "target": "styles/parts/Select.css"
+        },
+        {
           "path": "src/components/Select/index.ts",
           "target": "Select/index.ts"
         }
       ],
       "deps": [
         "core",
+        "css/combobox-contextmenu-and-4-more-9fb43d",
+        "css/combobox-multiselect-select",
+        "css/datepicker-multiselect-and-2-more-00f1b4",
+        "css/multiselect-select",
         "lib/field"
       ],
       "npm": {
@@ -997,12 +1338,21 @@
           "target": "Sheet/Sheet.tsx"
         },
         {
+          "path": "src/styles/parts/Sheet.css",
+          "target": "styles/parts/Sheet.css"
+        },
+        {
           "path": "src/components/Sheet/index.ts",
           "target": "Sheet/index.ts"
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "css/accordion-actionsheet-and-13-more-f6a526",
+        "css/accordion-avatar-and-11-more-08cced",
+        "css/actionsheet-dialog-sheet",
+        "css/actionsheet-sheet",
+        "css/dialog-sheet"
       ],
       "npm": {
         "@radix-ui/react-dialog": "^1.3.4"
@@ -1015,6 +1365,10 @@
         {
           "path": "src/components/Skeleton/Skeleton.tsx",
           "target": "Skeleton/Skeleton.tsx"
+        },
+        {
+          "path": "src/styles/parts/Skeleton.css",
+          "target": "styles/parts/Skeleton.css"
         },
         {
           "path": "src/components/Skeleton/index.ts",
@@ -1035,12 +1389,18 @@
           "target": "Slider/Slider.tsx"
         },
         {
+          "path": "src/styles/parts/Slider.css",
+          "target": "styles/parts/Slider.css"
+        },
+        {
           "path": "src/components/Slider/index.ts",
           "target": "Slider/index.ts"
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "css/accordion-actionsheet-and-13-more-f6a526",
+        "css/accordion-avatar-and-11-more-08cced"
       ],
       "npm": {
         "@radix-ui/react-slider": "^1.6.4"
@@ -1055,12 +1415,20 @@
           "target": "Stepper/Stepper.tsx"
         },
         {
+          "path": "src/styles/parts/Stepper.css",
+          "target": "styles/parts/Stepper.css"
+        },
+        {
           "path": "src/components/Stepper/index.ts",
           "target": "Stepper/index.ts"
         }
       ],
       "deps": [
         "core",
+        "css/accordion-actionsheet-and-13-more-f6a526",
+        "css/accordion-avatar-and-11-more-08cced",
+        "css/actionsheet-breadcrumb-and-2-more-56934d",
+        "css/numberfield-stepper",
         "lib/number",
         "lib/use-auto-repeat",
         "lib/use-controllable"
@@ -1072,6 +1440,10 @@
       "kind": "component",
       "files": [
         {
+          "path": "src/styles/parts/Switch.css",
+          "target": "styles/parts/Switch.css"
+        },
+        {
           "path": "src/components/Switch/Switch.tsx",
           "target": "Switch/Switch.tsx"
         },
@@ -1081,7 +1453,8 @@
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "css/checkbox-radiogroup-switch"
       ],
       "npm": {
         "@radix-ui/react-switch": "^1.4.4"
@@ -1091,6 +1464,10 @@
       "name": "TabBar",
       "kind": "component",
       "files": [
+        {
+          "path": "src/styles/parts/TabBar.css",
+          "target": "styles/parts/TabBar.css"
+        },
         {
           "path": "src/components/TabBar/TabBar.tsx",
           "target": "TabBar/TabBar.tsx"
@@ -1110,6 +1487,10 @@
       "kind": "component",
       "files": [
         {
+          "path": "src/styles/parts/Table.css",
+          "target": "styles/parts/Table.css"
+        },
+        {
           "path": "src/components/Table/Table.tsx",
           "target": "Table/Table.tsx"
         },
@@ -1128,7 +1509,9 @@
       ],
       "deps": [
         "core",
-        "Checkbox"
+        "Checkbox",
+        "css/accordion-card-and-3-more-3c07b3",
+        "css/breadcrumb-datepicker-and-4-more-0c3bb4"
       ],
       "npm": {}
     },
@@ -1136,6 +1519,10 @@
       "name": "Tabs",
       "kind": "component",
       "files": [
+        {
+          "path": "src/styles/parts/Tabs.css",
+          "target": "styles/parts/Tabs.css"
+        },
         {
           "path": "src/components/Tabs/Tabs.tsx",
           "target": "Tabs/Tabs.tsx"
@@ -1157,6 +1544,10 @@
       "kind": "component",
       "files": [
         {
+          "path": "src/styles/parts/Textarea.css",
+          "target": "styles/parts/Textarea.css"
+        },
+        {
           "path": "src/components/Textarea/Textarea.tsx",
           "target": "Textarea/Textarea.tsx"
         },
@@ -1167,6 +1558,7 @@
       ],
       "deps": [
         "core",
+        "css/combobox-input-and-3-more-6efd95",
         "lib/field"
       ],
       "npm": {}
@@ -1175,6 +1567,10 @@
       "name": "TimePicker",
       "kind": "component",
       "files": [
+        {
+          "path": "src/styles/parts/TimePicker.css",
+          "target": "styles/parts/TimePicker.css"
+        },
         {
           "path": "src/components/TimePicker/TimePicker.tsx",
           "target": "TimePicker/TimePicker.tsx"
@@ -1198,6 +1594,9 @@
       ],
       "deps": [
         "core",
+        "css/breadcrumb-datepicker-and-4-more-0c3bb4",
+        "css/datepicker-multiselect-and-2-more-00f1b4",
+        "css/datepicker-timepicker",
         "lib/field",
         "lib/use-controllable",
         "Popover"
@@ -1211,6 +1610,10 @@
       "kind": "component",
       "files": [
         {
+          "path": "src/styles/parts/Toast.css",
+          "target": "styles/parts/Toast.css"
+        },
+        {
           "path": "src/components/Toast/Toast.tsx",
           "target": "Toast/Toast.tsx"
         },
@@ -1221,6 +1624,8 @@
       ],
       "deps": [
         "core",
+        "css/accordion-actionsheet-and-13-more-f6a526",
+        "css/accordion-avatar-and-11-more-08cced",
         "lib/toast-store"
       ],
       "npm": {
@@ -1232,6 +1637,10 @@
       "kind": "component",
       "files": [
         {
+          "path": "src/styles/parts/Toggle.css",
+          "target": "styles/parts/Toggle.css"
+        },
+        {
           "path": "src/components/Toggle/Toggle.tsx",
           "target": "Toggle/Toggle.tsx"
         },
@@ -1241,7 +1650,10 @@
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "css/collapsible-combobox-and-4-more-e0980d",
+        "css/collapsible-combobox-and-7-more-5a374d",
+        "css/collapsible-toggle-togglegroup"
       ],
       "npm": {
         "@radix-ui/react-toggle": "^1.2.4"
@@ -1252,6 +1664,10 @@
       "kind": "component",
       "files": [
         {
+          "path": "src/styles/parts/ToggleGroup.css",
+          "target": "styles/parts/ToggleGroup.css"
+        },
+        {
           "path": "src/components/ToggleGroup/ToggleGroup.tsx",
           "target": "ToggleGroup/ToggleGroup.tsx"
         },
@@ -1261,7 +1677,10 @@
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "css/collapsible-combobox-and-4-more-e0980d",
+        "css/collapsible-combobox-and-7-more-5a374d",
+        "css/collapsible-toggle-togglegroup"
       ],
       "npm": {
         "@radix-ui/react-toggle-group": "^1.2.4"
@@ -1271,6 +1690,10 @@
       "name": "Toolbar",
       "kind": "component",
       "files": [
+        {
+          "path": "src/styles/parts/Toolbar.css",
+          "target": "styles/parts/Toolbar.css"
+        },
         {
           "path": "src/components/Toolbar/Toolbar.tsx",
           "target": "Toolbar/Toolbar.tsx"
@@ -1289,6 +1712,10 @@
       "name": "Tooltip",
       "kind": "component",
       "files": [
+        {
+          "path": "src/styles/parts/Tooltip.css",
+          "target": "styles/parts/Tooltip.css"
+        },
         {
           "path": "src/components/Tooltip/Tooltip.tsx",
           "target": "Tooltip/Tooltip.tsx"
@@ -1368,6 +1795,468 @@
         {
           "path": "src/lib/use-controllable.ts",
           "target": "lib/use-controllable.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/accordion-actionsheet-and-13-more-f6a526": {
+      "name": "css/accordion-actionsheet-and-13-more-f6a526",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/accordion-actionsheet-and-13-more-f6a526.css",
+          "target": "styles/parts/shared/accordion-actionsheet-and-13-more-f6a526.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/accordion-avatar-and-11-more-08cced": {
+      "name": "css/accordion-avatar-and-11-more-08cced",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/accordion-avatar-and-11-more-08cced.css",
+          "target": "styles/parts/shared/accordion-avatar-and-11-more-08cced.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/accordion-card-and-3-more-3c07b3": {
+      "name": "css/accordion-card-and-3-more-3c07b3",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/accordion-card-and-3-more-3c07b3.css",
+          "target": "styles/parts/shared/accordion-card-and-3-more-3c07b3.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/actionsheet-breadcrumb-and-2-more-56934d": {
+      "name": "css/actionsheet-breadcrumb-and-2-more-56934d",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/actionsheet-breadcrumb-and-2-more-56934d.css",
+          "target": "styles/parts/shared/actionsheet-breadcrumb-and-2-more-56934d.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/actionsheet-combobox-and-5-more-195a08": {
+      "name": "css/actionsheet-combobox-and-5-more-195a08",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/actionsheet-combobox-and-5-more-195a08.css",
+          "target": "styles/parts/shared/actionsheet-combobox-and-5-more-195a08.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/actionsheet-dialog-sheet": {
+      "name": "css/actionsheet-dialog-sheet",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/actionsheet-dialog-sheet.css",
+          "target": "styles/parts/shared/actionsheet-dialog-sheet.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/actionsheet-list-and-6-more-d10f61": {
+      "name": "css/actionsheet-list-and-6-more-d10f61",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/actionsheet-list-and-6-more-d10f61.css",
+          "target": "styles/parts/shared/actionsheet-list-and-6-more-d10f61.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/actionsheet-navigationbar-and-3-more-9e851b": {
+      "name": "css/actionsheet-navigationbar-and-3-more-9e851b",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/actionsheet-navigationbar-and-3-more-9e851b.css",
+          "target": "styles/parts/shared/actionsheet-navigationbar-and-3-more-9e851b.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/actionsheet-popover": {
+      "name": "css/actionsheet-popover",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/actionsheet-popover.css",
+          "target": "styles/parts/shared/actionsheet-popover.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/actionsheet-sheet": {
+      "name": "css/actionsheet-sheet",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/actionsheet-sheet.css",
+          "target": "styles/parts/shared/actionsheet-sheet.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/badge-button": {
+      "name": "css/badge-button",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/badge-button.css",
+          "target": "styles/parts/shared/badge-button.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/breadcrumb-datepicker-and-4-more-0c3bb4": {
+      "name": "css/breadcrumb-datepicker-and-4-more-0c3bb4",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/breadcrumb-datepicker-and-4-more-0c3bb4.css",
+          "target": "styles/parts/shared/breadcrumb-datepicker-and-4-more-0c3bb4.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/card-dialog": {
+      "name": "css/card-dialog",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/card-dialog.css",
+          "target": "styles/parts/shared/card-dialog.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/checkbox-checkboxgroup": {
+      "name": "css/checkbox-checkboxgroup",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/checkbox-checkboxgroup.css",
+          "target": "styles/parts/shared/checkbox-checkboxgroup.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/checkbox-radiogroup-switch": {
+      "name": "css/checkbox-radiogroup-switch",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/checkbox-radiogroup-switch.css",
+          "target": "styles/parts/shared/checkbox-radiogroup-switch.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/collapsible-combobox-and-4-more-e0980d": {
+      "name": "css/collapsible-combobox-and-4-more-e0980d",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/collapsible-combobox-and-4-more-e0980d.css",
+          "target": "styles/parts/shared/collapsible-combobox-and-4-more-e0980d.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/collapsible-combobox-and-7-more-5a374d": {
+      "name": "css/collapsible-combobox-and-7-more-5a374d",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/collapsible-combobox-and-7-more-5a374d.css",
+          "target": "styles/parts/shared/collapsible-combobox-and-7-more-5a374d.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/collapsible-toggle-togglegroup": {
+      "name": "css/collapsible-toggle-togglegroup",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/collapsible-toggle-togglegroup.css",
+          "target": "styles/parts/shared/collapsible-toggle-togglegroup.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/combobox-contextmenu-and-3-more-156a99": {
+      "name": "css/combobox-contextmenu-and-3-more-156a99",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/combobox-contextmenu-and-3-more-156a99.css",
+          "target": "styles/parts/shared/combobox-contextmenu-and-3-more-156a99.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/combobox-contextmenu-and-4-more-9fb43d": {
+      "name": "css/combobox-contextmenu-and-4-more-9fb43d",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/combobox-contextmenu-and-4-more-9fb43d.css",
+          "target": "styles/parts/shared/combobox-contextmenu-and-4-more-9fb43d.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/combobox-input-and-2-more-0140d4": {
+      "name": "css/combobox-input-and-2-more-0140d4",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/combobox-input-and-2-more-0140d4.css",
+          "target": "styles/parts/shared/combobox-input-and-2-more-0140d4.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/combobox-input-and-3-more-6efd95": {
+      "name": "css/combobox-input-and-3-more-6efd95",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/combobox-input-and-3-more-6efd95.css",
+          "target": "styles/parts/shared/combobox-input-and-3-more-6efd95.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/combobox-multiselect": {
+      "name": "css/combobox-multiselect",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/combobox-multiselect.css",
+          "target": "styles/parts/shared/combobox-multiselect.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/combobox-multiselect-select": {
+      "name": "css/combobox-multiselect-select",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/combobox-multiselect-select.css",
+          "target": "styles/parts/shared/combobox-multiselect-select.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/contextmenu-dropdownmenu-menubar": {
+      "name": "css/contextmenu-dropdownmenu-menubar",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/contextmenu-dropdownmenu-menubar.css",
+          "target": "styles/parts/shared/contextmenu-dropdownmenu-menubar.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/datepicker-multiselect-and-2-more-00f1b4": {
+      "name": "css/datepicker-multiselect-and-2-more-00f1b4",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/datepicker-multiselect-and-2-more-00f1b4.css",
+          "target": "styles/parts/shared/datepicker-multiselect-and-2-more-00f1b4.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/datepicker-timepicker": {
+      "name": "css/datepicker-timepicker",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/datepicker-timepicker.css",
+          "target": "styles/parts/shared/datepicker-timepicker.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/dialog-sheet": {
+      "name": "css/dialog-sheet",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/dialog-sheet.css",
+          "target": "styles/parts/shared/dialog-sheet.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/menubar-navigationbar-and-2-more-ea1437": {
+      "name": "css/menubar-navigationbar-and-2-more-ea1437",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/menubar-navigationbar-and-2-more-ea1437.css",
+          "target": "styles/parts/shared/menubar-navigationbar-and-2-more-ea1437.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/menubar-navigationmenu": {
+      "name": "css/menubar-navigationmenu",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/menubar-navigationmenu.css",
+          "target": "styles/parts/shared/menubar-navigationmenu.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/meter-progress": {
+      "name": "css/meter-progress",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/meter-progress.css",
+          "target": "styles/parts/shared/meter-progress.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/multiselect-select": {
+      "name": "css/multiselect-select",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/multiselect-select.css",
+          "target": "styles/parts/shared/multiselect-select.css"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "css/numberfield-stepper": {
+      "name": "css/numberfield-stepper",
+      "kind": "css",
+      "files": [
+        {
+          "path": "src/styles/parts/shared/numberfield-stepper.css",
+          "target": "styles/parts/shared/numberfield-stepper.css"
         }
       ],
       "deps": [

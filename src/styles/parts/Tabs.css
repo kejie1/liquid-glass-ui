@@ -1,0 +1,56 @@
+.lg-tabs-list {
+  display: inline-flex;
+}
+.lg-tabs-shell .lg-content {
+  display: flex;
+  position: relative;
+  padding: 2px;
+  gap: 0;
+}
+.lg-tabs-indicator {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  border-radius: 999px;
+  background: var(--lg-selection);
+  box-shadow:
+    0 4px 16px rgba(18, 28, 56, 0.1),
+    inset 0 1px 10px rgba(255, 255, 255, 0.45);
+  transition:
+    transform 0.55s var(--lg-spring),
+    width 0.55s var(--lg-spring);
+  z-index: 0;
+}
+.lg-tabs-trigger {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  color: var(--lg-label);
+  font: 500 13px/1 var(--lg-font);
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    opacity 0.25s ease,
+    transform 0.4s var(--lg-spring);
+}
+.lg-tabs-trigger:active {
+  transform: scale(0.96);
+}
+.lg-tabs-trigger:focus-visible {
+  outline: 2px solid var(--lg-blue);
+  outline-offset: 2px;
+}
+.lg-tabs-panel {
+  margin-top: 12px;
+  font-size: var(--lg-text-body);
+  color: var(--lg-label);
+}
+.lg-tabs-panel:focus-visible {
+  outline: 2px solid var(--lg-blue);
+  outline-offset: 3px;
+  border-radius: 12px;
+}

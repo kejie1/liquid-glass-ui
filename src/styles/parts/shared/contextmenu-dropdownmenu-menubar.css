@@ -1,0 +1,94 @@
+.lg-menu-panel {
+  max-width: min(320px, calc(100vw - 24px));
+}
+.lg-menu-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 14px 0 16px;
+  border-radius: max(10px, calc(var(--lq-radius, 16px) - 6px));
+  corner-shape: squircle;
+  color: var(--lg-label);
+  font-size: 17px;
+  line-height: 1.25;
+  outline: none;
+  cursor: default;
+  user-select: none;
+  transition: background-color 0.2s ease;
+}
+/* Any checkable row reserves the leading check column for every row in its menu, so labels
+   share one x whether a row is checked, unchecked, or a plain action. */
+.lg-menu:has([role='menuitemcheckbox'], [role='menuitemradio']) .lg-menu-item,
+.lg-menu:has([role='menuitemcheckbox'], [role='menuitemradio']) .lg-menu-section {
+  padding-left: 38px;
+}
+.lg-menu-item[data-highlighted],
+.lg-menu-item[data-state='open'] {
+  background: var(--lg-fill-hover);
+}
+.lg-menu-item[data-disabled] {
+  color: color-mix(in srgb, var(--lg-label) 32%, transparent);
+}
+.lg-menu-item[data-tone='destructive'] {
+  color: var(--lg-red);
+}
+.lg-menu-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lg-menu-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+}
+.lg-menu-icon svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+.lg-menu-shortcut {
+  flex: none;
+  color: var(--lg-secondary);
+  font-size: 15px;
+  letter-spacing: 0.04em;
+}
+.lg-menu-check {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  color: var(--lg-blue);
+}
+.lg-menu-check svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.lg-menu-chevron {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  opacity: 0.5;
+}
+.lg-menu-section {
+  padding: 10px 16px 4px;
+  color: var(--lg-secondary);
+  font-size: 13px;
+  line-height: 1.3;
+}
+.lg-menu-separator {
+  height: 1px;
+  margin: 5px 10px;
+  background: color-mix(in srgb, var(--lg-label) 10%, transparent);
+}

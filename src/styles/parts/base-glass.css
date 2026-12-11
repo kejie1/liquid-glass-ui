@@ -1,0 +1,95 @@
+.lg-surface,
+.lg-card,
+.lg-button,
+.lg-tabs-trigger,
+.lg-tab,
+.lg-select-item,
+.lg-alert-action,
+.lg-toolbar-btn,
+.lg-choice,
+.lg-field-control,
+.lg-area-control {
+  font-family: var(--lg-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.lg-surface[data-elevation='raised'] {
+  box-shadow: var(--lg-shadow);
+}
+
+.lg-surface {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  box-sizing: border-box;
+  color: var(--lg-label);
+  font-family: var(--lg-font);
+  letter-spacing: -0.011em;
+  -webkit-tap-highlight-color: transparent;
+  background: transparent;
+}
+
+.lg-content {
+  position: relative;
+  z-index: 4;
+  min-width: 0;
+}
+
+.lg-interactive {
+  cursor: pointer;
+  transition:
+    transform 0.55s var(--lg-spring),
+    opacity 0.25s ease,
+    filter 0.3s ease,
+    box-shadow 0.4s var(--lg-ease);
+}
+/* Hover is a light lift of the shadow, not a scale: a resting scale(1.01) leaves text on
+   fractional pixels and reads as blur. Only the press scales. */
+.lg-surface.lg-interactive:hover:not(:disabled):not([aria-disabled='true']):not(:focus-visible) {
+  box-shadow: var(--lg-shadow-float);
+}
+.lg-interactive:active:not(:disabled) {
+  transform: scale(0.972);
+  transition-duration: 0.28s;
+  transition-timing-function: var(--lg-spring-press);
+}
+.lg-interactive:disabled,
+.lg-interactive[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.42;
+  transform: none;
+}
+
+/* Focus: a soft two-step halo drawn with box-shadow (it follows the squircle corners;
+   an outline does not), not a hard ring. */
+.lg-surface:focus-visible,
+.lg-surface[data-elevation]:focus-visible {
+  outline: none;
+  box-shadow: var(--lg-shadow), var(--lg-focus-ring);
+}
+.lg-dialog-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-interactive,
+  .lg-interactive:active,
+  .lg-switch-thumb,
+  .lg-tabs-indicator,
+  .lg-tabbar-pill,
+  .lg-toolbar-btn,
+  .lg-check-icon,
+  .lg-spinner {
+    transition: none !important;
+    animation: none !important;
+  }
+  .lg-interactive:active:not(:disabled),
+  .lg-toolbar-btn:active {
+    transform: none;
+  }
+}

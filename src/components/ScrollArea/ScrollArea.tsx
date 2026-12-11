@@ -1,7 +1,7 @@
 'use client'
 import * as ScrollPrimitive from '@radix-ui/react-scroll-area'
 import { forwardRef, useEffect, useRef, useState, type ComponentPropsWithoutRef } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 
 export interface ScrollAreaProps extends ComponentPropsWithoutRef<typeof ScrollPrimitive.Root> {
   /** Which bars to draw. Native scrolling, wheel and touch work in every case. */
@@ -38,12 +38,12 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function S
     return () => observer.disconnect()
   }, [children])
   return (
-    <ScrollPrimitive.Root ref={ref} type={type} className={cn('lg-scroll', className)} {...props}>
+    <ScrollPrimitive.Root ref={ref} type={type} className={cx('lg-scroll', className)} {...props}>
       <ScrollPrimitive.Viewport
         tabIndex={scrolls ? 0 : undefined}
         {...viewportProps}
         ref={viewport}
-        className={cn('lg-scroll-viewport', viewportProps?.className)}
+        className={cx('lg-scroll-viewport', viewportProps?.className)}
       >
         {children}
       </ScrollPrimitive.Viewport>

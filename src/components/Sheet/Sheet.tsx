@@ -7,7 +7,7 @@ import {
   type HTMLAttributes,
   type PointerEvent,
 } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { mergeRefs } from '../../lib/merge-refs'
 import { GlassSurface } from '../GlassSurface'
 import { usePortalContainer } from '../../theme'
@@ -230,7 +230,7 @@ export const SheetContent = forwardRef<HTMLDivElement, SheetContentProps>(functi
         data-side={side}
         data-grabber={grabber ? 'true' : 'false'}
         data-draggable={canDrag ? '' : undefined}
-        className={cn('lg-sheet', className)}
+        className={cx('lg-sheet', className)}
         onOpenAutoFocus={(event) => {
           event.preventDefault()
           ;(event.currentTarget as HTMLElement | null)?.focus()
@@ -275,7 +275,7 @@ export const SheetContent = forwardRef<HTMLDivElement, SheetContentProps>(functi
 
 export const SheetHeader = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
   function SheetHeader({ className, ...props }, ref) {
-    return <div ref={ref} className={cn('lg-sheet-header', className)} {...props} />
+    return <div ref={ref} className={cx('lg-sheet-header', className)} {...props} />
   },
 )
 
@@ -283,7 +283,7 @@ export const SheetTitle = forwardRef<
   HTMLHeadingElement,
   ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
 >(function SheetTitle({ className, ...props }, ref) {
-  return <DialogPrimitive.Title ref={ref} className={cn('lg-sheet-title', className)} {...props} />
+  return <DialogPrimitive.Title ref={ref} className={cx('lg-sheet-title', className)} {...props} />
 })
 
 export const SheetDescription = forwardRef<
@@ -293,7 +293,7 @@ export const SheetDescription = forwardRef<
   return (
     <DialogPrimitive.Description
       ref={ref}
-      className={cn('lg-sheet-description', className)}
+      className={cx('lg-sheet-description', className)}
       {...props}
     />
   )
@@ -302,12 +302,12 @@ export const SheetDescription = forwardRef<
 /** The scrolling middle of a sheet. */
 export const SheetBody = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
   function SheetBody({ className, ...props }, ref) {
-    return <div ref={ref} className={cn('lg-sheet-main', className)} {...props} />
+    return <div ref={ref} className={cx('lg-sheet-main', className)} {...props} />
   },
 )
 
 export const SheetFooter = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
   function SheetFooter({ className, ...props }, ref) {
-    return <div ref={ref} className={cn('lg-sheet-footer', className)} {...props} />
+    return <div ref={ref} className={cx('lg-sheet-footer', className)} {...props} />
   },
 )

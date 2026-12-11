@@ -1,14 +1,14 @@
 'use client'
 import * as RadioGroupPrimitive from '@radix-ui/react-radio-group'
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 
 export const RadioGroup = forwardRef<
   HTMLDivElement,
   ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Root>
 >(function RadioGroup({ className, ...props }, ref) {
   return (
-    <RadioGroupPrimitive.Root ref={ref} className={cn('lg-radio-group', className)} {...props} />
+    <RadioGroupPrimitive.Root ref={ref} className={cx('lg-radio-group', className)} {...props} />
   )
 })
 
@@ -22,7 +22,7 @@ export interface RadioGroupItemProps extends ComponentPropsWithoutRef<
 export const RadioGroupItem = forwardRef<HTMLButtonElement, RadioGroupItemProps>(
   function RadioGroupItem({ className, label, ...props }, ref) {
     const control = (
-      <RadioGroupPrimitive.Item ref={ref} className={cn('lg-radio', className)} {...props}>
+      <RadioGroupPrimitive.Item ref={ref} className={cx('lg-radio', className)} {...props}>
         <RadioGroupPrimitive.Indicator className="lg-radio-dot" />
       </RadioGroupPrimitive.Item>
     )

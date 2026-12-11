@@ -13,7 +13,14 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import { fileURLToPath } from 'node:url'
-import { DEFAULT_DIR, npmDeps, resolveItems, transformFile } from './lib/transform.mjs'
+import {
+  DEFAULT_DIR,
+  STYLES_START,
+  npmDeps,
+  resolveItems,
+  stylesEntry,
+  transformFile,
+} from './lib/transform.mjs'
 
 const PKG_ROOT = fileURLToPath(new URL('..', import.meta.url))
 const CONFIG = 'liquid-glass.json'
@@ -165,7 +172,7 @@ function reportDeps(items, cwd, flags) {
   const needed = Object.entries(npmDeps(items)).filter(([name]) => !have[name])
   const specs = needed.map(([name, range]) => `${name}@${range}`)
   if (peers.length)
-    log(`\u26a0 ${peers.join(', ')} not found in package.json (React 18 or 19 is required).`)
+    log(`\u26a0 ${peers.join(', ')} not found in package.json (React 18.2+ or 19 is required).`)
   if (!specs.length) {
     log('\u2714 npm dependencies already installed.')
     return
@@ -213,6 +220,36 @@ function addCssImports(config, cssFile, cwd) {
   log(`\u2714 Added the style imports to ${cssFile}.`)
 }
 
+/**
+ * Rewrite the import block of styles/liquid-glass.css for the parts now in the project, so the
+ * one import the app has keeps covering every installed component, in cascade order.
+ */
+function writeStylesEntry(source, config, cwd) {
+  const { styles } = source.manifest
+  if (!styles) return // a manifest from before per-component CSS copies the entry as a file
+  const path = join(cwd, config.dir, styles.entry)
+  const shown = toPosix(relative(cwd, path))
+  const current = existsSync(path) ? readFileSync(path, 'utf8') : null
+  if (current != null && !current.includes(STYLES_START)) {
+    // The entry 0.2 copied imports every stylesheet and nothing else: replace it. Anything else
+    // is the user's own file; leave it alone and say what it should import.
+    const own = current
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .split('\n')
+      .filter((l) => l.trim() && !/^\s*@import\s/.test(l))
+    if (own.length) {
+      log(`\u26a0 ${shown} has rules of its own, so it was left as is. It should import:`)
+      log(stylesEntry(source.manifest, (t) => existsSync(join(cwd, config.dir, t)), null))
+      return
+    }
+  }
+  const next = stylesEntry(source.manifest, (t) => existsSync(join(cwd, config.dir, t)), current)
+  if (next === current) return
+  mkdirSync(dirname(path), { recursive: true })
+  writeFileSync(path, next)
+  log(`\u2714 ${shown}: ${current == null ? 'written' : 'imports updated'}`)
+}
+
 /** Next.js without a src/ folder keeps app/ at the root, so the components go to ./components. */
 function defaultDir(cwd) {
   const root =
@@ -251,6 +288,7 @@ async function init(flags, cwd) {
   log(
     `\u2714 Core ${source.label}: ${written} files written to ${config.dir}${skipped ? `, ${skipped} kept` : ''}`,
   )
+  writeStylesEntry(source, config, cwd)
   reportDeps(items, cwd, flags)
 
   const css = defaultCss(cwd)
@@ -295,6 +333,7 @@ async function add(names, flags, cwd) {
   const { written, skipped } = await copyItems(items, source, config, cwd, flags)
   log(`\u2714 ${extra.join(', ')}: ${written} files written to ${config.dir}`)
   if (skipped) log(`  ${skipped} existing files kept (use --overwrite to replace them)`)
+  writeStylesEntry(source, config, cwd)
   reportDeps(items, cwd, flags)
 }
 
@@ -303,7 +342,7 @@ async function list(flags) {
   const items = Object.values(source.manifest.items).filter((i) => i.kind === 'component')
   log(`liquid-glass-elements ${source.label}: ${items.length} components\n`)
   for (const i of items) {
-    const deps = i.deps.filter((d) => d !== 'core' && !d.startsWith('lib/'))
+    const deps = i.deps.filter((d) => d !== 'core' && !/^(lib|css)\//.test(d))
     log(`  ${i.name.padEnd(18)}${deps.length ? `needs ${deps.join(', ')}` : ''}`)
   }
 }

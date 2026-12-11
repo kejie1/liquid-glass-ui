@@ -7,7 +7,7 @@ import {
   type ComponentPropsWithoutRef,
   type HTMLAttributes,
 } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { GlassSurface } from '../GlassSurface'
 import { usePortalContainer } from '../../theme'
 
@@ -33,7 +33,7 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(func
       <DialogPrimitive.Overlay className="lg-overlay" />
       <DialogPrimitive.Content
         ref={ref}
-        className={cn('lg-dialog', appearance === 'sheet' && 'lg-dialog-sheet', className)}
+        className={cx('lg-dialog', appearance === 'sheet' && 'lg-dialog-sheet', className)}
         // Focus the dialog itself, not its first button, so opening it with a pointer does not
         // paint a focus ring on "Cancel". Keyboard users still Tab into the actions.
         onOpenAutoFocus={(event) => {
@@ -64,7 +64,7 @@ export const DialogHeader = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivEle
     return (
       <div
         ref={ref}
-        className={cn(appearance === 'alert' ? 'lg-alert-body' : 'lg-sheet-body', className)}
+        className={cx(appearance === 'alert' ? 'lg-alert-body' : 'lg-sheet-body', className)}
         {...props}
       />
     )
@@ -79,7 +79,7 @@ export const DialogTitle = forwardRef<
   return (
     <DialogPrimitive.Title
       ref={ref}
-      className={cn(appearance === 'alert' ? 'lg-alert-title' : 'lg-sheet-title', className)}
+      className={cx(appearance === 'alert' ? 'lg-alert-title' : 'lg-sheet-title', className)}
       {...props}
     />
   )
@@ -93,7 +93,7 @@ export const DialogDescription = forwardRef<
   return (
     <DialogPrimitive.Description
       ref={ref}
-      className={cn(
+      className={cx(
         appearance === 'alert' ? 'lg-alert-description' : 'lg-sheet-description',
         className,
       )}
@@ -108,7 +108,7 @@ export const DialogFooter = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivEle
     return (
       <div
         ref={ref}
-        className={cn(appearance === 'alert' ? 'lg-alert-actions' : 'lg-card-footer', className)}
+        className={cx(appearance === 'alert' ? 'lg-alert-actions' : 'lg-card-footer', className)}
         {...props}
       />
     )
@@ -127,7 +127,7 @@ export const DialogAction = forwardRef<HTMLButtonElement, DialogActionProps>(fun
     <DialogPrimitive.Close
       ref={ref}
       data-tone={tone}
-      className={cn('lg-alert-action', className)}
+      className={cx('lg-alert-action', className)}
       {...props}
     />
   )

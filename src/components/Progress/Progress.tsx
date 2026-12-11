@@ -1,6 +1,6 @@
 'use client'
 import { forwardRef, useId, type HTMLAttributes, type ReactNode } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 
 export interface ProgressProps extends HTMLAttributes<HTMLDivElement> {
   /** Current value; `null` shows the indeterminate bar. */
@@ -29,7 +29,7 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(function Progr
   const ratio = indeterminate ? 0 : Math.min(1, Math.max(0, value / max))
   const percent = Math.round(ratio * 100)
   return (
-    <div ref={ref} className={cn('lg-progress', className)} {...props}>
+    <div ref={ref} className={cx('lg-progress', className)} {...props}>
       {label || (showValue && !indeterminate) ? (
         <div className="lg-progress-head">
           <span id={labelId}>{label}</span>

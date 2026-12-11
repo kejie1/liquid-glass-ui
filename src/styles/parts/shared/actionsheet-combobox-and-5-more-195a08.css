@@ -1,0 +1,36 @@
+/* ---------- Popover ---------- */
+.lg-popover,
+.lg-menu-popup {
+  z-index: 50;
+  border: 0;
+  background: transparent;
+  outline: none;
+}
+.lg-popover[data-state='open'],
+.lg-menu-popup[data-state='open'] {
+  animation: lg-menu-in 0.42s var(--lg-spring);
+}
+.lg-popover[data-state='closed'],
+.lg-menu-popup[data-state='closed'] {
+  animation: lg-menu-out 0.16s ease-in forwards;
+}
+@keyframes lg-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes lg-menu-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}

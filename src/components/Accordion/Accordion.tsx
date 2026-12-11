@@ -1,7 +1,7 @@
 'use client'
 import * as AccordionPrimitive from '@radix-ui/react-accordion'
 import { forwardRef, type ComponentPropsWithoutRef } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 
 /**
  * Collapsible rows in one inset-grouped container. The container is the frosted content-layer
@@ -15,7 +15,7 @@ export const Accordion = forwardRef<
   return (
     <AccordionPrimitive.Root
       ref={ref}
-      className={cn('lg-accordion lg-standard', className)}
+      className={cx('lg-accordion lg-standard', className)}
       {...props}
     />
   )
@@ -26,7 +26,7 @@ export const AccordionItem = forwardRef<
   ComponentPropsWithoutRef<typeof AccordionPrimitive.Item>
 >(function AccordionItem({ className, ...props }, ref) {
   return (
-    <AccordionPrimitive.Item ref={ref} className={cn('lg-accordion-item', className)} {...props} />
+    <AccordionPrimitive.Item ref={ref} className={cx('lg-accordion-item', className)} {...props} />
   )
 })
 
@@ -38,7 +38,7 @@ export const AccordionTrigger = forwardRef<
     <AccordionPrimitive.Header className="lg-accordion-header">
       <AccordionPrimitive.Trigger
         ref={ref}
-        className={cn('lg-accordion-trigger', className)}
+        className={cx('lg-accordion-trigger', className)}
         {...props}
       >
         <span className="lg-accordion-title">{children}</span>
@@ -64,7 +64,7 @@ export const AccordionContent = forwardRef<
   return (
     <AccordionPrimitive.Content
       ref={ref}
-      className={cn('lg-accordion-content', className)}
+      className={cx('lg-accordion-content', className)}
       {...props}
     >
       <div className="lg-accordion-inner">{children}</div>

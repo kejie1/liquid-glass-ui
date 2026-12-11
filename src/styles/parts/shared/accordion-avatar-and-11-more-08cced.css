@@ -1,0 +1,16 @@
+.lg-slider,
+.lg-stepper,
+.lg-radio,
+.lg-progress,
+.lg-menu-item,
+.lg-menu-section,
+.lg-popover-panel,
+.lg-sheet-panel,
+.lg-toast-panel,
+.lg-avatar,
+.lg-accordion,
+.lg-search-input {
+  font-family: var(--lg-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

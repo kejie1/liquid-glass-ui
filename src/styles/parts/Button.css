@@ -1,0 +1,151 @@
+.lg-button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--lg-blue) 38%, transparent);
+  outline-offset: 2px;
+}
+
+.lg-button {
+  appearance: none;
+  gap: 8px;
+  border: 0;
+  margin: 0;
+  border-radius: 999px;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
+  color: var(--lg-label);
+}
+.lg-button .lg-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+}
+.lg-button-mini {
+  height: 28px;
+  padding-inline: 13px;
+  font-size: 13px;
+}
+.lg-button-sm {
+  height: 34px;
+  padding-inline: 16px;
+  font-size: 15px;
+}
+.lg-button-md {
+  height: 44px;
+  padding-inline: 20px;
+  font-size: 17px;
+}
+.lg-button-lg {
+  height: 50px;
+  padding-inline: 24px;
+  font-size: 17px;
+}
+.lg-button-xl {
+  height: 56px;
+  padding-inline: 28px;
+  font-size: 20px;
+}
+.lg-button-icon,
+.lg-button-icon-sm,
+.lg-button-icon-lg {
+  padding: 0;
+}
+.lg-button-icon-sm {
+  width: 32px;
+  height: 32px;
+}
+.lg-button-icon {
+  width: 44px;
+  height: 44px;
+}
+.lg-button-icon-lg {
+  width: 52px;
+  height: 52px;
+}
+
+.lg-button-prominent,
+.lg-button-destructive,
+.lg-button-plain {
+  cursor: pointer;
+  transition:
+    transform 0.55s var(--lg-spring),
+    filter 0.3s ease,
+    opacity 0.25s ease,
+    box-shadow 0.4s var(--lg-ease);
+}
+.lg-button-prominent,
+.lg-button-destructive {
+  --lg-solid: var(--lg-accent-fill, var(--lg-blue-fill));
+  --lg-on-solid: var(--lg-accent-fill-on, var(--lg-accent-on, #fff));
+  color: var(--lg-on-solid);
+  border: 0;
+  /* A lit, tinted glass body: lighter at the top, a soft coloured glow beneath. No stroke. */
+  background:
+    radial-gradient(120% 90% at 50% -10%, rgba(255, 255, 255, 0.32), transparent 62%),
+    var(--lg-solid);
+  box-shadow:
+    0 10px 28px color-mix(in srgb, var(--lg-solid) 30%, transparent),
+    0 2px 8px color-mix(in srgb, var(--lg-solid) 18%, transparent),
+    inset 0 1px 10px rgba(255, 255, 255, 0.22);
+}
+.lg-button-destructive {
+  --lg-solid: var(--lg-red-fill);
+  --lg-solid: color-mix(in srgb, var(--lg-red-fill) 86%, #000);
+  --lg-on-solid: #fff;
+}
+.lg-button-prominent:hover:not(:disabled),
+.lg-button-destructive:hover:not(:disabled) {
+  filter: brightness(1.07) saturate(1.05);
+}
+.lg-button-prominent:active:not(:disabled),
+.lg-button-destructive:active:not(:disabled),
+.lg-button-plain:active:not(:disabled) {
+  transform: scale(0.972);
+  transition-duration: 0.28s;
+  transition-timing-function: var(--lg-spring-press);
+}
+.lg-button-prominent:disabled,
+.lg-button-destructive:disabled,
+.lg-button-plain:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+.lg-button-tinted {
+  color: var(--lg-blue);
+}
+.lg-button-plain {
+  color: var(--lg-blue);
+  box-shadow: none !important;
+  overflow: visible;
+  background: transparent;
+}
+
+.lg-spinner {
+  width: 1.05em;
+  height: 1.05em;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  box-sizing: border-box;
+  flex: none;
+  animation: lg-spin 0.7s linear infinite;
+}
+.lg-button svg {
+  width: 1.2em;
+  height: 1.2em;
+  flex: none;
+}
+
+@keyframes lg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

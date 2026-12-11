@@ -1,0 +1,283 @@
+/* ---------- MultiSelect ----------
+   Wears Select's trigger (.lg-select-trigger: 44px glass pill) and menu (.lg-menu rows with the
+   fixed 38px check column), so the two read as one family. Inside the pill, the chips are
+   inset 8px from the ends and are 28px tall, so their radius (14px) is the pill's (22px) minus
+   that inset: concentric, not just rounded. */
+.lg-multiselect {
+  display: flex;
+  width: 100%;
+  min-width: 220px;
+  padding-inline: 0;
+  cursor: pointer;
+  user-select: none;
+}
+.lg-multiselect .lg-content {
+  gap: 2px;
+  min-width: 0;
+}
+.lg-multiselect:active:not([data-disabled]) {
+  transform: none;
+}
+.lg-multiselect:has(.lg-ms-field:focus-visible) {
+  box-shadow: var(--lg-shadow), var(--lg-focus-ring);
+}
+.lg-multiselect[data-invalid='true'] {
+  box-shadow:
+    var(--lg-shadow),
+    inset 0 0 14px color-mix(in srgb, var(--lg-red) 45%, transparent);
+}
+.lg-multiselect[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.lg-multiselect[data-disabled] .lg-content {
+  pointer-events: none;
+}
+.lg-multiselect .lg-select-icon {
+  margin: 0 18px 0 6px;
+}
+.lg-multiselect .lg-select-icon svg {
+  transition: transform 0.45s var(--lg-spring);
+}
+.lg-multiselect[data-open] .lg-select-icon svg {
+  transform: rotate(180deg);
+}
+
+.lg-ms-field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 100%;
+  padding-left: 8px;
+  overflow: hidden;
+  outline: none;
+}
+.lg-ms-placeholder {
+  min-width: 0;
+  padding-left: 10px;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--lg-label) 42%, transparent);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lg-ms-chip {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 28px;
+  padding: 0 4px 0 11px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--lg-blue) 15%, transparent);
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--lg-blue) 30%, transparent);
+  color: color-mix(in srgb, var(--lg-blue) 72%, var(--lg-label));
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+}
+.lg-ms-chip[data-focused] {
+  box-shadow:
+    inset 0 0 0 0.5px color-mix(in srgb, var(--lg-blue) 30%, transparent),
+    0 0 0 2px color-mix(in srgb, var(--lg-blue) 75%, transparent);
+}
+.lg-ms-chip-label {
+  min-width: 0;
+  max-width: 9em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lg-ms-chip-x {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 0 0 0 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.7;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    opacity 0.2s ease;
+}
+.lg-ms-chip-x:hover {
+  background: color-mix(in srgb, var(--lg-blue) 18%, transparent);
+  opacity: 1;
+}
+.lg-ms-chip-x svg {
+  display: block;
+  width: 9px;
+  height: 9px;
+}
+.lg-ms-chip:not(:has(.lg-ms-chip-x)) {
+  padding-right: 11px;
+}
+.lg-ms-more {
+  flex: none;
+  padding: 0 10px;
+  background: var(--lg-fill-hover);
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--lg-label) 14%, transparent);
+  color: var(--lg-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dark: the system blue is tuned for solid surfaces; on grey glass the chip needs a stronger
+   tint and a lighter ink to hold its label. */
+.dark .lg-ms-chip,
+[data-theme='dark'] .lg-ms-chip {
+  background: color-mix(in srgb, var(--lg-blue) 34%, transparent);
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--lg-blue) 55%, transparent);
+  color: color-mix(in srgb, var(--lg-blue) 28%, #fff);
+}
+.dark .lg-ms-chip-x:hover,
+[data-theme='dark'] .lg-ms-chip-x:hover {
+  background: color-mix(in srgb, #fff 18%, transparent);
+}
+.dark .lg-ms-more,
+[data-theme='dark'] .lg-ms-more {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--lg-label);
+}
+.lg-ms-clear {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lg-label);
+  cursor: pointer;
+}
+.lg-ms-clear:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--lg-blue) 75%, transparent);
+  outline-offset: 0;
+}
+.lg-ms-clear svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.lg-ms-clear-disc {
+  fill: currentColor;
+  opacity: 0.3;
+  transition: opacity 0.2s ease;
+}
+.lg-ms-clear:hover .lg-ms-clear-disc {
+  opacity: 0.45;
+}
+.lg-ms-clear-x {
+  stroke: var(--lg-ms-clear-x, #fff);
+}
+.dark .lg-ms-clear-x,
+[data-theme='dark'] .lg-ms-clear-x {
+  --lg-ms-clear-x: rgba(30, 30, 34, 0.9);
+}
+
+/* Wrapping: the field grows by lines instead of collapsing to "+N". */
+.lg-multiselect[data-wrap] {
+  height: auto;
+  min-height: 44px;
+}
+.lg-multiselect[data-wrap] .lg-content {
+  height: auto;
+  min-height: 44px;
+}
+.lg-multiselect[data-wrap] .lg-ms-field {
+  flex-wrap: wrap;
+  height: auto;
+  padding-block: 8px;
+  overflow: visible;
+}
+
+/* ---------- Menu ---------- */
+.lg-ms-list {
+  padding-bottom: 0;
+}
+.lg-ms-item {
+  gap: 0;
+}
+.lg-ms-item-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lg-ms-item[data-disabled] {
+  color: var(--lg-tertiary);
+  cursor: default;
+}
+.lg-ms-rule {
+  height: 0.5px;
+  margin: 4px 16px 4px 38px;
+  background: color-mix(in srgb, var(--lg-label) 14%, transparent);
+}
+.lg-ms-group + .lg-ms-group,
+.lg-ms-group + [role='presentation'],
+[role='presentation'] + .lg-ms-group {
+  margin-top: 4px;
+}
+.lg-ms-group-label {
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 4px 16px 0 38px;
+  color: var(--lg-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  user-select: none;
+}
+
+.lg-ms-search {
+  position: relative;
+  flex: none;
+  height: 38px;
+  margin-bottom: 4px;
+  border-radius: max(10px, calc(var(--lq-radius, 22px) - 6px));
+  corner-shape: squircle;
+  background: var(--lg-fill-hover);
+}
+.lg-ms-search-icon {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  color: var(--lg-secondary);
+  pointer-events: none;
+}
+.lg-ms-search-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 0 12px 0 38px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--lg-label);
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.25;
+  outline: none;
+}
+.lg-ms-search-input::placeholder {
+  color: color-mix(in srgb, var(--lg-label) 42%, transparent);
+  opacity: 1;
+}
+.lg-ms-panel .lg-content {
+  min-width: 0;
+}

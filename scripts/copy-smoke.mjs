@@ -8,7 +8,7 @@
 // Keep the workdir outside this repository: otherwise Node would resolve packages the app
 // forgot to install from the repository's node_modules and hide the mistake.
 import { execFileSync, spawn } from 'node:child_process'
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -73,8 +73,50 @@ run('node', [
   'src/index.css',
   ...(useAlias ? ['--alias', '@/components/liquid-glass'] : []),
 ])
-run('node', [cli, 'add', 'button', 'dialog', 'select', 'date-picker', '--install'])
+// Per-component CSS: Button alone brings the base and Button's part, nothing of Table or
+// DatePicker; the one styles entry lists what is installed, in the manifest's cascade order.
+const lgDir = join(app, 'src/components/liquid-glass')
+const entryPath = join(lgDir, 'styles/liquid-glass.css')
+const manifest = JSON.parse(readFileSync(join(repo, 'cli/manifest.json'), 'utf8'))
+const entryImports = () =>
+  [...readFileSync(entryPath, 'utf8').matchAll(/@import '\.\/([^']+)'/g)].map(
+    (m) => `styles/${m[1]}`,
+  )
+const checkOrder = (imports) => {
+  const order = manifest.styles.order.filter((t) => imports.includes(t))
+  if (order.join() !== imports.join())
+    throw new Error(`styles entry out of cascade order: ${imports}`)
+}
 run('node', [cli, 'add', 'button'])
+{
+  const imports = entryImports()
+  checkOrder(imports)
+  for (const t of ['styles/tokens.css', 'styles/parts/Button.css', 'styles/a11y.css'])
+    if (!imports.includes(t)) throw new Error(`add button: the entry misses ${t}`)
+  for (const name of ['Table', 'DatePicker', 'Dialog', 'Select']) {
+    if (
+      existsSync(join(lgDir, `styles/parts/${name}.css`)) ||
+      imports.some((t) => t.includes(name))
+    )
+      throw new Error(`add button copied ${name}'s CSS`)
+  }
+  const css = readdirSync(join(lgDir, 'styles'), { recursive: true }).filter((f) =>
+    String(f).endsWith('.css'),
+  )
+  console.log(`add button: ${imports.length} stylesheets imported, ${css.length} CSS files`)
+}
+run('node', [cli, 'add', 'button', 'dialog', 'select', 'date-picker', '--install'])
+const entryBefore = readFileSync(entryPath, 'utf8')
+run('node', [cli, 'add', 'button'])
+if (readFileSync(entryPath, 'utf8') !== entryBefore) throw new Error('add is not idempotent')
+{
+  const imports = entryImports()
+  checkOrder(imports)
+  for (const name of ['DatePicker', 'Dialog', 'Select', 'Popover'])
+    if (!imports.includes(`styles/parts/${name}.css`)) throw new Error(`the entry misses ${name}`)
+  if (imports.some((t) => /Table|MultiSelect|NavigationMenu/.test(t)))
+    throw new Error('the entry imports CSS of components that were not added')
+}
 
 const dir = useAlias ? '@/components/liquid-glass' : './components/liquid-glass'
 writeFileSync(
@@ -186,6 +228,22 @@ for (const f of ['src/App.css', 'src/assets'])
 if (existsSync(join(app, 'node_modules/liquid-glass-elements')))
   throw new Error('liquid-glass-elements got installed')
 run('npm', ['run', 'build'])
+{
+  const assets = join(app, 'dist/assets')
+  const built = readdirSync(assets)
+    .filter((f) => f.endsWith('.css'))
+    .map((f) => readFileSync(join(assets, f), 'utf8'))
+    .join('')
+  for (const cls of [
+    '.lg-table-caption',
+    '.lg-pagination-gap',
+    '.lg-multiselect',
+    '.lg-navmenu-viewport',
+  ])
+    if (built.includes(cls)) throw new Error(`the app's CSS contains ${cls}, which was not added`)
+  if (!built.includes('.lg-calendar')) throw new Error("the app's CSS misses DatePicker's styles")
+  console.log(`app CSS: ${(built.length / 1024).toFixed(1)} kB (minified)`)
+}
 
 // Serve the production build and look at it.
 const port = 4319

@@ -1,7 +1,7 @@
 'use client'
 import * as AvatarPrimitive from '@radix-ui/react-avatar'
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { initialsOf } from './initials'
 
 export interface AvatarProps extends ComponentPropsWithoutRef<typeof AvatarPrimitive.Root> {
@@ -41,7 +41,7 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
       role={src || !name ? undefined : 'img'}
       aria-label={src || !name ? undefined : name}
       aria-hidden={!src && !name ? true : undefined}
-      className={cn('lg-avatar', `lg-avatar-${size}`, className)}
+      className={cx('lg-avatar', `lg-avatar-${size}`, className)}
       {...props}
     >
       {src ? (

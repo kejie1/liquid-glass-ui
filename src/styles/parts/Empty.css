@@ -1,0 +1,43 @@
+/* ---------- Empty (ContentUnavailableView) ---------- */
+.lg-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  padding: 40px 24px;
+  color: var(--lg-label);
+  text-align: center;
+}
+.lg-empty-icon {
+  display: grid;
+  place-items: center;
+  margin-bottom: 10px;
+  color: var(--lg-secondary);
+}
+.lg-empty-icon svg {
+  width: 52px;
+  height: 52px;
+}
+.lg-empty-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.lg-empty-description {
+  max-width: 34ch;
+  margin: 0;
+  color: var(--lg-secondary);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.lg-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}

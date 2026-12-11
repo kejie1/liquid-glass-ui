@@ -1,6 +1,6 @@
 'use client'
 import { forwardRef, type InputHTMLAttributes } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { useFieldControlProps } from '../../lib/field'
 import { GlassSurface } from '../GlassSurface'
 
@@ -15,7 +15,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   const { props, invalid } = useFieldControlProps(rest, invalidProp)
   return (
     <GlassSurface
-      className={cn('lg-field', className)}
+      className={cx('lg-field', className)}
       radius="field"
       material="regular"
       elevation="raised"

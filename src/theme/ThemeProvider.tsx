@@ -11,7 +11,7 @@ import {
   type CSSProperties,
   type HTMLAttributes,
 } from 'react'
-import { cn } from '../lib/cn'
+import { cx } from '../lib/cx'
 import { useIsomorphicLayoutEffect } from '../lib/use-isomorphic-layout-effect'
 import { accentStyle, isAccentPreset, type AccentColor } from './accent'
 import { GlassModeContext } from '../vendor/liqui/modeContext'
@@ -378,7 +378,7 @@ export const ThemeProvider = forwardRef<HTMLDivElement, ThemeProviderProps>(func
           data-glass={glass === 'auto' && !hydrated ? undefined : ownGlass}
           data-lg-tint-switch={tintSwitch ? '' : undefined}
           ref={wrapperRef}
-          className={cn('lg-theme', mode === 'dark' && 'dark', className)}
+          className={cx('lg-theme', mode === 'dark' && 'dark', className)}
           style={{ ...ownAccent?.style, ...style }}
         >
           {children}

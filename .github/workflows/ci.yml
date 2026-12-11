@@ -259,3 +259,53 @@ jobs:
           name: nextjs
           path: ${{ runner.temp }}/shots/
           retention-days: 7
+
+  # The compatibility matrix besides React 19 / Next 16 (the jobs above). React 18: the unit
+  # tests and the typecheck with React 18's runtime and types. Next.js 14 (React 18.3) and 15
+  # (React 19): the example's pages in a fresh app with the packed tarball installed, next build,
+  # next start and the Chromium checks of the Next.js job.
+  react18:
+    name: React ${{ matrix.react }} · unit tests and types
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        react: ['18.2.0', '18.3.1']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: React ${{ matrix.react }}
+        run: npm install --no-save --no-audit --no-fund react@${{ matrix.react }} react-dom@${{ matrix.react }} @types/react@^18.3 @types/react-dom@^18.3
+      - run: node -p "'react ' + require('react/package.json').version + ', react-dom ' + require('react-dom/package.json').version"
+      - run: npm run typecheck
+      - run: npm test
+
+  next-compat:
+    name: Next.js ${{ matrix.next }} · packed tarball
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        next: ['14', '15']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Playwright browsers (cached by version)
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-chromium
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Next.js ${{ matrix.next }} (production build and server)
+        run: node scripts/next-smoke.mjs compat --next ${{ matrix.next }} ${{ runner.temp }}/next${{ matrix.next }}

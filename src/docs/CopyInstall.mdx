@@ -1,5 +1,5 @@
 import { Meta } from '@storybook/addon-docs/blocks'
-import { CoreFiles, ComponentCount } from './CoreFiles'
+import { CoreFiles, ComponentCount, StylesEntry } from './CoreFiles'
 
 <Meta title="开始使用/手动安装（复制代码）" />
 
@@ -11,7 +11,7 @@ import { CoreFiles, ComponentCount } from './CoreFiles'
 
 ## 前提
 
-- **React 18 或 19**，TypeScript（推荐）或 JavaScript 打包工具（Vite、Next.js 等）。
+- **React 18.2+ 或 19**，TypeScript（推荐）或 JavaScript 打包工具（Vite、Next.js 等）。
 - **Tailwind 不是必需的**：组件自己的样式全在 CSS 文件里（`lg-*` 类名），不用 Tailwind 也能工作。
   装了 Tailwind 的话，可以额外得到 `bg-accent`、`text-label`、`rounded-card`、`shadow-glass` 这些工具类：
   - **Tailwind v4**：引入复制过来的 `styles/theme.css`；
@@ -66,7 +66,7 @@ npx liquid-glass-elements@latest list
 
 ### 1. 复制核心文件（整个项目一次）
 
-核心是所有组件都要的部分：玻璃引擎（`vendor/liqui`）、`GlassSurface`、`cn`、`ThemeProvider` 与主题色、设计令牌和全部 CSS。把仓库里的这些文件复制到 `src/components/liquid-glass/` 下对应位置（左边是目标路径，右边是仓库路径）：
+核心是所有组件都要的部分：玻璃引擎（`vendor/liqui`）、`GlassSurface`、`cn`、`ThemeProvider` 与主题色、设计令牌和基础 CSS（玻璃引擎、主题色、无障碍和性能模式的规则）。每个组件自己的 CSS 在 `styles/parts/` 里，随组件一起复制。把仓库里的这些文件复制到 `src/components/liquid-glass/` 下对应位置（左边是目标路径，右边是仓库路径）：
 
 <CoreFiles />
 
@@ -84,6 +84,12 @@ npx liquid-glass-elements@latest list
 ```
 
 Tailwind v3 或不用 Tailwind 时，只要 `liquid-glass.css` 这一行。
+
+`styles/liquid-glass.css` 不在仓库里，需要你新建：它按层叠顺序导入基础样式和已安装组件的样式。只有核心时是：
+
+<StylesEntry />
+
+之后每加一个组件，把它文档页「样式」一节列出的 `@import` 行加进标记之间，顺序以 `cli/manifest.json` 的 `styles.order` 为准（用 CLI 时这些都是自动的）。
 
 ### 3. 包一层 ThemeProvider
 
@@ -120,7 +126,8 @@ src/components/liquid-glass/
 ├── GlassSurface/     玻璃表面
 ├── theme/            ThemeProvider、主题色
 ├── lib/              cn 与各组件共用的 hooks
-├── styles/           tokens.css、theme.css、liquid-glass.css …
+├── styles/           tokens.css、theme.css、liquid-glass.css（导入入口）
+│   └── parts/        每个组件的 CSS（add 时复制）
 ├── tailwind-preset.ts  Tailwind v3 预设
 ├── Button/           ← add 之后出现的组件
 └── Dialog/

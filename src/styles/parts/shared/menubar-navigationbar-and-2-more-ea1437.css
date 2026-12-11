@@ -1,0 +1,7 @@
+.lg-menubar-trigger:focus-visible,
+.lg-navmenu-trigger:focus-visible,
+.lg-navbar-group-button:focus-visible,
+.lg-pagecontrol-dot:focus-visible::before {
+  outline: none;
+  box-shadow: var(--lg-focus-ring);
+}

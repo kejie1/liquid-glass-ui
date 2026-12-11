@@ -11,7 +11,7 @@ import {
   type ComponentPropsWithoutRef,
   type HTMLAttributes,
 } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { PopoverPanel } from './PopoverPanel'
 import { usePortalContainer } from '../../theme'
 
@@ -76,7 +76,7 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
           sideOffset={sideOffset}
           collisionPadding={collisionPadding}
           arrowPadding={arrowPadding}
-          className={cn('lg-popover', className)}
+          className={cx('lg-popover', className)}
           data-arrow={arrow ? 'true' : undefined}
           aria-labelledby={
             props['aria-label']
@@ -120,7 +120,7 @@ export const PopoverTitle = forwardRef<HTMLHeadingElement, HTMLAttributes<HTMLHe
       return () => register?.(false)
     }, [register])
     return (
-      <h3 ref={ref} id={id ?? title?.id} className={cn('lg-popover-title', className)} {...props} />
+      <h3 ref={ref} id={id ?? title?.id} className={cx('lg-popover-title', className)} {...props} />
     )
   },
 )
@@ -129,5 +129,5 @@ export const PopoverDescription = forwardRef<
   HTMLParagraphElement,
   HTMLAttributes<HTMLParagraphElement>
 >(function PopoverDescription({ className, ...props }, ref) {
-  return <p ref={ref} className={cn('lg-popover-description', className)} {...props} />
+  return <p ref={ref} className={cx('lg-popover-description', className)} {...props} />
 })

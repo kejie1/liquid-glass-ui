@@ -29,7 +29,7 @@ bun add liquid-glass-elements
 
 已发布到 npm：[`liquid-glass-elements`](https://www.npmjs.com/package/liquid-glass-elements)（npm 上的 `liquid-glass-ui` 是别人的包，与本项目无关）；GitHub 仓库仍是 `kejie1/liquid-glass-ui`。从 0.2.1 起每个版本都由 GitHub Actions 发布并带 [provenance](https://docs.npmjs.com/generating-provenance-statements)，可以用 `npm audit signatures` 校验。
 
-对等依赖：`react`、`react-dom`（18 或 19）。Radix、`class-variance-authority`、`clsx`、`tailwind-merge` 会作为依赖一并安装。
+对等依赖：`react`、`react-dom`（18.2+ 或 19）。Radix、`class-variance-authority`、`clsx`、`tailwind-merge`（只有公开的 `cn()` 用到）会作为依赖一并安装。支持的版本见[在 Next.js 中使用](#在-nextjs-中使用)里的兼容表。
 
 在应用入口引入编译好的样式（只需一次）：
 
@@ -68,11 +68,21 @@ npx liquid-glass-elements@latest list
 - 默认复制到 `src/components/liquid-glass/`（没有 `src/` 的 Next.js 项目是 `components/liquid-glass/`），导入全部是相对路径；`--dir` 换目录，`--alias @/components/liquid-glass` 改成别名导入。
 - `--install` 用 npm / pnpm / yarn / bun（按锁文件判断）装好需要的 npm 包；不加时只打印安装命令。
 - 源码默认来自 CLI 自己那份（`npx liquid-glass-elements@0.2.0` 或 `npx github:kejie1/liquid-glass-ui#v0.2.0` 固定版本）；`--ref <tag/分支>` 改从 raw.githubusercontent.com 读取。
+- **样式按组件复制**：`init` 复制基础样式（令牌、玻璃引擎、主题色、无障碍和性能模式），`add` 只复制所选组件及其依赖的 CSS（`styles/parts/`），并更新 `styles/liquid-glass.css` 的导入块（按层叠顺序；你只需要在全局样式表里导入它一次）。`add button` 不会带上 Table、DatePicker 等的样式。重复运行结果相同；已存在的文件默认保留，`--overwrite` 覆盖。
 - Tailwind 可选：组件样式全在 CSS 里。v4 额外引入 `styles/theme.css`，v3 用复制过来的 `tailwind-preset.ts`。
 - 文档站每个组件页都有 **源码 / 复制代码** 区块（完整源码、依赖、安装命令），手动复制的步骤见文档站的 [手动安装（复制代码）](https://kejie1.github.io/liquid-glass-ui/?path=/docs/开始使用-手动安装（复制代码）--docs)。
 - 清单由 `npm run manifest`（`scripts/build-manifest.mjs`）从源码的 import 生成，`npm run build` 会先跑它，CI 检查提交的清单没有过期；`npm run test:copy` 新建一个 Vite + React + TS + Tailwind 应用，用 CLI 装上 Button、Dialog、Select、DatePicker，构建并在 Chromium 里检查玻璃折射。
 
 ## 在 Next.js 中使用
+
+**支持的版本**
+
+| 依赖                    | 支持的版本                                          | CI 里怎么测                                                                                         |
+| ----------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| React / React DOM       | 18.2+、19                                           | 单元测试和类型检查：React 18.2.0、18.3.1、19                                                        |
+| Next.js（App Router）   | 14.2+（React 18.3）、15（React 19）、16（React 19） | 用打包好的 tarball 装进应用，`next build` + `next start`，Chromium 里检查渲染、水合（无警告）和交互 |
+| Next.js（Pages Router） | 同上                                                | 有文档，CI 未单独覆盖                                                                               |
+| Tailwind CSS            | 可选；v3 用预设，v4 用 `theme.css`                  | v4（Vite 和 Next 应用）                                                                             |
 
 支持 **App Router**（在 Server Component 页面里直接 import 组件）、Pages Router 和复制源码模式。每个用到 hooks、context、ref 或事件处理的模块都带 `"use client"`（构建用 `preserveModules`，指令按文件保留，摇树优化照常），纯函数放在不带指令的模块里，并从 `liquid-glass-elements/utils` 导出，Server Component 里可以直接调用。组件在服务端渲染时不访问 `window`、`document`、`matchMedia`，`ThemeProvider`、`glass="auto"`、`useId`、DatePicker 的“今天”不会产生水合不一致警告。
 
@@ -130,9 +140,9 @@ import { GlassSurface } from 'liquid-glass-elements'
 | `refraction`  | `boolean`                                               | 关闭后只保留模糊、染色和高光                                               |
 | `specular`    | `pointer` / `edge` / `none`                             | 指针跟随高光，或只保留顶部边缘高光                                         |
 | `interactive` | `boolean`                                               | 按下时弹簧缩放                                                             |
-| `className`   | `string`                                                | 经 `tailwind-merge` 合并，可覆盖间距和布局                                 |
+| `className`   | `string`                                                | 加在组件自己的类名之后（去重，不经过 tailwind-merge）                      |
 
-组件内部使用 `forwardRef`。变体用 `class-variance-authority` 描述，类名用 `cn()`（`clsx` + `tailwind-merge`）合并。
+组件内部使用 `forwardRef`。变体用 `class-variance-authority` 描述。组件自己的类名都是 `lg-*`（由库的 CSS 定义，不是 Tailwind 工具类），所以内部用 `cx()`（`clsx` + 去重）拼接，不再打包 tailwind-merge；导出的 `cn()`（`clsx` + `tailwind-merge`）不变，给你自己的标记用。
 
 Tailwind 工具类（写在组件源码里，会进入编译 CSS）：
 
@@ -550,16 +560,18 @@ import { Calendar, DatePicker, Field, FieldLabel } from 'liquid-glass-elements'
 
 `.github/workflows/ci.yml` 在推送到 `main`、提给 `main` 的 PR 和手动触发时运行，同一分支上有新提交会取消还在跑的旧任务。依赖用 `npm ci` 并缓存 npm，Playwright 浏览器按锁文件缓存；`@playwright/test` 在 `package.json` 里固定为精确版本，第一个任务会检查这一点。
 
-| 任务                             | 内容                                                                                                 |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Typecheck · lint · unit · build  | `tsc --noEmit`、ESLint、Prettier、清单检查、Vitest、库构建、`npm pack --dry-run`                     |
-| Build Storybook                  | 构建一次静态故事书，作为 artifact 给后面的浏览器任务用                                               |
-| Browser tests · Chromium         | 冒烟、主题色/玻璃模式测试和 axe 无障碍测试（`chromium` 与 Safari UA 两个项目）                       |
-| Visual regression · Chromium     | `npm run test:visual` 的 94 张截图比对                                                               |
-| Browser tests · webkit / firefox | WebKit、Firefox 冒烟（矩阵，互不影响）                                                               |
-| Copy-paste CLI · fresh Vite app  | `npm run test:copy`：全新 Vite 应用 + CLI `init`/`add`，构建并检查玻璃折射                           |
-| Next.js · example and copy-paste | `examples/nextjs` 的生产构建和 dev 服务器，全新 `create-next-app` 的复制源码，三个时区下检查水合警告 |
-| Bundle size                      | `npm run size`：体积表写进任务摘要（Summary），超预算报错并失败，接近预算（95% 以上）给警告          |
+| 任务                             | 内容                                                                                                                                                                                             |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Typecheck · lint · unit · build  | `tsc --noEmit`、ESLint、Prettier、清单检查、Vitest、库构建、`npm pack --dry-run`                                                                                                                 |
+| Build Storybook                  | 构建一次静态故事书，作为 artifact 给后面的浏览器任务用                                                                                                                                           |
+| Browser tests · Chromium         | 冒烟、主题色/玻璃模式测试和 axe 无障碍测试（`chromium` 与 Safari UA 两个项目）                                                                                                                   |
+| Visual regression · Chromium     | `npm run test:visual` 的 94 张截图比对                                                                                                                                                           |
+| Browser tests · webkit / firefox | WebKit、Firefox 冒烟（矩阵，互不影响）                                                                                                                                                           |
+| Copy-paste CLI · fresh Vite app  | `npm run test:copy`：全新 Vite 应用 + CLI `init`/`add`，构建并检查玻璃折射                                                                                                                       |
+| Next.js · example and copy-paste | `examples/nextjs` 的生产构建和 dev 服务器，全新 `create-next-app` 的复制源码，三个时区下检查水合警告                                                                                             |
+| Bundle size                      | `npm run size`：体积表写进任务摘要（Summary），超预算报错并失败，接近预算（95% 以上）给警告                                                                                                      |
+| React 18.2.0 / 18.3.1            | 装上 React 18 的运行时和类型，跑 `tsc --noEmit` 和全部单元测试（矩阵）                                                                                                                           |
+| Next.js 14 / 15 · packed tarball | `node scripts/next-smoke.mjs compat --next 14` 或 `15`：示例页面装进全新应用（Next 14.2 + React 18.3、Next 15.5 + React 19），打包好的 tarball 安装，`next build` + `next start` + Chromium 检查 |
 
 失败时会上传 artifact：Playwright 的 HTML 报告和 trace（`playwright-report-*`），视觉回归的 expected / actual / diff 图片（`playwright-visual-diffs`，保留 14 天）。另有手动触发的 `update-visual-baselines.yml`，在 CI 同款的 Ubuntu 上重新生成基线。
 

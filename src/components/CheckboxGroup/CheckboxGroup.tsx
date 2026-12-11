@@ -1,6 +1,6 @@
 'use client'
 import { createContext, forwardRef, useContext, type HTMLAttributes, type ReactNode } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { useControllableState } from '../../lib/use-controllable'
 import { Checkbox } from '../Checkbox'
 
@@ -40,7 +40,7 @@ export const CheckboxGroup = forwardRef<HTMLDivElement, CheckboxGroupProps>(func
   const [current, setValue] = useControllableState(value, defaultValue, onValueChange)
   return (
     <GroupContext.Provider value={{ value: current, allValues, disabled, setValue }}>
-      <div ref={ref} role="group" className={cn('lg-checkbox-group', className)} {...props} />
+      <div ref={ref} role="group" className={cx('lg-checkbox-group', className)} {...props} />
     </GroupContext.Provider>
   )
 })

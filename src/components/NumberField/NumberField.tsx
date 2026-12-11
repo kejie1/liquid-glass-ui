@@ -6,7 +6,7 @@ import {
   type InputHTMLAttributes,
   type KeyboardEvent,
 } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { useFieldControlProps } from '../../lib/field'
 import { useAutoRepeat } from '../../lib/use-auto-repeat'
 import { clampNumber, stepNumber } from '../../lib/number'
@@ -104,7 +104,7 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
 
   return (
     <GlassSurface
-      className={cn('lg-field lg-number-field', className)}
+      className={cx('lg-field lg-number-field', className)}
       radius="pill"
       material="regular"
       elevation="raised"

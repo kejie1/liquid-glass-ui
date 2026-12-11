@@ -1,0 +1,3 @@
+.lg-sheet.lg-drawer[data-side='right'] {
+  width: min(var(--lg-drawer-size, 400px), calc(100vw - 16px));
+}

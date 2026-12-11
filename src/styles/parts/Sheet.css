@@ -1,0 +1,171 @@
+.lg-sheet {
+  position: fixed;
+  z-index: 50;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  transition: transform 0.5s var(--lg-ease);
+}
+.lg-sheet[data-side='bottom'] {
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  max-width: 560px;
+  max-height: calc(100vh - 56px);
+  margin-inline: auto;
+}
+.lg-sheet[data-side='right'] {
+  top: 8px;
+  right: 8px;
+  bottom: 8px;
+  width: min(400px, calc(100vw - 16px));
+}
+.lg-sheet-panel {
+  width: 100%;
+  max-height: inherit;
+}
+.lg-sheet[data-side='right'] .lg-sheet-panel {
+  height: 100%;
+}
+.lg-sheet-panel .lg-content {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+  height: 100%;
+}
+.lg-sheet[data-side='bottom'] .lg-sheet-panel .lg-content {
+  max-height: calc(100vh - 56px);
+}
+.lg-sheet[data-side='bottom'][data-state='open'] {
+  animation: lg-sheet-up 0.55s var(--lg-ease);
+}
+.lg-sheet[data-side='bottom'][data-state='closed'] {
+  animation: lg-sheet-down 0.3s var(--lg-ease) forwards;
+}
+.lg-sheet[data-side='right'][data-state='open'] {
+  animation: lg-sheet-left 0.55s var(--lg-ease);
+}
+.lg-sheet[data-side='right'][data-state='closed'] {
+  animation: lg-sheet-right 0.3s var(--lg-ease) forwards;
+}
+.lg-sheet-grabber {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  height: 22px;
+  padding-top: 6px;
+  cursor: grab;
+  touch-action: none;
+}
+.lg-sheet-grabber:active {
+  cursor: grabbing;
+}
+.lg-sheet-grabber span {
+  display: block;
+  width: 36px;
+  height: 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--lg-label) 24%, transparent);
+}
+.lg-sheet-header {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 24px 0;
+}
+.lg-sheet[data-grabber='false'] .lg-sheet-header {
+  padding-top: 24px;
+}
+.lg-sheet-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 24px 0;
+  font-size: 17px;
+}
+.lg-sheet-footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 24px 24px;
+}
+
+/* Drag to dismiss (SheetContent / DrawerContent). The sheet takes touch drags along its
+ * dismiss axis; its scrolling body keeps vertical scrolling. */
+.lg-sheet[data-draggable][data-side='bottom'] {
+  touch-action: none;
+}
+.lg-sheet[data-draggable][data-side='left'],
+.lg-sheet[data-draggable][data-side='right'] {
+  touch-action: pan-y pinch-zoom;
+}
+.lg-sheet[data-draggable] .lg-sheet-main {
+  touch-action: pan-y pinch-zoom;
+  overscroll-behavior: contain;
+}
+.lg-sheet[data-dragging] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.lg-sheet[data-dragging] .lg-sheet-grabber {
+  cursor: grabbing;
+}
+
+/* ---------- Drawer (the side form of Sheet) ---------- */
+.lg-sheet[data-side='left'] {
+  top: 8px;
+  bottom: 8px;
+  left: 8px;
+  width: min(var(--lg-drawer-size, 400px), calc(100vw - 16px));
+}
+.lg-sheet[data-side='left'] .lg-sheet-panel {
+  height: 100%;
+}
+.lg-sheet[data-side='left'][data-state='open'] {
+  animation: lg-drawer-in-left 0.55s var(--lg-ease);
+}
+.lg-sheet[data-side='left'][data-state='closed'] {
+  animation: lg-drawer-out-left 0.3s var(--lg-ease) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lg-sheet[data-side='left'] {
+    animation: none !important;
+  }
+}
+@keyframes lg-sheet-up {
+  from {
+    transform: translateY(calc(100% + 16px));
+  }
+}
+@keyframes lg-sheet-down {
+  to {
+    transform: translateY(calc(100% + 16px));
+  }
+}
+@keyframes lg-sheet-left {
+  from {
+    transform: translateX(calc(100% + 16px));
+  }
+}
+@keyframes lg-sheet-right {
+  to {
+    transform: translateX(calc(100% + 16px));
+  }
+}
+@keyframes lg-drawer-in-left {
+  from {
+    transform: translateX(calc(-100% - 16px));
+  }
+}
+@keyframes lg-drawer-out-left {
+  to {
+    transform: translateX(calc(-100% - 16px));
+  }
+}

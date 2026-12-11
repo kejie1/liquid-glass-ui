@@ -4,6 +4,7 @@ import manifestJson from '../cli/manifest.json'
 import {
   npmDeps,
   resolveItems,
+  stylesBlock,
   transformFile,
   type Manifest,
   type ManifestItem,
@@ -141,20 +142,29 @@ export function CopySource() {
     if (!item || item.kind !== 'component') return null
     const { items } = resolveItems(manifest, [item.name])
     const components = items.filter((i) => i.kind === 'component' && i.name !== item.name)
-    const helpers = items.filter((i) => i.kind === 'lib')
+    const helpers = items.filter((i) => i.kind === 'lib' || i.kind === 'css')
+    // The styles entry for this component alone: the base and every CSS part it brings.
+    const css = new Set(items.flatMap((i) => i.files.map((f) => f.target)))
+    const entry = manifest.styles ? stylesBlock(manifest, (t) => css.has(t)) : null
     const own = Object.entries(npmDeps(items.filter((i) => i.kind !== 'core')))
-    return { item, components, helpers, own }
+    return { item, components, helpers, own, entry }
   }, [folder])
 
   if (!folder) return null
   if (folder === 'GlassSurface') return <CoreNote guide={links.guide} />
   if (!data) return null
-  const { item, components, helpers, own } = data
+  const { item, components, helpers, own, entry } = data
   const cliName = item.name.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase()
   const files = [
     ...item.files.map((f) => ({ ...f })),
     ...helpers.flatMap((h: ManifestItem) =>
-      h.files.map((f) => ({ ...f, note: '辅助文件：已复制过就不用再复制' })),
+      h.files.map((f) => ({
+        ...f,
+        note:
+          h.kind === 'css'
+            ? '共享样式：几个组件共用，已复制过就不用再复制'
+            : '辅助文件：已复制过就不用再复制',
+      })),
     ),
   ]
   const install = own.length ? `npm install ${own.map(([n, v]) => `${n}@${v}`).join(' ')}` : null
@@ -171,7 +181,7 @@ export function CopySource() {
         <h3>需要的其它部分</h3>
         <ul>
           <li>
-            <strong>核心文件</strong>（玻璃引擎、<code>cn</code>、ThemeProvider、令牌和全部 CSS，
+            <strong>核心文件</strong>（玻璃引擎、<code>cn</code>、ThemeProvider、令牌和基础 CSS，
             整个项目只需复制一次）：<code>{CLI} init</code>
             {links.guide ? (
               <>
@@ -209,6 +219,18 @@ export function CopySource() {
             </li>
           ) : null}
         </ul>
+        {entry ? (
+          <>
+            <h3>样式</h3>
+            <p>
+              每个组件只带自己的 CSS（<code>styles/parts/</code>）。CLI 会自动更新{' '}
+              <code>styles/liquid-glass.css</code>{' '}
+              里的导入；手动复制时，让它的导入块包含下面这些行， 并保持这个顺序（已有其它组件时，按{' '}
+              <code>cli/manifest.json</code> 的 <code>styles.order</code> 插入）：
+            </p>
+            <Source language="css" code={entry} dark />
+          </>
+        ) : null}
         <h3>npm 依赖</h3>
         {install ? (
           <Source language="bash" code={install} dark />
@@ -227,7 +249,7 @@ function CoreNote({ guide }: { guide?: string }) {
     <section>
       <h2 id="copy-source">源码 / 复制代码</h2>
       <p>
-        GlassSurface 属于核心文件，<code>{CLI} init</code> 会和玻璃引擎、主题、CSS 一起复制。
+        GlassSurface 属于核心文件，<code>{CLI} init</code> 会和玻璃引擎、主题、基础 CSS 一起复制。
         {guide ? (
           <>
             {' '}

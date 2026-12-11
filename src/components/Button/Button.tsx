@@ -8,7 +8,7 @@ import {
 } from 'react'
 import { type VariantProps } from 'class-variance-authority'
 import { buttonVariants } from './variants'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { GlassSurface } from '../GlassSurface'
 
 export interface ButtonProps
@@ -52,7 +52,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         type={type}
         disabled={inactive}
         aria-busy={loading || undefined}
-        className={cn(buttonVariants({ variant, size }), className)}
+        className={cx(buttonVariants({ variant, size }), className)}
         onClick={onClick}
         onKeyDown={onKeyDown}
         {...props}
@@ -74,7 +74,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       material="regular"
       elevation="raised"
       interactive
-      className={cn(buttonVariants({ variant, size }), className)}
+      className={cx(buttonVariants({ variant, size }), className)}
       onClick={(event: MouseEvent<HTMLElement>) => {
         if (inactive) return
         onClick?.(event as unknown as MouseEvent<HTMLButtonElement>)

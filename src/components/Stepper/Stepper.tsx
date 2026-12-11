@@ -1,6 +1,6 @@
 'use client'
 import { forwardRef, type HTMLAttributes } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { useAutoRepeat } from '../../lib/use-auto-repeat'
 import { stepNumber } from '../../lib/number'
 import { useControllableState } from '../../lib/use-controllable'
@@ -74,7 +74,7 @@ export const Stepper = forwardRef<HTMLDivElement, StepperProps>(function Stepper
       ref={ref}
       role="group"
       data-disabled={disabled ? '' : undefined}
-      className={cn('lg-stepper', className)}
+      className={cx('lg-stepper', className)}
       {...props}
     >
       <button

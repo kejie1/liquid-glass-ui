@@ -15,3 +15,4 @@ examples/**/.next
 examples/**/node_modules
 examples/**/package-lock.json
 examples/**/next-env.d.ts
+src/styles/parts

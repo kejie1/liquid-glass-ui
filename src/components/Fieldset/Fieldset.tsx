@@ -1,5 +1,5 @@
 import { forwardRef, type FieldsetHTMLAttributes, type HTMLAttributes } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 
 /**
  * A legend and a gap. The container deliberately is not a surface: it would only be a lens
@@ -9,11 +9,11 @@ export const Fieldset = forwardRef<
   HTMLFieldSetElement,
   FieldsetHTMLAttributes<HTMLFieldSetElement>
 >(function Fieldset({ className, ...props }, ref) {
-  return <fieldset ref={ref} className={cn('lg-fieldset', className)} {...props} />
+  return <fieldset ref={ref} className={cx('lg-fieldset', className)} {...props} />
 })
 
 export const FieldsetLegend = forwardRef<HTMLLegendElement, HTMLAttributes<HTMLLegendElement>>(
   function FieldsetLegend({ className, ...props }, ref) {
-    return <legend ref={ref} className={cn('lg-fieldset-legend', className)} {...props} />
+    return <legend ref={ref} className={cx('lg-fieldset-legend', className)} {...props} />
   },
 )

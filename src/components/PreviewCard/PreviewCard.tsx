@@ -1,7 +1,7 @@
 'use client'
 import * as HoverCardPrimitive from '@radix-ui/react-hover-card'
 import { forwardRef, type ComponentPropsWithoutRef } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { GlassSurface } from '../GlassSurface'
 import { usePortalContainer } from '../../theme'
 
@@ -33,7 +33,7 @@ export const PreviewCardContent = forwardRef<
         ref={ref}
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
-        className={cn('lg-preview', className)}
+        className={cx('lg-preview', className)}
         {...props}
       >
         <GlassSurface

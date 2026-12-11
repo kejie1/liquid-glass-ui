@@ -4,7 +4,7 @@ export interface ManifestFile {
 }
 export interface ManifestItem {
   name: string
-  kind: 'core' | 'component' | 'lib'
+  kind: 'core' | 'component' | 'lib' | 'css'
   provides?: string[]
   files: ManifestFile[]
   deps: string[]
@@ -15,6 +15,8 @@ export interface Manifest {
   version: string
   repository: string
   peerDependencies: Record<string, string>
+  /** The generated styles entry and the cascade order of the stylesheets it may import. */
+  styles?: { entry: string; order: string[] }
   items: Record<string, ManifestItem>
 }
 export interface TransformOptions {
@@ -45,3 +47,11 @@ export function resolveItems(
   names: string[],
 ): { items: ManifestItem[]; missing: string[] }
 export function npmDeps(items: ManifestItem[]): Record<string, string>
+export const STYLES_START: string
+export const STYLES_END: string
+export function stylesBlock(manifest: Manifest, has: (target: string) => boolean): string
+export function stylesEntry(
+  manifest: Manifest,
+  has: (target: string) => boolean,
+  current: string | null,
+): string

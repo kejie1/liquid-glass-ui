@@ -1,0 +1,69 @@
+/* ---------- Collapsible ---------- */
+.lg-collapsible-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--lg-label);
+  font: 500 17px/1.3 var(--lg-font);
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s ease;
+}
+.lg-collapsible-trigger:hover {
+  background: var(--lg-fill-hover);
+}
+.lg-collapsible-trigger:active {
+  background: var(--lg-fill-pressed);
+}
+.lg-collapsible-chevron {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  opacity: 0.45;
+  transition: transform 0.5s var(--lg-spring);
+}
+.lg-collapsible-trigger[data-state='open'] .lg-collapsible-chevron {
+  transform: rotate(90deg);
+}
+.lg-collapsible-content {
+  overflow: hidden;
+}
+.lg-collapsible-content[data-state='open'] {
+  animation: lg-collapsible-down 0.42s var(--lg-ease);
+}
+.lg-collapsible-content[data-state='closed'] {
+  animation: lg-collapsible-up 0.3s var(--lg-ease);
+}
+.lg-collapsible-inner {
+  padding: 4px 20px 16px;
+}
+@keyframes lg-collapsible-down {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-collapsible-content-height);
+    opacity: 1;
+  }
+}
+@keyframes lg-collapsible-up {
+  from {
+    height: var(--radix-collapsible-content-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}

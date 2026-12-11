@@ -1,0 +1,12 @@
+@media (prefers-reduced-motion: reduce) {
+  .lg-toggle,
+  .lg-togglegroup-item,
+  .lg-combobox-toggle svg,
+  .lg-meter-fill,
+  .lg-collapsible-chevron,
+  .lg-collapsible-content,
+  .lg-otp-caret {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -4,7 +4,7 @@
     {
       "name": "liquid-glass-elements (everything)",
       "import": "export * from './dist/index.js'",
-      "gzipKB": 135
+      "gzipKB": 135.5
     },
     {
       "name": "liquid-glass-elements/utils",
@@ -14,13 +14,17 @@
     {
       "name": "{ Button } only (tree-shaken)",
       "import": "export { Button } from './dist/index.js'",
-      "gzipKB": 22
+      "gzipKB": 12.25
     },
     {
       "name": "{ ThemeProvider, Button, Dialog }",
       "import": "export { ThemeProvider, Button, Dialog, DialogContent, DialogTrigger } from './dist/index.js'",
-      "gzipKB": 40.5
+      "gzipKB": 31
     },
-    { "name": "styles.css", "file": "dist/styles.css", "gzipKB": 23.5 }
+    {
+      "name": "styles.css",
+      "file": "dist/styles.css",
+      "gzipKB": 23.5
+    }
   ]
 }

@@ -1,5 +1,5 @@
 import { forwardRef, type FormHTMLAttributes } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { FormErrorsContext } from '../../lib/field'
 
 export interface FormProps extends FormHTMLAttributes<HTMLFormElement> {
@@ -14,7 +14,7 @@ export const Form = forwardRef<HTMLFormElement, FormProps>(function Form(
 ) {
   return (
     <FormErrorsContext.Provider value={errors}>
-      <form ref={ref} className={cn('lg-form', className)} {...props} />
+      <form ref={ref} className={cx('lg-form', className)} {...props} />
     </FormErrorsContext.Provider>
   )
 })

@@ -1,7 +1,7 @@
 import { forwardRef, type HTMLAttributes } from 'react'
 import { type VariantProps } from 'class-variance-authority'
 import { badgeVariants } from './variants'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { GlassSurface } from '../GlassSurface'
 
 export interface BadgeProps
@@ -19,7 +19,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
       material="regular"
       elevation="none"
       specular="edge"
-      className={cn(badgeVariants({ variant }), className)}
+      className={cx(badgeVariants({ variant }), className)}
       {...props}
     />
   )

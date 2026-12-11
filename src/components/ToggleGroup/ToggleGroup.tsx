@@ -1,7 +1,7 @@
 'use client'
 import * as ToggleGroupPrimitive from '@radix-ui/react-toggle-group'
 import { forwardRef, type ComponentPropsWithoutRef } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { GlassSurface } from '../GlassSurface'
 
 /**
@@ -20,7 +20,7 @@ export const ToggleGroup = forwardRef<
         material="regular"
         elevation="raised"
         specular="edge"
-        className={cn('lg-togglegroup', className)}
+        className={cx('lg-togglegroup', className)}
       >
         {children}
       </GlassSurface>
@@ -35,7 +35,7 @@ export const ToggleGroupItem = forwardRef<
   return (
     <ToggleGroupPrimitive.Item
       ref={ref}
-      className={cn('lg-togglegroup-item', className)}
+      className={cx('lg-togglegroup-item', className)}
       {...props}
     />
   )

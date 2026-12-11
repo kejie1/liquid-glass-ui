@@ -1,7 +1,7 @@
 'use client'
 import * as SwitchPrimitive from '@radix-ui/react-switch'
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { GlassSurface } from '../GlassSurface'
 
 export interface SwitchProps extends ComponentPropsWithoutRef<typeof SwitchPrimitive.Root> {
@@ -13,7 +13,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
   ref,
 ) {
   const control = (
-    <SwitchPrimitive.Root ref={ref} className={cn('lg-switch', className)} {...props}>
+    <SwitchPrimitive.Root ref={ref} className={cx('lg-switch', className)} {...props}>
       <SwitchPrimitive.Thumb asChild>
         <GlassSurface
           as="span"

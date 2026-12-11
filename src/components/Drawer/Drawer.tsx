@@ -1,5 +1,5 @@
 import { forwardRef, type CSSProperties } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import {
   Sheet,
   SheetBody,
@@ -44,7 +44,7 @@ export const DrawerContent = forwardRef<HTMLDivElement, DrawerContentProps>(func
       ref={ref}
       side={side}
       grabber={false}
-      className={cn('lg-drawer', className)}
+      className={cx('lg-drawer', className)}
       style={
         size !== undefined
           ? ({

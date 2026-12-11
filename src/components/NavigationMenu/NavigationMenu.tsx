@@ -1,7 +1,7 @@
 'use client'
 import * as NavPrimitive from '@radix-ui/react-navigation-menu'
 import { forwardRef, useEffect, useRef, type ComponentPropsWithoutRef, type ReactNode } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { mergeRefs } from '../../lib/merge-refs'
 import { useControllableState } from '../../lib/use-controllable'
 import { GlassSurface } from '../GlassSurface'
@@ -45,7 +45,7 @@ export const NavigationMenu = forwardRef<
     <NavPrimitive.Root
       ref={mergeRefs(ref, rootRef)}
       delayDuration={delayDuration}
-      className={cn('lg-navmenu', className)}
+      className={cx('lg-navmenu', className)}
       value={current}
       onValueChange={setCurrent}
       {...props}
@@ -71,7 +71,7 @@ export const NavigationMenuList = forwardRef<
       specular="edge"
       className="lg-navmenu-bar"
     >
-      <NavPrimitive.List ref={ref} className={cn('lg-navmenu-list', className)} {...props} />
+      <NavPrimitive.List ref={ref} className={cx('lg-navmenu-list', className)} {...props} />
     </GlassSurface>
   )
 })
@@ -80,7 +80,7 @@ export const NavigationMenuItem = forwardRef<
   HTMLLIElement,
   ComponentPropsWithoutRef<typeof NavPrimitive.Item>
 >(function NavigationMenuItem({ className, ...props }, ref) {
-  return <NavPrimitive.Item ref={ref} className={cn('lg-navmenu-item', className)} {...props} />
+  return <NavPrimitive.Item ref={ref} className={cx('lg-navmenu-item', className)} {...props} />
 })
 
 export const NavigationMenuTrigger = forwardRef<
@@ -88,7 +88,7 @@ export const NavigationMenuTrigger = forwardRef<
   ComponentPropsWithoutRef<typeof NavPrimitive.Trigger>
 >(function NavigationMenuTrigger({ className, children, ...props }, ref) {
   return (
-    <NavPrimitive.Trigger ref={ref} className={cn('lg-navmenu-trigger', className)} {...props}>
+    <NavPrimitive.Trigger ref={ref} className={cx('lg-navmenu-trigger', className)} {...props}>
       {children}
       <svg viewBox="0 0 16 16" className="lg-navmenu-chevron" aria-hidden="true">
         <path
@@ -109,7 +109,7 @@ export const NavigationMenuContent = forwardRef<
   ComponentPropsWithoutRef<typeof NavPrimitive.Content>
 >(function NavigationMenuContent({ className, children, ...props }, ref) {
   return (
-    <NavPrimitive.Content ref={ref} className={cn('lg-navmenu-content', className)} {...props}>
+    <NavPrimitive.Content ref={ref} className={cx('lg-navmenu-content', className)} {...props}>
       <GlassSurface
         radius="card"
         material="thick"
@@ -142,7 +142,7 @@ export const NavigationMenuLink = forwardRef<HTMLAnchorElement, NavigationMenuLi
     return (
       <NavPrimitive.Link
         ref={ref}
-        className={cn(row ? 'lg-navmenu-link' : 'lg-navmenu-trigger', className)}
+        className={cx(row ? 'lg-navmenu-link' : 'lg-navmenu-trigger', className)}
         {...props}
       >
         {row ? (

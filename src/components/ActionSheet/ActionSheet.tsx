@@ -12,7 +12,7 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { mergeRefs } from '../../lib/merge-refs'
 import { GlassSurface } from '../GlassSurface'
 import { PopoverPanel } from '../Popover/PopoverPanel'
@@ -191,7 +191,7 @@ export const ActionSheetContent = forwardRef<HTMLDivElement, ActionSheetContentP
             align={align}
             sideOffset={arrow ? 15 : 10}
             collisionPadding={12}
-            className={cn('lg-popover lg-actionsheet-popover', className)}
+            className={cx('lg-popover lg-actionsheet-popover', className)}
             data-arrow={arrow ? 'true' : undefined}
             aria-labelledby={titleId}
             aria-describedby={message ? messageId : undefined}
@@ -225,7 +225,7 @@ export const ActionSheetContent = forwardRef<HTMLDivElement, ActionSheetContentP
         <DialogPrimitive.Overlay className="lg-overlay lg-sheet-overlay lg-actionsheet-overlay" />
         <DialogPrimitive.Content
           ref={mergeRefs(ref, contentRef)}
-          className={cn('lg-actionsheet', className)}
+          className={cx('lg-actionsheet', className)}
           onOpenAutoFocus={focusSheet}
           {...(message ? {} : { 'aria-describedby': undefined })}
           {...props}
@@ -279,7 +279,7 @@ export const ActionSheetAction = forwardRef<HTMLButtonElement, ActionSheetAction
     return (
       <Close
         ref={ref}
-        className={cn('lg-actionsheet-action', className)}
+        className={cx('lg-actionsheet-action', className)}
         data-tone={tone}
         {...props}
       >

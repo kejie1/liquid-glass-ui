@@ -1,7 +1,7 @@
 'use client'
 import * as TooltipPrimitive from '@radix-ui/react-tooltip'
 import { forwardRef, type ComponentPropsWithoutRef } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { GlassSurface } from '../GlassSurface'
 import { usePortalContainer } from '../../theme'
 
@@ -24,7 +24,7 @@ export const TooltipContent = forwardRef<
       <TooltipPrimitive.Content
         ref={ref}
         sideOffset={sideOffset}
-        className={cn('lg-tooltip', className)}
+        className={cx('lg-tooltip', className)}
         {...props}
       >
         <GlassSurface

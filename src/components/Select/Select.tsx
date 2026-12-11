@@ -1,7 +1,7 @@
 'use client'
 import * as SelectPrimitive from '@radix-ui/react-select'
 import { forwardRef, type ComponentPropsWithoutRef } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { useField } from '../../lib/field'
 import { GlassSurface } from '../GlassSurface'
 import { usePortalContainer } from '../../theme'
@@ -38,7 +38,7 @@ export const SelectTrigger = forwardRef<
         elevation="raised"
         specular="edge"
         interactive
-        className={cn('lg-select-trigger', className)}
+        className={cx('lg-select-trigger', className)}
       >
         {children}
         <SelectPrimitive.Icon className="lg-select-icon" aria-hidden>
@@ -68,7 +68,7 @@ export const SelectContent = forwardRef<
         ref={ref}
         position={position}
         sideOffset={8}
-        className={cn('lg-select-content', className)}
+        className={cx('lg-select-content', className)}
         {...props}
       >
         <GlassSurface
@@ -90,7 +90,7 @@ export const SelectItem = forwardRef<
   ComponentPropsWithoutRef<typeof SelectPrimitive.Item>
 >(function SelectItem({ className, children, ...props }, ref) {
   return (
-    <SelectPrimitive.Item ref={ref} className={cn('lg-select-item', className)} {...props}>
+    <SelectPrimitive.Item ref={ref} className={cx('lg-select-item', className)} {...props}>
       <SelectPrimitive.ItemIndicator className="lg-select-check">
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <path
@@ -114,7 +114,7 @@ export const SelectLabel = forwardRef<
   return (
     <SelectPrimitive.Label
       ref={ref}
-      className={cn('lg-select-item', className)}
+      className={cx('lg-select-item', className)}
       style={{ fontSize: 12, color: 'var(--lg-secondary)', fontWeight: 600 }}
       {...props}
     />

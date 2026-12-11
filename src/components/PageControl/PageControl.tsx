@@ -1,6 +1,6 @@
 'use client'
 import { forwardRef, useRef, type HTMLAttributes, type KeyboardEvent } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { useControllableState } from '../../lib/use-controllable'
 import { GlassSurface } from '../GlassSurface'
 
@@ -85,7 +85,7 @@ export const PageControl = forwardRef<HTMLDivElement, PageControlProps>(function
       ref={ref}
       role="group"
       aria-label={ariaLabel}
-      className={cn('lg-pagecontrol', className)}
+      className={cx('lg-pagecontrol', className)}
       data-platter={platter ? '' : undefined}
       data-variant={variant}
       onKeyDown={onKeyDown}

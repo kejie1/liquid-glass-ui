@@ -1,0 +1,3 @@
+.lg-popover {
+  transform-origin: var(--radix-popover-content-transform-origin);
+}

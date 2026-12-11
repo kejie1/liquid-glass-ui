@@ -1,6 +1,6 @@
 'use client'
 import { forwardRef, type HTMLAttributes } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { paginationRange } from './range'
 import { useControllableState } from '../../lib/use-controllable'
 import { GlassSurface } from '../GlassSurface'
@@ -96,7 +96,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
     <nav
       ref={ref}
       aria-label={labels.nav}
-      className={cn('lg-pagination', className)}
+      className={cx('lg-pagination', className)}
       data-variant={variant}
       {...props}
     >

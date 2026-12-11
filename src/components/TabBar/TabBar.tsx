@@ -12,7 +12,7 @@ import {
   type ReactNode,
   type Ref,
 } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { useIsomorphicLayoutEffect } from '../../lib/use-isomorphic-layout-effect'
 import { mergeRefs } from '../../lib/merge-refs'
 import { GlassSurface } from '../GlassSurface'
@@ -111,7 +111,7 @@ export const TabBar = forwardRef<HTMLDivElement, TabBarProps>(function TabBar(
       elevation="float"
       material="regular"
       specular="pointer"
-      className={cn('lg-tabbar', className)}
+      className={cx('lg-tabbar', className)}
       onKeyDown={onKeyDown}
       {...props}
     >

@@ -1,0 +1,44 @@
+.lg-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding-inline: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1;
+}
+.lg-badge .lg-content {
+  display: inline-flex;
+  align-items: center;
+}
+.lg-badge-neutral {
+  color: var(--lg-label);
+}
+.lg-badge-accent {
+  color: var(--lg-blue);
+}
+.lg-badge-success {
+  color: var(--lg-green);
+}
+.lg-badge-warning {
+  color: var(--lg-orange);
+}
+.lg-badge-danger {
+  color: #fff;
+}
+.lg-badge-success {
+  --lq-tint: color-mix(in srgb, var(--lg-green-fill) 34%, rgba(255, 255, 255, 0.5));
+  --lq-tint-deep: color-mix(in srgb, var(--lg-green-fill) 16%, rgba(255, 255, 255, 0.2));
+}
+.lg-badge-warning {
+  --lq-tint: color-mix(in srgb, var(--lg-orange) 36%, rgba(255, 255, 255, 0.5));
+  --lq-tint-deep: color-mix(in srgb, var(--lg-orange) 16%, rgba(255, 255, 255, 0.2));
+}
+.lg-badge-danger {
+  --lq-tint: color-mix(in srgb, var(--lg-red-fill) 86%, #000);
+  --lq-tint-deep: color-mix(in srgb, var(--lg-red-fill) 80%, #000);
+}
+.lg-badge-danger .liqui-glass__tint {
+  opacity: 1 !important;
+}

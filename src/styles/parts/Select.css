@@ -1,0 +1,6 @@
+.lg-select-content {
+  z-index: 50;
+  background: transparent;
+  border: 0;
+  min-width: var(--radix-select-trigger-width);
+}

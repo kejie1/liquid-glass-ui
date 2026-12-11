@@ -1,5 +1,5 @@
 import { forwardRef, type ElementType, type HTMLAttributes, type ReactNode } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 
 export interface EmptyProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /** A large glyph above the title (an SF Symbol-like SVG, drawn in the secondary colour). */
@@ -34,7 +34,7 @@ export const Empty = forwardRef<HTMLDivElement, EmptyProps>(function Empty(
   return (
     <div
       ref={ref}
-      className={cn('lg-empty', variant === 'card' && 'lg-standard', className)}
+      className={cx('lg-empty', variant === 'card' && 'lg-standard', className)}
       data-variant={variant}
       {...props}
     >

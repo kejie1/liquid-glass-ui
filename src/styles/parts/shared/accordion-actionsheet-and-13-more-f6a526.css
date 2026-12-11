@@ -1,0 +1,17 @@
+@media (prefers-reduced-motion: reduce) {
+  .lg-slider-thumb,
+  .lg-radio,
+  .lg-radio-dot,
+  .lg-stepper-btn svg,
+  .lg-number-btn svg,
+  .lg-progress-bar,
+  .lg-popover,
+  .lg-menu-popup,
+  .lg-sheet,
+  .lg-toast,
+  .lg-accordion-content,
+  .lg-accordion-chevron {
+    transition: none !important;
+    animation: none !important;
+  }
+}

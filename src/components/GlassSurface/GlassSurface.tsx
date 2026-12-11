@@ -8,7 +8,7 @@ import {
   type ReactNode,
   type Ref,
 } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { mergeRefs } from '../../lib/merge-refs'
 import { LiquiGlass } from '../../vendor/liqui/LiquiGlass'
 import type { GlassTail } from '../../vendor/liqui/tail'
@@ -147,7 +147,7 @@ export const GlassSurface = forwardRef<HTMLElement, GlassSurfaceProps>(function 
       dispersion={material === 'clear' ? 0.12 : 0}
       elevated={elevation === 'float'}
       corner={radius === 'pill' || radius === 'circle' ? 'round' : 'squircle'}
-      className={cn('lg-surface', interactive && 'lg-interactive', className)}
+      className={cx('lg-surface', interactive && 'lg-interactive', className)}
       contentClassName="lg-content"
       onPointerMove={(event: PointerEvent<HTMLDivElement>) => {
         onPointerMove?.(event as unknown as PointerEvent<HTMLElement>)

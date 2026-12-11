@@ -1,7 +1,7 @@
 'use client'
 import * as TogglePrimitive from '@radix-ui/react-toggle'
 import { forwardRef, type ComponentPropsWithoutRef } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 
 export interface ToggleProps extends ComponentPropsWithoutRef<typeof TogglePrimitive.Root> {
   size?: 'sm' | 'md' | 'icon'
@@ -15,7 +15,7 @@ export const Toggle = forwardRef<HTMLButtonElement, ToggleProps>(function Toggle
   return (
     <TogglePrimitive.Root
       ref={ref}
-      className={cn('lg-toggle', `lg-toggle-${size}`, className)}
+      className={cx('lg-toggle', `lg-toggle-${size}`, className)}
       {...props}
     />
   )

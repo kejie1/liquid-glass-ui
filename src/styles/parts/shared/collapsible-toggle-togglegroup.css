@@ -1,0 +1,6 @@
+.lg-toggle:focus-visible,
+.lg-togglegroup-item:focus-visible,
+.lg-collapsible-trigger:focus-visible {
+  outline: none;
+  box-shadow: var(--lg-focus-ring);
+}

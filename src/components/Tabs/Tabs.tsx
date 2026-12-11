@@ -1,7 +1,7 @@
 'use client'
 import * as TabsPrimitive from '@radix-ui/react-tabs'
 import { forwardRef, useCallback, useRef, type ComponentPropsWithoutRef } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { useIsomorphicLayoutEffect } from '../../lib/use-isomorphic-layout-effect'
 import { GlassSurface } from '../GlassSurface'
 
@@ -39,7 +39,7 @@ export const TabsList = forwardRef<
   }, [])
 
   return (
-    <TabsPrimitive.List ref={ref} className={cn('lg-tabs-list', className)} {...props}>
+    <TabsPrimitive.List ref={ref} className={cx('lg-tabs-list', className)} {...props}>
       <GlassSurface
         ref={shellRef}
         radius="pill"
@@ -78,12 +78,12 @@ export const TabsTrigger = forwardRef<
       node.removeAttribute('aria-controls')
     }
   })
-  return <TabsPrimitive.Trigger ref={ref} className={cn('lg-tabs-trigger', className)} {...props} />
+  return <TabsPrimitive.Trigger ref={ref} className={cx('lg-tabs-trigger', className)} {...props} />
 })
 
 export const TabsContent = forwardRef<
   HTMLDivElement,
   ComponentPropsWithoutRef<typeof TabsPrimitive.Content>
 >(function TabsContent({ className, ...props }, ref) {
-  return <TabsPrimitive.Content ref={ref} className={cn('lg-tabs-panel', className)} {...props} />
+  return <TabsPrimitive.Content ref={ref} className={cx('lg-tabs-panel', className)} {...props} />
 })

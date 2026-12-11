@@ -1,6 +1,6 @@
 'use client'
 import { forwardRef, useRef, type InputHTMLAttributes, type KeyboardEvent } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { useFieldControlProps } from '../../lib/field'
 import { mergeRefs } from '../../lib/merge-refs'
 import { useControllableState } from '../../lib/use-controllable'
@@ -46,7 +46,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
   }
   return (
     <GlassSurface
-      className={cn('lg-field lg-search', className)}
+      className={cx('lg-field lg-search', className)}
       style={style}
       radius="pill"
       material="regular"

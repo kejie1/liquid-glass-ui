@@ -1,0 +1,16 @@
+.lg-standard {
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--lg-bg) 78%, transparent),
+    color-mix(in srgb, var(--lg-bg) 66%, transparent)
+  );
+  border: 0;
+  border-radius: var(--lg-radius-card);
+  corner-shape: squircle;
+  /* Soft luminous inner edge (light catching the rim) instead of a stroke. */
+  box-shadow:
+    var(--lg-shadow),
+    inset 0 1px 16px rgba(255, 255, 255, 0.32);
+  backdrop-filter: blur(28px) saturate(1.5);
+  -webkit-backdrop-filter: blur(28px) saturate(1.5);
+}

@@ -1,0 +1,18 @@
+/* ---------- Menus (DropdownMenu, ContextMenu) ---------- */
+.lg-menu-popup {
+  transform-origin: var(
+    --radix-dropdown-menu-content-transform-origin,
+    var(--radix-context-menu-content-transform-origin)
+  );
+}
+
+/* ---------- Menubar ---------- */
+.lg-menu-popup {
+  transform-origin: var(
+    --radix-dropdown-menu-content-transform-origin,
+    var(
+      --radix-context-menu-content-transform-origin,
+      var(--radix-menubar-content-transform-origin)
+    )
+  );
+}

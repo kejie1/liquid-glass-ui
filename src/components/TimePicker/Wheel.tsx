@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, type KeyboardEvent } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { useIsomorphicLayoutEffect } from '../../lib/use-isomorphic-layout-effect'
 
 export interface WheelOption<T extends string | number = string | number> {
@@ -108,7 +108,7 @@ export function Wheel<T extends string | number>({
       aria-valuemax={options.length - 1}
       aria-valuetext={options[index]?.label}
       aria-disabled={disabled || undefined}
-      className={cn('lg-wheel', className)}
+      className={cx('lg-wheel', className)}
       data-rows={rows}
       onScroll={onScroll}
       onKeyDown={onKeyDown}

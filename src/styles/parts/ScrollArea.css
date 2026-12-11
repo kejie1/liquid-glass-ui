@@ -1,0 +1,57 @@
+/* ---------- ScrollArea ---------- */
+.lg-scroll {
+  position: relative;
+  overflow: hidden;
+}
+.lg-scroll-viewport {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  outline: none;
+}
+.lg-scroll-viewport:focus-visible {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--lg-blue) 60%, transparent);
+}
+.lg-scroll-bar {
+  z-index: 2;
+  display: flex;
+  box-sizing: border-box;
+  padding: 3px;
+  touch-action: none;
+  user-select: none;
+  transition: padding 0.2s ease;
+}
+.lg-scroll-bar[data-orientation='vertical'] {
+  width: 12px;
+}
+.lg-scroll-bar[data-orientation='horizontal'] {
+  flex-direction: column;
+  height: 12px;
+}
+.lg-scroll-bar:hover {
+  padding: 2px;
+}
+.lg-scroll-thumb {
+  position: relative;
+  flex: 1;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--lg-label) 36%, transparent);
+  transition: background-color 0.2s ease;
+}
+.lg-scroll-bar:hover .lg-scroll-thumb {
+  background: color-mix(in srgb, var(--lg-label) 50%, transparent);
+}
+.lg-scroll-thumb::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  min-width: 24px;
+  height: 100%;
+  min-height: 24px;
+  transform: translate(-50%, -50%);
+}
+.lg-scroll-corner {
+  background: transparent;
+}

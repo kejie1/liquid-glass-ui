@@ -1,5 +1,5 @@
 import { forwardRef, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { Button, type ButtonProps } from '../Button'
 import { GlassSurface } from '../GlassSurface'
 
@@ -50,7 +50,7 @@ export const NavigationBar = forwardRef<HTMLElement, NavigationBarProps>(functio
   return (
     <header
       ref={ref}
-      className={cn('lg-navbar', className)}
+      className={cx('lg-navbar', className)}
       data-display={titleDisplay}
       data-scroll-edge={scrollEdge ? '' : undefined}
       {...props}
@@ -92,7 +92,7 @@ export const NavigationBarButton = forwardRef<HTMLButtonElement, NavigationBarBu
         ref={ref}
         variant={prominent ? 'prominent' : 'glass'}
         size={size ?? (iconOnly ? 'icon' : 'md')}
-        className={cn('lg-navbar-button', className)}
+        className={cx('lg-navbar-button', className)}
         {...props}
       >
         {children}
@@ -114,7 +114,7 @@ export const NavigationBarBackButton = forwardRef<HTMLButtonElement, NavigationB
         variant="glass"
         size={label ? 'md' : 'icon'}
         aria-label={ariaLabel ?? (label ? undefined : 'Back')}
-        className={cn('lg-navbar-button lg-navbar-back', className)}
+        className={cx('lg-navbar-button lg-navbar-back', className)}
         data-labelled={label ? '' : undefined}
         {...props}
       >
@@ -145,7 +145,7 @@ export const NavigationBarButtonGroup = forwardRef<HTMLElement, HTMLAttributes<H
         material="regular"
         elevation="raised"
         specular="edge"
-        className={cn('lg-navbar-group', className)}
+        className={cx('lg-navbar-group', className)}
         {...props}
       >
         {children}
@@ -160,6 +160,6 @@ export const NavigationBarGroupButton = forwardRef<
   ButtonHTMLAttributes<HTMLButtonElement>
 >(function NavigationBarGroupButton({ className, type = 'button', ...props }, ref) {
   return (
-    <button ref={ref} type={type} className={cn('lg-navbar-group-button', className)} {...props} />
+    <button ref={ref} type={type} className={cx('lg-navbar-group-button', className)} {...props} />
   )
 })

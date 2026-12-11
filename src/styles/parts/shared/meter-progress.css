@@ -1,0 +1,15 @@
+.lg-progress-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--lg-label);
+}
+.lg-progress-value {
+  color: var(--lg-secondary);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}

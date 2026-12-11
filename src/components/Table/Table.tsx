@@ -15,7 +15,7 @@ import {
   type TdHTMLAttributes,
   type ThHTMLAttributes,
 } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { mergeRefs } from '../../lib/merge-refs'
 import { Checkbox } from '../Checkbox'
 import { nextSelection, selectAllState, toggleAllSelection } from './selection'
@@ -157,7 +157,7 @@ export const Table = forwardRef<HTMLTableElement, TableProps>(function Table(
 
   return (
     <div
-      className={cn('lg-table-wrap', variant === 'grouped' && 'lg-standard', containerClassName)}
+      className={cx('lg-table-wrap', variant === 'grouped' && 'lg-standard', containerClassName)}
       data-variant={variant}
       data-sticky={stickyHeader ? '' : undefined}
       data-density={density}
@@ -169,7 +169,7 @@ export const Table = forwardRef<HTMLTableElement, TableProps>(function Table(
     >
       <table
         ref={mergeRefs(ref, tableRef)}
-        className={cn('lg-table', className)}
+        className={cx('lg-table', className)}
         data-selectable={selectable ? '' : undefined}
         {...props}
       >
@@ -183,7 +183,7 @@ export const TableCaption = forwardRef<
   HTMLTableCaptionElement,
   HTMLAttributes<HTMLTableCaptionElement>
 >(function TableCaption({ className, ...props }, ref) {
-  return <caption ref={ref} className={cn('lg-table-caption', className)} {...props} />
+  return <caption ref={ref} className={cx('lg-table-caption', className)} {...props} />
 })
 
 export const TableHeader = forwardRef<
@@ -192,7 +192,7 @@ export const TableHeader = forwardRef<
 >(function TableHeader({ className, ...props }, ref) {
   return (
     <SectionContext.Provider value="head">
-      <thead ref={ref} className={cn('lg-table-head', className)} {...props} />
+      <thead ref={ref} className={cx('lg-table-head', className)} {...props} />
     </SectionContext.Provider>
   )
 })
@@ -203,7 +203,7 @@ export const TableBody = forwardRef<
 >(function TableBody({ className, ...props }, ref) {
   return (
     <SectionContext.Provider value="body">
-      <tbody ref={ref} className={cn('lg-table-body', className)} {...props} />
+      <tbody ref={ref} className={cx('lg-table-body', className)} {...props} />
     </SectionContext.Provider>
   )
 })
@@ -214,7 +214,7 @@ export const TableFooter = forwardRef<
 >(function TableFooter({ className, ...props }, ref) {
   return (
     <SectionContext.Provider value="foot">
-      <tfoot ref={ref} className={cn('lg-table-foot', className)} {...props} />
+      <tfoot ref={ref} className={cx('lg-table-foot', className)} {...props} />
     </SectionContext.Provider>
   )
 })
@@ -316,7 +316,7 @@ export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(function 
   return (
     <tr
       ref={mergeRefs(ref, rowRef)}
-      className={cn('lg-table-row', className)}
+      className={cx('lg-table-row', className)}
       data-state={isSelected ? 'selected' : undefined}
       data-interactive={interactive ? '' : undefined}
       data-row-key={keyed ? value : undefined}
@@ -373,7 +373,7 @@ export const TableHead = forwardRef<HTMLTableCellElement, TableHeadProps>(functi
     <th
       ref={ref}
       scope={scope}
-      className={cn('lg-table-th', className)}
+      className={cx('lg-table-th', className)}
       data-align={align}
       aria-sort={sortable ? direction : undefined}
       {...props}
@@ -408,7 +408,7 @@ export const TableCell = forwardRef<HTMLTableCellElement, TableCellProps>(functi
   return (
     <td
       ref={ref}
-      className={cn('lg-table-td', className)}
+      className={cx('lg-table-td', className)}
       data-align={align}
       data-muted={muted ? '' : undefined}
       {...props}
@@ -433,7 +433,7 @@ export const TableEmpty = forwardRef<HTMLTableCellElement, TableEmptyProps>(func
       <td
         ref={ref}
         colSpan={colSpan + extra}
-        className={cn('lg-table-empty', className)}
+        className={cx('lg-table-empty', className)}
         {...props}
       />
     </tr>

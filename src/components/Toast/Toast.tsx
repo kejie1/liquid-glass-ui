@@ -7,7 +7,7 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { toastStore } from '../../lib/toast-store'
 import { GlassSurface } from '../GlassSurface'
 
@@ -24,7 +24,7 @@ export const ToastViewport = forwardRef<
   ComponentPropsWithoutRef<typeof ToastPrimitive.Viewport>
 >(function ToastViewport({ className, ...props }, ref) {
   return (
-    <ToastPrimitive.Viewport ref={ref} className={cn('lg-toast-viewport', className)} {...props} />
+    <ToastPrimitive.Viewport ref={ref} className={cx('lg-toast-viewport', className)} {...props} />
   )
 })
 
@@ -42,7 +42,7 @@ export const Toast = forwardRef<HTMLLIElement, ToastProps>(function Toast(
   ref,
 ) {
   return (
-    <ToastPrimitive.Root ref={ref} className={cn('lg-toast', className)} {...props}>
+    <ToastPrimitive.Root ref={ref} className={cx('lg-toast', className)} {...props}>
       <GlassSurface
         radius="card"
         elevation="float"
@@ -65,7 +65,7 @@ export const ToastTitle = forwardRef<
   HTMLDivElement,
   ComponentPropsWithoutRef<typeof ToastPrimitive.Title>
 >(function ToastTitle({ className, ...props }, ref) {
-  return <ToastPrimitive.Title ref={ref} className={cn('lg-toast-title', className)} {...props} />
+  return <ToastPrimitive.Title ref={ref} className={cx('lg-toast-title', className)} {...props} />
 })
 
 export const ToastDescription = forwardRef<
@@ -75,7 +75,7 @@ export const ToastDescription = forwardRef<
   return (
     <ToastPrimitive.Description
       ref={ref}
-      className={cn('lg-toast-description', className)}
+      className={cx('lg-toast-description', className)}
       {...props}
     />
   )
@@ -85,7 +85,7 @@ export const ToastAction = forwardRef<
   HTMLButtonElement,
   ComponentPropsWithoutRef<typeof ToastPrimitive.Action>
 >(function ToastAction({ className, ...props }, ref) {
-  return <ToastPrimitive.Action ref={ref} className={cn('lg-toast-action', className)} {...props} />
+  return <ToastPrimitive.Action ref={ref} className={cx('lg-toast-action', className)} {...props} />
 })
 
 export const ToastClose = forwardRef<
@@ -96,7 +96,7 @@ export const ToastClose = forwardRef<
     <ToastPrimitive.Close
       ref={ref}
       aria-label="Close"
-      className={cn('lg-toast-close', className)}
+      className={cx('lg-toast-close', className)}
       {...props}
     >
       {children ?? (

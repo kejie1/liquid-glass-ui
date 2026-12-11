@@ -1,0 +1,12 @@
+.lg-sheet-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.lg-sheet-description {
+  margin: 0;
+  color: var(--lg-secondary);
+  font-size: 15px;
+  line-height: 1.4;
+}

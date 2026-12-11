@@ -128,3 +128,35 @@ export function npmDeps(items) {
   for (const item of items) Object.assign(out, item.npm)
   return Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)))
 }
+
+/** Markers around the imports the CLI manages in the generated styles entry. */
+export const STYLES_START = '/* liquid-glass-elements:start (written by `init` / `add`) */'
+export const STYLES_END = '/* liquid-glass-elements:end */'
+
+/**
+ * The managed import block of the styles entry (styles/liquid-glass.css): the base stylesheets
+ * and the installed components' parts, in cascade order. `has(target)` tells which are present.
+ */
+export function stylesBlock(manifest, has) {
+  const { entry, order } = manifest.styles
+  const dir = posix.dirname(entry)
+  const lines = order.filter((t) => has(t)).map((t) => `@import '${posix.relative(dir, t)}';`)
+  return [STYLES_START, ...lines, STYLES_END].join('\n')
+}
+
+/** The styles entry with its managed block replaced (or the whole file, when it is new). */
+export function stylesEntry(manifest, has, current) {
+  const block = stylesBlock(manifest, has)
+  if (current != null) {
+    const start = current.indexOf(STYLES_START)
+    const end = current.indexOf(STYLES_END)
+    if (start !== -1 && end > start) {
+      return current.slice(0, start) + block + current.slice(end + STYLES_END.length)
+    }
+  }
+  return `/* Liquid Glass styles: the base and each installed component's CSS, in cascade order.
+ * Import this file once, after Tailwind. \`init\` and \`add\` rewrite the block between the
+ * markers; add your own rules below it (or in your own stylesheet). */
+${block}
+`
+}

@@ -1,0 +1,62 @@
+/* ---------- Skeleton ---------- */
+.lg-skeleton {
+  --lg-skeleton-fill: color-mix(in srgb, var(--lg-label) 9%, transparent);
+  --lg-skeleton-shine: rgba(255, 255, 255, 0.5);
+  display: block;
+  width: 100%;
+  height: 16px;
+  border-radius: 8px;
+  background-color: var(--lg-skeleton-fill);
+}
+.dark .lg-skeleton,
+[data-theme='dark'] .lg-skeleton {
+  --lg-skeleton-fill: color-mix(in srgb, var(--lg-label) 12%, transparent);
+  --lg-skeleton-shine: rgba(255, 255, 255, 0.09);
+}
+.lg-skeleton[data-shape='text'] {
+  height: 0.8em;
+  margin-block: 0.35em;
+  border-radius: 999px;
+}
+.lg-skeleton[data-shape='circle'] {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.lg-skeleton[data-animate] {
+  background-image: linear-gradient(
+    100deg,
+    transparent 20%,
+    var(--lg-skeleton-shine) 50%,
+    transparent 80%
+  );
+  background-repeat: no-repeat;
+  background-size: 200% 100%;
+  background-attachment: fixed;
+  animation: lg-skeleton-shimmer 1.8s ease-in-out infinite;
+}
+.lg-skeleton-text {
+  display: block;
+  width: 100%;
+  font-size: 17px;
+}
+@media (prefers-reduced-motion: reduce) {
+/* Reduce Motion: a still placeholder (no sweep, no pulse). */
+  .lg-skeleton[data-animate] {
+    background-image: none;
+    animation: none;
+  }
+}
+[data-motion='reduce'] .lg-skeleton[data-animate] {
+  background-image: none;
+  animation: none;
+}
+@keyframes lg-skeleton-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}

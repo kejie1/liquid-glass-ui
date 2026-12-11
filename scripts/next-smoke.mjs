@@ -7,12 +7,16 @@
 //   node scripts/next-smoke.mjs copy [workdir] [--screenshot out.png]
 //       Scaffolds a fresh app with create-next-app, runs the CLI's `init` and `add`, builds it
 //       and runs the same checks. The app never installs the liquid-glass-elements package.
+//   node scripts/next-smoke.mjs compat --next 14 [workdir]
+//       The compatibility matrix: the example's pages in a fresh app on an older Next.js (14 with
+//       React 18.3, 15 with React 19), with the packed tarball (npm pack) installed, then
+//       `next build`, `next start` and the same checks.
 //
 // The check: the server-rendered HTML has the content; in Chromium (in three time zones) there
 // are no console errors or warnings (React reports hydration mismatches there), the glass
 // refracts, the controls work, and the DatePicker shows the same day everywhere.
 import { execFileSync, spawn } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -21,8 +25,10 @@ import { chromium } from '@playwright/test'
 const repo = fileURLToPath(new URL('..', import.meta.url))
 const args = process.argv.slice(2)
 const mode = args[0]
-if (mode !== 'example' && mode !== 'copy') {
-  console.error('usage: node scripts/next-smoke.mjs <example|copy> [--dev] [--screenshot out.png]')
+if (!['example', 'copy', 'compat'].includes(mode)) {
+  console.error(
+    'usage: node scripts/next-smoke.mjs <example|copy|compat --next 14|15> [--dev] [--screenshot out.png]',
+  )
   process.exit(2)
 }
 const flag = (name) => {
@@ -31,12 +37,21 @@ const flag = (name) => {
 }
 const dev = args.includes('--dev')
 const shot = flag('--screenshot')
+const nextMajor = String(flag('--next') ?? '')
 const work = resolve(
-  args.slice(1).find((a, i, all) => !a.startsWith('--') && all[i - 1] !== '--screenshot') ??
-    join(tmpdir(), 'liquid-glass-next-smoke'),
+  args
+    .slice(1)
+    .find((a, i, all) => !a.startsWith('--') && !['--screenshot', '--next'].includes(all[i - 1])) ??
+    join(tmpdir(), `liquid-glass-next-${mode}${nextMajor}`),
 )
 const win = process.platform === 'win32'
-const port = mode === 'example' ? 4411 : 4412
+const port = mode === 'example' ? 4411 : mode === 'copy' ? 4412 : 4420 + Number(nextMajor)
+
+// What each compat app runs. TypeScript 5: Next 14 and 15 type-check with its compiler API.
+const COMPAT = {
+  14: { next: '^14.2.0', react: '^18.3.1', types: '^18.3.0' },
+  15: { next: '^15.5.0', react: '^19.0.0', types: '^19.0.0' },
+}
 
 function run(cmd, cmdArgs, cwd) {
   console.log(`\n$ ${cmd} ${cmdArgs.join(' ')}`)
@@ -50,6 +65,50 @@ if (mode === 'example') {
   // A fresh copy of the library each time: install-links packs it, so a stale copy would stay.
   rmSync(join(app, 'node_modules/liquid-glass-elements'), { recursive: true, force: true })
   run('npm', ['install', '--no-audit', '--no-fund'], app)
+} else if (mode === 'compat') {
+  const v = COMPAT[nextMajor]
+  if (!v) throw new Error(`--next must be one of ${Object.keys(COMPAT).join(', ')}`)
+  rmSync(work, { recursive: true, force: true })
+  mkdirSync(work, { recursive: true })
+  if (!existsSync(join(repo, 'dist/index.js'))) run('npm', ['run', 'build'], repo)
+  const packed = JSON.parse(
+    execFileSync('npm', ['pack', '--json', '--ignore-scripts', '--pack-destination', work], {
+      cwd: repo,
+      encoding: 'utf8',
+      shell: win,
+    }),
+  )[0].filename
+  app = join(work, 'app')
+  cpSync(join(repo, 'examples/nextjs/app'), join(app, 'app'), { recursive: true })
+  for (const f of ['postcss.config.mjs', 'tsconfig.json'])
+    cpSync(join(repo, 'examples/nextjs', f), join(app, f))
+  // next.config.ts needs Next 15; the example's only option (turbopack.root) is not needed here.
+  writeFileSync(join(app, 'next.config.mjs'), 'export default {}\n')
+  const example = JSON.parse(readFileSync(join(repo, 'examples/nextjs/package.json'), 'utf8'))
+  const pkg = {
+    name: `liquid-glass-next${nextMajor}-compat`,
+    private: true,
+    scripts: example.scripts,
+    dependencies: {
+      'liquid-glass-elements': `file:../${packed}`,
+      next: v.next,
+      react: v.react,
+      'react-dom': v.react,
+    },
+    devDependencies: {
+      '@tailwindcss/postcss': example.devDependencies['@tailwindcss/postcss'],
+      tailwindcss: example.devDependencies.tailwindcss,
+      '@types/node': example.devDependencies['@types/node'],
+      '@types/react': v.types,
+      '@types/react-dom': v.types,
+      typescript: '^5.9.0',
+    },
+  }
+  writeFileSync(join(app, 'package.json'), `${JSON.stringify(pkg, null, 2)}\n`)
+  run('npm', ['install', '--no-audit', '--no-fund'], app)
+  const installed = (n) =>
+    JSON.parse(readFileSync(join(app, 'node_modules', n, 'package.json'), 'utf8')).version
+  console.log(`\nNext.js ${installed('next')}, React ${installed('react')}`)
 } else {
   rmSync(work, { recursive: true, force: true })
   mkdirSync(work, { recursive: true })
@@ -279,4 +338,6 @@ if (failure) {
   console.error(`\nFAILED: ${failure}`)
   process.exit(1)
 }
-console.log(`\nOK: Next.js ${mode}${dev ? ' (dev)' : ''} renders, hydrates and works.`)
+console.log(
+  `\nOK: Next.js ${mode}${nextMajor ? ` ${nextMajor}` : ''}${dev ? ' (dev)' : ''} renders, hydrates and works.`,
+)

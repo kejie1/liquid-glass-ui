@@ -1,6 +1,6 @@
 'use client'
 import { forwardRef, useRef, useState, type InputHTMLAttributes } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { useFieldControlProps } from '../../lib/field'
 import { mergeRefs } from '../../lib/merge-refs'
 import { useControllableState } from '../../lib/use-controllable'
@@ -58,7 +58,7 @@ export const OTPField = forwardRef<HTMLInputElement, OTPFieldProps>(function OTP
 
   return (
     <div
-      className={cn('lg-otp', className)}
+      className={cx('lg-otp', className)}
       style={style}
       data-invalid={invalid ? 'true' : undefined}
       data-disabled={props.disabled ? '' : undefined}

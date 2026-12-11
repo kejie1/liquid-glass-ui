@@ -10,7 +10,7 @@ import {
   type HTMLAttributes,
   type KeyboardEvent,
 } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { useControllableState } from '../../lib/use-controllable'
 import {
   addDays,
@@ -328,7 +328,7 @@ const CalendarView = forwardRef<
   return (
     <div
       ref={ref}
-      className={cn('lg-calendar', className)}
+      className={cx('lg-calendar', className)}
       data-mode={mode}
       onMouseLeave={() => setHovered(null)}
       {...rest}
@@ -537,7 +537,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
     return (
       <div
         ref={ref}
-        className={cn('lg-calendar', className)}
+        className={cx('lg-calendar', className)}
         aria-busy="true"
         {...divProps}
         style={{ minHeight: 300, ...divProps.style }}

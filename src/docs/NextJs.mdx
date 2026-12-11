@@ -6,6 +6,15 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 Liquid Glass UI（`liquid-glass-elements`）可以直接用在 Next.js 的 **App Router**（Server Component 页面里直接 import 组件）和 **Pages Router** 里，也支持[复制代码](?path=/docs/开始使用-手动安装（复制代码）--docs)模式。仓库里的 [`examples/nextjs`](https://github.com/kejie1/liquid-glass-ui/tree/main/examples/nextjs) 是一个完整的可运行例子（Next 16、React 19、Tailwind v4）。
 
+## 支持的版本
+
+| 依赖                    | 支持的版本                                          | CI 里怎么测                                                                                         |
+| ----------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| React / React DOM       | 18.2+、19                                           | 单元测试和类型检查：React 18.2.0、18.3.1、19                                                        |
+| Next.js（App Router）   | 14.2+（React 18.3）、15（React 19）、16（React 19） | 用打包好的 tarball 装进应用，`next build` + `next start`，Chromium 里检查渲染、水合（无警告）和交互 |
+| Next.js（Pages Router） | 同上                                                | 有文档，CI 未单独覆盖                                                                               |
+| Tailwind CSS            | 可选；v3 用预设，v4 用 `theme.css`                  | v4（Vite 和 Next 应用）                                                                             |
+
 ## 它是怎么做到的
 
 - **每个用到 hooks、context、ref 或事件处理的模块都带 `"use client"`**。构建用 `preserveModules`，产物里每个组件文件各自保留指令，不是在整个包顶部写一个。这样 Server Component 可以直接 `import { Button } from 'liquid-glass-elements'`，也不会把不需要的组件拖进客户端包（摇树优化照常工作）。
@@ -157,4 +166,4 @@ npx liquid-glass-elements@latest add button dialog select date-picker tabs table
 4. **`toast()` 和 `Toaster`** 属于客户端，放在你的客户端组件里；不要在 Server Component 里调用 `toast()`。
 5. **Server Component 里调用的函数要从 `liquid-glass-elements/utils` 导入**。从带 `"use client"` 的组件模块导入的函数在服务端是“客户端引用”，不能调用。`/utils` 不含任何指令，也不引入 React 组件。
 6. **本地联调不要用符号链接**（`npm link`、`file:../..` 默认行为）：库会从自己的仓库根解析 `react`，页面里出现两份 React，hooks 报错。用 `npm pack` 出来的 tarball，或者 npm 的 `install-links=true`（例子的 `.npmrc` 里就是这样）。
-7. 已测试：Next 16.5（Turbopack 和 webpack）、React 19、Chromium 在 UTC、洛杉矶、奥克兰三个时区下没有水合警告。peer 依赖是 React 18 或 19，更老的 Next 版本没有专门测试。
+7. 已测试（每次 CI）：Next 16（Turbopack 和 webpack，React 19）、Next 15.5（React 19）、Next 14.2（React 18.3），Chromium 在 UTC、洛杉矶、奥克兰三个时区下没有水合警告。peer 依赖是 React 18.2+ 或 19。Next 14 不支持 `next.config.ts`，用 `next.config.mjs`。

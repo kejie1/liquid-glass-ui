@@ -1,6 +1,6 @@
 'use client'
 import { forwardRef, useId, type HTMLAttributes, type ReactNode } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 
 export interface MeterProps extends HTMLAttributes<HTMLDivElement> {
   value: number
@@ -59,7 +59,7 @@ export const Meter = forwardRef<HTMLDivElement, MeterProps>(function Meter(
   const ratio = max === min ? 0 : (clamped - min) / (max - min)
   const tone = toneOf(clamped, min, max, low, high, optimum)
   return (
-    <div ref={ref} className={cn('lg-meter', className)} {...props}>
+    <div ref={ref} className={cx('lg-meter', className)} {...props}>
       {label || valueText ? (
         <div className="lg-progress-head">
           <span id={labelId}>{label}</span>

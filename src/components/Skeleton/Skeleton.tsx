@@ -1,5 +1,5 @@
 import { forwardRef, type CSSProperties, type HTMLAttributes } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 
 const len = (v: number | string | undefined) => (typeof v === 'number' ? `${v}px` : v)
 
@@ -27,7 +27,7 @@ export const Skeleton = forwardRef<HTMLSpanElement, SkeletonProps>(function Skel
     <span
       ref={ref}
       aria-hidden="true"
-      className={cn('lg-skeleton', className)}
+      className={cx('lg-skeleton', className)}
       data-shape={shape}
       data-animate={animate ? '' : undefined}
       style={
@@ -55,7 +55,7 @@ export const SkeletonText = forwardRef<HTMLSpanElement, SkeletonTextProps>(funct
   ref,
 ) {
   return (
-    <span ref={ref} aria-hidden="true" className={cn('lg-skeleton-text', className)} {...props}>
+    <span ref={ref} aria-hidden="true" className={cx('lg-skeleton-text', className)} {...props}>
       {Array.from({ length: lines }, (_, i) => (
         <Skeleton
           key={i}

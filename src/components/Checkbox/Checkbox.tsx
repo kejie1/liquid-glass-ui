@@ -1,7 +1,7 @@
 'use client'
 import * as CheckboxPrimitive from '@radix-ui/react-checkbox'
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 
 export interface CheckboxProps extends ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root> {
   label?: ReactNode
@@ -12,7 +12,7 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Ch
   ref,
 ) {
   const control = (
-    <CheckboxPrimitive.Root ref={ref} className={cn('lg-check', className)} {...props}>
+    <CheckboxPrimitive.Root ref={ref} className={cx('lg-check', className)} {...props}>
       <CheckboxPrimitive.Indicator className="lg-check-icon" asChild>
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <path

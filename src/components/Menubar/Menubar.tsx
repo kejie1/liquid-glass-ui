@@ -1,7 +1,7 @@
 'use client'
 import * as MenuPrimitive from '@radix-ui/react-menubar'
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { GlassSurface } from '../GlassSurface'
 import { usePortalContainer } from '../../theme'
 
@@ -88,7 +88,7 @@ export const MenubarContent = forwardRef<
         align={align}
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
-        className={cn('lg-menu-popup', className)}
+        className={cx('lg-menu-popup', className)}
         {...props}
       >
         <MenuPanel>{children}</MenuPanel>
@@ -111,7 +111,7 @@ export const MenubarSubContent = forwardRef<
         sideOffset={sideOffset}
         alignOffset={alignOffset}
         collisionPadding={collisionPadding}
-        className={cn('lg-menu-popup', className)}
+        className={cx('lg-menu-popup', className)}
         {...props}
       >
         <MenuPanel>{children}</MenuPanel>
@@ -133,7 +133,7 @@ export const MenubarItem = forwardRef<HTMLDivElement, MenubarItemProps>(function
     <MenuPrimitive.Item
       ref={ref}
       data-tone={tone}
-      className={cn('lg-menu-item', className)}
+      className={cx('lg-menu-item', className)}
       {...props}
     >
       <span className="lg-menu-label">{children}</span>
@@ -148,7 +148,7 @@ export interface MenubarCheckboxItemProps
 export const MenubarCheckboxItem = forwardRef<HTMLDivElement, MenubarCheckboxItemProps>(
   function MenubarCheckboxItem({ className, children, icon, shortcut, ...props }, ref) {
     return (
-      <MenuPrimitive.CheckboxItem ref={ref} className={cn('lg-menu-item', className)} {...props}>
+      <MenuPrimitive.CheckboxItem ref={ref} className={cx('lg-menu-item', className)} {...props}>
         <MenuPrimitive.ItemIndicator className="lg-menu-check">
           <CheckGlyph />
         </MenuPrimitive.ItemIndicator>
@@ -165,7 +165,7 @@ export interface MenubarRadioItemProps
 export const MenubarRadioItem = forwardRef<HTMLDivElement, MenubarRadioItemProps>(
   function MenubarRadioItem({ className, children, icon, shortcut, ...props }, ref) {
     return (
-      <MenuPrimitive.RadioItem ref={ref} className={cn('lg-menu-item', className)} {...props}>
+      <MenuPrimitive.RadioItem ref={ref} className={cx('lg-menu-item', className)} {...props}>
         <MenuPrimitive.ItemIndicator className="lg-menu-check">
           <CheckGlyph />
         </MenuPrimitive.ItemIndicator>
@@ -185,7 +185,7 @@ export interface MenubarSubTriggerProps extends ComponentPropsWithoutRef<
 export const MenubarSubTrigger = forwardRef<HTMLDivElement, MenubarSubTriggerProps>(
   function MenubarSubTrigger({ className, children, icon, ...props }, ref) {
     return (
-      <MenuPrimitive.SubTrigger ref={ref} className={cn('lg-menu-item', className)} {...props}>
+      <MenuPrimitive.SubTrigger ref={ref} className={cx('lg-menu-item', className)} {...props}>
         <span className="lg-menu-label">{children}</span>
         {icon ? (
           <span className="lg-menu-icon" aria-hidden="true">
@@ -202,7 +202,7 @@ export const MenubarLabel = forwardRef<
   HTMLDivElement,
   ComponentPropsWithoutRef<typeof MenuPrimitive.Label>
 >(function MenubarLabel({ className, ...props }, ref) {
-  return <MenuPrimitive.Label ref={ref} className={cn('lg-menu-section', className)} {...props} />
+  return <MenuPrimitive.Label ref={ref} className={cx('lg-menu-section', className)} {...props} />
 })
 
 export const MenubarSeparator = forwardRef<
@@ -210,7 +210,7 @@ export const MenubarSeparator = forwardRef<
   ComponentPropsWithoutRef<typeof MenuPrimitive.Separator>
 >(function MenubarSeparator({ className, ...props }, ref) {
   return (
-    <MenuPrimitive.Separator ref={ref} className={cn('lg-menu-separator', className)} {...props} />
+    <MenuPrimitive.Separator ref={ref} className={cx('lg-menu-separator', className)} {...props} />
   )
 })
 
@@ -229,7 +229,7 @@ export const Menubar = forwardRef<
         material="regular"
         elevation="raised"
         specular="edge"
-        className={cn('lg-menubar', className)}
+        className={cx('lg-menubar', className)}
       >
         {children}
       </GlassSurface>
@@ -242,6 +242,6 @@ export const MenubarTrigger = forwardRef<
   ComponentPropsWithoutRef<typeof MenuPrimitive.Trigger>
 >(function MenubarTrigger({ className, ...props }, ref) {
   return (
-    <MenuPrimitive.Trigger ref={ref} className={cn('lg-menubar-trigger', className)} {...props} />
+    <MenuPrimitive.Trigger ref={ref} className={cx('lg-menubar-trigger', className)} {...props} />
   )
 })

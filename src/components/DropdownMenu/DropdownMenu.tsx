@@ -1,7 +1,7 @@
 'use client'
 import * as MenuPrimitive from '@radix-ui/react-dropdown-menu'
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { GlassSurface } from '../GlassSurface'
 import { usePortalContainer } from '../../theme'
 
@@ -88,7 +88,7 @@ export const DropdownMenuContent = forwardRef<
         ref={ref}
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
-        className={cn('lg-menu-popup', className)}
+        className={cx('lg-menu-popup', className)}
         {...props}
       >
         <MenuPanel>{children}</MenuPanel>
@@ -111,7 +111,7 @@ export const DropdownMenuSubContent = forwardRef<
         sideOffset={sideOffset}
         alignOffset={alignOffset}
         collisionPadding={collisionPadding}
-        className={cn('lg-menu-popup', className)}
+        className={cx('lg-menu-popup', className)}
         {...props}
       >
         <MenuPanel>{children}</MenuPanel>
@@ -134,7 +134,7 @@ export const DropdownMenuItem = forwardRef<HTMLDivElement, DropdownMenuItemProps
       <MenuPrimitive.Item
         ref={ref}
         data-tone={tone}
-        className={cn('lg-menu-item', className)}
+        className={cx('lg-menu-item', className)}
         {...props}
       >
         <span className="lg-menu-label">{children}</span>
@@ -150,7 +150,7 @@ export interface DropdownMenuCheckboxItemProps
 export const DropdownMenuCheckboxItem = forwardRef<HTMLDivElement, DropdownMenuCheckboxItemProps>(
   function DropdownMenuCheckboxItem({ className, children, icon, shortcut, ...props }, ref) {
     return (
-      <MenuPrimitive.CheckboxItem ref={ref} className={cn('lg-menu-item', className)} {...props}>
+      <MenuPrimitive.CheckboxItem ref={ref} className={cx('lg-menu-item', className)} {...props}>
         <MenuPrimitive.ItemIndicator className="lg-menu-check">
           <CheckGlyph />
         </MenuPrimitive.ItemIndicator>
@@ -167,7 +167,7 @@ export interface DropdownMenuRadioItemProps
 export const DropdownMenuRadioItem = forwardRef<HTMLDivElement, DropdownMenuRadioItemProps>(
   function DropdownMenuRadioItem({ className, children, icon, shortcut, ...props }, ref) {
     return (
-      <MenuPrimitive.RadioItem ref={ref} className={cn('lg-menu-item', className)} {...props}>
+      <MenuPrimitive.RadioItem ref={ref} className={cx('lg-menu-item', className)} {...props}>
         <MenuPrimitive.ItemIndicator className="lg-menu-check">
           <CheckGlyph />
         </MenuPrimitive.ItemIndicator>
@@ -187,7 +187,7 @@ export interface DropdownMenuSubTriggerProps extends ComponentPropsWithoutRef<
 export const DropdownMenuSubTrigger = forwardRef<HTMLDivElement, DropdownMenuSubTriggerProps>(
   function DropdownMenuSubTrigger({ className, children, icon, ...props }, ref) {
     return (
-      <MenuPrimitive.SubTrigger ref={ref} className={cn('lg-menu-item', className)} {...props}>
+      <MenuPrimitive.SubTrigger ref={ref} className={cx('lg-menu-item', className)} {...props}>
         <span className="lg-menu-label">{children}</span>
         {icon ? (
           <span className="lg-menu-icon" aria-hidden="true">
@@ -204,7 +204,7 @@ export const DropdownMenuLabel = forwardRef<
   HTMLDivElement,
   ComponentPropsWithoutRef<typeof MenuPrimitive.Label>
 >(function DropdownMenuLabel({ className, ...props }, ref) {
-  return <MenuPrimitive.Label ref={ref} className={cn('lg-menu-section', className)} {...props} />
+  return <MenuPrimitive.Label ref={ref} className={cx('lg-menu-section', className)} {...props} />
 })
 
 export const DropdownMenuSeparator = forwardRef<
@@ -212,6 +212,6 @@ export const DropdownMenuSeparator = forwardRef<
   ComponentPropsWithoutRef<typeof MenuPrimitive.Separator>
 >(function DropdownMenuSeparator({ className, ...props }, ref) {
   return (
-    <MenuPrimitive.Separator ref={ref} className={cn('lg-menu-separator', className)} {...props} />
+    <MenuPrimitive.Separator ref={ref} className={cx('lg-menu-separator', className)} {...props} />
   )
 })

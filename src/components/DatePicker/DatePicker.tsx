@@ -1,7 +1,7 @@
 'use client'
 import * as PopoverPrimitive from '@radix-ui/react-popover'
 import { forwardRef, useId, useMemo, type KeyboardEvent, type ReactNode } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { useField, useFieldControlProps } from '../../lib/field'
 import { useControllableState } from '../../lib/use-controllable'
 import { GlassSurface } from '../GlassSurface'
@@ -247,7 +247,7 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
               ref={ref}
               type="button"
               id={control.id}
-              className={cn('lg-datepicker-compact', className)}
+              className={cx('lg-datepicker-compact', className)}
               data-open={open ? '' : undefined}
               data-placeholder={hasValue ? undefined : ''}
               aria-label={ariaLabel ? `${ariaLabel}, ${text ?? fallback}` : undefined}
@@ -281,7 +281,7 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
                   event.currentTarget.click()
                 }
               }}
-              className={cn('lg-select-trigger lg-datepicker-trigger', className)}
+              className={cx('lg-select-trigger lg-datepicker-trigger', className)}
               aria-label={ariaLabel ? `${ariaLabel}, ${text ?? fallback}` : undefined}
               aria-labelledby={labelledBy}
               aria-describedby={control['aria-describedby']}

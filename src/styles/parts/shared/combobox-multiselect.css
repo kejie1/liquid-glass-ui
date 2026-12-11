@@ -1,0 +1,24 @@
+.lg-combobox-popup {
+  transform-origin: var(--radix-popover-content-transform-origin);
+  width: var(--radix-popover-trigger-width);
+}
+.lg-combobox-panel {
+  min-width: 0;
+  width: 100%;
+}
+.lg-combobox-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 280px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.lg-combobox-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: var(--lg-secondary);
+  font-size: 15px;
+}

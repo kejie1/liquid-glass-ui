@@ -7,7 +7,7 @@ import {
   type LiHTMLAttributes,
   type OlHTMLAttributes,
 } from 'react'
-import { cn } from '../../lib/cn'
+import { cx } from '../../lib/cx'
 import { GlassSurface } from '../GlassSurface'
 
 export interface BreadcrumbProps extends HTMLAttributes<HTMLElement> {
@@ -24,7 +24,7 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(function Brea
     <nav
       ref={ref}
       aria-label={ariaLabel}
-      className={cn('lg-breadcrumb', className)}
+      className={cx('lg-breadcrumb', className)}
       data-variant={variant}
       {...props}
     >
@@ -47,13 +47,13 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(function Brea
 
 export const BreadcrumbList = forwardRef<HTMLOListElement, OlHTMLAttributes<HTMLOListElement>>(
   function BreadcrumbList({ className, ...props }, ref) {
-    return <ol ref={ref} className={cn('lg-breadcrumb-list', className)} {...props} />
+    return <ol ref={ref} className={cx('lg-breadcrumb-list', className)} {...props} />
   },
 )
 
 export const BreadcrumbItem = forwardRef<HTMLLIElement, LiHTMLAttributes<HTMLLIElement>>(
   function BreadcrumbItem({ className, ...props }, ref) {
-    return <li ref={ref} className={cn('lg-breadcrumb-item', className)} {...props} />
+    return <li ref={ref} className={cx('lg-breadcrumb-item', className)} {...props} />
   },
 )
 
@@ -65,7 +65,7 @@ export interface BreadcrumbLinkProps extends AnchorHTMLAttributes<HTMLAnchorElem
 export const BreadcrumbLink = forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(
   function BreadcrumbLink({ className, asChild = false, ...props }, ref) {
     const Comp = asChild ? Slot : 'a'
-    return <Comp ref={ref} className={cn('lg-breadcrumb-link', className)} {...props} />
+    return <Comp ref={ref} className={cx('lg-breadcrumb-link', className)} {...props} />
   },
 )
 
@@ -76,7 +76,7 @@ export const BreadcrumbPage = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpa
       <span
         ref={ref}
         aria-current="page"
-        className={cn('lg-breadcrumb-page', className)}
+        className={cx('lg-breadcrumb-page', className)}
         {...props}
       />
     )
@@ -90,7 +90,7 @@ export const BreadcrumbSeparator = forwardRef<HTMLLIElement, LiHTMLAttributes<HT
       <li
         ref={ref}
         aria-hidden="true"
-        className={cn('lg-breadcrumb-separator', className)}
+        className={cx('lg-breadcrumb-separator', className)}
         {...props}
       >
         {children ?? (
@@ -119,7 +119,7 @@ export interface BreadcrumbEllipsisProps extends HTMLAttributes<HTMLSpanElement>
 export const BreadcrumbEllipsis = forwardRef<HTMLSpanElement, BreadcrumbEllipsisProps>(
   function BreadcrumbEllipsis({ className, label = 'More', ...props }, ref) {
     return (
-      <span ref={ref} className={cn('lg-breadcrumb-ellipsis', className)} {...props}>
+      <span ref={ref} className={cx('lg-breadcrumb-ellipsis', className)} {...props}>
         <span className="lg-sr-only">{label}</span>
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <circle cx="3.5" cy="8" r="1.4" fill="currentColor" />
