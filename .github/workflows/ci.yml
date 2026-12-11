@@ -41,6 +41,8 @@ jobs:
       - run: npm run format:check
       - run: npm run manifest:check
       - run: npm test
+      - name: Date and time pickers under other process time zones
+        run: npm run test:tz
       - run: npm run build
       - name: Package contents (npm pack --dry-run)
         run: npm pack --dry-run

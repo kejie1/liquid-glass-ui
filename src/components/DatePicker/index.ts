@@ -7,7 +7,14 @@ export type {
   CalendarSingleProps,
 } from './Calendar'
 export { DatePicker } from './DatePicker'
-export type { DatePickerProps, DatePickerRangeProps, DatePickerSingleProps } from './DatePicker'
+export type {
+  DatePickerChangeDetails,
+  DatePickerProps,
+  DatePickerRangeChangeDetails,
+  DatePickerRangeProps,
+  DatePickerSingleProps,
+} from './DatePicker'
+export { formatZonedISO, isValidTimeZone } from './zone'
 export {
   parseISODate,
   parseISODateTime,

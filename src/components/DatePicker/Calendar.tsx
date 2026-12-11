@@ -31,6 +31,7 @@ import {
   type DateRangeInput,
 } from './date'
 import { calendarLabels, type CalendarLabels } from './labels'
+import { localDayToInstant, resolveTimeZone, zonedDayAsLocal } from './zone'
 import { Wheel } from '../TimePicker/Wheel'
 
 export { calendarLabels, type CalendarLabels } from './labels'
@@ -44,18 +45,30 @@ interface CalendarBase extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValu
   month?: Date
   defaultMonth?: Date
   onMonthChange?: (month: Date) => void
-  /** Earliest and latest selectable days. */
+  /** Earliest and latest selectable days (compared by calendar day, in `timeZone`). */
   min?: DateInput | null
   max?: DateInput | null
-  /** Return true to make a day unavailable. */
+  /**
+   * Return true to make a day unavailable. The `Date` is that calendar day at local midnight:
+   * read it with `getDay()`, `getDate()` … whatever `timeZone` is.
+   */
   isDateDisabled?: (date: Date) => boolean
+  /**
+   * IANA time zone (e.g. `"Asia/Shanghai"`) the calendar works in. Today, the days of `value`,
+   * `min`, `max` and `today` (when they are `Date`s, i.e. instants) are the days on the wall
+   * clock of that zone, and `onValueChange` gives the start of the chosen day in that zone as an
+   * instant. Strings without an offset are wall-clock days in the zone. Defaults to the
+   * browser's local zone (an unknown name falls back to it too). `month` and `defaultMonth`
+   * are plain calendar months, read by their local fields.
+   */
+  timeZone?: string
   /** Always draw six weeks, so the height does not change between months. */
   fixedWeeks?: boolean
   /**
    * The day drawn as today (accent). Defaults to the real today, which only the browser knows:
    * a server-rendered calendar draws no "today" until it hydrates (and an empty one, when
    * nothing else says which month to show), so pass `today`, a value or `defaultMonth` for a
-   * fully server-rendered calendar.
+   * fully server-rendered calendar. With `timeZone`, "today" is the day it is in that zone.
    */
   today?: DateInput
   labels?: Partial<CalendarLabels>
@@ -486,6 +499,17 @@ const noSubscribe = () => () => {}
 /** The start of the browser's today as a timestamp; null while rendering on the server. */
 const readToday = () => startOfDay(new Date()).getTime()
 const serverToday = () => null
+/** The same, in a zone. One function per zone: `useSyncExternalStore` wants a stable one. */
+const zonedReaders = new Map<string, () => number>()
+function todayReader(timeZone: string | undefined) {
+  if (!timeZone) return readToday
+  let read = zonedReaders.get(timeZone)
+  if (!read) {
+    read = () => zonedDayAsLocal(new Date(), timeZone).getTime()
+    zonedReaders.set(timeZone, read)
+  }
+  return read
+}
 
 /**
  * The iOS inline calendar: month title, accent chevrons, weekday initials and a grid of days.
@@ -500,30 +524,52 @@ const serverToday = () => null
  * of the week, PageUp/PageDown change month (with Shift, year), Enter or Space picks the day.
  */
 export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calendar(props, ref) {
-  const raw = props as unknown as Omit<CalendarBase, 'min' | 'max' | 'today'> & {
+  const { timeZone: zoneProp, ...raw } = props as unknown as Omit<
+    CalendarBase,
+    'min' | 'max' | 'today'
+  > & {
     mode?: 'single' | 'range'
     value?: DateInput | null | DateRangeInput
     defaultValue?: DateInput | null | DateRangeInput
     min?: DateInput | null
     max?: DateInput | null
     today?: DateInput
+    onValueChange?: (value: never) => void
   }
+  const tz = resolveTimeZone(zoneProp)
   const range = raw.mode === 'range'
-  const normalize = (v: DateInput | null | DateRangeInput | undefined) =>
-    range
-      ? toRange(v as DateRangeInput | undefined)
-      : v === undefined
-        ? undefined
-        : toDate(v as DateInput | null)
+  // The calendar itself works on local-midnight days. In a zone, instants are turned into the
+  // zone's calendar days on the way in, and chosen days back into instants on the way out.
+  const day = (d: Date | null | undefined) => (d && tz ? zonedDayAsLocal(d, tz) : d)
+  const normalize = (v: DateInput | null | DateRangeInput | undefined) => {
+    if (range) {
+      const r = toRange(v as DateRangeInput | undefined, tz)
+      return r && tz ? { from: day(r.from) ?? null, to: day(r.to) ?? null } : r
+    }
+    return v === undefined ? undefined : day(toDate(v as DateInput | null, tz))
+  }
+  const emit = raw.onValueChange
+  const onValueChange = tz
+    ? (v: Date | null | DateRange) => {
+        const inst = (d: Date | null) => (d ? localDayToInstant(d, tz) : null)
+        ;(emit as ((v: Date | null | DateRange) => void) | undefined)?.(
+          range
+            ? { from: inst((v as DateRange).from), to: inst((v as DateRange).to) }
+            : inst(v as Date | null),
+        )
+      }
+    : emit
   const value = normalize(raw.value)
   const defaultValue = normalize(raw.defaultValue)
 
   // Today is the one thing the server cannot know. Before hydration the server and the first
   // client render agree on "unknown"; the real day arrives right after.
-  const explicit = toDate(raw.today)
-  const clientToday = useSyncExternalStore(noSubscribe, readToday, serverToday)
+  const explicit = toDate(raw.today, tz)
+  const clientToday = useSyncExternalStore(noSubscribe, todayReader(tz), serverToday)
   const today = explicit
-    ? startOfDay(explicit)
+    ? tz
+      ? zonedDayAsLocal(explicit, tz)
+      : startOfDay(explicit)
     : clientToday === null
       ? null
       : new Date(clientToday)
@@ -550,8 +596,9 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
       ref={ref}
       value={value as never}
       defaultValue={defaultValue as never}
-      min={toDate(raw.min)}
-      max={toDate(raw.max)}
+      onValueChange={onValueChange as never}
+      min={day(toDate(raw.min, tz))}
+      max={day(toDate(raw.max, tz))}
       today={today ?? (anchor as Date)}
       showToday={today !== null}
     />

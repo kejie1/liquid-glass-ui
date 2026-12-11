@@ -8,26 +8,51 @@ import { GlassSurface } from '../GlassSurface'
 import { PopoverContent } from '../Popover'
 import { Calendar, calendarLabels, type CalendarLabels } from './Calendar'
 import { TimeWheels } from '../TimePicker/TimePicker'
-import { parseTime, timeOf, withTime as atTime, type TimeOfDay } from '../TimePicker/time'
+import { parseTime, type TimeOfDay } from '../TimePicker/time'
 import {
   isChinese,
   toDate,
-  toISODate,
-  toISODateTime,
   toRange,
   type DateInput,
   type DateRange,
   type DateRangeInput,
 } from './date'
+import {
+  formatZonedISO,
+  localTimeZone,
+  resolveTimeZone,
+  wallFields,
+  zonedInstant,
+  type WallFields,
+} from './zone'
 
 interface DatePickerBase {
   /** `field`: a 44pt glass pill like Select. `compact`: the iOS compact date button. */
   variant?: 'field' | 'compact'
   locale?: string
   weekStartsOn?: number
+  /** Earliest and latest selectable days (compared by calendar day, in `timeZone`). */
   min?: DateInput | null
   max?: DateInput | null
+  /**
+   * Return true to make a day unavailable. The `Date` is that calendar day at local midnight:
+   * read it with `getDay()`, `getDate()` … whatever `timeZone` is.
+   */
   isDateDisabled?: (date: Date) => boolean
+  /**
+   * IANA time zone, e.g. `"Asia/Shanghai"` or `"America/New_York"`. Everything the picker reads
+   * off a clock is read in this zone: which day is today, the days of `min` / `max` / `today`
+   * and of the value, the text on the trigger (and the time wheels) and the form value.
+   *
+   * With it, a `Date` is an exact instant (a `Date` from the server renders the same everywhere)
+   * and so is what `onValueChange` returns: the picked day at the time on the wheels (start of
+   * the day without `withTime`) read on the zone's clock. A time that daylight saving skips moves
+   * forward by the gap (02:30 → 03:30), one that happens twice is the first (summer time).
+   * Strings without an offset (`YYYY-MM-DD`, `YYYY-MM-DDTHH:mm`) are wall-clock time in the
+   * zone, those with one (`…Z`, `…+08:00`) are instants. Defaults to the browser's local zone;
+   * an unknown name falls back to it.
+   */
+  timeZone?: string
   /** Shown when nothing is chosen. */
   placeholder?: ReactNode
   /** How the chosen date reads on the trigger. Defaults to `{ dateStyle: 'medium' }`. */
@@ -59,11 +84,16 @@ export interface DatePickerSingleProps extends DatePickerBase {
   mode?: 'single'
   /**
    * A `Date` or `YYYY-MM-DD` (use the string when it comes from a Server Component); with
-   * `withTime`, `YYYY-MM-DDTHH:mm`.
+   * `withTime`, `YYYY-MM-DDTHH:mm`. See `timeZone` for how each is read.
    */
   value?: DateInput | null
   defaultValue?: DateInput | null
-  onValueChange?: (value: Date | null) => void
+  /**
+   * `details` has the same choice as strings: `value` (`YYYY-MM-DD`, or `YYYY-MM-DDTHH:mm` with
+   * `withTime`: wall-clock in `details.timeZone`) and `iso` (with the zone's UTC offset, e.g.
+   * `2026-12-18T09:30:00+08:00`). Both are null when cleared.
+   */
+  onValueChange?: (value: Date | null, details: DatePickerChangeDetails) => void
   /**
    * Choose a time too: time wheels under the calendar, the time on the trigger, and the value
    * (and the form value, `YYYY-MM-DDTHH:mm`) carries it.
@@ -81,7 +111,24 @@ export interface DatePickerRangeProps extends DatePickerBase {
   mode: 'range'
   value?: DateRangeInput
   defaultValue?: DateRangeInput
-  onValueChange?: (value: DateRange) => void
+  /** The ends are the start of their day in `timeZone`; `details` has them as strings too. */
+  onValueChange?: (value: DateRange, details: DatePickerRangeChangeDetails) => void
+}
+
+/** The chosen value as strings, next to the `Date` that `onValueChange` receives. */
+export interface DatePickerChangeDetails {
+  /** The zone the value was read in: the `timeZone` prop, else the browser's. */
+  timeZone: string | undefined
+  /** Wall-clock `YYYY-MM-DD` (`YYYY-MM-DDTHH:mm` with `withTime`) in that zone. */
+  value: string | null
+  /** The instant with that zone's offset: `2026-12-18T09:30:00+08:00`. */
+  iso: string | null
+}
+
+export interface DatePickerRangeChangeDetails {
+  timeZone: string | undefined
+  value: { from: string | null; to: string | null }
+  iso: { from: string | null; to: string | null }
 }
 
 export type DatePickerProps = DatePickerSingleProps | DatePickerRangeProps
@@ -111,6 +158,15 @@ function CalendarIcon() {
 
 const EMPTY: DateRange = { from: null, to: null }
 
+const pad = (n: number, width = 2) => String(n).padStart(width, '0')
+/** `YYYY-MM-DD`, or `YYYY-MM-DDTHH:mm` when timed: the wall clock of the instant in the zone. */
+function stringOf(date: Date, timed: boolean, timeZone?: string) {
+  const w = wallFields(date, timeZone)
+  const day = `${pad(w.year, 4)}-${pad(w.month)}-${pad(w.day)}`
+  return timed ? `${day}T${pad(w.hours)}:${pad(w.minutes)}` : day
+}
+const timeOfFields = (w: WallFields): TimeOfDay => ({ hours: w.hours, minutes: w.minutes })
+
 /**
  * A date field that opens the iOS inline calendar in a glass popover. `mode="range"` picks a
  * start and an end. Works inside <Field> like the other controls (label, description, error).
@@ -124,6 +180,7 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
       defaultValue: defaultInput,
       onValueChange,
       locale = 'en-US',
+      timeZone: zoneProp,
       weekStartsOn,
       min: minInput,
       max: maxInput,
@@ -154,7 +211,7 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
       mode?: 'single' | 'range'
       value?: DateInput | null | DateRangeInput
       defaultValue?: DateInput | null | DateRangeInput
-      onValueChange?: (v: never) => void
+      onValueChange?: (v: never, details: never) => void
       min?: DateInput | null
       max?: DateInput | null
       today?: DateInput
@@ -164,17 +221,20 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
       defaultTime?: string
     }
     const timed = withTime && mode === 'single'
+    // Values are instants. With a zone, strings are read on its clock and everything shown or
+    // submitted is read off the zone's clock; without one, the browser's.
+    const tz = resolveTimeZone(zoneProp)
     const toValue = (v: DateInput | null | DateRangeInput | undefined) =>
       mode === 'range'
-        ? toRange(v as DateRangeInput | undefined)
+        ? toRange(v as DateRangeInput | undefined, tz)
         : v === undefined
           ? undefined
-          : toDate(v as DateInput | null)
+          : toDate(v as DateInput | null, tz)
     const valueProp = toValue(valueInput)
     const defaultValue = toValue(defaultInput)
-    const min = toDate(minInput)
-    const max = toDate(maxInput)
-    const today = toDate(todayInput) ?? undefined
+    const min = toDate(minInput, tz)
+    const max = toDate(maxInput, tz)
+    const today = toDate(todayInput, tz) ?? undefined
     const zh = isChinese(locale)
     const field = useField()
     const { props: control, invalid } = useFieldControlProps(
@@ -191,25 +251,37 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
     const [value, setValue] = useControllableState<Date | null | DateRange>(
       valueProp,
       defaultValue ?? (mode === 'range' ? EMPTY : null),
-      onValueChange as ((v: Date | null | DateRange) => void) | undefined,
+      (v) => {
+        const text = (d: Date | null) => (d ? stringOf(d, timed, tz) : null)
+        const iso = (d: Date | null) => (d ? formatZonedISO(d, tz) : null)
+        const change = onValueChange as ((v: unknown, details: unknown) => void) | undefined
+        if (!change) return
+        const zone = tz ?? localTimeZone()
+        if (mode === 'range') {
+          const r = v as DateRange
+          change(r, {
+            timeZone: zone,
+            value: { from: text(r.from), to: text(r.to) },
+            iso: { from: iso(r.from), to: iso(r.to) },
+          })
+        } else
+          change(v, { timeZone: zone, value: text(v as Date | null), iso: iso(v as Date | null) })
+      },
     )
     const [open, setOpen] = useControllableState<boolean>(openProp, defaultOpen, onOpenChange)
 
-    const fmt = useMemo(
-      () =>
-        new Intl.DateTimeFormat(
-          locale,
-          formatOptions ??
-            (timed
-              ? {
-                  dateStyle: 'medium',
-                  timeStyle: 'short',
-                  ...(hourCycle ? { hourCycle: hourCycle === 12 ? 'h12' : 'h23' } : {}),
-                }
-              : { dateStyle: 'medium' }),
-        ),
-      [locale, formatOptions, timed, hourCycle],
-    )
+    const fmt = useMemo(() => {
+      const options: Intl.DateTimeFormatOptions =
+        formatOptions ??
+        (timed
+          ? {
+              dateStyle: 'medium',
+              timeStyle: 'short',
+              ...(hourCycle ? { hourCycle: hourCycle === 12 ? 'h12' : 'h23' } : {}),
+            }
+          : { dateStyle: 'medium' })
+      return new Intl.DateTimeFormat(locale, tz ? { timeZone: tz, ...options } : options)
+    }, [locale, formatOptions, timed, hourCycle, tz])
     const single = mode === 'single' ? ((value as Date | null) ?? null) : null
     const range = mode === 'range' ? ((value as DateRange | null) ?? EMPTY) : EMPTY
     const hasValue = mode === 'single' ? !!single : !!range.from
@@ -228,8 +300,12 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
 
     const startTime: TimeOfDay = parseTime(defaultTime) ?? { hours: 9, minutes: 0 }
     const onCalendarChange = (next: Date | null | DateRange) => {
-      // A new day keeps the time already chosen.
-      if (timed && next) next = atTime(next as Date, single ? timeOf(single) : startTime)
+      // A new day keeps the time already chosen (read on the zone's clock).
+      if (timed && next) {
+        const { year, month, day } = wallFields(next as Date, tz)
+        const t = single ? timeOfFields(wallFields(single, tz)) : startTime
+        next = zonedInstant({ year, month, day, hours: t.hours, minutes: t.minutes }, tz)
+      }
       setValue(next)
       if (!closeOnSelect) return
       if (mode === 'single' && next) setOpen(false)
@@ -300,19 +376,19 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
             <input
               type="hidden"
               name={control.name}
-              value={single ? (timed ? toISODateTime(single) : toISODate(single)) : ''}
+              value={single ? stringOf(single, timed, tz) : ''}
             />
           ) : (
             <>
               <input
                 type="hidden"
                 name={control.name}
-                value={range.from ? toISODate(range.from) : ''}
+                value={range.from ? stringOf(range.from, false, tz) : ''}
               />
               <input
                 type="hidden"
                 name={`${control.name}-end`}
-                value={range.to ? toISODate(range.to) : ''}
+                value={range.to ? stringOf(range.to, false, tz) : ''}
               />
             </>
           )
@@ -336,6 +412,7 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
               value={range}
               onValueChange={onCalendarChange}
               locale={locale}
+              timeZone={tz}
               weekStartsOn={weekStartsOn}
               min={min}
               max={max}
@@ -349,6 +426,7 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
               value={single}
               onValueChange={onCalendarChange}
               locale={locale}
+              timeZone={tz}
               weekStartsOn={weekStartsOn}
               min={min}
               max={max}
@@ -365,9 +443,14 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
               </span>
               <TimeWheels
                 rows={3}
-                value={single ? timeOf(single) : null}
+                value={single ? timeOfFields(wallFields(single, tz)) : null}
                 placeholderTime={startTime}
-                onValueChange={(t) => setValue(atTime(single ?? today ?? new Date(), t))}
+                onValueChange={(t) => {
+                  const { year, month, day } = wallFields(single ?? today ?? new Date(), tz)
+                  setValue(
+                    zonedInstant({ year, month, day, hours: t.hours, minutes: t.minutes }, tz),
+                  )
+                }}
                 locale={locale}
                 hourCycle={hourCycle}
                 minuteStep={minuteStep}

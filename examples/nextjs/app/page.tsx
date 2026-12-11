@@ -74,6 +74,27 @@ export default function Page() {
           </SelectContent>
         </Select>
         <DatePicker aria-label="Date" defaultValue="2026-12-10" locale="en-US" />
+        {/* With a time zone the text is the same whatever zone the server and the browser are in. */}
+        <DatePicker
+          aria-label="Meeting in New York"
+          timeZone="America/New_York"
+          withTime
+          defaultValue="2026-12-10T00:30:00Z"
+          locale="en-US"
+        />
+        <DatePicker
+          aria-label="Launch in Kiritimati"
+          timeZone="Pacific/Kiritimati"
+          withTime
+          defaultValue="2026-12-10T09:30"
+          locale="en-US"
+        />
+        <DatePicker
+          aria-label="Today in Kiritimati"
+          timeZone="Pacific/Kiritimati"
+          placeholder="Today in Kiritimati"
+          locale="en-US"
+        />
       </section>
 
       <Tabs defaultValue="people">

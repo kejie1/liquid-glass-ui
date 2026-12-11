@@ -9,7 +9,7 @@
     {
       "name": "liquid-glass-elements/utils",
       "import": "export * from './dist/utils.js'",
-      "gzipKB": 15.5
+      "gzipKB": 16.25
     },
     {
       "name": "{ Button } only (tree-shaken)",

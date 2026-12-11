@@ -625,6 +625,10 @@
           "target": "DatePicker/labels.ts"
         },
         {
+          "path": "src/components/DatePicker/zone.ts",
+          "target": "DatePicker/zone.ts"
+        },
+        {
           "path": "src/components/DatePicker/index.ts",
           "target": "DatePicker/index.ts"
         }

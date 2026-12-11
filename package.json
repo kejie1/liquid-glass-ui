@@ -88,6 +88,7 @@
     "manifest:check": "node scripts/build-manifest.mjs --check",
     "dev": "storybook dev -p 6006",
     "test": "vitest run",
+    "test:tz": "node scripts/test-tz.mjs",
     "test:watch": "vitest",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

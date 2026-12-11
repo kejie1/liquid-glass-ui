@@ -220,8 +220,18 @@ try {
     await new Promise((r) => setTimeout(r, 1000))
   }
   // Server-rendered, before any JavaScript runs.
-  for (const needle of ['Continue', 'Dec 10, 2026', 'Ada', 'lg-theme'])
-    if (!html.includes(needle)) fail(`the server-rendered HTML has no "${needle}"`)
+  // (Newer ICU writes a narrow no-break space before AM / PM.)
+  const plain = html.replace(/[\u202f\u00a0]/g, ' ')
+  for (const needle of [
+    'Continue',
+    'Dec 10, 2026',
+    'Ada',
+    'lg-theme',
+    // `timeZone`: the same text whatever zone the server runs in.
+    'Dec 9, 2026, 7:30 PM', // 2026-12-10T00:30Z in New York
+    'Dec 10, 2026, 9:30 AM', // wall-clock time in Kiritimati
+  ])
+    if (!plain.includes(needle)) fail(`the server-rendered HTML has no "${needle}"`)
 
   const browser = await chromium.launch()
 
@@ -294,6 +304,16 @@ try {
     if (refract < 1) fail(`${where} no refracting glass (.liqui-glass--refract)`)
     if (!(await page.getByRole('button', { name: 'Dec 10, 2026' }).count()))
       fail(`${where} the DatePicker does not show Dec 10, 2026`)
+    // `timeZone`: the same text for the same instant, in every browser zone (no hydration
+    // mismatch is also what the clean console below is for).
+    if (!(await page.getByRole('button', { name: /Dec 9, 2026,? 7:30\sPM/ }).count()))
+      fail(`${where} the New York DatePicker does not show Dec 9, 2026, 7:30 PM`)
+    if (
+      !(await page
+        .getByRole('button', { name: /Launch in Kiritimati.*Dec 10, 2026,? 9:30\sAM/ })
+        .count())
+    )
+      fail(`${where} the Kiritimati DatePicker does not show Dec 10, 2026, 9:30 AM`)
     const prominent = await page
       .getByRole('button', { name: 'Continue' })
       .evaluate((el) => el.ownerDocument.defaultView.getComputedStyle(el).backgroundColor)
@@ -322,6 +342,32 @@ try {
     if (picked === 'nothing picked')
       fail(`${where} picking a day did not update the client component`)
     console.log(`${where} picked: ${picked}`)
+
+    // `timeZone`: "today" in the calendar is the day it is in that zone, not in the browser's.
+    const todayIn = (timeZone, options) =>
+      new Intl.DateTimeFormat('en-US', { timeZone, ...options })
+    const longDay = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }
+    await page.getByRole('button', { name: /Today in Kiritimati/ }).click()
+    const kiritimati = await page
+      .locator('.lg-datepicker-popover[data-state="open"] [data-today]')
+      .first()
+      .getAttribute('aria-label')
+    const wantKiritimati = `${todayIn('Pacific/Kiritimati', longDay).format(new Date())}, Today`
+    console.log(`${where} Kiritimati today: ${kiritimati}`)
+    if (kiritimati !== wantKiritimati)
+      fail(`${where} today in Kiritimati is "${kiritimati}", expected "${wantKiritimati}"`)
+    await page.keyboard.press('Escape')
+    await page.locator('.lg-datepicker-popover[data-state="open"]').waitFor({ state: 'detached' })
+    // A picked day keeps the wall-clock time and reports the instant with the zone's offset.
+    await page.getByRole('button', { name: /Zoned day/ }).click()
+    await page.locator('.lg-datepicker-popover[data-state="open"] [data-today]').first().click()
+    const wantDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(
+      new Date(),
+    )
+    const zoned = await page.getByTestId('zoned-iso').innerText()
+    console.log(`${where} zoned: ${zoned}`)
+    if (zoned !== `${wantDay}T09:30:00+05:30`)
+      fail(`${where} picked "${zoned}", expected ${wantDay}T09:30:00+05:30`)
     if (messages.length) {
       console.log(`${where} console output:\n  ${messages.join('\n  ')}`)
       fail(`${where} the browser console is not clean (hydration warnings or errors)`)

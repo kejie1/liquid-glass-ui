@@ -3,15 +3,19 @@
  * so there is no date library to ship.
  */
 
+import { parseInstantString, parseWallFields, zonedInstant } from './zone'
+
 export interface DateRange {
   from: Date | null
   to: Date | null
 }
 
 /**
- * A day as a `Date` or as `YYYY-MM-DD` (with a time: `YYYY-MM-DDTHH:mm`, local). Strings are the way to hand a day from a Server
- * Component to a client one: a `Date` made on the server is serialised as an instant, and the
- * browser's time zone may then read it as the day before or after.
+ * A day as a `Date` or as `YYYY-MM-DD` (with a time: `YYYY-MM-DDTHH:mm`, wall-clock time in the
+ * picker's `timeZone`, local when it has none). A string with an offset (`2026-03-08T14:30:00Z`,
+ * `…+08:00`) is an exact instant. Strings are the way to hand a day from a Server Component to a
+ * client one: a `Date` made on the server is serialised as an instant, and the browser's time
+ * zone may then read it as the day before or after.
  */
 export type DateInput = Date | string
 export interface DateRangeInput {
@@ -119,17 +123,25 @@ export function parseISODateTime(value: string | null | undefined) {
 }
 
 /**
- * A `Date`, or `YYYY-MM-DD` / `YYYY-MM-DDTHH:mm` read as local time; anything else (or an
- * invalid Date) is null.
+ * An instant from a `Date`, or from a string: `YYYY-MM-DD` / `YYYY-MM-DDTHH:mm` read as
+ * wall-clock time in `timeZone` (the local zone when omitted), or a string with an offset (`Z`,
+ * `+08:00`), which is already an exact instant. Anything else (or an invalid Date) is null.
  */
-export function toDate(value: DateInput | null | undefined): Date | null {
+export function toDate(value: DateInput | null | undefined, timeZone?: string): Date | null {
   if (value == null) return null
-  if (typeof value === 'string') return parseISODateTime(value)
-  return Number.isNaN(value.getTime()) ? null : value
+  if (typeof value !== 'string') return Number.isNaN(value.getTime()) ? null : value
+  const instant = parseInstantString(value)
+  if (instant) return instant
+  if (!timeZone) return parseISODateTime(value)
+  const f = parseWallFields(value)
+  return f ? zonedInstant({ ...f, seconds: 0 }, timeZone) : null
 }
 
 /** A range whose ends may be strings, as a range of `Date`s. */
-export function toRange(value: DateRangeInput | null | undefined): DateRange | undefined {
+export function toRange(
+  value: DateRangeInput | null | undefined,
+  timeZone?: string,
+): DateRange | undefined {
   if (!value) return undefined
-  return { from: toDate(value.from), to: toDate(value.to) }
+  return { from: toDate(value.from, timeZone), to: toDate(value.to, timeZone) }
 }

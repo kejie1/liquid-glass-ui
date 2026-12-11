@@ -9,6 +9,25 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 (`0.1.0` → `0.2.0`) may contain breaking changes, a patch bump (`0.1.0` → `0.1.1`) never does.
 From `1.0.0` on, breaking changes only come with a major bump.
 
+## [Unreleased]
+
+### Added
+
+- **`timeZone` for `DatePicker` and `Calendar`** (IANA name, e.g. `"Asia/Shanghai"`). Today,
+  `min` / `max` / `today`, the value, the text on the trigger, the time wheels and the form value
+  are all read on that zone's clock, so the same instant renders the same on the server and in any
+  browser zone. With it a `Date` is an exact instant and `onValueChange` returns one: the picked
+  day at the time on the wheels (the start of the day without `withTime`) in that zone. Strings
+  without an offset are wall-clock time in the zone, strings with one (`…Z`, `…+08:00`) are
+  instants. Daylight saving: a time the clocks skip moves forward by the gap (02:30 → 03:30), a
+  time that happens twice is the first. Omit `timeZone` and nothing changes.
+- `DatePicker`'s `onValueChange` gets a second argument `{ timeZone, value, iso }` with the choice
+  as strings (`2026-12-18T09:30`, and `2026-12-18T09:30:00+08:00` with the zone's offset).
+  Existing one-argument callbacks are unaffected.
+- `toDate(value, timeZone?)` reads strings in a zone and accepts strings with an offset;
+  `formatZonedISO(date, timeZone?)` and `isValidTimeZone(name)` are exported.
+- `npm run test:tz` runs the date and time picker tests under eight process time zones.
+
 ## [0.3.0] - 2026-12-11
 
 ### Breaking and behaviour changes
