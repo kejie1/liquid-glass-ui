@@ -3,7 +3,27 @@ import { Card } from '../Card'
 import { Switch } from '../Switch'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './Collapsible'
 
-const meta = { title: 'Content/Collapsible' } satisfies Meta
+const meta = {
+  title: 'Content/Collapsible',
+  parameters: {
+    docs: {
+      description: {
+        component:
+          '单个可展开、收起的区域，基于 Radix Collapsible：`CollapsibleTrigger` 切换 `CollapsibleContent`。多个互斥的区块请用 `Accordion`。',
+      },
+    },
+  },
+  component: Collapsible,
+  argTypes: {
+    defaultOpen: { description: '非受控时的初始打开状态。' },
+    open: { description: '受控的打开状态，配合 `onOpenChange` 使用。' },
+    disabled: { description: '禁用。' },
+    onOpenChange: { description: '打开状态变化时调用，参数是新的状态。' },
+    asChild: {
+      description: '把行为合并到唯一的子元素上，而不是多渲染一层元素（Radix 的 `Slot`）。',
+    },
+  },
+} satisfies Meta
 export default meta
 type Story = StoryObj
 

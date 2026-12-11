@@ -13,8 +13,11 @@ import { FieldContext, FormErrorsContext, useField } from '../../lib/field'
 export interface FieldProps extends HTMLAttributes<HTMLDivElement> {
   /** Name of the control; also the key of its message in <Form errors>. */
   name?: string
+  /** 标记为无效：子控件会设置 `aria-invalid`，错误信息 `FieldError` 随之显示。 */
   invalid?: boolean
+  /** 必填：标签后显示星号，并传给子控件。 */
   required?: boolean
+  /** 禁用：传给子控件。 */
   disabled?: boolean
   /** Error message; shown by <FieldError> when the field is invalid. */
   error?: ReactNode

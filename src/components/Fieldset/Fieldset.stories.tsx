@@ -3,13 +3,13 @@ import { Field, FieldLabel } from '../Field'
 import { Input } from '../Input'
 import { Fieldset, FieldsetLegend } from './Fieldset'
 
-const meta = { title: 'Forms/Fieldset' } satisfies Meta
+const meta = { title: 'Forms/Fieldset', component: Fieldset } satisfies Meta
 export default meta
 type Story = StoryObj
 
 export const Address: Story = {
-  render: () => (
-    <Fieldset style={{ width: 380 }}>
+  render: (args) => (
+    <Fieldset style={{ width: 380 }} {...args}>
       <FieldsetLegend>收货地址 Shipping</FieldsetLegend>
       <Field>
         <FieldLabel>Street</FieldLabel>

@@ -18,6 +18,8 @@ import {
 
 const meta = {
   title: 'Content/Table',
+  component: Table,
+  subcomponents: { TableCell, TableEmpty, TableHead, TableRow },
   decorators: [
     (Story) => (
       <div style={{ width: 620 }}>

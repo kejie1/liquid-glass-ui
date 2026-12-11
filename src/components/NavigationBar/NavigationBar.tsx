@@ -4,6 +4,7 @@ import { Button, type ButtonProps } from '../Button'
 import { GlassSurface } from '../GlassSurface'
 
 export interface NavigationBarProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
+  /** 居中的标题；大标题模式下显示在下方。 */
   title?: ReactNode
   /** Under the title: a date, a count, a short status. */
   subtitle?: ReactNode

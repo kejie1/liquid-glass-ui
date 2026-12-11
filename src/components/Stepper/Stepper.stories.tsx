@@ -3,7 +3,13 @@ import { useState } from 'react'
 import { Card } from '../Card'
 import { Stepper } from './Stepper'
 
-const meta = { title: 'Controls/Stepper', component: Stepper } satisfies Meta<typeof Stepper>
+const meta = {
+  title: 'Controls/Stepper',
+  component: Stepper,
+  argTypes: {
+    'aria-label': { description: '无障碍名称；没有可见文字时必须提供。' },
+  },
+} satisfies Meta<typeof Stepper>
 export default meta
 type Story = StoryObj<typeof meta>
 

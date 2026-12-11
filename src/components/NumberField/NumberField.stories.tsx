@@ -4,6 +4,10 @@ import { NumberField } from './NumberField'
 const meta = {
   title: 'Controls/NumberField',
   component: NumberField,
+  argTypes: {
+    value: { control: 'number' },
+    'aria-label': { description: '无障碍名称；没有可见文字时必须提供。' },
+  },
   decorators: [
     (Story) => (
       <div style={{ width: 240 }}>

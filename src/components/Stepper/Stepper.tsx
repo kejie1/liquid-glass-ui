@@ -9,14 +9,23 @@ export interface StepperProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
   'onChange' | 'defaultValue'
 > {
+  /** 受控的数值。 */
   value?: number
+  /** 非受控时的初始值。 */
   defaultValue?: number
+  /** 最小值。 */
   min?: number
+  /** 最大值。 */
   max?: number
+  /** 步长，默认 1。 */
   step?: number
+  /** 禁用两个按钮。 */
   disabled?: boolean
+  /** 数值变化时调用。 */
   onValueChange?: (value: number) => void
+  /** 减号按钮的无障碍名称。 */
   decrementLabel?: string
+  /** 加号按钮的无障碍名称。 */
   incrementLabel?: string
 }
 

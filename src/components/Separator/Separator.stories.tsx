@@ -2,7 +2,15 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Card } from '../Card'
 import { Separator } from './Separator'
 
-const meta = { title: 'Content/Separator', component: Separator } satisfies Meta<typeof Separator>
+const meta = {
+  title: 'Content/Separator',
+  component: Separator,
+  argTypes: {
+    asChild: {
+      description: '把行为合并到唯一的子元素上，而不是多渲染一层元素（Radix 的 `Slot`）。',
+    },
+  },
+} satisfies Meta<typeof Separator>
 export default meta
 type Story = StoryObj<typeof meta>
 

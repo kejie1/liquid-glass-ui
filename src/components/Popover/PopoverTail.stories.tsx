@@ -10,10 +10,27 @@ import {
 
 const meta = {
   title: 'Overlays/Popover tail',
-  parameters: { layout: 'centered' },
-} satisfies Meta
+  component: Popover,
+  subcomponents: { PopoverContent },
+  argTypes: {
+    children: { description: '内容。' },
+    open: { description: '受控的打开状态，配合 `onOpenChange` 使用。' },
+    defaultOpen: { description: '非受控时的初始打开状态。' },
+    onOpenChange: { description: '打开状态变化时调用，参数是新的状态。' },
+    modal: { description: '是否模态：打开时页面其余部分不可交互，默认 `false`。' },
+  },
+  parameters: {
+    layout: 'centered',
+    docs: {
+      description: {
+        component:
+          '带尾巴的 Popover：尾巴是玻璃轮廓的一部分，指向触发器。这里展示四个方向和对齐方式；`tail={false}` 可以去掉尾巴。',
+      },
+    },
+  },
+} satisfies Meta<typeof Popover>
 export default meta
-type Story = StoryObj
+type Story = StoryObj<typeof meta>
 
 const keep = (event: Event) => event.preventDefault()
 

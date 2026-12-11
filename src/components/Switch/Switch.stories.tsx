@@ -18,6 +18,10 @@ const meta = {
     defaultChecked: { description: '非受控的初始状态。' },
     onCheckedChange: { description: '状态改变时调用，参数是新的布尔值。' },
     disabled: { description: '禁用。' },
+    required: { description: '必填：用于表单校验。' },
+    asChild: {
+      description: '把行为合并到唯一的子元素上，而不是多渲染一层元素（Radix 的 `Slot`）。',
+    },
   },
   args: { label: 'Cellular' },
 } satisfies Meta<typeof Switch>

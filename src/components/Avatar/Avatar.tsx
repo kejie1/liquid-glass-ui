@@ -5,12 +5,15 @@ import { cx } from '../../lib/cx'
 import { initialsOf } from './initials'
 
 export interface AvatarProps extends ComponentPropsWithoutRef<typeof AvatarPrimitive.Root> {
+  /** 头像图片地址；未提供或加载失败时显示姓名首字母（或 `fallback`）。 */
   src?: string
   /** Person's name: the accessible label and the source of the initials. */
   name?: string
+  /** 图片的替代文字；不传时用 `name`。 */
   alt?: string
   /** Overrides the initials. */
   fallback?: ReactNode
+  /** 尺寸：`sm`、`md`（默认）、`lg`、`xl`。 */
   size?: 'sm' | 'md' | 'lg' | 'xl'
 }
 

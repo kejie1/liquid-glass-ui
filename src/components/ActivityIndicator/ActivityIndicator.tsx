@@ -2,6 +2,7 @@ import { forwardRef, type HTMLAttributes } from 'react'
 import { cx } from '../../lib/cx'
 
 export interface ActivityIndicatorProps extends HTMLAttributes<HTMLSpanElement> {
+  /** 尺寸：`medium`（默认，20pt）或 `large`（37pt）。 */
   size?: 'medium' | 'large'
   /** Accessible label announced by the status role. */
   label?: string

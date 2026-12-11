@@ -4,6 +4,16 @@ import { Autocomplete } from './Autocomplete'
 
 const meta = {
   title: 'Forms/Autocomplete',
+  component: Autocomplete,
+  argTypes: {
+    value: { control: false },
+    defaultValue: { control: false },
+    onValueChange: { control: false },
+    options: { control: false },
+    emptyText: { control: false },
+    filter: { control: false },
+    openLabel: { control: false },
+  },
   decorators: [
     (Story) => (
       <div style={{ width: 320 }}>
@@ -38,7 +48,9 @@ function Typed({ text }: { text: string }) {
 }
 
 export const Empty: Story = {
-  render: () => <Autocomplete aria-label="City" options={cities} placeholder="城市 City" />,
+  render: (args) => (
+    <Autocomplete aria-label="City" options={cities} placeholder="城市 City" {...args} />
+  ),
 }
 export const Suggesting: Story = { render: () => <Typed text="San" /> }
 export const SuggestingCJK: Story = { render: () => <Typed text="深" /> }

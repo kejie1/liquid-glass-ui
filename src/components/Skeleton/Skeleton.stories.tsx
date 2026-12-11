@@ -4,6 +4,7 @@ import { Skeleton, SkeletonText } from './Skeleton'
 const meta = {
   title: 'Status/Skeleton',
   component: Skeleton,
+  subcomponents: { SkeletonText },
   parameters: {
     docs: {
       description: {

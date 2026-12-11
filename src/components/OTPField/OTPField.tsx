@@ -10,9 +10,13 @@ export interface OTPFieldProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,
   'value' | 'defaultValue' | 'onChange' | 'type' | 'maxLength' | 'size'
 > {
+  /** 位数，默认 6。 */
   length?: number
+  /** 受控的值。 */
   value?: string
+  /** 非受控时的初始值。 */
   defaultValue?: string
+  /** 输入变化时调用；输满时 `onComplete` 也会触发。 */
   onValueChange?: (value: string) => void
   /** Called once every cell is filled. */
   onComplete?: (value: string) => void
@@ -20,6 +24,7 @@ export interface OTPFieldProps extends Omit<
   mode?: 'numeric' | 'alphanumeric'
   /** Put a small gap after every N cells, e.g. 3 for "123 456". 0 for none. */
   groupSize?: number
+  /** 标记为无效：设置 `aria-invalid` 并显示红色描边。 */
   invalid?: boolean
 }
 

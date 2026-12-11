@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { PageControl } from './PageControl'
 
-const meta = { title: 'Navigation/PageControl' } satisfies Meta
+const meta = { title: 'Navigation/PageControl', component: PageControl } satisfies Meta
 export default meta
 type Story = StoryObj
 

@@ -122,6 +122,7 @@ export const MenubarSubContent = forwardRef<
 
 export interface MenubarItemProps
   extends ComponentPropsWithoutRef<typeof MenuPrimitive.Item>, ItemExtras {
+  /** `default` 或 `destructive`（删除类操作，红色）。 */
   tone?: 'default' | 'destructive'
 }
 
@@ -179,6 +180,7 @@ export const MenubarRadioItem = forwardRef<HTMLDivElement, MenubarRadioItemProps
 export interface MenubarSubTriggerProps extends ComponentPropsWithoutRef<
   typeof MenuPrimitive.SubTrigger
 > {
+  /** 前置图标（SVG），随文字颜色。 */
   icon?: ReactNode
 }
 

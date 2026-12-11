@@ -4,7 +4,9 @@ import { cx } from '../../lib/cx'
 export interface EmptyProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /** A large glyph above the title (an SF Symbol-like SVG, drawn in the secondary colour). */
   icon?: ReactNode
+  /** 标题（必填），标题元素用 `headingAs` 改，默认 h2。 */
   title: ReactNode
+  /** 标题下方的次要说明。 */
   description?: ReactNode
   /** Buttons under the text, e.g. a plain "Clear Search" or a prominent "New Note". */
   actions?: ReactNode
@@ -63,6 +65,7 @@ export function EmptySearchIcon() {
 export interface EmptySearchProps extends Omit<EmptyProps, 'title' | 'icon'> {
   /** The query that found nothing. */
   query?: string
+  /** 决定默认文案的语言：`zh` 开头用中文，其余用英文。默认 `en-US`。 */
   locale?: string
 }
 

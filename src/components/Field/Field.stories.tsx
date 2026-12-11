@@ -7,6 +7,7 @@ import { Field, FieldDescription, FieldError, FieldLabel } from './Field'
 
 const meta = {
   title: 'Forms/Field',
+  component: Field,
   decorators: [
     (Story) => (
       <div style={{ width: 360, display: 'grid', gap: 22 }}>

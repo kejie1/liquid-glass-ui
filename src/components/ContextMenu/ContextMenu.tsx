@@ -118,6 +118,7 @@ export const ContextMenuSubContent = forwardRef<
 
 export interface ContextMenuItemProps
   extends ComponentPropsWithoutRef<typeof MenuPrimitive.Item>, ItemExtras {
+  /** `default` 或 `destructive`（删除类操作，红色）。 */
   tone?: 'default' | 'destructive'
 }
 
@@ -177,6 +178,7 @@ export const ContextMenuRadioItem = forwardRef<HTMLDivElement, ContextMenuRadioI
 export interface ContextMenuSubTriggerProps extends ComponentPropsWithoutRef<
   typeof MenuPrimitive.SubTrigger
 > {
+  /** 前置图标（SVG），随文字颜色。 */
   icon?: ReactNode
 }
 

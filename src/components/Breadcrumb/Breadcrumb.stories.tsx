@@ -15,9 +15,11 @@ import {
   BreadcrumbSeparator,
 } from './Breadcrumb'
 
-const meta = { title: 'Navigation/Breadcrumb', component: Breadcrumb } satisfies Meta<
-  typeof Breadcrumb
->
+const meta = {
+  title: 'Navigation/Breadcrumb',
+  component: Breadcrumb,
+  subcomponents: { BreadcrumbEllipsis, BreadcrumbLink },
+} satisfies Meta<typeof Breadcrumb>
 export default meta
 type Story = StoryObj<typeof meta>
 

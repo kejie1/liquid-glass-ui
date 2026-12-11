@@ -21,6 +21,7 @@ export const Toolbar = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>
 })
 
 export interface ToolbarButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  /** 图标（SVG），随文字颜色。 */
   icon?: ReactNode
 }
 

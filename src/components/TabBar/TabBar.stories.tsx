@@ -32,7 +32,16 @@ function Demo() {
 
 const meta = {
   title: 'Navigation/TabBar',
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'iOS 底部标签栏：悬浮的玻璃胶囊，每项是图标加文字，选中项下有会滑动的玻璃指示。用 `TabBar` 和 `TabBarItem` 组合，受控（`value`）或非受控（`defaultValue`）都可以。',
+      },
+    },
+  },
   component: Demo,
+  subcomponents: { TabBar, TabBarItem },
 } satisfies Meta<typeof Demo>
 
 export default meta

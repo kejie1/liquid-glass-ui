@@ -1,7 +1,25 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ToggleGroup, ToggleGroupItem } from './ToggleGroup'
 
-const meta = { title: 'Controls/ToggleGroup' } satisfies Meta
+const meta = {
+  title: 'Controls/ToggleGroup',
+  component: ToggleGroup,
+  subcomponents: { ToggleGroupItem },
+  argTypes: {
+    value: { control: false },
+    defaultValue: { control: false },
+    onValueChange: { control: false },
+    rovingFocus: { control: false },
+    loop: { description: '方向键走到末尾时是否回到开头。', control: false },
+    orientation: { description: '方向：`horizontal` 或 `vertical`。', control: false },
+    dir: { description: '文字方向：`ltr` 或 `rtl`；不写就继承页面。', control: false },
+    type: { description: '`single` 同时只按下一项，`multiple` 可以按下多项。', control: false },
+    asChild: {
+      description: '把行为合并到唯一的子元素上，而不是多渲染一层元素（Radix 的 `Slot`）。',
+      control: false,
+    },
+  },
+} satisfies Meta
 export default meta
 type Story = StoryObj
 
@@ -21,8 +39,8 @@ function Glyph({ d }: { d: string }) {
 }
 
 export const Single: Story = {
-  render: () => (
-    <ToggleGroup type="single" defaultValue="center" aria-label="Alignment">
+  render: (args) => (
+    <ToggleGroup type="single" defaultValue="center" aria-label="Alignment" {...args}>
       <ToggleGroupItem value="left" aria-label="Align left">
         <Glyph d="M4 6h16M4 10h10M4 14h16M4 18h10" />
       </ToggleGroupItem>

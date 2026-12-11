@@ -5,6 +5,7 @@ import { Empty, EmptySearch } from './Empty'
 const meta = {
   title: 'Content/Empty',
   component: Empty,
+  subcomponents: { EmptySearch },
   parameters: {
     docs: {
       description: {
@@ -14,12 +15,12 @@ const meta = {
     },
   },
   argTypes: {
-    icon: { description: '标题上方的大图标。' },
-    title: { description: '标题（必填）。' },
-    description: { description: '次级说明。' },
-    actions: { description: '文字下方的按钮。' },
+    icon: { description: '标题上方的大图标。', control: false },
+    title: { description: '标题（必填）。', control: 'text' },
+    description: { description: '次级说明。', control: 'text' },
+    actions: { description: '文字下方的按钮。', control: false },
     variant: { description: '`plain` 直接放在页面上；`card` 放在内容材质上。' },
-    headingAs: { description: '标题使用的元素，默认 h2。' },
+    headingAs: { description: '标题使用的元素，默认 h2。', control: false },
   },
   decorators: [
     (Story) => (
@@ -64,12 +65,12 @@ function WifiOffGlyph() {
 
 export const Default: Story = {
   args: { title: 'No Mail' },
-  render: () => (
+  render: (args) => (
     <Empty
       icon={<TrayGlyph />}
-      title="No Mail"
       description="New messages you receive appear here."
       actions={<Button variant="tinted">Refresh</Button>}
+      {...args}
     />
   ),
 }

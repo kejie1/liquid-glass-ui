@@ -1,9 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { GlassSurface } from './GlassSurface'
+import { Glass, GlassSurface } from './GlassSurface'
 
 const meta = {
   title: 'Material/GlassSurface',
   component: GlassSurface,
+  subcomponents: { Glass },
+  argTypes: {
+    as: { control: false },
+    tail: { control: false },
+    style: { description: '内联样式。', control: false },
+  },
   args: { children: 'Liquid Glass', style: { padding: '18px 22px', width: 280 } },
 } satisfies Meta<typeof GlassSurface>
 

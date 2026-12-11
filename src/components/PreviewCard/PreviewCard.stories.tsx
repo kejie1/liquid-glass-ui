@@ -3,7 +3,19 @@ import { Avatar } from '../Avatar'
 import { Button } from '../Button'
 import { PreviewCard, PreviewCardContent, PreviewCardTrigger } from './PreviewCard'
 
-const meta = { title: 'Overlays/PreviewCard' } satisfies Meta
+const meta = {
+  title: 'Overlays/PreviewCard',
+  component: PreviewCard,
+  subcomponents: { PreviewCardContent },
+  argTypes: {
+    children: { description: '内容。' },
+    open: { description: '受控的打开状态，配合 `onOpenChange` 使用。' },
+    defaultOpen: { description: '非受控时的初始打开状态。' },
+    onOpenChange: { description: '打开状态变化时调用，参数是新的状态。' },
+    openDelay: { description: '悬停多久（毫秒）后打开，默认 700。' },
+    closeDelay: { description: '离开多久（毫秒）后关闭，默认 300。' },
+  },
+} satisfies Meta
 export default meta
 type Story = StoryObj
 

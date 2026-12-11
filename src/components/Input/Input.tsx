@@ -5,6 +5,7 @@ import { useFieldControlProps } from '../../lib/field'
 import { GlassSurface } from '../GlassSurface'
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+  /** 标记为无效：设置 `aria-invalid` 并显示红色描边。 */
   invalid?: boolean
 }
 

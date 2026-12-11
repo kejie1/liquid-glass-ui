@@ -17,6 +17,7 @@ import { GlassSurface } from '../GlassSurface'
 import { usePortalContainer } from '../../theme'
 
 export interface ComboboxOption {
+  /** 选项的值，选中时作为 `value` 返回。 */
   value: string
   label: string
   /** Secondary line under the label. */
@@ -30,24 +31,33 @@ type InputProps = Omit<
 >
 
 interface CoreProps extends InputProps {
+  /** 候选项：`{ value, label, disabled? }` 数组。 */
   options: ComboboxOption[]
   /** Text shown when nothing matches. */
   emptyText?: ReactNode
+  /** 标记为无效：设置 `aria-invalid` 并显示红色描边。 */
   invalid?: boolean
   /** Custom match; defaults to a case-insensitive "contains" on the label. */
   filter?: (option: ComboboxOption, query: string) => boolean
+  /** 展开按钮的无障碍名称（默认随语言）。 */
   openLabel?: string
 }
 
 export interface ComboboxProps extends CoreProps {
+  /** 受控的选中值（`null` 表示未选）。 */
   value?: string | null
+  /** 非受控时的初始选中值。 */
   defaultValue?: string | null
+  /** 选中项变化时调用，清空时为 `null`。 */
   onValueChange?: (value: string | null) => void
 }
 
 export interface AutocompleteProps extends CoreProps {
+  /** 受控的输入文字。 */
   value?: string
+  /** 非受控时的初始输入文字。 */
   defaultValue?: string
+  /** 输入文字变化时调用。 */
   onValueChange?: (value: string) => void
 }
 

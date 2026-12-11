@@ -3,13 +3,19 @@ import { forwardRef, useId, type HTMLAttributes, type ReactNode } from 'react'
 import { cx } from '../../lib/cx'
 
 export interface MeterProps extends HTMLAttributes<HTMLDivElement> {
+  /** 当前值（必填）。 */
   value: number
+  /** 最小值，默认 0。 */
   min?: number
+  /** 最大值，默认 100。 */
   max?: number
-  /** Like <meter>: the ranges below `low` and above `high`, and where the good value lies. */
+  /** 低区间的上界（同 `<meter>` 的 `low`）；`low` 和 `high` 都不传时进度条用主题色。 */
   low?: number
+  /** 高区间的下界（同 `<meter>` 的 `high`）。`low`、`high` 把量程分成三段，当前值所在的段离 `optimum` 越近越好：同一段为绿，相邻段为橙，相隔两段为红。 */
   high?: number
+  /** 最优值，决定哪一段算“好”；默认取 `min` 与 `max` 的中点。 */
   optimum?: number
+  /** 左上角的文字标签。 */
   label?: ReactNode
   /** Text at the trailing end of the label row and for assistive tech, e.g. "38 GB of 64 GB". */
   valueText?: string

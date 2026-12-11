@@ -4,6 +4,9 @@ import { SearchField } from './SearchField'
 const meta = {
   title: 'Controls/SearchField',
   component: SearchField,
+  argTypes: {
+    'aria-label': { description: '无障碍名称；没有可见文字时必须提供。' },
+  },
   decorators: [
     (Story) => (
       <div style={{ width: 340 }}>

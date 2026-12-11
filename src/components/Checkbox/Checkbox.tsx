@@ -4,6 +4,7 @@ import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react
 import { cx } from '../../lib/cx'
 
 export interface CheckboxProps extends ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root> {
+  /** 紧跟复选框的文字；点击文字也会切换。不传时请自行提供 `aria-label`。 */
   label?: ReactNode
 }
 

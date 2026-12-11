@@ -3,7 +3,19 @@ import { useEffect, useRef } from 'react'
 import { Field, FieldDescription, FieldError, FieldLabel } from '../Field'
 import { OTPField } from './OTPField'
 
-const meta = { title: 'Forms/OTPField' } satisfies Meta
+const meta = {
+  title: 'Forms/OTPField',
+  component: OTPField,
+  argTypes: {
+    length: { control: 'number' },
+    value: { control: false },
+    defaultValue: { control: false },
+    onValueChange: { control: false },
+    onComplete: { control: false },
+    mode: { control: false },
+    groupSize: { control: false },
+  },
+} satisfies Meta
 export default meta
 type Story = StoryObj
 
@@ -13,7 +25,7 @@ function Focused({ value }: { value: string }) {
   return <OTPField ref={ref} aria-label="Code" defaultValue={value} />
 }
 
-export const Empty: Story = { render: () => <OTPField aria-label="Code" /> }
+export const Empty: Story = { render: (args) => <OTPField aria-label="Code" {...args} /> }
 export const Typing: Story = { render: () => <Focused value="482" /> }
 export const InFieldCJK: Story = {
   render: () => (

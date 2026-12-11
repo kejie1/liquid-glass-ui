@@ -5,6 +5,8 @@ import { List, ListItem, ListSection } from './List'
 
 const meta = {
   title: 'Content/List',
+  component: List,
+  subcomponents: { ListItem, ListSection },
   decorators: [
     (Story) => (
       <div style={{ width: 402 }}>
@@ -19,8 +21,8 @@ type Story = StoryObj
 const noop = () => {}
 
 export const Settings: Story = {
-  render: () => (
-    <List>
+  render: (args) => (
+    <List {...args}>
       <ListSection>
         <ListItem
           icon={<AirplaneGlyph />}

@@ -7,7 +7,11 @@ import {
   ActionSheetTrigger,
 } from './ActionSheet'
 
-const meta = { title: 'Overlays/ActionSheet' } satisfies Meta
+const meta = {
+  title: 'Overlays/ActionSheet',
+  component: ActionSheet,
+  subcomponents: { ActionSheetAction, ActionSheetContent },
+} satisfies Meta
 export default meta
 type Story = StoryObj
 

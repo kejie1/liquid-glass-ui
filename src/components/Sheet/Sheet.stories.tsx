@@ -14,7 +14,26 @@ import {
   SheetTrigger,
 } from './Sheet'
 
-const meta = { title: 'Overlays/Sheet', component: Sheet } satisfies Meta<typeof Sheet>
+const meta = {
+  title: 'Overlays/Sheet',
+  parameters: {
+    docs: {
+      description: {
+        component:
+          '从底部（或侧边）升起的玻璃面板，基于 Radix Dialog：顶部有抓手，可以向下拖动关闭。用 `SheetTrigger`、`SheetContent`、`SheetTitle`、`SheetBody` 等组合。',
+      },
+    },
+  },
+  component: Sheet,
+  subcomponents: { SheetContent },
+  argTypes: {
+    children: { description: '内容。' },
+    open: { description: '受控的打开状态，配合 `onOpenChange` 使用。' },
+    defaultOpen: { description: '非受控时的初始打开状态。' },
+    onOpenChange: { description: '打开状态变化时调用，参数是新的状态。' },
+    modal: { description: '是否模态：打开时页面其余部分不可交互，焦点被困在里面。' },
+  },
+} satisfies Meta<typeof Sheet>
 export default meta
 type Story = StoryObj<typeof meta>
 

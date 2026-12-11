@@ -12,7 +12,9 @@ export interface PageControlProps extends Omit<
   count: number
   /** Zero-based current page. */
   value?: number
+  /** 非受控时的初始页（从 0 开始）。 */
   defaultValue?: number
+  /** 点击圆点切换页时调用，参数是页的序号。 */
   onValueChange?: (page: number) => void
   /** Sit the dots on a small glass capsule, for busy backgrounds. */
   platter?: boolean

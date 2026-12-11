@@ -13,15 +13,31 @@ import {
 
 const meta = {
   title: 'Overlays/Dialog',
+  parameters: {
+    docs: {
+      description: {
+        component:
+          '模态对话框，基于 Radix Dialog。默认是居中的 iOS 警示框（`appearance="alert"`），`appearance="sheet"` 是较大的内容面板。用 `DialogTrigger`、`DialogContent`、`DialogTitle`、`DialogDescription`、`DialogFooter` 和 `DialogAction` 组合。',
+      },
+    },
+  },
   component: Dialog,
+  subcomponents: { DialogAction, DialogContent },
+  argTypes: {
+    children: { description: '内容。', control: false },
+    open: { description: '受控的打开状态，配合 `onOpenChange` 使用。', control: false },
+    defaultOpen: { description: '非受控时的初始打开状态。', control: false },
+    onOpenChange: { description: '打开状态变化时调用，参数是新的状态。', control: false },
+    modal: { description: '是否模态，默认 `true`。设为 `false` 时背后的页面仍可操作。' },
+  },
 } satisfies Meta<typeof Dialog>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
 export const Alert: Story = {
-  render: () => (
-    <Dialog>
+  render: (args) => (
+    <Dialog {...args}>
       <DialogTrigger asChild>
         <Button variant="destructive">Delete Waypoint</Button>
       </DialogTrigger>

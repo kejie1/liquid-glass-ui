@@ -2,7 +2,11 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Card } from '../Card'
 import { CheckboxGroup, CheckboxGroupItem, CheckboxGroupParent } from './CheckboxGroup'
 
-const meta = { title: 'Controls/CheckboxGroup' } satisfies Meta
+const meta = {
+  title: 'Controls/CheckboxGroup',
+  component: CheckboxGroup,
+  subcomponents: { CheckboxGroupItem, CheckboxGroupParent },
+} satisfies Meta
 export default meta
 type Story = StoryObj
 

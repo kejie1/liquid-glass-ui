@@ -10,11 +10,15 @@ export interface SearchFieldProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,
   'type' | 'value' | 'defaultValue' | 'onChange' | 'size'
 > {
+  /** 受控的输入文字。 */
   value?: string
+  /** 非受控时的初始文字。 */
   defaultValue?: string
+  /** 文字变化时调用（清除按钮也会触发，参数为空字符串）。 */
   onValueChange?: (value: string) => void
   /** Called after the clear button or Escape empties the field. */
   onClear?: () => void
+  /** 清除按钮的无障碍名称。 */
   clearLabel?: string
 }
 

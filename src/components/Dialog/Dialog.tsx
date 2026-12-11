@@ -21,6 +21,7 @@ export const DialogClose = DialogPrimitive.Close
 export interface DialogContentProps extends ComponentPropsWithoutRef<
   typeof DialogPrimitive.Content
 > {
+  /** 外观：`alert`（居中的小警示框，默认）或 `sheet`（较大的内容面板）。 */
   appearance?: Appearance
 }
 
@@ -116,6 +117,7 @@ export const DialogFooter = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivEle
 )
 
 export interface DialogActionProps extends ComponentPropsWithoutRef<typeof DialogPrimitive.Close> {
+  /** 按钮语气：`default`、`prominent`（主题色，主要操作）或 `destructive`（红色，危险操作）。 */
   tone?: 'default' | 'prominent' | 'destructive'
 }
 

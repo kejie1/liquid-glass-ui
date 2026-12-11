@@ -2,7 +2,21 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Card } from '../Card'
 import { ScrollArea } from './ScrollArea'
 
-const meta = { title: 'Content/ScrollArea' } satisfies Meta
+const meta = {
+  title: 'Content/ScrollArea',
+  component: ScrollArea,
+  argTypes: {
+    type: {
+      description:
+        '滚动条何时显示：`hover`（悬停时）、`scroll`（滚动时）、`auto`（内容溢出时）、`always`（一直显示）。',
+    },
+    dir: { description: '文字方向：`ltr` 或 `rtl`；不写就继承页面。' },
+    scrollHideDelay: { description: '滚动条在离开悬停或停止滚动后，多久（毫秒）隐藏，默认 600。' },
+    asChild: {
+      description: '把行为合并到唯一的子元素上，而不是多渲染一层元素（Radix 的 `Slot`）。',
+    },
+  },
+} satisfies Meta
 export default meta
 type Story = StoryObj
 

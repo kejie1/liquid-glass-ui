@@ -1,14 +1,8 @@
 ﻿import { useEffect, useState } from 'react'
 import type { Decorator, Preview } from '@storybook/react-vite'
-import {
-  Controls,
-  Description,
-  Primary,
-  Stories,
-  Subtitle,
-  Title,
-} from '@storybook/addon-docs/blocks'
+import { Description, Primary, Stories, Subtitle, Title } from '@storybook/addon-docs/blocks'
 import { CopySource } from './CopySource'
+import { A11yNotes, Props, Usage } from './DocsBlocks'
 import { TooltipProvider } from '../src/components/Tooltip'
 import {
   ACCENT_NAMES,
@@ -138,10 +132,12 @@ const preview: Preview = {
           <Title />
           <Subtitle />
           <Description />
+          <Usage />
           <Primary />
-          <Controls />
-          <CopySource />
+          <Props />
           <Stories />
+          <A11yNotes />
+          <CopySource />
         </>
       ),
     },

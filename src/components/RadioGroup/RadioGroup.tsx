@@ -15,6 +15,7 @@ export const RadioGroup = forwardRef<
 export interface RadioGroupItemProps extends ComponentPropsWithoutRef<
   typeof RadioGroupPrimitive.Item
 > {
+  /** 紧跟单选按钮的文字；点击文字也会选中。 */
   label?: ReactNode
 }
 

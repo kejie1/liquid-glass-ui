@@ -11,8 +11,8 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Widget: Story = {
-  render: () => (
-    <Card style={{ maxWidth: 360 }}>
+  render: (args) => (
+    <Card style={{ maxWidth: 360 }} {...args}>
       <CardHeader>
         <CardTitle>Half Dome</CardTitle>
         <CardDescription>

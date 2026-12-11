@@ -14,7 +14,30 @@ import {
 } from './Toast'
 import { toast } from '../../lib/toast-store'
 
-const meta = { title: 'Overlays/Toast', component: Toast } satisfies Meta<typeof Toast>
+const meta = {
+  title: 'Overlays/Toast',
+  component: Toast,
+  subcomponents: { ToastAction, ToastProvider, Toaster, ToastViewport },
+  argTypes: {
+    type: {
+      description:
+        '`foreground` 会立即打断读屏软件的朗读（用于重要消息）；`background`（默认）等当前朗读结束后再读。',
+    },
+    onEscapeKeyDown: { description: '按下 `Esc` 时调用。' },
+    onPause: { description: '计时器暂停时调用（悬停或聚焦在通知上）。' },
+    onResume: { description: '计时器恢复时调用。' },
+    onSwipeStart: { description: '开始滑动时调用。' },
+    onSwipeMove: { description: '滑动过程中调用。' },
+    onSwipeCancel: { description: '滑动距离不够、被取消时调用。' },
+    onSwipeEnd: { description: '滑动超过阈值、通知被关闭时调用。' },
+    asChild: {
+      description: '把行为合并到唯一的子元素上，而不是多渲染一层元素（Radix 的 `Slot`）。',
+    },
+    open: { description: '受控的打开状态，配合 `onOpenChange` 使用。' },
+    defaultOpen: { description: '非受控时的初始打开状态。' },
+    onOpenChange: { description: '打开状态变化时调用，参数是新的状态。' },
+  },
+} satisfies Meta<typeof Toast>
 export default meta
 type Story = StoryObj<typeof meta>
 

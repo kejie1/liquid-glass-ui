@@ -6,11 +6,42 @@ import {
   MenubarContent,
   MenubarItem,
   MenubarMenu,
+  MenubarRadioGroup,
+  MenubarRadioItem,
   MenubarSeparator,
+  MenubarSub,
+  MenubarSubContent,
+  MenubarSubTrigger,
   MenubarTrigger,
 } from './Menubar'
 
-const meta = { title: 'Navigation/Menubar' } satisfies Meta
+const meta = {
+  title: 'Navigation/Menubar',
+  component: Menubar,
+  subcomponents: {
+    MenubarCheckboxItem,
+    MenubarContent,
+    MenubarItem,
+    MenubarMenu,
+    MenubarRadioGroup,
+    MenubarRadioItem,
+    MenubarSub,
+    MenubarSubContent,
+    MenubarSubTrigger,
+  },
+  argTypes: {
+    value: {
+      description: '受控的当前打开的菜单（`MenubarMenu` 的 `value`），空字符串表示都关着。',
+    },
+    defaultValue: { description: '非受控时的初始打开菜单。' },
+    onValueChange: { description: '打开的菜单变化时调用。' },
+    loop: { description: '方向键走到末尾时是否回到开头。' },
+    dir: { description: '文字方向：`ltr` 或 `rtl`；不写就继承页面。' },
+    asChild: {
+      description: '把行为合并到唯一的子元素上，而不是多渲染一层元素（Radix 的 `Slot`）。',
+    },
+  },
+} satisfies Meta
 export default meta
 type Story = StoryObj
 

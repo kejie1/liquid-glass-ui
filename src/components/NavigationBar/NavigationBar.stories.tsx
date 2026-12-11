@@ -11,6 +11,17 @@ import {
 
 const meta = {
   title: 'Navigation/NavigationBar',
+  component: NavigationBar,
+  subcomponents: { NavigationBarBackButton, NavigationBarButton },
+  argTypes: {
+    title: { control: 'text' },
+    subtitle: { control: false },
+    titleDisplay: { control: false },
+    leading: { control: false },
+    trailing: { control: false },
+    scrollEdge: { control: false },
+    headingLevel: { control: false },
+  },
   decorators: [
     (Story) => (
       <div style={{ width: 402 }}>
@@ -23,7 +34,7 @@ export default meta
 type Story = StoryObj
 
 export const LargeTitle: Story = {
-  render: () => (
+  render: (args) => (
     <NavigationBar
       title="Photos"
       subtitle="12,480 Items"
@@ -45,6 +56,7 @@ export const LargeTitle: Story = {
           </NavigationBarButtonGroup>
         </>
       }
+      {...args}
     >
       <SearchField aria-label="Search" placeholder="Search" />
     </NavigationBar>

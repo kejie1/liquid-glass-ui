@@ -18,10 +18,15 @@ import { mergeRefs } from '../../lib/merge-refs'
 import { GlassSurface } from '../GlassSurface'
 
 export interface TabBarItemProps {
+  /** 这一项的值。 */
   value: string
+  /** 图标下方的文字，也是无障碍名称。 */
   label: string
+  /** 图标（SVG），随文字颜色。 */
   icon?: ReactNode
+  /** 是否为当前项（由 `TabBar` 注入，一般不用手写）。 */
   selected?: boolean
+  /** 点击这一项时调用（由 `TabBar` 注入，一般不用手写）。 */
   onSelect?: () => void
 }
 
@@ -47,9 +52,13 @@ export const TabBarItem = forwardRef<HTMLButtonElement, TabBarItemProps>(functio
 })
 
 export interface TabBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
+  /** 受控的当前项。 */
   value?: string
+  /** 非受控时的初始项。 */
   defaultValue?: string
+  /** 切换项时调用。 */
   onValueChange?: (value: string) => void
+  /** `TabBarItem` 列表。 */
   children?: ReactNode
 }
 

@@ -19,6 +19,8 @@ const meta = {
     },
     placeholder: { description: '占位文字。它不能代替标签。' },
     disabled: { description: '禁用。' },
+    'aria-label': { description: '无障碍名称；没有可见文字时必须提供。' },
+    style: { description: '内联样式。' },
   },
   args: { placeholder: 'Search', 'aria-label': 'Search', style: { maxWidth: 320 } },
 } satisfies Meta<typeof Input>

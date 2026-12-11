@@ -333,7 +333,9 @@ export interface TableHeadProps extends Omit<ThHTMLAttributes<HTMLTableCellEleme
   sort?: TableSortDirection
   /** Called with the next direction: none → ascending → descending → ascending. */
   onSort?: (next: Exclude<TableSortDirection, 'none'>) => void
+  /** 单元格内容的对齐：`start`、`center` 或 `end`（数字列用 `end`）。 */
   align?: 'start' | 'center' | 'end'
+  /** 表头单元格的内容。 */
   children?: ReactNode
 }
 
@@ -396,6 +398,7 @@ export const TableHead = forwardRef<HTMLTableCellElement, TableHeadProps>(functi
 })
 
 export interface TableCellProps extends Omit<TdHTMLAttributes<HTMLTableCellElement>, 'align'> {
+  /** 单元格内容的对齐：`start`、`center` 或 `end`（数字列用 `end`）。 */
   align?: 'start' | 'center' | 'end'
   /** Secondary text colour, e.g. for dates and sizes. */
   muted?: boolean

@@ -13,7 +13,10 @@ const meta = {
     variant: {
       description:
         '语义：`neutral` 中性（默认）、`accent` 主题色、`success` 成功、`warning` 警告、`danger` 危险。',
+      control: 'select',
+      options: ['neutral', 'accent', 'success', 'warning', 'danger'],
     },
+    children: { description: '徽章内容，通常是一两个词或一个数字。' },
   },
   args: { children: 'New' },
 } satisfies Meta<typeof Badge>

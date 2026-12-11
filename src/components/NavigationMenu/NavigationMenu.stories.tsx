@@ -9,7 +9,21 @@ import {
   NavigationMenuTrigger,
 } from './NavigationMenu'
 
-const meta = { title: 'Navigation/NavigationMenu' } satisfies Meta
+const meta = {
+  title: 'Navigation/NavigationMenu',
+  component: NavigationMenu,
+  subcomponents: { NavigationMenuContent, NavigationMenuItem, NavigationMenuLink },
+  argTypes: {
+    value: { description: '受控的当前打开的项（`NavigationMenuItem` 的 `value`）。' },
+    defaultValue: { description: '非受控时的初始值。' },
+    onValueChange: { description: '值变化时调用，参数是新的值。' },
+    dir: { description: '文字方向：`ltr` 或 `rtl`；不写就继承页面。' },
+    orientation: { description: '方向：`horizontal`（默认）或 `vertical`。' },
+    asChild: {
+      description: '把行为合并到唯一的子元素上，而不是多渲染一层元素（Radix 的 `Slot`）。',
+    },
+  },
+} satisfies Meta
 export default meta
 type Story = StoryObj
 

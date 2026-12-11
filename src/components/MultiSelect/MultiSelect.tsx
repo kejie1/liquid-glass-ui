@@ -18,8 +18,10 @@ import { GlassSurface } from '../GlassSurface'
 import { usePortalContainer } from '../../theme'
 
 export interface MultiSelectOption {
+  /** 这一项的值。 */
   value: string
   label: string
+  /** 禁用整个控件（或这一项）。 */
   disabled?: boolean
 }
 
@@ -38,9 +40,13 @@ export interface MultiSelectProps extends Omit<
 > {
   /** Options, optionally grouped under a label. */
   options: MultiSelectItem[]
+  /** 受控的已选值数组。 */
   value?: string[]
+  /** 非受控时的初始已选值。 */
   defaultValue?: string[]
+  /** 已选值变化时调用。 */
   onValueChange?: (value: string[]) => void
+  /** 没有选中时显示的占位文字。 */
   placeholder?: ReactNode
   /** Chips shown before the rest collapse into "+N". Default 2. */
   maxDisplay?: number
@@ -54,20 +60,31 @@ export interface MultiSelectProps extends Omit<
   selectAll?: boolean
   /** Show the clear-all button when something is selected. Default true. */
   clearable?: boolean
+  /** 禁用整个控件（或这一项）。 */
   disabled?: boolean
+  /** 标记为无效：设置 `aria-invalid` 并显示红色描边。 */
   invalid?: boolean
+  /** 必填：用于表单校验。 */
   required?: boolean
   /** Submitted once per selected value, as hidden inputs. */
   name?: string
+  /** 受控的打开状态，配合 `onOpenChange` 使用。 */
   open?: boolean
+  /** 非受控时的初始打开状态。 */
   defaultOpen?: boolean
+  /** 打开状态变化时调用。 */
   onOpenChange?: (open: boolean) => void
   /** Custom match; defaults to a case-insensitive "contains" on the label. */
   filter?: (option: MultiSelectOption, query: string) => boolean
+  /** 搜索框的占位文字。 */
   searchPlaceholder?: string
+  /** 没有匹配项时显示的文字。 */
   emptyText?: ReactNode
+  /** “全选”按钮的文字。 */
   selectAllLabel?: string
+  /** “清除”按钮的文字和无障碍名称。 */
   clearLabel?: string
+  /** 每个已选标签上“移除”按钮的无障碍名称，参数是该项的文字。 */
   removeLabel?: (label: string) => string
 }
 

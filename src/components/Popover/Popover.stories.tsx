@@ -3,6 +3,7 @@ import { Button } from '../Button'
 import { Slider } from '../Slider'
 import {
   Popover,
+  PopoverAnchor,
   PopoverClose,
   PopoverContent,
   PopoverDescription,
@@ -10,7 +11,26 @@ import {
   PopoverTrigger,
 } from './Popover'
 
-const meta = { title: 'Overlays/Popover', component: Popover } satisfies Meta<typeof Popover>
+const meta = {
+  title: 'Overlays/Popover',
+  parameters: {
+    docs: {
+      description: {
+        component:
+          '锚定在触发器上的玻璃浮层，基于 Radix Popover，可以放任意内容（说明、滑块、表单）。默认带一个指向触发器的小尾巴，用 `tail={false}` 关掉。',
+      },
+    },
+  },
+  component: Popover,
+  subcomponents: { PopoverAnchor, PopoverContent },
+  argTypes: {
+    children: { description: '内容。' },
+    open: { description: '受控的打开状态，配合 `onOpenChange` 使用。' },
+    defaultOpen: { description: '非受控时的初始打开状态。' },
+    onOpenChange: { description: '打开状态变化时调用，参数是新的状态。' },
+    modal: { description: '是否模态：打开时页面其余部分不可交互，默认 `false`。' },
+  },
+} satisfies Meta<typeof Popover>
 export default meta
 type Story = StoryObj<typeof meta>
 

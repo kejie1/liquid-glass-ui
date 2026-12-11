@@ -3,6 +3,20 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './
 
 const meta = {
   title: 'Content/Accordion',
+  component: Accordion,
+  subcomponents: { AccordionItem },
+  argTypes: {
+    value: { control: false },
+    defaultValue: { control: false },
+    onValueChange: { control: false },
+    orientation: { control: false },
+    dir: { control: false },
+    type: { description: '`single` 同时只展开一项，`multiple` 可以展开多项。', control: false },
+    asChild: {
+      description: '把行为合并到唯一的子元素上，而不是多渲染一层元素（Radix 的 `Slot`）。',
+      control: false,
+    },
+  },
   decorators: [
     (Story) => (
       <div style={{ width: 380 }}>
@@ -15,8 +29,8 @@ export default meta
 type Story = StoryObj
 
 export const Default: Story = {
-  render: () => (
-    <Accordion type="single" collapsible defaultValue="hours">
+  render: (args) => (
+    <Accordion type="single" collapsible defaultValue="hours" {...args}>
       <AccordionItem value="hours">
         <AccordionTrigger>Opening Hours</AccordionTrigger>
         <AccordionContent>

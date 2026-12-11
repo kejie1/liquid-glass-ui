@@ -4,6 +4,16 @@ import { Combobox } from './Combobox'
 
 const meta = {
   title: 'Forms/Combobox',
+  component: Combobox,
+  argTypes: {
+    value: { control: false },
+    defaultValue: { control: false },
+    onValueChange: { control: false },
+    options: { control: false },
+    emptyText: { control: false },
+    filter: { control: false },
+    openLabel: { control: false },
+  },
   decorators: [
     (Story) => (
       <div style={{ width: 320 }}>
@@ -50,7 +60,9 @@ function Opened({ typed }: { typed?: string }) {
 }
 
 export const Closed: Story = {
-  render: () => <Combobox aria-label="Park" options={parks} placeholder="Search parks" />,
+  render: (args) => (
+    <Combobox aria-label="Park" options={parks} placeholder="Search parks" {...args} />
+  ),
 }
 export const Open: Story = { render: () => <Opened /> }
 export const FilteredCJK: Story = { render: () => <Opened typed="张" /> }

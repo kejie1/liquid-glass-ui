@@ -24,9 +24,36 @@ import {
   DropdownMenuTrigger,
 } from './DropdownMenu'
 
-const meta = { title: 'Overlays/DropdownMenu', component: DropdownMenu } satisfies Meta<
-  typeof DropdownMenu
->
+const meta = {
+  title: 'Overlays/DropdownMenu',
+  parameters: {
+    docs: {
+      description: {
+        component:
+          '点击触发器打开的菜单，基于 Radix Dropdown Menu，玻璃菜单样式。支持图标、勾选项、单选项、子菜单和 `destructive` 语气。',
+      },
+    },
+  },
+  component: DropdownMenu,
+  subcomponents: {
+    DropdownMenuCheckboxItem,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuRadioGroup,
+    DropdownMenuRadioItem,
+    DropdownMenuSub,
+    DropdownMenuSubContent,
+    DropdownMenuSubTrigger,
+  },
+  argTypes: {
+    children: { description: '内容。' },
+    dir: { description: '文字方向：`ltr` 或 `rtl`；不写就继承页面。' },
+    open: { description: '受控的打开状态，配合 `onOpenChange` 使用。' },
+    defaultOpen: { description: '非受控时的初始打开状态。' },
+    onOpenChange: { description: '打开状态变化时调用，参数是新的状态。' },
+    modal: { description: '是否模态：打开时页面其余部分不可交互，焦点被困在里面。' },
+  },
+} satisfies Meta<typeof DropdownMenu>
 export default meta
 type Story = StoryObj<typeof meta>
 

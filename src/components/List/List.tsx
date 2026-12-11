@@ -53,14 +53,22 @@ interface ListItemBase {
   detail?: ReactNode
   /** `chevron` for navigation, `check` for the chosen option, or a control such as a Switch. */
   accessory?: Accessory
+  /** 行的语气：`default`、`destructive`（红色）或 `accent`（主题色）。 */
   tone?: 'default' | 'destructive' | 'accent'
+  /** 禁用：变暗并且不可点击。 */
   disabled?: boolean
 }
 
 type AsButton = ListItemBase &
-  Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'disabled'> & { href?: undefined }
+  Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'disabled'> & {
+    /** 不是链接。给 `onClick` 则渲染成按钮。 */
+    href?: undefined
+  }
 type AsLink = ListItemBase &
-  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & { href: string }
+  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & {
+    /** 链接地址；传入后渲染成 `<a>`。 */
+    href: string
+  }
 
 export type ListItemProps = AsButton | AsLink
 

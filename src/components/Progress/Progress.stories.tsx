@@ -13,10 +13,11 @@ const meta = {
     },
   },
   argTypes: {
-    value: { description: '当前值；`null` 显示不确定进度条。' },
+    value: { description: '当前值；`null` 显示不确定进度条。', control: 'number' },
     max: { description: '最大值，默认 100。' },
-    label: { description: '进度条上方的标签行。' },
+    label: { description: '进度条上方的标签行。', control: 'text' },
     showValue: { description: '在标签行右端显示百分比。' },
+    'aria-label': { description: '无障碍名称；没有可见文字时必须提供。' },
   },
 } satisfies Meta<typeof Progress>
 export default meta

@@ -41,8 +41,11 @@ function useWide() {
 const PresentationContext = createContext<'sheet' | 'popover'>('sheet')
 
 export interface ActionSheetProps {
+  /** 受控的打开状态，配合 `onOpenChange` 使用。 */
   open?: boolean
+  /** 非受控时的初始打开状态。 */
   defaultOpen?: boolean
+  /** 打开状态变化时调用。 */
   onOpenChange?: (open: boolean) => void
   /**
    * `sheet` rises from the bottom with a separate Cancel button, as on iPhone. `popover` is the
@@ -50,6 +53,7 @@ export interface ActionSheetProps {
    * dismissed by tapping outside. `auto` (default) picks `popover` from 768px wide up.
    */
   presentation?: 'auto' | 'sheet' | 'popover'
+  /** `ActionSheetTrigger`、`ActionSheetContent` 等子组件。 */
   children?: ReactNode
 }
 

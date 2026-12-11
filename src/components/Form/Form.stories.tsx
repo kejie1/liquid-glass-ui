@@ -7,7 +7,7 @@ import { Input } from '../Input'
 import { NumberField } from '../NumberField'
 import { Form } from './Form'
 
-const meta = { title: 'Forms/Form' } satisfies Meta
+const meta = { title: 'Forms/Form', component: Form } satisfies Meta
 export default meta
 type Story = StoryObj
 

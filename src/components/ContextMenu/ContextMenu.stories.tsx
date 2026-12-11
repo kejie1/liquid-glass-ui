@@ -3,15 +3,48 @@ import { useEffect, useRef } from 'react'
 import { CopyIcon, HeartIcon, ShareIcon, TrashIcon } from '../../stories/icons'
 import {
   ContextMenu,
+  ContextMenuCheckboxItem,
   ContextMenuContent,
   ContextMenuItem,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
   ContextMenuSeparator,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from './ContextMenu'
 
-const meta = { title: 'Overlays/ContextMenu', component: ContextMenu } satisfies Meta<
-  typeof ContextMenu
->
+const meta = {
+  title: 'Overlays/ContextMenu',
+  parameters: {
+    docs: {
+      description: {
+        component:
+          '右键菜单（触摸设备上是长按），基于 Radix Context Menu，玻璃菜单样式。支持图标、勾选项、单选项、子菜单和 `destructive` 语气。',
+      },
+    },
+  },
+  component: ContextMenu,
+  subcomponents: {
+    ContextMenuCheckboxItem,
+    ContextMenuContent,
+    ContextMenuItem,
+    ContextMenuRadioGroup,
+    ContextMenuRadioItem,
+    ContextMenuSub,
+    ContextMenuSubContent,
+    ContextMenuSubTrigger,
+    ContextMenuTrigger,
+  },
+  argTypes: {
+    children: { description: '内容。' },
+    open: { description: '受控的打开状态，配合 `onOpenChange` 使用。' },
+    onOpenChange: { description: '打开状态变化时调用，参数是新的状态。' },
+    dir: { description: '文字方向：`ltr` 或 `rtl`；不写就继承页面。' },
+    modal: { description: '是否模态：打开时页面其余部分不可交互，焦点被困在里面。' },
+  },
+} satisfies Meta<typeof ContextMenu>
 export default meta
 type Story = StoryObj<typeof meta>
 

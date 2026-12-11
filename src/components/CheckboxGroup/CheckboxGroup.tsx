@@ -5,8 +5,10 @@ import { useControllableState } from '../../lib/use-controllable'
 import { Checkbox } from '../Checkbox'
 
 interface GroupContextValue {
+  /** 已选值数组。 */
   value: string[]
   allValues?: string[]
+  /** 禁用整组（或这一项）。 */
   disabled: boolean
   setValue: (next: string[]) => void
 }
@@ -23,12 +25,17 @@ export interface CheckboxGroupProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
   'defaultValue' | 'onChange'
 > {
+  /** 受控的已选值数组。 */
   value?: string[]
+  /** 非受控时的初始已选值。 */
   defaultValue?: string[]
+  /** 已选值变化时调用，参数是新的值数组。 */
   onValueChange?: (value: string[]) => void
   /** Every item value; needed by <CheckboxGroupParent> to check or clear them all. */
   allValues?: string[]
+  /** 禁用整组（或这一项）。 */
   disabled?: boolean
+  /** `CheckboxGroupItem` 列表。 */
   children?: ReactNode
 }
 
@@ -46,8 +53,11 @@ export const CheckboxGroup = forwardRef<HTMLDivElement, CheckboxGroupProps>(func
 })
 
 export interface CheckboxGroupItemProps {
+  /** 这一项的值。 */
   value: string
+  /** 这一项的文字标签。 */
   label: ReactNode
+  /** 禁用整组（或这一项）。 */
   disabled?: boolean
 }
 

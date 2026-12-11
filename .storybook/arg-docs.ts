@@ -1,0 +1,36 @@
+// Pages whose primary example is driven by its args, so the props table can edit it live (the
+// props shown as editable are set in each story's `argTypes`). The other pages show the props
+// table without controls: their examples are compositions that no single prop edits. Keyed by
+// the last segment of the story title.
+export const LIVE_PAGES = new Set([
+  'Accordion',
+  'ActivityIndicator',
+  'Autocomplete',
+  'Badge',
+  'Button',
+  'Checkbox',
+  'Combobox',
+  'DatePicker',
+  'Dialog',
+  'Empty',
+  'Fieldset',
+  'GlassSurface',
+  'Input',
+  'MultiSelect',
+  'NavigationBar',
+  'NumberField',
+  'OTPField',
+  'Progress',
+  'RadioGroup',
+  'SearchField',
+  'Select',
+  'Skeleton',
+  'Slider',
+  'Stepper',
+  'Switch',
+  'Tabs',
+  'Textarea',
+  'TimePicker',
+  'ToggleGroup',
+  'Tooltip',
+])

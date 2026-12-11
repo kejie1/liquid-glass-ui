@@ -15,7 +15,26 @@ import {
   DrawerTrigger,
 } from './Drawer'
 
-const meta = { title: 'Overlays/Drawer', component: Drawer } satisfies Meta<typeof Drawer>
+const meta = {
+  title: 'Overlays/Drawer',
+  parameters: {
+    docs: {
+      description: {
+        component:
+          '从屏幕左侧或右侧滑出的玻璃面板，适合导航和检查器。它是 `Sheet` 的侧边形式（多了左侧和宽度 `size`）；底部抽屉请用 `Sheet`。',
+      },
+    },
+  },
+  component: Drawer,
+  subcomponents: { DrawerContent },
+  argTypes: {
+    children: { description: '内容。' },
+    open: { description: '受控的打开状态，配合 `onOpenChange` 使用。' },
+    defaultOpen: { description: '非受控时的初始打开状态。' },
+    onOpenChange: { description: '打开状态变化时调用，参数是新的状态。' },
+    modal: { description: '是否模态：打开时页面其余部分不可交互，焦点被困在里面。' },
+  },
+} satisfies Meta<typeof Drawer>
 export default meta
 type Story = StoryObj<typeof meta>
 

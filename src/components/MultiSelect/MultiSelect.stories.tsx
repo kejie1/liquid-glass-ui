@@ -1,7 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { Field, FieldDescription, FieldError, FieldLabel } from '../Field'
-import { MultiSelect, type MultiSelectItem, type MultiSelectProps } from './MultiSelect'
+import {
+  MultiSelect,
+  SelectMultiple,
+  type MultiSelectItem,
+  type MultiSelectProps,
+} from './MultiSelect'
 
 const fruit: MultiSelectItem[] = [
   { value: 'apple', label: 'Apple' },
@@ -57,6 +62,11 @@ function Demo(props: Partial<MultiSelectProps>) {
 const meta = {
   title: 'Forms/MultiSelect',
   component: Demo,
+  subcomponents: { MultiSelect, SelectMultiple },
+  argTypes: {
+    placeholder: { control: 'text' },
+    emptyText: { control: 'text' },
+  },
   decorators: [
     (Story) => (
       <div style={{ width: 340, minHeight: 420 }}>

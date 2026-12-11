@@ -19,17 +19,27 @@ export type GlassElevation = 'none' | 'raised' | 'float'
 export type GlassSpecular = 'edge' | 'pointer' | 'none'
 
 export interface GlassSurfaceProps extends HTMLAttributes<HTMLElement> {
+  /** 渲染成的元素或组件，默认 `div`。 */
   as?: ElementType
+  /** 材质：`regular`（默认）、`clear` 几乎透明、`thick` 更厚的磨砂。 */
   material?: GlassMaterial
+  /** 圆角预设：`pill`、`field`、`card`（默认）、`sheet`、`menu`、`circle`。 */
   radius?: GlassRadius
+  /** 投影：`none`、`raised`（默认）、`float`（悬浮层，更深的阴影）。 */
   elevation?: GlassElevation
+  /** 是否做折射。`false` 时只有磨砂，没有 SVG 滤镜，性能更好。默认 `true`。 */
   refraction?: boolean
+  /** 高光：`pointer` 高光跟随指针（默认）、`edge` 只有边缘高光、`none` 无高光。 */
   specular?: GlassSpecular
+  /** 可点击的表面：指针光标，悬停时阴影加深，按下时轻微缩小。默认 `false`。 */
   interactive?: boolean
+  /** 禁用：配合 `interactive` 时变淡、光标变为禁止；`as="button"` 时同时禁用点击。 */
   disabled?: boolean
+  /** `as="button"` 时的按钮类型。 */
   type?: 'button' | 'submit' | 'reset'
   /** Grow a tail (a popover's pointer) as part of the surface's outline. */
   tail?: GlassTail
+  /** 表面内的内容。 */
   children?: ReactNode
 }
 
