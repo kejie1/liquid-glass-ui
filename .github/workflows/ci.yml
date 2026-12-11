@@ -40,8 +40,10 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run manifest:check
-      - name: Single-file versions are generated and type-check (all 57)
-        run: npm run single-file:check
+      - name: shadcn registry is valid, and matches what the CLI writes
+        run: npm run registry:check
+      - name: llms.txt covers every component
+        run: npm run llms:check
       - run: npm test
       - name: Date and time pickers under other process time zones
         run: npm run test:tz
@@ -198,7 +200,8 @@ jobs:
   # The copy-paste distribution end to end: a fresh Vite + React + TS + Tailwind v4 app, the CLI's
   # init and add (Button, Dialog, Select, DatePicker), tsc + vite build, and a Chromium check that
   # the copied components render and refract. The app never installs liquid-glass-elements.
-  # The same with the generated single files (scripts/single-file.mjs) dropped in by hand.
+  # The same through the shadcn registry (scripts/registry.mjs): `shadcn add <url>` in a fresh
+  # shadcn-initialised Vite app, served from the generated registry.
   copy-paste:
     name: Copy-paste CLI · fresh Vite app
     runs-on: ubuntu-latest
@@ -220,8 +223,8 @@ jobs:
         run: node scripts/copy-smoke.mjs ${{ runner.temp }}/copy-smoke --screenshot ${{ runner.temp }}/shots/app.png
       - name: Same with an import alias
         run: node scripts/copy-smoke.mjs ${{ runner.temp }}/copy-smoke-alias --alias
-      - name: Single-file versions (Dialog, DatePicker, Select, Sheet) in a fresh Vite app
-        run: node scripts/single-smoke.mjs ${{ runner.temp }}/single-smoke --screenshot ${{ runner.temp }}/shots/single.png
+      - name: shadcn registry (Dialog, DatePicker, Select, Sheet) in a fresh shadcn Vite app
+        run: node scripts/shadcn-smoke.mjs ${{ runner.temp }}/shadcn-smoke --screenshot ${{ runner.temp }}/shots/shadcn.png
       - name: Upload the screenshots
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
@@ -259,6 +262,8 @@ jobs:
         run: node scripts/next-smoke.mjs example --dev
       - name: Fresh create-next-app with the copied source
         run: node scripts/next-smoke.mjs copy ${{ runner.temp }}/next-copy --screenshot ${{ runner.temp }}/shots/copy.png
+      - name: Fresh shadcn-initialised Next.js app, components added from the registry
+        run: node scripts/shadcn-smoke.mjs ${{ runner.temp }}/shadcn-next --framework next --screenshot ${{ runner.temp }}/shots/shadcn-next.png
       - name: Upload the screenshots
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7

@@ -3,6 +3,14 @@ import { Glass, GlassSurface } from './GlassSurface'
 
 const meta = {
   title: 'Material/GlassSurface',
+  parameters: {
+    docs: {
+      description: {
+        component:
+          '玻璃表面：整个库的基础材质。给任意内容套上折射玻璃，用 `material`（`regular`、`clear`、`thick`）、`radius`、`elevation` 调整；其它组件都建立在它上面。`Glass` 是它的简写别名。',
+      },
+    },
+  },
   component: GlassSurface,
   subcomponents: { Glass },
   argTypes: {

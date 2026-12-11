@@ -4,6 +4,14 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 
 const meta = {
   title: 'Layout/Card',
+  parameters: {
+    docs: {
+      description: {
+        component:
+          '卡片：玻璃材质的内容容器。用 `CardHeader`、`CardTitle`、`CardDescription`、`CardContent` 和 `CardFooter` 组合。',
+      },
+    },
+  },
   component: Card,
 } satisfies Meta<typeof Card>
 

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Source, useOf } from '@storybook/addon-docs/blocks'
 import manifestJson from '../cli/manifest.json'
+import { CORE_ITEM, NAMESPACE, SITE, kebab } from '../scripts/lib/names.mjs'
 import {
   DEFAULT_DIR,
   npmDeps,
@@ -64,17 +65,6 @@ async function writeClipboard(text: string) {
     area.remove()
     if (!ok) throw new Error('copy failed')
   }
-}
-
-function download(name: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = name
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 interface IndexEntry {
@@ -217,139 +207,89 @@ function FileRow({ row, announce }: { row: Row; announce: Announce }) {
   )
 }
 
-interface SingleEntry {
-  tsx: string
-  css: string
-  bytes: { tsx: number; css: number }
-  npm: Record<string, string>
-}
+const tabButton = (active: boolean): CSSProperties => ({
+  font: 'inherit',
+  fontSize: 14,
+  padding: '8px 16px',
+  border: 'none',
+  borderBottom: `2px solid ${active ? '#0a6fe0' : 'transparent'}`,
+  background: 'transparent',
+  color: 'inherit',
+  fontWeight: active ? 600 : 400,
+  opacity: active ? 1 : 0.7,
+  cursor: 'pointer',
+})
 
-/** The merged `<Name>.tsx` and `<Name>.css`, from the generated files this site serves. */
-function SingleFile({
-  name,
-  announce,
-  guide,
+/** Accessible tabs (arrow keys, Home, End), in the shape shadcn/ui's docs use. */
+function Tabs({
+  label,
+  tabs,
 }: {
-  name: string
-  announce: Announce
-  guide?: string
+  label: string
+  tabs: { id: string; label: string; panel: React.ReactNode }[]
 }) {
-  const [entry, setEntry] = useState<SingleEntry | null | undefined>(undefined)
-  useEffect(() => {
-    let live = true
-    fetch('./single-file/index.json')
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((index: { files: Record<string, SingleEntry> }) => {
-        if (live) setEntry(index.files[name] ?? null)
-      })
-      .catch(() => live && setEntry(null))
-    return () => {
-      live = false
-    }
-  }, [name])
-  if (entry === undefined) return null
-  if (entry === null) return null
-  const fetchText = (file: string) =>
-    fetch(`./single-file/${file}`).then((r) => {
-      if (!r.ok) throw new Error(file)
-      return r.text()
-    })
-  const kb = (n: number) => `${(n / 1024).toFixed(0)} kB`
-  const install = Object.entries(entry.npm).map(([n, v]) => `${n}@${v}`)
-  const rows: [string, number][] = [
-    [entry.tsx, entry.bytes.tsx],
-    [entry.css, entry.bytes.css],
-  ]
+  const [active, setActive] = useState(0)
+  const refs = useRef<(HTMLButtonElement | null)[]>([])
+  const move = (to: number) => {
+    const i = (to + tabs.length) % tabs.length
+    setActive(i)
+    refs.current[i]?.focus()
+  }
   return (
-    <section>
-      <h2 id="single-file">单文件版本</h2>
-      <p>
-        不想放一堆文件？下面是把 {name} 需要的全部源码（玻璃引擎、辅助函数、依赖的其它组件）合并成的{' '}
-        <strong>
-          一个 <code>{entry.tsx}</code>
-        </strong>
-        ，样式在旁边的{' '}
-        <strong>
-          <code>{entry.css}</code>
-        </strong>
-        里，两个文件放在同一目录即可（<code>.tsx</code> 顶部已经{' '}
-        <code>{`import './${entry.css}'`}</code>
-        ）。只剩 React 和 npm 包是外部导入。
-      </p>
-      <div style={box}>
-        <ul style={{ padding: 0, margin: '8px 0' }}>
-          {rows.map(([file, bytes]) => (
-            <li
-              key={file}
-              style={{
-                listStyle: 'none',
-                display: 'flex',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                gap: 8,
-                margin: '6px 0',
-              }}
-            >
-              <code style={{ ...mono, fontSize: 13, flex: 1 }}>
-                {file} <span style={{ opacity: 0.6 }}>({kb(bytes)})</span>
-              </code>
-              <CopyButton
-                label={`复制 ${file}（单文件版本）`}
-                getText={() => fetchText(file)}
-                announce={announce}
-              />
-              <button
-                type="button"
-                aria-label={`下载 ${file}`}
-                style={button()}
-                onClick={async () => {
-                  try {
-                    download(file, await fetchText(file))
-                    announce(`已开始下载：${file}`)
-                  } catch {
-                    announce('下载失败')
-                  }
-                }}
-              >
-                下载
-              </button>
-            </li>
-          ))}
-        </ul>
-        {install.length ? (
-          <>
-            <p style={{ margin: '12px 0 0' }}>需要安装的 npm 包：</p>
-            <Source language="bash" code={`npm install ${install.join(' ')}`} dark />
-          </>
-        ) : null}
-        <p style={{ fontSize: 14, opacity: 0.85 }}>
-          样式是不带 Tailwind 指令的普通 CSS，Tailwind v4 的项目直接可用；不含{' '}
-          <code>theme.css</code> 里给 Tailwind 用的主题颜色别名（accent 等工具类，要用请走
-          CLI）。每个单文件自带一份玻璃引擎和 主题上下文，所以同时用多个单文件时，
-          <code>ThemeProvider</code> 不会跨文件生效，请用 <code>.dark</code> 类和{' '}
-          <code>data-accent</code> 属性切换（见
-          {guide ? (
-            <>
-              {' '}
-              <a href={docsHref(guide)} target="_top">
-                手动安装（复制代码）
-              </a>
-            </>
-          ) : (
-            '手动安装指南'
-          )}
-          ）；组件多的项目建议用 CLI，引擎只有一份。
-        </p>
+    <div>
+      <div
+        role="tablist"
+        aria-label={label}
+        style={{ borderBottom: '1px solid rgba(128,128,128,0.25)', marginBottom: 12 }}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight') move(active + 1)
+          else if (e.key === 'ArrowLeft') move(active - 1)
+          else if (e.key === 'Home') move(0)
+          else if (e.key === 'End') move(tabs.length - 1)
+          else return
+          e.preventDefault()
+        }}
+      >
+        {tabs.map((t, i) => (
+          <button
+            key={t.id}
+            ref={(el) => {
+              refs.current[i] = el
+            }}
+            type="button"
+            role="tab"
+            id={`copy-tab-${t.id}`}
+            aria-selected={i === active}
+            aria-controls={`copy-panel-${t.id}`}
+            tabIndex={i === active ? 0 : -1}
+            style={tabButton(i === active)}
+            onClick={() => setActive(i)}
+          >
+            {t.label}
+          </button>
+        ))}
       </div>
-    </section>
+      {tabs.map((t, i) => (
+        <div
+          key={t.id}
+          role="tabpanel"
+          id={`copy-panel-${t.id}`}
+          aria-labelledby={`copy-tab-${t.id}`}
+          hidden={i !== active}
+          tabIndex={0}
+        >
+          {i === active ? t.panel : null}
+        </div>
+      ))}
+    </div>
   )
 }
 
 /**
- * The "源码 / 复制代码" block of every component docs page: the CLI command, then every file
- * the component needs (the same closure `add` copies, from cli/manifest.json) with a copy button
- * each and one for all of them, the npm install command, and the single-file version. Driven by
- * the manifest, so it never needs editing per page.
+ * The "源码 / 复制代码" block of every component docs page, in two tabs like shadcn/ui's:
+ * "命令行" (the shadcn registry URL and namespace, and this library's own CLI) and "手动" (every
+ * file the CLI's `add` copies, with a copy button each and one for all of them, and the npm
+ * install command). Driven by cli/manifest.json, so it never needs editing per page.
  */
 export function CopySource() {
   const meta = useOf('meta')
@@ -423,160 +363,207 @@ export function CopySource() {
     .map((g) => ({ name: g, rows: shown.filter((r) => r.group === g) }))
     .filter((g) => g.rows.length)
   const ordered = groups.flatMap((g) => g.rows)
-  const cliName = isCore
-    ? 'init'
-    : `add ${item.name.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase()}`
+  const slug = isCore ? CORE_ITEM : kebab(item.name)
+  const cliName = isCore ? 'init' : `add ${slug}`
+  const registryUrl = `${SITE}/r/${slug}.json`
   const deps = Object.entries(withCore || isCore ? all : own)
   const install = deps.length ? `npm install ${deps.map(([n, v]) => `${n}@${v}`).join(' ')}` : null
   const others = items.filter((i) => i.kind === 'component' && i.name !== item.name)
+  const ownFiles = item.files.filter((f) => !f.target.startsWith('styles/')).length
 
   const copyAll = async () => {
     const texts = await Promise.all(ordered.map((r) => r.load()))
     return ordered.map((r, i) => `${header(r.target)}\n${texts[i]}`).join('\n\n')
   }
 
-  return (
-    <>
-      <section>
-        <h2 id="copy-source">源码 / 复制代码</h2>
-        <p>
-          <strong>推荐用 CLI</strong>：一条命令把下面所有文件（含依赖的组件、辅助文件和样式）复制到{' '}
-          <code>{DEFAULT_DIR}/</code>，并改好导入路径：
+  const commandPanel = (
+    <div>
+      <h3>shadcn CLI（推荐）</h3>
+      <p>
+        在已经用 <code>npx shadcn@latest init</code> 初始化的项目里（Vite、Next.js 等，Tailwind v4，
+        shadcn CLI 4.7 以上），一条命令把这个组件、它依赖的组件和基础文件
+        {others.length ? <>（{others.map((c) => c.name).join('、')}）</> : null}
+        复制进项目，并装好 npm 依赖：
+      </p>
+      <Source language="bash" code={`npx shadcn@latest add ${registryUrl}`} dark />
+      <p style={{ fontSize: 14 }}>
+        文件写到 <code>components.json</code> 里 <code>aliases.components</code> 指向的目录下的{' '}
+        <code>liquid-glass/</code>（Vite 是 <code>src/components/liquid-glass/</code>
+        ，没有 <code>src/</code> 的 Next.js 是 <code>components/liquid-glass/</code>），和下面的 CLI
+        一致。第一个组件会带上基础文件（玻璃引擎、主题、令牌和全部组件样式，100 多
+        个文件），之后再加组件 只会新增这个组件自己的 {ownFiles}{' '}
+        个文件。样式随第一个组件自动加载，不需要改你的 CSS 文件。
+      </p>
+      <h4>配置命名空间（可选）</h4>
+      <p>
+        在 <code>components.json</code> 里加上 <code>registries</code>，之后就可以用{' '}
+        <code>{NAMESPACE}/名字</code> 代替完整网址：
+      </p>
+      <Source
+        language="json"
+        code={`{
+  "registries": {
+    "${NAMESPACE}": "${SITE}/r/{name}.json"
+  }
+}`}
+        dark
+      />
+      <Source language="bash" code={`npx shadcn@latest add ${NAMESPACE}/${slug}`} dark />
+      <h3>liquid-glass-elements CLI</h3>
+      <p>
+        不用 shadcn 也行，自带的 CLI 复制的是同一批文件（按组件拆分样式，只带这个组件用到的 CSS）：
+      </p>
+      <Source language="bash" code={`${CLI} ${cliName}`} dark />
+      {isCore ? null : (
+        <p style={{ fontSize: 14 }}>
+          第一次使用先 <code>{CLI} init</code>。两条路径写出的组件源码完全一样。
         </p>
-        <Source language="bash" code={`${CLI} ${cliName}`} dark />
-        <p>
-          手动复制也行：下面列的就是 CLI 会复制的全部 <strong>{ordered.length}</strong> 个文件，
-          路径相对于 <code>{DEFAULT_DIR}/</code>（导入路径已按这个目录改好）。每个文件可以单独复制，
-          也可以「全部复制」，剪贴板里每个文件前有路径注释，按注释拆成文件即可。
-        </p>
-        <div style={box}>
-          <div
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              gap: 12,
-              margin: '8px 0',
-            }}
+      )}
+    </div>
+  )
+
+  const manualPanel = (
+    <div>
+      <p>
+        手动复制：下面列的就是 CLI 会复制的全部 <strong>{ordered.length}</strong> 个文件，
+        路径相对于 <code>{DEFAULT_DIR}/</code>（导入路径已按这个目录改好）。每个文件可以单独复制，
+        也可以「全部复制」，剪贴板里每个文件前有路径注释，按注释拆成文件即可。
+      </p>
+      <div style={box}>
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: 12,
+            margin: '8px 0',
+          }}
+        >
+          <CopyButton
+            label={`复制全部 ${ordered.length} 个文件（含路径注释）`}
+            getText={copyAll}
+            announce={announce}
+            primary
           >
-            <CopyButton
-              label={`复制全部 ${ordered.length} 个文件（含路径注释）`}
-              getText={copyAll}
-              announce={announce}
-              primary
-            >
-              全部复制
-            </CopyButton>
-            {!isCore ? (
-              <label style={{ fontSize: 14 }}>
-                <input
-                  type="checkbox"
-                  checked={withCore}
-                  onChange={(e) => setWithCore(e.target.checked)}
-                />{' '}
-                包含核心文件（玻璃引擎、主题、令牌；整个项目只需复制一次，已有则取消勾选）
-              </label>
+            全部复制
+          </CopyButton>
+          {!isCore ? (
+            <label style={{ fontSize: 14 }}>
+              <input
+                type="checkbox"
+                checked={withCore}
+                onChange={(e) => setWithCore(e.target.checked)}
+              />{' '}
+              包含核心文件（玻璃引擎、主题、令牌；整个项目只需复制一次，已有则取消勾选）
+            </label>
+          ) : null}
+        </div>
+        {others.length ? (
+          <p style={{ fontSize: 14, margin: '4px 0' }}>
+            依赖的组件：
+            {others.map((c, i) => (
+              <span key={c.name}>
+                {i ? '、' : ''}
+                {links.byFolder[c.name] ? (
+                  <a href={docsHref(links.byFolder[c.name])} target="_top">
+                    {c.name}
+                  </a>
+                ) : (
+                  c.name
+                )}
+              </span>
+            ))}
+            ，它们的文件已包含在下面。
+          </p>
+        ) : null}
+        {groups.map((g) => (
+          <div key={g.name}>
+            <h3>
+              {g.name} <span style={{ opacity: 0.6, fontWeight: 400 }}>({g.rows.length})</span>
+            </h3>
+            <ul style={{ padding: 0, margin: 0 }} aria-label={g.name}>
+              {g.rows.map((r) => (
+                <FileRow key={r.key} row={r} announce={announce} />
+              ))}
+            </ul>
+            {g.name === '样式' ? (
+              <p style={{ fontSize: 14, opacity: 0.85 }}>
+                <code>{manifest.styles?.entry}</code> 是样式入口，在应用里 Tailwind 之后导入一次；
+                已有其它组件时，把这里的导入按相同顺序合并进你已有的入口。
+              </p>
             ) : null}
           </div>
-          {others.length ? (
-            <p style={{ fontSize: 14, margin: '4px 0' }}>
-              依赖的组件：
-              {others.map((c, i) => (
-                <span key={c.name}>
-                  {i ? '、' : ''}
-                  {links.byFolder[c.name] ? (
-                    <a href={docsHref(links.byFolder[c.name])} target="_top">
-                      {c.name}
-                    </a>
-                  ) : (
-                    c.name
-                  )}
-                </span>
-              ))}
-              ，它们的文件已包含在下面。
-            </p>
-          ) : null}
-          {groups.map((g) => (
-            <div key={g.name}>
-              <h3>
-                {g.name} <span style={{ opacity: 0.6, fontWeight: 400 }}>({g.rows.length})</span>
-              </h3>
-              <ul style={{ padding: 0, margin: 0 }} aria-label={g.name}>
-                {g.rows.map((r) => (
-                  <FileRow key={r.key} row={r} announce={announce} />
-                ))}
-              </ul>
-              {g.name === '样式' ? (
-                <p style={{ fontSize: 14, opacity: 0.85 }}>
-                  <code>{manifest.styles?.entry}</code> 是样式入口，在应用里 Tailwind 之后导入一次；
-                  已有其它组件时，把这里的导入按相同顺序合并进你已有的入口。
-                </p>
-              ) : null}
-            </div>
-          ))}
-          <h3>npm 依赖</h3>
-          {install ? (
-            <>
-              <Source language="bash" code={install} dark />
-              <CopyButton label="复制 npm 安装命令" getText={() => install} announce={announce}>
-                复制安装命令
-              </CopyButton>
-            </>
-          ) : (
-            <p>没有额外的 npm 依赖（需要 react 和 react-dom）。</p>
-          )}
-          {isCore || withCore ? (
-            <p style={{ fontSize: 14, opacity: 0.85 }}>
-              另需要 react / react-dom（18.2+ 或 19），以及 Tailwind CSS v4。
-              {links.guide ? (
-                <>
-                  {' '}
-                  完整步骤见{' '}
-                  <a href={docsHref(links.guide)} target="_top">
-                    手动安装（复制代码）
-                  </a>
-                  。
-                </>
-              ) : null}
-            </p>
-          ) : null}
-        </div>
-        <div
-          role="status"
-          aria-live="polite"
-          aria-atomic="true"
-          style={
-            message
-              ? {
-                  position: 'fixed',
-                  left: '50%',
-                  bottom: 24,
-                  transform: 'translateX(-50%)',
-                  background: '#1d1d1f',
-                  color: '#fff',
-                  padding: '8px 16px',
-                  borderRadius: 999,
-                  fontSize: 14,
-                  zIndex: 10,
-                  boxShadow: '0 6px 24px rgba(0,0,0,0.25)',
-                }
-              : {
-                  position: 'absolute',
-                  width: 1,
-                  height: 1,
-                  overflow: 'hidden',
-                  clip: 'rect(0 0 0 0)',
-                }
-          }
-        >
-          {message}
-        </div>
-      </section>
-      <SingleFile
-        name={isCore ? 'GlassSurface' : item.name}
-        announce={announce}
-        guide={links.guide}
+        ))}
+        <h3>npm 依赖</h3>
+        {install ? (
+          <>
+            <Source language="bash" code={install} dark />
+            <CopyButton label="复制 npm 安装命令" getText={() => install} announce={announce}>
+              复制安装命令
+            </CopyButton>
+          </>
+        ) : (
+          <p>没有额外的 npm 依赖（需要 react 和 react-dom）。</p>
+        )}
+        {isCore || withCore ? (
+          <p style={{ fontSize: 14, opacity: 0.85 }}>
+            另需要 react / react-dom（18.2+ 或 19），以及 Tailwind CSS v4。
+            {links.guide ? (
+              <>
+                {' '}
+                完整步骤见{' '}
+                <a href={docsHref(links.guide)} target="_top">
+                  手动安装（复制代码）
+                </a>
+                。
+              </>
+            ) : null}
+          </p>
+        ) : null}
+      </div>
+    </div>
+  )
+
+  return (
+    <section>
+      <h2 id="copy-source">源码 / 复制代码</h2>
+      <Tabs
+        label="安装方式"
+        tabs={[
+          { id: 'cli', label: '命令行', panel: commandPanel },
+          { id: 'manual', label: '手动', panel: manualPanel },
+        ]}
       />
-    </>
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        style={
+          message
+            ? {
+                position: 'fixed',
+                left: '50%',
+                bottom: 24,
+                transform: 'translateX(-50%)',
+                background: '#1d1d1f',
+                color: '#fff',
+                padding: '8px 16px',
+                borderRadius: 999,
+                fontSize: 14,
+                zIndex: 10,
+                boxShadow: '0 6px 24px rgba(0,0,0,0.25)',
+              }
+            : {
+                position: 'absolute',
+                width: 1,
+                height: 1,
+                overflow: 'hidden',
+                clip: 'rect(0 0 0 0)',
+              }
+        }
+      >
+        {message}
+      </div>
+    </section>
   )
 }

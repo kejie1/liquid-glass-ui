@@ -9,6 +9,14 @@ import {
 
 const meta = {
   title: 'Overlays/ActionSheet',
+  parameters: {
+    docs: {
+      description: {
+        component:
+          '操作表：从底部弹出的一组操作（iOS 风格），基于 Radix Dialog。用 `ActionSheetTrigger`、`ActionSheetContent` 和 `ActionSheetAction` 组合。',
+      },
+    },
+  },
   component: ActionSheet,
   subcomponents: { ActionSheetAction, ActionSheetContent },
 } satisfies Meta

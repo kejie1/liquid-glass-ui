@@ -4,6 +4,14 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './Tool
 
 const meta = {
   title: 'Overlays/Tooltip',
+  parameters: {
+    docs: {
+      description: {
+        component:
+          '提示气泡：悬停或聚焦时出现的简短说明，基于 Radix Tooltip。用 `TooltipProvider` 包住应用（设置延迟），再用 `Tooltip`、`TooltipTrigger` 和 `TooltipContent` 组合。',
+      },
+    },
+  },
   component: Tooltip,
   subcomponents: { TooltipContent, TooltipProvider },
   argTypes: {

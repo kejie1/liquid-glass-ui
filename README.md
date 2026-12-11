@@ -22,7 +22,7 @@
 - **一个变量换主题色**：13 个 Apple 系统色预设或任意颜色，悬停、按下、淡底、焦点环和深色版全部自动推导。
 - **性能模式**：`glass="auto | full | lite | off"`，手机和低端设备可以少画玻璃。
 - **无障碍**：降低透明度、增强对比度、减弱动态效果、强制颜色都有对应样式；每个故事都过了 axe（0 违规）。
-- **两种用法**：装 npm 包，或像 shadcn/ui 那样用 CLI 把源码复制进项目。
+- **三种用法**：装 npm 包；用 `npx shadcn@latest add` 从我们的 shadcn registry 复制源码；或用自带的 CLI 复制（不需要 shadcn）。
 - **TypeScript 和 Next.js**：自带类型；`'use client'` 已标好，App Router 的 Server Component 里可以直接引组件，首屏不闪。
 
 <p align="center">
@@ -55,7 +55,21 @@ export function App() {
 
 ### 复制源码（不装包）
 
-代码归你、随便改。CLI 随 npm 包发布，`npx` 直接运行：
+代码归你、随便改。两种命令行方式，复制出来的源码是同一份。
+
+**shadcn CLI**（项目已经用 shadcn/ui 初始化过：Tailwind v4，shadcn CLI 4.7+）：
+
+```bash
+npx shadcn@latest add https://kejie1.github.io/liquid-glass-ui/r/dialog.json
+```
+
+每个组件一个地址：`https://kejie1.github.io/liquid-glass-ui/r/<名字>.json`（`date-picker`、`otp-field` 这样的 kebab-case），第一个组件会带上基础文件（玻璃引擎、主题、令牌和全部样式），依赖的其它组件和 npm 包也自动装好；目录见 [`r/registry.json`](https://kejie1.github.io/liquid-glass-ui/r/registry.json)。可选：在 `components.json` 里配置命名空间，之后用 `@liquid-glass/dialog`：
+
+```json
+{ "registries": { "@liquid-glass": "https://kejie1.github.io/liquid-glass-ui/r/{name}.json" } }
+```
+
+**自带 CLI**（不需要 shadcn，样式按组件拆分），随 npm 包发布，`npx` 直接运行：
 
 ```bash
 npx liquid-glass-elements@latest init --css src/index.css  # 核心文件、liquid-glass.json、样式导入
@@ -63,7 +77,9 @@ npx liquid-glass-elements@latest add button tabs # 按需添加，递归带上�
 npx liquid-glass-elements@latest list            # 全部组件
 ```
 
-每个组件文档页都有对应的 `add` 命令。细节、目录结构和与 npm 包的区别：[手动安装](https://kejie1.github.io/liquid-glass-ui/?path=/docs/%E5%BC%80%E5%A7%8B%E4%BD%BF%E7%94%A8-%E6%89%8B%E5%8A%A8%E5%AE%89%E8%A3%85%EF%BC%88%E5%A4%8D%E5%88%B6%E4%BB%A3%E7%A0%81%EF%BC%89--docs)。
+每个组件文档页的「源码 / 复制代码」有 **命令行** 和 **手动**（每个文件单独复制，或全部复制）两个标签页。细节、样式怎么加载、目录结构和与 npm 包的区别：[手动安装](https://kejie1.github.io/liquid-glass-ui/?path=/docs/%E5%BC%80%E5%A7%8B%E4%BD%BF%E7%94%A8-%E6%89%8B%E5%8A%A8%E5%AE%89%E8%A3%85%EF%BC%88%E5%A4%8D%E5%88%B6%E4%BB%A3%E7%A0%81%EF%BC%89--docs)。
+
+给 AI 助手看的说明在 [`llms.txt`](https://kejie1.github.io/liquid-glass-ui/llms.txt)（简介和组件清单）和 [`llms-full.txt`](https://kejie1.github.io/liquid-glass-ui/llms-full.txt)（每个组件的导入、属性和示例），由源码生成，不会过期。
 
 ### Next.js
 

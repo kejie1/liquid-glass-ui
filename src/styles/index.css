@@ -2,3 +2,7 @@
 @import 'tailwindcss/utilities.css' layer(utilities);
 @import './liquid-glass.css';
 @import './theme.css';
+
+/* The vendored shadcn JSON Schemas mention class-like words ('--font-mono'); never generate
+   utilities from them. */
+@source not '../../scripts/schemas';

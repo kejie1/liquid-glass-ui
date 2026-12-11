@@ -4,6 +4,14 @@ import { Autocomplete } from './Autocomplete'
 
 const meta = {
   title: 'Forms/Autocomplete',
+  parameters: {
+    docs: {
+      description: {
+        component:
+          '自动补全：边输入边过滤建议列表的文本框，同时允许输入列表以外的内容；和 `Combobox` 共用同一套输入框和弹层。',
+      },
+    },
+  },
   component: Autocomplete,
   argTypes: {
     value: { control: false },

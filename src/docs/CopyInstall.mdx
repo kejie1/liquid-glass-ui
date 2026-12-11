@@ -7,7 +7,13 @@ import { CoreFiles, ComponentCount, StylesEntry } from './CoreFiles'
 
 除了 `npm install liquid-glass-elements`，也可以像 shadcn/ui 那样**把组件源码直接复制进项目**：代码归你所有，想改样式、改行为都直接改文件，不依赖我们的发版节奏。
 
-这套分发方式是我们自己的格式（`cli/manifest.json` + 自带的 CLI），**不是** shadcn registry，也不需要 `components.json`。
+有三种方式，复制出来的组件源码是同一份：
+
+- **shadcn CLI**：我们提供了一个 [shadcn registry](https://ui.shadcn.com/docs/registry)，已经在用 shadcn/ui 的项目一条 `npx shadcn@latest add <网址>` 就能装；
+- **自带的 CLI**（`npx liquid-glass-elements`）：不需要 shadcn、`components.json`，样式按组件拆分；
+- **完全手动**：每个组件的文档页都列出全部文件，可以逐个复制或一键全部复制。
+
+每个组件页的「源码 / 复制代码」有 **命令行** 和 **手动** 两个标签页，分别对应前两种和第三种。
 
 ## 前提
 
@@ -19,7 +25,51 @@ import { CoreFiles, ComponentCount, StylesEntry } from './CoreFiles'
 - 用 CLI 需要 Node 18+。`npx liquid-glass-elements@latest` 从 npm 下载 CLI 和它自带的组件源码；从 GitHub 运行（`npx github:kejie1/liquid-glass-ui`）还需要 git。
 - 用在 Next.js 里（App Router、`"use client"`、水合注意事项）见[在 Next.js 中使用](?path=/docs/开始使用-在-next-js-中使用--docs)。
 
-## 用 CLI（推荐）
+## 用 shadcn CLI
+
+适合已经用 `npx shadcn@latest init` 初始化过的项目（Vite、Next.js 等，Tailwind v4；shadcn CLI 4.7 以上，因为 registry 用了 `@components/` 目标别名）。
+
+```bash
+# 一个组件（会自动带上基础文件和它依赖的其它组件）
+npx shadcn@latest add https://kejie1.github.io/liquid-glass-ui/r/dialog.json
+
+# 同时装几个
+npx shadcn@latest add https://kejie1.github.io/liquid-glass-ui/r/select.json https://kejie1.github.io/liquid-glass-ui/r/date-picker.json
+```
+
+每个组件的 registry 地址是 `https://kejie1.github.io/liquid-glass-ui/r/<名字>.json`，名字是 kebab-case（`date-picker`、`otp-field`、`action-sheet`），和 `liquid-glass-elements add` 用的一样；目录在 [`r/registry.json`](https://kejie1.github.io/liquid-glass-ui/r/registry.json)。
+
+**命名空间（可选）**：在 `components.json` 里加上 `registries`，就可以用 `@liquid-glass/名字` 代替完整网址：
+
+```json
+{
+  "registries": {
+    "@liquid-glass": "https://kejie1.github.io/liquid-glass-ui/r/{name}.json"
+  }
+}
+```
+
+```bash
+npx shadcn@latest add @liquid-glass/dialog
+```
+
+它装了什么：
+
+- 一个基础项 `liquid-glass`（所有组件都通过 `registryDependencies` 依赖它）：玻璃引擎、`ThemeProvider` 和令牌、`GlassSurface`、共用的辅助函数和**全部**组件的样式，100 多个文件，装第一个组件时一次写入；之后每个组件只新增它自己的文件。
+- 每个组件一个项：这个组件的源码，依赖的其它组件（`registryDependencies`，完整网址）和 npm 包（`dependencies`，比如 Radix）。
+- 文件写在 `components.json` 里 `aliases.components` 指向的目录下的 `liquid-glass/`：Vite 是 `src/components/liquid-glass/`，没有 `src/` 的 Next.js 是 `components/liquid-glass/`，和自带 CLI 默认的位置一样，两条路径写出的文件内容完全一致（CI 会逐个字节比较，唯一的例外见下面的样式）。
+
+**样式怎么加载**：registry 的 `css` 字段会把 `@import` 路径原样写进你的 CSS 文件，而同一个相对路径在 Vite 的 `src/index.css` 里是对的，在 Next.js 的 `app/globals.css` 里就错了，`@/…` 别名在 Next 的 PostCSS 里又不能用。所以基础项里唯一的改动是：`lib/cx.ts`（每个组件都会导入它）多一行 `import '../styles/liquid-glass.css'`，样式随第一个组件加载，不用改你的 CSS 文件，也不碰 shadcn 的主题变量。（Vite 和 Next.js 的 App Router 都可以；Next 的 Pages Router 只允许在 `_app` 里导入全局 CSS，请改成在那里导入。）
+
+**主题**：用 `ThemeProvider` 包住应用：
+
+```tsx
+import { ThemeProvider } from '@/components/liquid-glass/theme'
+```
+
+`.dark` 类和 shadcn 一样加在 `<html>` 上。`styles/theme.css`（`bg-accent` 这类 Tailwind 工具类别名）会被复制但**不会**自动导入，因为它会盖掉 shadcn 自己的 accent 颜色变量；想用就自己导入，并留意冲突。
+
+## 用自带的 CLI（不需要 shadcn）
 
 ```bash
 # 1. 复制核心文件，写入 liquid-glass.json，并把样式导入加到 src/index.css
@@ -110,14 +160,6 @@ export default function App() {
 - 需要安装的 npm 包和对应的 `npm install` 命令（带复制按钮）；
 - 等价的 CLI 命令（推荐，一条命令完成上面所有事）。
 
-### 单文件版本
-
-只想要一个文件？每个组件的文档页底部有 **单文件版本**：把组件、它依赖的组件、辅助函数和玻璃引擎合并成一个 `<名字>.tsx`，样式放在同目录的 `<名字>.css`（`.tsx` 顶部已经 `import './<名字>.css'`）。页面上有复制和下载按钮，只需要再装文件头注释里写的 npm 包。
-
-- 样式是不带 Tailwind 指令的普通 CSS，Tailwind v4 项目里直接可用（Vite 和 Next.js App Router 都支持在组件文件里导入 CSS；Pages Router 里请删掉 `.tsx` 顶部那行，改在 `_app` 里导入 `.css`）。它不含 `theme.css` 里给 Tailwind 用的主题颜色别名（accent 等工具类）；要用这些，请走 CLI。
-- 每个单文件自带一份玻璃引擎和主题上下文，所以同一个项目里混用几个单文件时，`ThemeProvider` 不会跨文件生效。用 `.dark` 类和 `data-accent` 属性切换亮暗和主题色（它们对所有文件都有效）。组件多的项目建议用 CLI，引擎只有一份。
-- 这些文件由 `scripts/single-file.mjs` 在构建文档站时生成，并在 CI 里类型检查、放进全新的 Vite + Tailwind v4 应用构建，所以和源码不会脱节。
-
 复制后这样使用：
 
 ```tsx
@@ -144,5 +186,5 @@ src/components/liquid-glass/
 ## 和 npm 包的区别
 
 - 一共 <ComponentCount /> 个组件可以复制，API 和 npm 包完全一样，文档页的示例代码把导入路径换掉就能用。
-- 复制版的 CSS 按组件拆分：每个组件只带自己用到的样式，`styles/liquid-glass.css` 只导入你已复制的那些。
-- 更新靠重新复制：`add <名字> --overwrite`（会覆盖你改过的地方，建议先提交再更新）。每个文件第一行注明了来源版本。
+- 自带 CLI 的 CSS 按组件拆分：每个组件只带自己用到的样式，`styles/liquid-glass.css` 只导入你已复制的那些；shadcn registry 一次带上全部样式（层叠顺序因此始终正确，不依赖安装顺序）。
+- 更新靠重新复制：`add <名字> --overwrite`，shadcn 则是 `npx shadcn@latest add <网址> --overwrite`（都会覆盖你改过的地方，建议先提交再更新）。每个文件第一行注明了来源版本。
