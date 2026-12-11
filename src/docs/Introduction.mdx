@@ -1,10 +1,20 @@
-import { Meta, Canvas, Story } from '@storybook/addon-docs/blocks'
-import * as ButtonStories from '../components/Button/Button.stories'
+import { Meta, Canvas } from '@storybook/addon-docs/blocks'
 import * as ListStories from '../components/List/List.stories'
+import { ComponentGallery } from './ComponentGallery'
+import hero from '../../docs/assets/hero.webp'
+import motion from '../../docs/assets/glass-motion.webp'
 
 <Meta title="开始使用/介绍" />
 
 # Liquid Glass UI
+
+<img
+  src={hero}
+  alt="亮色（左）和暗色（右）下的 Liquid Glass 组件：日历、卡片、分段控件、滑块、标签栏、设置列表和搜索栏，浮在彩色背景上"
+  width="1280"
+  height="720"
+  style={{ width: '100%', height: 'auto', borderRadius: 18, margin: '8px 0 20px' }}
+/>
 
 一套面向 React 的 **Liquid Glass** 组件库（npm 包名 `liquid-glass-elements`），视觉规范对齐 Apple 在 iOS 26 / macOS Tahoe 里的系统控件：胶囊按钮、浮动标签栏与工具栏、分段控件、警告框，以及会随背后内容弯曲的玻璃边缘。
 
@@ -12,11 +22,31 @@ import * as ListStories from '../components/List/List.stories'
 - **主题色**：一个变量 `--lg-accent`，13 个 Apple 系统色预设，任意颜色都行；悬停、按下、淡底、焦点环、深色版和文字色全部自动推导。
 - **性能模式**：`glass="auto | full | lite | off"`，手机和低端设备可以少画玻璃。
 - **无障碍**：降低透明度、增强对比度、减弱动态效果、强制颜色都有对应的样式；每个故事都过了 axe。
-- **一套组件**：按钮、表单、日期选择、表格、导航栏、弹层、抽屉、面包屑、空状态、骨架屏……共 60 多个，每个都有亮色和暗色故事。
+- **一套组件**：按钮、表单、日期选择、表格、导航栏、弹层、抽屉、面包屑、空状态、骨架屏……近 60 个，每个都有亮色和暗色故事。
 
-<Canvas of={ButtonStories.Variants} />
+<div
+  style={{ display: 'flex', gap: 24, alignItems: 'center', flexWrap: 'wrap', margin: '8px 0 24px' }}
+>
+  <img
+    src={motion}
+    alt="动图：高光跟着指针移动，然后把底部面板向下拖走，再点按钮把它请回来"
+    width="400"
+    height="371"
+    style={{ borderRadius: 16, maxWidth: '100%', height: 'auto' }}
+  />
+  <p style={{ flex: '1 1 260px', margin: 0 }}>
+    玻璃会折射背后的内容，高光跟着指针走；面板、抽屉和通知都能像 iOS
+    那样拖走。下面的每个组件页都能直接试。
+  </p>
+</div>
 
 > 左侧栏顶部的工具栏可以切换**亮 / 暗**、**主题色**、**玻璃模式**、**对比度**、**动态效果**和背景壁纸；本站所有示例都会跟着变。
+
+## 组件一览
+
+点一张卡片进入组件页：简介、可交互示例、属性表、无障碍说明，以及 `npx liquid-glass-elements@latest add <名称>` 复制命令。
+
+<ComponentGallery />
 
 ## 安装
 

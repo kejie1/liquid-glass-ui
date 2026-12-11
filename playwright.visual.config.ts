@@ -10,7 +10,7 @@ import { defineConfig, devices } from '@playwright/test'
  * screenshots would show a different (see-through) material; they are covered by the smoke tests.
  *
  * Baselines are Linux baselines (the same OS as CI): generate them on Linux, in WSL, or in the
- * official Playwright Docker image — see "视觉回归测试" in the README. The tests skip elsewhere.
+ * official Playwright Docker image — see "视觉回归测试" in CONTRIBUTING.md. The tests skip elsewhere.
  */
 const PORT = Number(process.env.LG_VR_PORT ?? 6008)
 

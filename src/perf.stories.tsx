@@ -15,7 +15,7 @@ import { PlusIcon, ShareIcon } from './stories/icons'
 
 /**
  * A long, phone-sized page with many glass surfaces over the photo: the page the performance
- * measurements scroll (see the "Performance" section of the README). Not a design reference.
+ * measurements scroll (see "性能模式" in docs/reference.md). Not a design reference.
  */
 interface StressArgs {
   cards: number

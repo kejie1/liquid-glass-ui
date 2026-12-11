@@ -28,6 +28,26 @@ From `1.0.0` on, breaking changes only come with a major bump.
   `formatZonedISO(date, timeZone?)` and `isValidTimeZone(name)` are exported.
 - `npm run test:tz` runs the date and time picker tests under eight process time zones.
 
+### Documentation
+
+- Every component docs page now has a short description, live Controls where the primary story is
+  driven by its args, a props table (descriptions for own props are JSDoc in the source, so they
+  also show in editor hovers), accessibility notes, the `npx liquid-glass-elements@latest add`
+  command and the npm import snippet. Parts such as `DialogContent` get their own tab in the
+  props table.
+- New README: hero image, badges, quick start, the Next.js note and links to every guide. The
+  long reference sections moved to `docs/reference.md` and the contributor sections to
+  `CONTRIBUTING.md`.
+- The docs landing page has the hero image, a short motion clip and a gallery that links to every
+  component page.
+- `package.json`: a clearer `description` and more `keywords`.
+- `scripts/hero.mjs` and `scripts/hero-motion.mjs` regenerate the images in `docs/assets/`.
+
+### Changed
+
+- Chinese JSDoc on the own props of most components. No behaviour change; the bundle sizes are
+  unchanged.
+
 ## [0.3.0] - 2026-12-11
 
 ### Breaking and behaviour changes
