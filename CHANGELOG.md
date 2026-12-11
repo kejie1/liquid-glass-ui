@@ -9,7 +9,33 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 (`0.1.0` → `0.2.0`) may contain breaking changes, a patch bump (`0.1.0` → `0.1.1`) never does.
 From `1.0.0` on, breaking changes only come with a major bump.
 
-## [Unreleased]
+## [0.3.0] - 2026-12-11
+
+### Breaking and behaviour changes
+
+0.3 is a minor bump of a `0.x` version, so it may break; these three changes can affect an
+upgrade:
+
+- **React 18.0 and 18.1 are no longer supported.** `peerDependencies` is now
+  `react` / `react-dom` `^18.2.0 || ^19.0.0` (was `^18.0.0 || ^19.0.0`), the versions CI tests.
+  npm refuses to install 0.3 next to React 18.0 or 18.1 without `--legacy-peer-deps`.
+  _Migration:_ upgrade React to 18.2 or later (or 19).
+- **Conflicting Tailwind utilities within one component `className` are no longer
+  de-duplicated.** The components join classes with clsx instead of tailwind-merge, so two
+  utilities that set the same property in one `className` (two paddings, say) both stay and the
+  CSS decides, as on any element. Classes you pass still come after the component's own, and a
+  single override works as before. _Migration:_ pass only the class you want, or wrap the value in
+  the exported `cn()`, which still uses tailwind-merge: `className={cn(a, b)}`.
+- **Copy-paste CLI: new CSS entry format.** `styles/liquid-glass.css` is now a managed import
+  block (between `liquid-glass-elements:start` / `:end` comments) of the base styles and the
+  per-component files in `styles/parts/`, instead of imports of the whole stylesheets.
+  _Migration:_ run `npx liquid-glass-elements@0.3 init`, then `add` with the components you
+  use (or `add --all`). An entry written by 0.2's CLI (imports only) is replaced automatically;
+  your component files are kept unless you pass `--overwrite`. If you added rules of your own to
+  `liquid-glass.css`, the CLI leaves it alone and prints the block: move your rules to another
+  file and paste the block in. The app's single import of `liquid-glass.css` does not change, and
+  the old whole stylesheets (`styles/components.css` etc.) are no longer imported, so they can be
+  deleted. The npm package's `styles.css` is unchanged.
 
 ### Added
 
