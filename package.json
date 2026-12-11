@@ -1,6 +1,6 @@
 {
   "name": "liquid-glass-elements",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Apple Liquid Glass (iOS 26 / macOS Tahoe) components for React: buttons, tab bars, sheets, menus, forms and date pickers with real lens refraction, light and dark, accent colours and accessibility built in. Install from npm or copy the source.",
   "type": "module",
   "license": "MIT",

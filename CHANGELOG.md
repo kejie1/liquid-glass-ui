@@ -9,41 +9,57 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 (`0.1.0` → `0.2.0`) may contain breaking changes, a patch bump (`0.1.0` → `0.1.1`) never does.
 From `1.0.0` on, breaking changes only come with a major bump.
 
-## [Unreleased]
+## [0.5.0] - 2026-12-11
+
+### Breaking and behaviour changes
+
+0.5 is a minor bump of a `0.x` version, so it may break. The npm package's API, `styles.css` and
+size budgets are unchanged; the breaking changes are all in the copy-paste CLI
+(`npx liquid-glass-elements init` / `add`):
+
+- **Copied installs have one stylesheet.** `init` writes a single `styles/liquid-glass.css` (the
+  library's CSS without Tailwind: tokens, the glass engine, every component, accessibility and
+  performance modes, in cascade order; the engine's own stylesheet last, as in `styles.css`) and
+  `add` copies TypeScript only, so component folders hold just `.ts` / `.tsx`. The per-component
+  CSS parts of 0.4 (`styles/parts/`, `styles/tokens.css`, `styles/vibrancy.css`,
+  `styles/a11y.css`, `vendor/liqui/glass.css` and the managed import list) are gone, and the
+  copied engine no longer imports a stylesheet. The components use `lg-*` classes, not Tailwind
+  utilities, so nothing needs an `@source` line.
+- **`theme.css` is opt-in.** The Tailwind v4 colour, radius and shadow aliases are no longer
+  copied and imported by default: run `init --theme` to add `styles/theme.css` (shadcn: the
+  `liquid-glass-theme` item). Projects that already import it keep working.
+- **Upgrading a 0.4 copy.** Run `npx liquid-glass-elements@0.5.0 init` once: it replaces the old
+  `liquid-glass.css` (rules you added after its end marker are kept), removes the engine's
+  stylesheet import and lists the files that are no longer imported, offering to delete them
+  (nothing is deleted without a yes). Until then **`add` refuses** to run on the old layout and
+  says to run `init`, so it cannot leave a component without its CSS. `--ref` with a release
+  before 0.5 asks you to use that release's CLI.
 
 ### Added
 
 - **shadcn registry** on the docs site: `npx shadcn@latest add https://kejie1.github.io/liquid-glass-ui/r/dialog.json`
-  (or `@liquid-glass/dialog` with a `components.json` `registries` entry). One item per component plus
-  the base item `liquid-glass`, generated from the same `cli/manifest.json` closure as the CLI, writing
-  the same files; validated against shadcn's JSON Schemas and compared with the CLI in CI, and smoke
-  tested in fresh shadcn-initialised Vite and Next.js apps. Not part of the npm package.
-- Docs: each component page's copy block has "命令行" (shadcn and CLI commands) and "手动" tabs; the
-  latter lists the component's TypeScript files with per-file and copy-all buttons, and the one-time
-  stylesheet with copy and download buttons.
-- `llms.txt` and `llms-full.txt` on the docs site, generated from the source.
+  (or `@liquid-glass/dialog` with a `components.json` `registries` entry). One item per component
+  plus the base item `liquid-glass` (engine, theme, helpers and the one stylesheet) and the
+  optional `liquid-glass-theme`, generated from the same `cli/manifest.json` closure as the CLI and
+  writing the same files; validated against shadcn's JSON Schemas and compared byte for byte with
+  the CLI in CI, and smoke tested in fresh shadcn-initialised Vite and Next.js apps. Served from
+  the docs site, not part of the npm package.
+- **`llms.txt` and `llms-full.txt`** on the docs site: an overview, the install routes and every
+  component with its imports, props and an example, generated from the source.
+- Docs: each component page's copy block has "命令行" (shadcn and CLI commands) and "手动" tabs;
+  the latter lists the component's TypeScript files with per-file and copy-all buttons, and the
+  one-time stylesheet with copy and download buttons. The guide explains why the styles are CSS
+  rather than Tailwind classes.
 
 ### Changed
 
-- **Copied installs have one stylesheet.** `npx liquid-glass-elements init` writes a single
-  `styles/liquid-glass.css` (the library's CSS without Tailwind: tokens, the glass engine, every
-  component, accessibility and performance modes, in cascade order; the engine's own stylesheet
-  last, as in `styles.css`) and `add` copies TypeScript only, so component folders hold just
-  `.ts` / `.tsx`. The per-component CSS parts (`styles/parts/`, `styles/tokens.css`, the managed
-  import list) and `src/styles/parts` are gone. The components use `lg-*` classes, not Tailwind
-  utilities, so nothing needs an `@source` line. The optional Tailwind v4 aliases
-  (colour, radius and shadow aliases) are no longer copied by default: `init --theme` adds
-  `styles/theme.css`. The shadcn registry follows: the base item carries the one stylesheet,
-  component items carry no CSS, and `liquid-glass-theme` is the optional theme item. Projects
-  set up by an earlier CLI: `init` replaces the old `liquid-glass.css` (rules added after its end
-  marker are kept), removes the engine's stylesheet import and offers to delete the unused files;
-  `add` asks for `init` first. The npm package, `styles.css` and the size budgets are unchanged.
-  (The CLI change reaches users with the next release.)
 - Added the missing docs descriptions of Card, GlassSurface, Tooltip, Autocomplete and ActionSheet.
+- The npm tarball no longer contains `src/styles/parts/` (about 685 kB, was 702 kB).
 
 ### Removed
 
-- The single-file versions that were briefly on the docs site (never released).
+- The single-file versions (`<Name>.tsx` + `<Name>.css` per component) that were briefly on the
+  docs site; they were never in an npm release.
 
 ### Fixed
 
@@ -443,6 +459,7 @@ The refraction kernel in `src/vendor/liqui/` is adapted from
 [@liqui-design/glass](https://github.com/leefanv/liqui-design) (see
 [liqui.design](https://liqui.design/docs/handbook/glass)), Copyright (c) 2026 Fan Li, MIT License.
 
+[0.5.0]: https://github.com/kejie1/liquid-glass-ui/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/kejie1/liquid-glass-ui/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/kejie1/liquid-glass-ui/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/kejie1/liquid-glass-ui/compare/v0.2.0...v0.2.1
