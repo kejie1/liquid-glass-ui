@@ -1,7 +1,0 @@
-/* Tinted variants colour the glass itself through the kernel's tint variables; the tint layer's
-   inline opacity is overridden where the colour has to be solid. */
-.lg-button-tinted,
-.lg-badge-accent {
-  --lq-tint: color-mix(in srgb, var(--lg-blue) 30%, rgba(255, 255, 255, 0.55));
-  --lq-tint-deep: color-mix(in srgb, var(--lg-blue) 14%, rgba(255, 255, 255, 0.25));
-}

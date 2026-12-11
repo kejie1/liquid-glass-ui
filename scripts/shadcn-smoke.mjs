@@ -16,6 +16,7 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  readdirSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -104,8 +105,25 @@ await run(
   work,
 )
 
+// The registry installs one stylesheet (in the base item) and components of TypeScript only.
+const lgDir = () =>
+  ['src/components/liquid-glass', 'components/liquid-glass']
+    .map((d) => join(app, d))
+    .find((d) => existsSync(d))
+const cssFiles = () =>
+  readdirSync(lgDir() ?? app, { recursive: true })
+    .map((f) => String(f).replaceAll('\\', '/'))
+    .filter((f) => f.endsWith('.css'))
+const expectOneCss = (when) => {
+  const css = cssFiles()
+  if (css.join() !== 'styles/liquid-glass.css')
+    throw new Error(`${when}: expected exactly styles/liquid-glass.css, found ${css.join(', ')}`)
+  console.log(`${when}: 1 CSS file (${css[0]}) in ${lgDir()}`)
+}
+
 // 3. Add the components: three by URL, one by namespace (components.json `registries`).
 await run('npx', ['--yes', `shadcn@${SHADCN}`, 'add', reg('dialog'), reg('date-picker'), '-y'])
+expectOneCss('after add dialog, date-picker')
 const cj = join(app, 'components.json')
 const components = JSON.parse(readFileSync(cj, 'utf8'))
 components.registries = { ...components.registries, '@liquid-glass': `${origin}/r/{name}.json` }
@@ -118,6 +136,7 @@ await run('npx', [
   '@liquid-glass/sheet',
   '-y',
 ])
+expectOneCss('after add select, sheet')
 
 const demo = `'use client'
 import { useState } from 'react'
@@ -248,7 +267,7 @@ try {
     const root = getComputedStyle(document.documentElement)
     return {
       green: root.getPropertyValue('--lg-green').trim(),
-      // shadcn's own theme must be left alone (our theme.css would redefine its colour aliases).
+      // shadcn's own theme must be left alone (the optional theme item would redefine its colour aliases).
       accent: root.getPropertyValue('--primary').trim(),
     }
   })

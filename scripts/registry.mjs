@@ -14,9 +14,10 @@
 // r/<component>.json per component, e.g. r/dialog.json, r/date-picker.json.
 //
 // Design (the long version is in CHANGELOG.md and the CopyInstall guide)
-//   - `liquid-glass` is the base item: the glass engine, ThemeProvider and tokens, GlassSurface,
-//     the shared lib/ helpers and ALL the component CSS parts with the styles entry that imports
-//     them in cascade order. Every component depends on it by URL.
+//   - `liquid-glass` is the base item: the glass engine, ThemeProvider, GlassSurface, the shared
+//     lib/ helpers and the ONE stylesheet, styles/liquid-glass.css (the same file `init` writes).
+//     Every component depends on it by URL. Components carry TypeScript only, no CSS.
+//   - `liquid-glass-theme` is optional: styles/theme.css, the Tailwind v4 aliases.
 //   - A component item holds that component's own source files, depends on the base item and on
 //     the components it builds on (full URLs in registryDependencies), and lists its npm packages.
 //   - Every file has an explicit target under the project's components directory
@@ -33,7 +34,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { componentInfo, summaryOf } from './lib/component-info.mjs'
 import { CORE_ITEM, NAMESPACE, SITE, kebab } from './lib/names.mjs'
-import { DEFAULT_DIR, resolveItems, stylesEntry, transformFile } from '../cli/lib/transform.mjs'
+import { DEFAULT_DIR, buildStylesheet, resolveItems, transformFile } from '../cli/lib/transform.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const manifest = JSON.parse(readFileSync(join(root, 'cli/manifest.json'), 'utf8'))
@@ -68,6 +69,13 @@ const read = (p) => readFileSync(join(root, p), 'utf8')
 const options = { version: manifest.version }
 const url = (name) => `${BASE_URL}/r/${name}.json`
 
+/** The one stylesheet, built exactly as `init` builds it. */
+const stylesheet = () =>
+  buildStylesheet(
+    manifest.styles.sources.map((path) => ({ path, code: read(path) })),
+    options,
+  )
+
 function fileType(target) {
   if (target.endsWith('.css')) return 'registry:file'
   if (target.startsWith('lib/')) return /(^|\/)use-/.test(target) ? 'registry:hook' : 'registry:lib'
@@ -101,24 +109,14 @@ export function buildRegistry() {
   const all = Object.values(manifest.items)
   const components = all.filter((i) => i.kind === 'component')
 
-  // The base item: core + every lib helper + every CSS file (parts, shared parts, base CSS).
-  const baseSources = [
-    ...all.filter((i) => i.kind === 'core' || i.kind === 'lib' || i.kind === 'css'),
-    ...components,
-  ]
-  const baseFiles = baseSources.flatMap((i) =>
-    i.files
-      .filter((f) => i.kind !== 'component' || f.target.startsWith('styles/'))
-      .map((f) => ({ f, kind: i.kind })),
-  )
-  const files = baseFiles.map(({ f }) => registryFile(f))
-  // The styles entry the CLI writes after `add --all`: every part, in cascade order.
-  const allTargets = new Set(baseSources.flatMap((i) => i.files.map((f) => f.target)))
+  // The base item: core + every lib helper + the one stylesheet.
+  const baseSources = all.filter((i) => i.kind === 'core' || i.kind === 'lib')
+  const files = baseSources.flatMap((i) => i.files.map(registryFile))
   files.push({
     path: 'src/styles/liquid-glass.css',
     type: 'registry:file',
     target: `${TARGET_ROOT}/${manifest.styles.entry}`,
-    content: stylesEntry(manifest, (t) => allTargets.has(t), null),
+    content: stylesheet(),
   })
   const core = all.find((i) => i.kind === 'core')
   items.push({
@@ -127,19 +125,32 @@ export function buildRegistry() {
     type: 'registry:lib',
     title: 'Liquid Glass',
     description:
-      'The base of Liquid Glass: the glass engine, ThemeProvider and tokens, GlassSurface, the shared helpers and all component styles (loaded with the first component). Every component item depends on it.',
+      'The base of Liquid Glass: the glass engine, ThemeProvider, GlassSurface, the shared helpers and the one stylesheet (loaded with the first component). Every component item depends on it.',
     author: 'kejie1',
-    dependencies: npmSpecs(
-      Object.assign({}, ...baseSources.filter((i) => i.kind !== 'component').map((i) => i.npm)),
-    ),
+    dependencies: npmSpecs(Object.assign({}, ...baseSources.map((i) => i.npm))),
     files: dedupeFiles(files),
     docs: [
       'Liquid Glass installed in your components directory (liquid-glass/).',
       'Wrap your app in <ThemeProvider> from "@/components/liquid-glass/theme" (accent, light/dark, glass mode); `.dark` on <html> works as in shadcn/ui.',
-      "The stylesheet loads with the first component you import (lib/cx.ts imports it). It does not touch your own CSS file or the shadcn theme: styles/theme.css (the Tailwind colour aliases) is copied but not imported because it would override shadcn's own accent colour; import it yourself if you want those aliases.",
+      'All the CSS is one file, liquid-glass/styles/liquid-glass.css. It loads with the first component you import (lib/cx.ts imports it), so your own CSS file and the shadcn theme stay untouched.',
+      "Optional Tailwind v4 colour, radius and shadow aliases: `npx shadcn@latest add liquid-glass-theme`, then import styles/theme.css yourself; it overrides shadcn's own accent colour.",
       `Docs: ${SITE}`,
     ].join('\n'),
     meta: { version: manifest.version, provides: core.provides },
+  })
+  const theme = all.find((i) => i.kind === 'theme')
+  items.push({
+    $schema: 'https://ui.shadcn.com/schema/registry-item.json',
+    name: `${CORE_ITEM}-theme`,
+    type: 'registry:file',
+    title: 'Liquid Glass Tailwind theme',
+    description:
+      'Optional, Tailwind v4: styles/theme.css adds colour, radius and shadow aliases (accent, label, card…) that follow the Liquid Glass tokens. The components do not need it.',
+    author: 'kejie1',
+    registryDependencies: [url(CORE_ITEM)],
+    files: theme.files.map(registryFile),
+    docs: `Import it once in your global CSS, after Tailwind: @import "../components/liquid-glass/styles/theme.css" (adjust the path). It redefines the accent colour variable that shadcn's own theme also uses.`,
+    meta: { version: manifest.version },
   })
 
   for (const item of components) {
@@ -155,7 +166,7 @@ export function buildRegistry() {
       author: 'kejie1',
       dependencies: npmSpecs(item.npm),
       registryDependencies: [url(CORE_ITEM), ...others.map((i) => url(kebab(i.name)))],
-      files: item.files.filter((f) => !f.target.startsWith('styles/')).map(registryFile),
+      files: item.files.map(registryFile),
       meta: {
         version: manifest.version,
         ...(info.group ? { group: info.group } : {}),
@@ -250,7 +261,7 @@ function compareWithCli(items) {
   const unquote = (content, file) =>
     file.target.endsWith(`/${STYLE_IMPORT_FILE}`) ? content.replace(STYLE_IMPORT, '') : content
   const targetPath = (t) => t.slice(`${TARGET_ROOT}/`.length)
-  run('init')
+  run('init', '--theme')
   run('add', '--all')
   // 1. Everything the CLI writes for `add --all` is in the registry, byte for byte.
   const everything = new Map()
@@ -272,8 +283,16 @@ function compareWithCli(items) {
     else if (expect !== readFileSync(join(out, p), 'utf8'))
       errors.push(`${p} differs between the CLI and the registry`)
   }
+  // The copied install has one stylesheet (plus the optional theme), and only the base item has it.
+  const css = written.filter((p) => p.endsWith('.css')).sort()
+  if (css.join() !== `${manifest.styles.entry},styles/theme.css`)
+    errors.push(`the CLI copied these CSS files: ${css.join(', ')}`)
+  for (const item of items)
+    if (item.name !== CORE_ITEM && item.name !== `${CORE_ITEM}-theme`)
+      for (const f of item.files)
+        if (f.target.endsWith('.css')) errors.push(`${item.name} carries CSS (${f.target})`)
   // 2. Each component's closure in the registry covers what `add <name>` writes for it.
-  for (const item of items.filter((i) => i.name !== CORE_ITEM)) {
+  for (const item of items.filter((i) => i.name !== CORE_ITEM && i.name !== `${CORE_ITEM}-theme`)) {
     const dir = mkdtempSync(join(tmpdir(), 'lg-registry-one-'))
     writeFileSync(join(dir, 'package.json'), JSON.stringify({ dependencies: { react: '19.0.0' } }))
     const sub = (...a) =>
@@ -285,23 +304,19 @@ function compareWithCli(items) {
         },
       )
     sub('init')
+    const afterInit = new Set(listFiles(join(dir, DEFAULT_DIR)))
     sub('add', item.name)
     const have = new Set()
     for (const name of closure(item.name))
       for (const f of byName.get(name).files) have.add(targetPath(f.target))
     const base = join(dir, DEFAULT_DIR)
-    const files = []
-    const collect = (d, rel = '') => {
-      for (const e of readdirSyncSafe(d)) {
-        const p = rel ? `${rel}/${e.name}` : e.name
-        if (e.isDirectory()) collect(join(d, e.name), p)
-        else files.push(p)
-      }
-    }
-    collect(base)
-    for (const p of files)
-      if (!have.has(p) && p !== manifest.styles.entry)
+    const files = listFiles(base)
+    for (const p of files) {
+      if (!have.has(p))
         errors.push(`${item.name}: \`add\` writes ${p}, the registry closure lacks it`)
+      if (!afterInit.has(p) && p.endsWith('.css'))
+        errors.push(`${item.name}: \`add\` wrote CSS (${p})`)
+    }
     rmSync(dir, { recursive: true, force: true })
   }
   rmSync(project, { recursive: true, force: true })
@@ -311,6 +326,12 @@ function compareWithCli(items) {
 import { readdirSync } from 'node:fs'
 function readdirSyncSafe(dir) {
   return readdirSync(dir, { withFileTypes: true })
+}
+function listFiles(dir, rel = '') {
+  return readdirSyncSafe(dir).flatMap((e) => {
+    const p = rel ? `${rel}/${e.name}` : e.name
+    return e.isDirectory() ? listFiles(join(dir, e.name), p) : [p]
+  })
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

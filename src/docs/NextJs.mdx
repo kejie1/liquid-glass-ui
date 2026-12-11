@@ -155,7 +155,7 @@ npx liquid-glass-elements@latest add button dialog select date-picker tabs table
 - 没有 `src/` 目录的项目（`create-next-app` 默认），源码会放进 `components/liquid-glass`；有 `src/` 就放 `src/components/liquid-glass`。要换位置用 `--dir`。
 - `--alias @/components/liquid-glass` 让复制来的文件和你的代码都用别名互相引用。`create-next-app` 默认的 `tsconfig` 已有 `"paths": { "@/*": ["./*"] }`（有 `src/` 时是 `./src/*`），Next 会自动读它，不用另配 bundler 别名。**别名要指向 `--dir` 那个文件夹**。
 - 复制的文件**保留了 `"use client"`**（在文件头注释之后，仍是第一条语句），纯函数文件（`Button/variants.ts`、`Table/sort.ts`……）没有，可以在 Server Component 里直接用。
-- 样式：CLI 会把 `liquid-glass.css`（和 Tailwind v4 的 `theme.css`）的 `@import` 加到你给的 `--css` 文件里，不需要在 `layout.tsx` 里再 import。
+- 样式：`init` 写一个 `styles/liquid-glass.css`（全部样式；`add` 不再复制 CSS），并把它的 `@import` 加到你给的 `--css` 文件里，不需要在 `layout.tsx` 里再 import。可选的 Tailwind v4 别名用 `init --theme`。
 - `ThemeProvider` 从 `@/components/liquid-glass/theme` 导入，其余同上。
 
 ## 注意事项

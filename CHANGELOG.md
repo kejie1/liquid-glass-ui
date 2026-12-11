@@ -19,11 +19,26 @@ From `1.0.0` on, breaking changes only come with a major bump.
   the same files; validated against shadcn's JSON Schemas and compared with the CLI in CI, and smoke
   tested in fresh shadcn-initialised Vite and Next.js apps. Not part of the npm package.
 - Docs: each component page's copy block has "命令行" (shadcn and CLI commands) and "手动" tabs; the
-  latter lists every file the CLI's `add` copies, with per-file and copy-all buttons.
+  latter lists the component's TypeScript files with per-file and copy-all buttons, and the one-time
+  stylesheet with copy and download buttons.
 - `llms.txt` and `llms-full.txt` on the docs site, generated from the source.
 
 ### Changed
 
+- **Copied installs have one stylesheet.** `npx liquid-glass-elements init` writes a single
+  `styles/liquid-glass.css` (the library's CSS without Tailwind: tokens, the glass engine, every
+  component, accessibility and performance modes, in cascade order; the engine's own stylesheet
+  last, as in `styles.css`) and `add` copies TypeScript only, so component folders hold just
+  `.ts` / `.tsx`. The per-component CSS parts (`styles/parts/`, `styles/tokens.css`, the managed
+  import list) and `src/styles/parts` are gone. The components use `lg-*` classes, not Tailwind
+  utilities, so nothing needs an `@source` line. The optional Tailwind v4 aliases
+  (colour, radius and shadow aliases) are no longer copied by default: `init --theme` adds
+  `styles/theme.css`. The shadcn registry follows: the base item carries the one stylesheet,
+  component items carry no CSS, and `liquid-glass-theme` is the optional theme item. Projects
+  set up by an earlier CLI: `init` replaces the old `liquid-glass.css` (rules added after its end
+  marker are kept), removes the engine's stylesheet import and offers to delete the unused files;
+  `add` asks for `init` first. The npm package, `styles.css` and the size budgets are unchanged.
+  (The CLI change reaches users with the next release.)
 - Added the missing docs descriptions of Card, GlassSurface, Tooltip, Autocomplete and ActionSheet.
 
 ### Removed

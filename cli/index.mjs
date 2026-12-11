@@ -9,16 +9,18 @@
 // Plain Node (>= 18), no dependencies and no build step, so it runs from the npm tarball and from
 // the git checkout that `npx github:...` makes.
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import { fileURLToPath } from 'node:url'
 import {
   DEFAULT_DIR,
-  STYLES_START,
+  LEGACY_STYLES_END,
+  LEGACY_STYLES_START,
+  buildStylesheet,
   npmDeps,
   resolveItems,
-  stylesEntry,
+  stripStyleImports,
   transformFile,
 } from './lib/transform.mjs'
 
@@ -30,8 +32,8 @@ const CMD = 'npx liquid-glass-elements@latest'
 const HELP = `liquid-glass-elements: copy Liquid Glass components into your project
 
 Usage
-  ${CMD} init [options]          copy the core (glass engine, theme, CSS)
-  ${CMD} add <names...> [options] copy components and what they need
+  ${CMD} init [options]          copy the core (glass engine, theme) and write the one stylesheet
+  ${CMD} add <names...> [options] copy components and what they need (TypeScript only, no CSS)
   ${CMD} list                    list the components
 
   From GitHub instead of npm (needs git): npx github:${REPO} <command> [options]
@@ -42,7 +44,9 @@ Options
   --alias <alias>     import alias for that folder, e.g. @/components/liquid-glass
                       (default: relative imports)
   --tailwind <v4|v3|none>  your Tailwind setup (default: detected from package.json)
-  --css <file>        init: add the CSS imports to this stylesheet, e.g. src/index.css
+  --css <file>        init: add the style import to this stylesheet, e.g. src/index.css
+  --theme             init: also copy styles/theme.css, the optional Tailwind v4 aliases
+                      (colour, radius and shadow aliases)
   --overwrite         replace files that already exist (default: skip them)
   --install           run the package manager to install the npm dependencies
   --all               add: every component
@@ -192,20 +196,20 @@ function reportDeps(items, cwd, flags) {
   }
 }
 
-function cssLines(config, cssFile, cwd) {
+function cssLines(config, cssFile, cwd, withTheme) {
   const from = dirname(join(cwd, cssFile))
   const rel = (p) => {
     const r = toPosix(relative(from, join(cwd, config.dir, p)))
     return r.startsWith('.') ? r : `./${r}`
   }
   const lines = [`@import '${rel('styles/liquid-glass.css')}';`]
-  if (config.tailwind === 'v4') lines.push(`@import '${rel('styles/theme.css')}';`)
+  if (withTheme) lines.push(`@import '${rel('styles/theme.css')}';`)
   return lines
 }
 
-function addCssImports(config, cssFile, cwd) {
+function addCssImports(config, cssFile, cwd, withTheme) {
   const path = join(cwd, cssFile)
-  const lines = cssLines(config, cssFile, cwd)
+  const lines = cssLines(config, cssFile, cwd, withTheme)
   const current = existsSync(path) ? readFileSync(path, 'utf8') : ''
   const missing = lines.filter((l) => !current.includes(l))
   if (!missing.length) return log(`\u2714 ${cssFile} already imports the styles.`)
@@ -217,37 +221,95 @@ function addCssImports(config, cssFile, cwd) {
   })
   all.splice(at, 0, ...missing)
   writeFileSync(path, all.join('\n'))
-  log(`\u2714 Added the style imports to ${cssFile}.`)
+  log(`\u2714 Added the style import to ${cssFile}.`)
+}
+
+const stylesPath = (config, cwd) => join(cwd, config.dir, 'styles/liquid-glass.css')
+
+/** What 0.4 and earlier copied besides the one stylesheet: per-component parts and base files. */
+function legacyFiles(config, cwd) {
+  const base = join(cwd, config.dir)
+  return [
+    'styles/parts',
+    'styles/tokens.css',
+    'styles/vibrancy.css',
+    'styles/a11y.css',
+    'vendor/liqui/glass.css',
+  ]
+    .map((p) => join(base, p))
+    .filter((p) => existsSync(p))
+}
+
+/** A project whose styles/liquid-glass.css is the managed per-component import list of 0.4. */
+function hasLegacyEntry(config, cwd) {
+  const path = stylesPath(config, cwd)
+  return existsSync(path) && readFileSync(path, 'utf8').includes(LEGACY_STYLES_START)
 }
 
 /**
- * Rewrite the import block of styles/liquid-glass.css for the parts now in the project, so the
- * one import the app has keeps covering every installed component, in cascade order.
+ * Write the one stylesheet, styles/liquid-glass.css: the library's CSS in cascade order. An
+ * existing file is yours and is kept unless --overwrite; the managed per-component import list
+ * of 0.4 is replaced (rules you added after its end marker are carried over).
  */
-function writeStylesEntry(source, config, cwd) {
+async function writeStylesheet(source, config, cwd, flags) {
   const { styles } = source.manifest
-  if (!styles) return // a manifest from before per-component CSS copies the entry as a file
-  const path = join(cwd, config.dir, styles.entry)
+  if (!styles?.sources) {
+    fail(
+      `${source.label} predates the single stylesheet. Use the CLI of that release instead, e.g. ` +
+        `\`npx liquid-glass-elements@${source.manifest.version} init\`, or drop --ref.`,
+    )
+  }
+  const path = stylesPath(config, cwd)
   const shown = toPosix(relative(cwd, path))
   const current = existsSync(path) ? readFileSync(path, 'utf8') : null
-  if (current != null && !current.includes(STYLES_START)) {
-    // The entry 0.2 copied imports every stylesheet and nothing else: replace it. Anything else
-    // is the user's own file; leave it alone and say what it should import.
-    const own = current
-      .replace(/\/\*[\s\S]*?\*\//g, '')
-      .split('\n')
-      .filter((l) => l.trim() && !/^\s*@import\s/.test(l))
-    if (own.length) {
-      log(`\u26a0 ${shown} has rules of its own, so it was left as is. It should import:`)
-      log(stylesEntry(source.manifest, (t) => existsSync(join(cwd, config.dir, t)), null))
-      return
-    }
+  const legacy = current?.includes(LEGACY_STYLES_START)
+  if (current != null && !legacy && !flags.overwrite) {
+    log(`  ${shown} exists, kept (use --overwrite to rewrite it)`)
+    return
   }
-  const next = stylesEntry(source.manifest, (t) => existsSync(join(cwd, config.dir, t)), current)
-  if (next === current) return
+  const sources = []
+  for (const p of styles.sources) sources.push({ path: p, code: await source.read(p) })
+  let css = buildStylesheet(sources, { version: source.manifest.version, ref: flags.ref })
+  if (legacy) {
+    const end = current.indexOf(LEGACY_STYLES_END)
+    const own = end === -1 ? '' : current.slice(end + LEGACY_STYLES_END.length).trim()
+    if (own) css += `\n/* ── your rules from the previous liquid-glass.css ── */\n${own}\n`
+  }
   mkdirSync(dirname(path), { recursive: true })
+  writeFileSync(path, css)
+  log(
+    `\u2714 ${shown}: ${legacy ? 'replaced the per-component imports with' : 'written,'} one stylesheet`,
+  )
+}
+
+/**
+ * The engine copied by 0.4 imports its own stylesheet (vendor/liqui/glass.css); that CSS is part
+ * of the one stylesheet now, so drop the import from the copy that is already in the project.
+ */
+function dropEngineStyleImport(config, cwd) {
+  const path = join(cwd, config.dir, 'vendor/liqui/LiquiGlass.tsx')
+  if (!existsSync(path)) return
+  const code = readFileSync(path, 'utf8')
+  const next = stripStyleImports(code)
+  if (next === code) return
   writeFileSync(path, next)
-  log(`\u2714 ${shown}: ${current == null ? 'written' : 'imports updated'}`)
+  log(`\u2714 ${toPosix(relative(cwd, path))}: removed its stylesheet import`)
+}
+
+/** Tell about, and offer to delete, the CSS files of the per-component layout (0.4 and earlier). */
+async function cleanLegacy(config, cwd, flags) {
+  const old = legacyFiles(config, cwd)
+  if (!old.length) return
+  const shown = old.map((p) => toPosix(relative(cwd, p)))
+  log(`\n\u26a0 These are left over from the per-component CSS and no longer imported:`)
+  for (const p of shown) log(`  ${p}`)
+  const answer = await ask('Delete them? (y/n)', 'n', flags)
+  if (/^y/i.test(answer)) {
+    for (const p of old) rmSync(p, { recursive: true, force: true })
+    log('\u2714 Deleted.')
+  } else {
+    log('  Kept. Nothing imports them: delete them when you like.')
+  }
 }
 
 /** Next.js without a src/ folder keeps app/ at the root, so the components go to ./components. */
@@ -283,12 +345,16 @@ async function init(flags, cwd) {
   log(`\u2714 Wrote ${CONFIG}`)
 
   const source = await openSource(flags.ref)
-  const { items } = resolveItems(source.manifest, ['core'])
+  const theme = Boolean(flags.theme)
+  const { items } = resolveItems(source.manifest, theme ? ['core', 'tailwind-theme'] : ['core'])
   const { written, skipped } = await copyItems(items, source, config, cwd, flags)
   log(
     `\u2714 Core ${source.label}: ${written} files written to ${config.dir}${skipped ? `, ${skipped} kept` : ''}`,
   )
-  writeStylesEntry(source, config, cwd)
+  const legacy = hasLegacyEntry(config, cwd) || existsSync(join(cwd, config.dir, 'styles/parts'))
+  await writeStylesheet(source, config, cwd, flags)
+  if (legacy) dropEngineStyleImport(config, cwd)
+  await cleanLegacy(config, cwd, flags)
   reportDeps(items, cwd, flags)
 
   const css = defaultCss(cwd)
@@ -297,10 +363,16 @@ async function init(flags, cwd) {
     (css && !flags.yes && process.stdin.isTTY
       ? await ask('Add the style imports to', css, flags)
       : null)
-  if (cssFile) addCssImports(config, cssFile, cwd)
+  const withTheme = theme || existsSync(join(cwd, config.dir, 'styles/theme.css'))
+  if (cssFile) addCssImports(config, cssFile, cwd, withTheme)
   else {
     log(`\nImport the styles once, in your main stylesheet (after Tailwind):`)
-    for (const l of cssLines(config, css ?? 'src/index.css', cwd)) log(`  ${l}`)
+    for (const l of cssLines(config, css ?? 'src/index.css', cwd, withTheme)) log(`  ${l}`)
+  }
+  if (config.tailwind === 'v4' && !withTheme) {
+    log(
+      `\nOptional, Tailwind v4: \`${CMD} init --theme\` also copies styles/theme.css, which adds\ncolour, radius and shadow aliases. The components do not need it.`,
+    )
   }
   if (config.tailwind === 'v3') {
     log(
@@ -320,6 +392,12 @@ async function add(names, flags, cwd) {
   if (!config) fail(`No ${CONFIG} here. Run \`${CMD} init\` first.`)
   if (flags.dir) config.dir = flags.dir
   if (flags.alias !== undefined) config.alias = flags.alias === true ? '' : flags.alias
+  if (hasLegacyEntry(config, cwd)) {
+    fail(
+      `${toPosix(relative(cwd, stylesPath(config, cwd)))} is the per-component import list of an older version.\n` +
+        `  Components now share one stylesheet: run \`${CMD} init\` once to replace it, then \`add\` again.`,
+    )
+  }
   const source = await openSource(flags.ref ?? config.ref)
   const wanted = flags.all
     ? Object.values(source.manifest.items)
@@ -329,11 +407,16 @@ async function add(names, flags, cwd) {
   if (!wanted.length) fail('Name at least one component, e.g. `add button`. See `list`.')
   const { items, missing } = resolveItems(source.manifest, wanted)
   if (missing.length) fail(`Unknown component: ${missing.join(', ')}. See \`list\`.`)
+  if (items.some((i) => i.kind === 'theme'))
+    fail(`styles/theme.css is the optional Tailwind aliases: run \`${CMD} init --theme\`.`)
   const extra = items.filter((i) => i.kind === 'component').map((i) => i.name)
   const { written, skipped } = await copyItems(items, source, config, cwd, flags)
-  log(`\u2714 ${extra.join(', ')}: ${written} files written to ${config.dir}`)
+  log(
+    `\u2714 ${extra.join(', ')}: ${written} files written to ${config.dir} (no CSS: see styles/liquid-glass.css)`,
+  )
   if (skipped) log(`  ${skipped} existing files kept (use --overwrite to replace them)`)
-  writeStylesEntry(source, config, cwd)
+  if (!existsSync(stylesPath(config, cwd)))
+    log(`\u26a0 ${config.dir}/styles/liquid-glass.css is missing: run \`${CMD} init\` to write it.`)
   reportDeps(items, cwd, flags)
 }
 

@@ -212,10 +212,11 @@ Three routes; pick one.
 
 1. **shadcn registry** (copies source into a shadcn project; Tailwind v4, shadcn CLI 4.7+):
    \`npx shadcn@latest add ${SITE}/r/<name>.json\`, for example \`npx shadcn@latest add ${SITE}/r/dialog.json\`.
-   Items: \`${CORE_ITEM}\` (the base: glass engine, ThemeProvider, tokens, all styles; every component depends on it) and one item per component (kebab-case, e.g. \`date-picker\`, \`otp-field\`). The catalog is ${SITE}/r/registry.json.
+   Items: \`${CORE_ITEM}\` (the base: glass engine, ThemeProvider and the one stylesheet \`styles/liquid-glass.css\`; every component depends on it), one TypeScript-only item per component (kebab-case, e.g. \`date-picker\`, \`otp-field\`) and the optional \`${CORE_ITEM}-theme\` (Tailwind v4 colour, radius and shadow aliases). The catalog is ${SITE}/r/registry.json.
    Optional namespace in components.json: \`"registries": { "${NAMESPACE}": "${SITE}/r/{name}.json" }\`, then \`npx shadcn@latest add ${NAMESPACE}/dialog\`.
    Files go to \`<aliases.components>/liquid-glass/\` (src/components/liquid-glass in Vite, components/liquid-glass in Next.js without src/). The stylesheet loads with the first component; wrap the app in \`ThemeProvider\` from \`@/components/liquid-glass/theme\`.
-2. **liquid-glass-elements CLI** (copies the same source, per-component CSS): \`${CLI} init\`, then \`${CLI} add dialog select\` (\`list\` shows all names; \`--all\` adds everything).
+2. **liquid-glass-elements CLI** (copies the same source): \`${CLI} init\` writes the one stylesheet \`styles/liquid-glass.css\` and the core, then \`${CLI} add dialog select\` copies only .ts/.tsx (\`list\` shows all names; \`--all\` adds everything; \`init --theme\` adds the optional Tailwind v4 aliases).
+   The CSS is one plain file (no Tailwind classes or \`@source\` needed): backdrop-filter, SVG refraction, layered highlights, system-preference variants and tokens are not expressible as utilities.
 3. **npm package**: \`npm install ${NAME}\`, then \`import '${NAME}/styles.css'\` once and \`import { Button } from '${NAME}'\`. Peer dependencies: react and react-dom 18.2+ or 19.`
 
 function componentSection(c, full) {

@@ -54,7 +54,7 @@ ${useAlias ? "  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.m
 if (useAlias) {
   // tsconfig paths for the alias (tsconfig.app.json is JSON with comments in the template).
   const path = join(app, 'tsconfig.app.json')
-  const { readFileSync } = await import('node:fs')
+
   const text = readFileSync(path, 'utf8').replace(
     '"compilerOptions": {',
     '"compilerOptions": {\n    "paths": { "@/*": ["./src/*"] },',
@@ -73,50 +73,45 @@ run('node', [
   'src/index.css',
   ...(useAlias ? ['--alias', '@/components/liquid-glass'] : []),
 ])
-// Per-component CSS: Button alone brings the base and Button's part, nothing of Table or
-// DatePicker; the one styles entry lists what is installed, in the manifest's cascade order.
+// One stylesheet: `init` writes styles/liquid-glass.css, `add` copies TypeScript only. So the
+// copied folder has exactly one CSS file, whatever is added, and no component folder has CSS.
 const lgDir = join(app, 'src/components/liquid-glass')
-const entryPath = join(lgDir, 'styles/liquid-glass.css')
-const manifest = JSON.parse(readFileSync(join(repo, 'cli/manifest.json'), 'utf8'))
-const entryImports = () =>
-  [...readFileSync(entryPath, 'utf8').matchAll(/@import '\.\/([^']+)'/g)].map(
-    (m) => `styles/${m[1]}`,
-  )
-const checkOrder = (imports) => {
-  const order = manifest.styles.order.filter((t) => imports.includes(t))
-  if (order.join() !== imports.join())
-    throw new Error(`styles entry out of cascade order: ${imports}`)
+const cssFiles = () =>
+  readdirSync(lgDir, { recursive: true })
+    .map((f) => String(f).replaceAll('\\', '/'))
+    .filter((f) => f.endsWith('.css'))
+const expectOneCss = (when) => {
+  const css = cssFiles()
+  if (css.join() !== 'styles/liquid-glass.css')
+    throw new Error(`${when}: expected exactly styles/liquid-glass.css, found ${css.join(', ')}`)
+  console.log(`${when}: ${css.length} CSS file (${css[0]})`)
 }
+expectOneCss('after init')
+if (
+  /^import\s+['"][^'"]*\.css['"]/m.test(
+    readFileSync(join(lgDir, 'vendor/liqui/LiquiGlass.tsx'), 'utf8'),
+  )
+)
+  throw new Error('the copied engine imports a stylesheet of its own')
 run('node', [cli, 'add', 'button'])
-{
-  const imports = entryImports()
-  checkOrder(imports)
-  for (const t of ['styles/tokens.css', 'styles/parts/Button.css', 'styles/a11y.css'])
-    if (!imports.includes(t)) throw new Error(`add button: the entry misses ${t}`)
-  for (const name of ['Table', 'DatePicker', 'Dialog', 'Select']) {
-    if (
-      existsSync(join(lgDir, `styles/parts/${name}.css`)) ||
-      imports.some((t) => t.includes(name))
-    )
-      throw new Error(`add button copied ${name}'s CSS`)
-  }
-  const css = readdirSync(join(lgDir, 'styles'), { recursive: true }).filter((f) =>
-    String(f).endsWith('.css'),
-  )
-  console.log(`add button: ${imports.length} stylesheets imported, ${css.length} CSS files`)
-}
+expectOneCss('after add button')
 run('node', [cli, 'add', 'button', 'dialog', 'select', 'date-picker', '--install'])
-const entryBefore = readFileSync(entryPath, 'utf8')
+expectOneCss('after add dialog, select, date-picker')
+const sheet = readFileSync(join(lgDir, 'styles/liquid-glass.css'), 'utf8')
+const sheetBefore = sheet
 run('node', [cli, 'add', 'button'])
-if (readFileSync(entryPath, 'utf8') !== entryBefore) throw new Error('add is not idempotent')
-{
-  const imports = entryImports()
-  checkOrder(imports)
-  for (const name of ['DatePicker', 'Dialog', 'Select', 'Popover'])
-    if (!imports.includes(`styles/parts/${name}.css`)) throw new Error(`the entry misses ${name}`)
-  if (imports.some((t) => /Table|MultiSelect|NavigationMenu/.test(t)))
-    throw new Error('the entry imports CSS of components that were not added')
-}
+if (readFileSync(join(lgDir, 'styles/liquid-glass.css'), 'utf8') !== sheetBefore)
+  throw new Error('add changed the stylesheet')
+for (const marker of [
+  '--lg-blue:',
+  '.lg-button',
+  '.lg-calendar',
+  '.lg-table-caption',
+  'liqui-glass',
+])
+  if (!sheet.includes(marker)) throw new Error(`liquid-glass.css misses ${marker}`)
+if (/@theme|@tailwind|@apply|@import|@source/.test(sheet.replace(/\/\*[\s\S]*?\*\//g, '')))
+  throw new Error('liquid-glass.css has Tailwind directives')
 
 const dir = useAlias ? '@/components/liquid-glass' : './components/liquid-glass'
 writeFileSync(
@@ -142,7 +137,7 @@ export default function App() {
   return (
     <ThemeProvider accent="blue">
       <main className="stage">
-        <h1 className="text-label text-3xl font-semibold">Copied, not installed</h1>
+        <h1 className="title">Copied, not installed</h1>
         <div className="row">
           <Button variant="prominent">Continue</Button>
           <Button>Not Now</Button>
@@ -214,6 +209,11 @@ writeFileSync(
     radial-gradient(at 12% 82%, #7c5cff 0, transparent 40%),
     linear-gradient(160deg, #1f5a8f, #0b2236);
 }
+.title {
+  margin: 0;
+  color: var(--lg-label);
+  font: 600 1.875rem/1.2 var(--lg-font);
+}
 .row {
   display: flex;
   gap: 12px;
@@ -234,14 +234,9 @@ run('npm', ['run', 'build'])
     .filter((f) => f.endsWith('.css'))
     .map((f) => readFileSync(join(assets, f), 'utf8'))
     .join('')
-  for (const cls of [
-    '.lg-table-caption',
-    '.lg-pagination-gap',
-    '.lg-multiselect',
-    '.lg-navmenu-viewport',
-  ])
-    if (built.includes(cls)) throw new Error(`the app's CSS contains ${cls}, which was not added`)
-  if (!built.includes('.lg-calendar')) throw new Error("the app's CSS misses DatePicker's styles")
+  // Everything ships in the one stylesheet, so a component added later needs no new CSS file.
+  for (const cls of ['.lg-calendar', '.lg-table-caption', '.lg-multiselect', '.liqui-glass'])
+    if (!built.includes(cls)) throw new Error(`the app's CSS misses ${cls}`)
   console.log(`app CSS: ${(built.length / 1024).toFixed(1)} kB (minified)`)
 }
 

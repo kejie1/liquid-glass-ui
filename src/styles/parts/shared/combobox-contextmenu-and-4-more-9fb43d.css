@@ -1,8 +1,0 @@
-.lg-menu {
-  min-width: 220px;
-  padding: 6px;
-}
-.lg-menu .lg-content {
-  display: flex;
-  flex-direction: column;
-}

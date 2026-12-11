@@ -89,8 +89,18 @@ export function banner(repoPath, { version, ref } = {}) {
 
 /** The file as it is written into the user's project. */
 export function transformFile(code, repoPath, known, options = {}) {
-  const body = repoPath.endsWith('.css') ? code : rewriteImports(code, repoPath, known, options)
+  const body = repoPath.endsWith('.css')
+    ? code
+    : rewriteImports(stripStyleImports(code), repoPath, known, options)
   return banner(repoPath, options) + body
+}
+
+/**
+ * Copied sources carry no CSS of their own (the one stylesheet has it all), so a side-effect
+ * import of a stylesheet, like the glass engine's `import './glass.css'`, is dropped.
+ */
+export function stripStyleImports(code) {
+  return code.replace(/^import\s+(['"])\.{1,2}\/[^'"]*\.css\1[ \t]*;?[ \t]*\r?\n/gm, '')
 }
 
 /** Resolve item names (case/dash-insensitive) and their dependencies, core first. */
@@ -129,34 +139,28 @@ export function npmDeps(items) {
   return Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)))
 }
 
-/** Markers around the imports the CLI manages in the generated styles entry. */
-export const STYLES_START = '/* liquid-glass-elements:start (written by `init` / `add`) */'
-export const STYLES_END = '/* liquid-glass-elements:end */'
+/** Markers of the generated styles entry that 0.4 wrote (per-component CSS parts). */
+export const LEGACY_STYLES_START = '/* liquid-glass-elements:start (written by `init` / `add`) */'
+export const LEGACY_STYLES_END = '/* liquid-glass-elements:end */'
 
 /**
- * The managed import block of the styles entry (styles/liquid-glass.css): the base stylesheets
- * and the installed components' parts, in cascade order. `has(target)` tells which are present.
+ * The one stylesheet a copied install gets (styles/liquid-glass.css): the library's CSS without
+ * Tailwind (tokens, the glass engine, every component, vibrancy, accessibility and performance
+ * modes), the files of `manifest.styles.sources` in cascade order. `sources` is
+ * `[{ path, code }]`, in that order.
  */
-export function stylesBlock(manifest, has) {
-  const { entry, order } = manifest.styles
-  const dir = posix.dirname(entry)
-  const lines = order.filter((t) => has(t)).map((t) => `@import '${posix.relative(dir, t)}';`)
-  return [STYLES_START, ...lines, STYLES_END].join('\n')
-}
-
-/** The styles entry with its managed block replaced (or the whole file, when it is new). */
-export function stylesEntry(manifest, has, current) {
-  const block = stylesBlock(manifest, has)
-  if (current != null) {
-    const start = current.indexOf(STYLES_START)
-    const end = current.indexOf(STYLES_END)
-    if (start !== -1 && end > start) {
-      return current.slice(0, start) + block + current.slice(end + STYLES_END.length)
-    }
-  }
-  return `/* Liquid Glass styles: the base and each installed component's CSS, in cascade order.
- * Import this file once, after Tailwind. \`init\` and \`add\` rewrite the block between the
- * markers; add your own rules below it (or in your own stylesheet). */
-${block}
+export function buildStylesheet(sources, { version, ref } = {}) {
+  const at = ref ? `@${ref}` : version ? ` v${version}` : ''
+  const head = `/* liquid-glass-elements${at} · styles/liquid-glass.css · MIT · https://github.com/kejie1/liquid-glass-ui
+ *
+ * Everything the components look like, in one file: tokens, the glass engine, every component,
+ * and the accessibility and performance modes, in cascade order. Import it once, after Tailwind
+ * (if you use it). Components are styled by \`lg-*\` classes from this file, not by Tailwind
+ * utilities, so there is nothing to scan and no \`@source\` line to add. Edit it freely: it is yours. */
 `
+  const parts = sources.map(({ path, code }) => {
+    const name = path.replace(/^src\/(styles\/)?/, '')
+    return `\n/* ── ${name} ${'─'.repeat(Math.max(3, 92 - name.length))} */\n${code.trim()}\n`
+  })
+  return head + parts.join('')
 }

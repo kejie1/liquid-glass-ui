@@ -1,70 +1,64 @@
 // Builds cli/manifest.json: every copyable component, its files, the other components, library
-// helpers and core it needs, and its npm dependencies (ranges from package.json).
+// helpers and core it needs, and its npm dependencies (ranges from package.json), plus where the
+// one stylesheet of a copied install comes from (`styles`).
+//
+// Copied installs have exactly one CSS file, styles/liquid-glass.css, which `init` builds from
+// src/styles (see buildStylesheet in cli/lib/transform.mjs). No component brings CSS of its own;
+// the optional Tailwind v4 aliases (src/styles/theme.css) are the `tailwind-theme` item.
 //
 //   node scripts/build-manifest.mjs           write the manifest
 //   node scripts/build-manifest.mjs --check   fail if the committed manifest is stale
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from 'node:fs'
-import { createHash } from 'node:crypto'
+import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { resolveRepoPath, specifiers, targetOf } from '../cli/lib/transform.mjs'
-import { AFTER, BEFORE, SPLIT, ownership, splitStyles } from './css-parts.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const out = join(root, 'cli/manifest.json')
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 
 const isSource = (p) =>
-  /\.(tsx?|css)$/.test(p) && !/\.(test|stories)\.tsx?$/.test(p) && !p.endsWith('.d.ts')
-
-const PARTS = 'src/styles/parts'
-// Not copied: the split stylesheets (their parts are) and the package's own entry points.
-const NOT_COPIED = new Set([
-  ...SPLIT.map((f) => `src/styles/${f}.css`),
-  'src/styles/liquid-glass.css',
-  'src/styles/index.css',
-])
+  /\.tsx?$/.test(p) && !/\.(test|stories)\.tsx?$/.test(p) && !p.endsWith('.d.ts')
 
 function walk(dir) {
   return readdirSync(join(root, dir)).flatMap((name) => {
     const p = `${dir}/${name}`
-    if (p === PARTS || NOT_COPIED.has(p)) return []
     return statSync(join(root, p)).isDirectory() ? walk(p) : isSource(p) ? [p] : []
   })
 }
+
+// The stylesheet of a copied install: the files src/styles/liquid-glass.css imports, in order.
+// (theme.css, the Tailwind v4 aliases, is not part of it: it is its own optional item.)
+const STYLES_ENTRY = 'src/styles/liquid-glass.css'
+const THEME = 'src/styles/theme.css'
+// The glass engine's own stylesheet (imported by LiquiGlass.tsx in the package build) comes last,
+// as in the package's styles.css.
+const ENGINE_CSS = 'src/vendor/liqui/glass.css'
+const styleSources = [
+  ...[...readFileSync(join(root, STYLES_ENTRY), 'utf8').matchAll(/@import\s+'\.\/([^']+)'/g)].map(
+    (m) => `src/styles/${m[1]}`,
+  ),
+  ENGINE_CSS,
+]
 
 const files = [
   ...walk('src/components'),
   ...walk('src/lib'),
   ...walk('src/theme'),
   ...walk('src/vendor'),
-  ...walk('src/styles'),
   'src/preset.ts',
+  THEME,
 ].sort()
 const known = new Set(files)
-const generated = new Map() // part path -> css, not read from disk
-const read = (p) => generated.get(p) ?? readFileSync(join(root, p), 'utf8')
+const read = (p) => readFileSync(join(root, p), 'utf8')
 
 /** Direct imports of one file: repository files and bare npm package names. */
 function importsOf(p) {
   const local = []
   const npm = []
-  if (p.endsWith('.css')) {
-    for (const m of read(p).matchAll(/@import\s+['"](\.[^'"]+)['"]/g)) {
-      const r = resolveRepoPath(p, m[1], known)
-      if (r) local.push(r)
-    }
-    return { local, npm }
-  }
+  if (p.endsWith('.css')) return { local, npm }
   for (const spec of specifiers(read(p))) {
+    if (spec.endsWith('.css')) continue // the one stylesheet has it (see `styles`)
     if (spec.startsWith('.')) {
       const r = resolveRepoPath(p, spec, known)
       if (!r) throw new Error(`${p}: cannot resolve ${spec}`)
@@ -77,9 +71,8 @@ function importsOf(p) {
 }
 
 // The core every component needs, copied once by `init`: the glass engine, cn, the
-// ThemeProvider and accent tokens, GlassSurface, the base CSS (tokens, the glass engine, theme,
-// vibrancy, accessibility and performance-mode rules) and the Tailwind v3 preset. Each
-// component brings its own CSS part (see scripts/css-parts.mjs).
+// ThemeProvider and accent tokens, GlassSurface and the Tailwind v3 preset. No CSS: `init`
+// writes the one stylesheet (`styles` below).
 const CORE_SEEDS = [
   'src/lib/cn.ts',
   'src/lib/cx.ts',
@@ -87,7 +80,6 @@ const CORE_SEEDS = [
   'src/components/GlassSurface/index.ts',
   'src/preset.ts',
   ...files.filter((p) => p.startsWith('src/vendor/liqui/')),
-  ...files.filter((p) => p.startsWith('src/styles/')),
 ]
 
 // Group files into items: core, one per component folder, one per remaining helper file.
@@ -103,6 +95,10 @@ while (queue.length) {
 for (const p of coreFiles) itemOf.set(p, 'core')
 for (const p of files) {
   if (itemOf.has(p)) continue
+  if (p === THEME) {
+    itemOf.set(p, 'tailwind-theme')
+    continue
+  }
   const m = p.match(/^src\/components\/([^/]+)\//)
   itemOf.set(p, m ? m[1] : `lib/${p.replace(/^src\/lib\//, '').replace(/\.tsx?$/, '')}`)
 }
@@ -113,7 +109,14 @@ const items = {}
 for (const [p, name] of [...itemOf].sort(([a], [b]) => a.localeCompare(b))) {
   const item = (items[name] ??= {
     name,
-    kind: name === 'core' ? 'core' : name.startsWith('lib/') ? 'lib' : 'component',
+    kind:
+      name === 'core'
+        ? 'core'
+        : name === 'tailwind-theme'
+          ? 'theme'
+          : name.startsWith('lib/')
+            ? 'lib'
+            : 'component',
     ...(name === 'core' ? { provides: ['GlassSurface', 'ThemeProvider', 'cn'] } : {}),
     files: [],
     deps: new Set(),
@@ -128,84 +131,8 @@ for (const [p, name] of [...itemOf].sort(([a], [b]) => a.localeCompare(b))) {
     item.npm[n] = versions[n]
   }
 }
-// CSS parts: who renders which lg-* class (a helper's classes count for the components that use
-// it; stories only claim classes no component uses, e.g. for content inside a PreviewCard).
-const sources = {}
-for (const [p, name] of itemOf) {
-  if (!/\.tsx?$/.test(p)) continue
-  sources[name] = `${sources[name] ?? ''}\n${read(p)}`
-}
-const stories = {}
-for (const name of readdirSync(join(root, 'src/components'))) {
-  const dir = join(root, 'src/components', name)
-  for (const f of readdirSync(dir)) {
-    if (f.endsWith('.stories.tsx'))
-      stories[name] = `${stories[name] ?? ''}\n${readFileSync(join(dir, f), 'utf8')}`
-  }
-}
-const users = (lib) => {
-  const out = new Set()
-  const queue = [lib]
-  while (queue.length) {
-    const n = queue.pop()
-    for (const i of Object.values(items)) {
-      if (i.deps.has(n) && !out.has(i.name)) {
-        out.add(i.name)
-        queue.push(i.name)
-      }
-    }
-  }
-  return [...out].filter((n) => items[n].kind === 'component')
-}
-const baseOwners = ownership(sources, stories)
-const ownersOf = (token) => {
-  const out = new Set()
-  for (const n of baseOwners(token)) {
-    if (n.startsWith('lib/')) for (const u of users(n)) out.add(u)
-    else out.add(n)
-  }
-  return out
-}
-const { parts, order } = splitStyles(read, ownersOf)
-// A shared part is named after its owners; past three, after the first two and a short hash
-// of all of them, so paths stay short (Windows) and stable.
-const sharedName = (owners) => {
-  const low = owners.map((o) => o.toLowerCase())
-  if (low.length <= 3) return low.join('-')
-  const hash = createHash('sha1').update(owners.join('+')).digest('hex').slice(0, 6)
-  return `${low[0]}-${low[1]}-and-${low.length - 2}-more-${hash}`
-}
-const partPath = (part) =>
-  part.owners.length <= 1
-    ? `${PARTS}/${part.name}.css`
-    : `${PARTS}/shared/${sharedName(part.owners)}.css`
-for (const part of parts.values()) {
-  const p = partPath(part)
-  generated.set(p, part.css)
-  const name = !part.owners.length
-    ? 'core'
-    : part.owners.length === 1
-      ? part.owners[0]
-      : `css/${sharedName(part.owners)}`
-  const item = (items[name] ??= {
-    name,
-    kind: 'css',
-    files: [],
-    deps: new Set(['core']),
-    npm: {},
-  })
-  item.files.push({ path: p, target: targetOf(p) })
-  if (part.owners.length > 1) for (const o of part.owners) items[o].deps.add(name)
-}
-// The CLI writes styles/liquid-glass.css: these, in this order, the ones that are installed.
-const styles = {
-  entry: 'styles/liquid-glass.css',
-  order: [
-    ...BEFORE.map(targetOf),
-    ...order.map((n) => targetOf(partPath(parts.get(n)))),
-    ...AFTER.map(targetOf),
-  ],
-}
+// The one stylesheet `init` writes (it is not a file of the repository).
+const styles = { entry: 'styles/liquid-glass.css', sources: styleSources }
 
 // A component's main file first (Button/Button.tsx), its index last.
 const fileRank = (item, f) => {
@@ -228,7 +155,7 @@ for (const item of Object.values(items)) {
   item.npm = Object.fromEntries(Object.entries(item.npm).sort(([a], [b]) => a.localeCompare(b)))
 }
 // Core first, then components, then helpers.
-const rank = { core: 0, component: 1, lib: 2, css: 3 }
+const rank = { core: 0, component: 1, lib: 2, theme: 3 }
 const sorted = Object.fromEntries(
   Object.values(items)
     .sort((a, b) => rank[a.kind] - rank[b.kind] || a.name.localeCompare(b.name))
@@ -245,13 +172,6 @@ const manifest = {
 }
 const json = `${JSON.stringify(manifest, null, 2)}\n`
 
-function walkAll(dir) {
-  return readdirSync(join(root, dir)).flatMap((name) => {
-    const p = `${dir}/${name}`
-    return statSync(join(root, p)).isDirectory() ? walkAll(p) : [p]
-  })
-}
-
 if (process.argv.includes('--check')) {
   let current = ''
   try {
@@ -259,31 +179,16 @@ if (process.argv.includes('--check')) {
   } catch {
     // missing counts as stale
   }
-  const onDisk = existsSync(join(root, PARTS))
-    ? walkAll(PARTS).filter((p) => p.endsWith('.css'))
-    : []
-  const stale =
-    onDisk.length !== generated.size ||
-    [...generated].some(
-      ([p, css]) => !existsSync(join(root, p)) || readFileSync(join(root, p), 'utf8') !== css,
-    )
-  if (current !== json || stale) {
-    console.error(
-      `${current !== json ? 'cli/manifest.json' : PARTS} is out of date: run \`npm run manifest\` and commit it.`,
-    )
+  if (current !== json) {
+    console.error('cli/manifest.json is out of date: run `npm run manifest` and commit it.')
     process.exit(1)
   }
   console.log('cli/manifest.json is up to date.')
 } else {
-  rmSync(join(root, PARTS), { recursive: true, force: true })
-  for (const [p, css] of generated) {
-    mkdirSync(join(root, p, '..'), { recursive: true })
-    writeFileSync(join(root, p), css)
-  }
   writeFileSync(out, json)
   const count = (k) => Object.values(sorted).filter((i) => i.kind === k).length
   console.log(
     `Wrote ${relative(root, out)}: ${count('component')} components, ${count('lib')} helpers, ` +
-      `${sorted.core.files.length} core files, ${generated.size} CSS parts.`,
+      `${sorted.core.files.length} core files, one stylesheet from ${styleSources.length} files.`,
   )
 }

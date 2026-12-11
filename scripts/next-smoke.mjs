@@ -16,7 +16,15 @@
 // are no console errors or warnings (React reports hydration mismatches there), the glass
 // refracts, the controls work, and the DatePicker shows the same day everywhere.
 import { execFileSync, spawn } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -161,6 +169,15 @@ function writeCopyApp() {
     [cli, 'add', 'button', 'dialog', 'select', 'date-picker', 'tabs', 'table', '--install'],
     app,
   )
+  // One stylesheet, from `init`; `add` copied TypeScript only.
+  {
+    const css = readdirSync(join(app, 'components/liquid-glass'), { recursive: true })
+      .map((f) => String(f).replaceAll('\\', '/'))
+      .filter((f) => f.endsWith('.css'))
+    if (css.join() !== 'styles/liquid-glass.css')
+      throw new Error(`expected exactly styles/liquid-glass.css, the CLI copied: ${css.join(', ')}`)
+    console.log('copied CSS: 1 file (styles/liquid-glass.css)')
+  }
   swap('layout.tsx', [
     [
       /import \{ ThemeProvider, ThemeScript \} from 'liquid-glass-elements'\nimport 'liquid-glass-elements\/styles.css'\n/,

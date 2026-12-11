@@ -4,9 +4,9 @@ import manifestJson from '../cli/manifest.json'
 import { CORE_ITEM, NAMESPACE, SITE, kebab } from '../scripts/lib/names.mjs'
 import {
   DEFAULT_DIR,
+  buildStylesheet,
   npmDeps,
   resolveItems,
-  stylesEntry,
   transformFile,
   type Manifest,
   type ManifestItem,
@@ -44,10 +44,32 @@ function loadSource(path: string): Promise<string> {
   return p
 }
 
-const isCss = (target: string) => target.endsWith('.css')
-const header = (target: string) => {
-  const line = `===== ${DEFAULT_DIR}/${target} =====`
-  return isCss(target) ? `/* ${line} */` : `// ${line}`
+const STYLES = manifest.styles?.entry ?? 'styles/liquid-glass.css'
+
+/** The one stylesheet, built from the repository's CSS exactly as `init` writes it. */
+let stylesheet: Promise<string> | undefined
+function loadStylesheet(): Promise<string> {
+  stylesheet ??= Promise.all(
+    (manifest.styles?.sources ?? []).map(async (path) => ({
+      path,
+      code: await sources[`/${path}`]!(),
+    })),
+  ).then((parts) => buildStylesheet(parts, { version: manifest.version }))
+  return stylesheet
+}
+
+const header = (target: string) => `// ===== ${DEFAULT_DIR}/${target} =====`
+
+/** Save text as a file (the stylesheet is too long to read, and easier to drop in as a file). */
+function download(name: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/css;charset=utf-8' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 async function writeClipboard(text: string) {
@@ -152,7 +174,9 @@ function CopyButton({
         try {
           await writeClipboard(await getText())
           setDone(true)
-          announce(`已复制：${label.replace(/^复制\s*/, '')}`)
+          announce(
+            `已复制：${label.replace(/^(全部)?复制[：\s]*/, (_, all) => (all ? '全部 ' : ''))}`,
+          )
           clearTimeout(timer.current)
           timer.current = setTimeout(() => setDone(false), 2000)
         } catch {
@@ -200,7 +224,11 @@ function FileRow({ row, announce }: { row: Row; announce: Announce }) {
           </span>
         </summary>
         {open ? (
-          <Source language={isCss(row.target) ? 'css' : 'tsx'} code={code ?? '// 加载中…'} dark />
+          <Source
+            language={row.target.endsWith('.css') ? 'css' : 'tsx'}
+            code={code ?? '// 加载中…'}
+            dark
+          />
         ) : null}
       </details>
     </li>
@@ -285,6 +313,79 @@ function Tabs({
   )
 }
 
+/** The one-time setup: the single stylesheet, with copy and download buttons and the import line. */
+export function StylesSetup() {
+  const [css, setCss] = useState<string>()
+  const [message, setMessage] = useState('')
+  const announce = useCallback<Announce>((text) => {
+    setMessage('')
+    requestAnimationFrame(() => setMessage(text))
+  }, [])
+  useEffect(() => {
+    let live = true
+    loadStylesheet().then((text) => live && setCss(text))
+    return () => {
+      live = false
+    }
+  }, [])
+  const kb = css ? Math.round(css.length / 1024) : null
+  return (
+    <div id="copy-styles">
+      <h3>样式（整个项目只需一次）</h3>
+      <p style={{ fontSize: 14 }}>
+        所有组件共用一个样式文件，保存为 <code>{`${DEFAULT_DIR}/${STYLES}`}</code>
+        {kb ? `（约 ${kb} kB，未压缩）` : ''}，在全局样式表里 Tailwind
+        之后导入一次；之后添加组件不再需要 CSS。CLI 的 <code>init</code> 会自动完成这两步。
+      </p>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '8px 0' }}>
+        <CopyButton
+          label={`复制样式文件（${STYLES}）`}
+          getText={loadStylesheet}
+          announce={announce}
+          primary
+        >
+          复制样式文件
+        </CopyButton>
+        <button
+          type="button"
+          style={button()}
+          aria-label={`下载 ${STYLES.split('/').pop()}`}
+          onClick={async () => {
+            download('liquid-glass.css', await loadStylesheet())
+            announce('已下载 liquid-glass.css')
+          }}
+        >
+          下载 liquid-glass.css
+        </button>
+      </div>
+      <span
+        role="status"
+        aria-live="polite"
+        style={{
+          position: 'absolute',
+          width: 1,
+          height: 1,
+          overflow: 'hidden',
+          clip: 'rect(0 0 0 0)',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {message}
+      </span>
+      <Source
+        language="css"
+        code={`/* src/index.css */\n@import 'tailwindcss';\n@import './components/liquid-glass/${STYLES}';`}
+        dark
+      />
+      <p style={{ fontSize: 14, opacity: 0.85 }}>
+        这里是 CSS 而不是 Tailwind 类：背景模糊（backdrop-filter）、SVG 折射、多层高光、系统偏好
+        （深色、降低透明度、增强对比度、减弱动态效果、强制颜色）的变体和设计令牌都不是工具类能表达的。
+        文件里没有 Tailwind 指令，组件也不用 Tailwind 工具类，所以不需要 <code>@source</code>。
+      </p>
+    </div>
+  )
+}
+
 /**
  * The "源码 / 复制代码" block of every component docs page, in two tabs like shadcn/ui's:
  * "命令行" (the shadcn registry URL and namespace, and this library's own CLI) and "手动" (every
@@ -314,7 +415,6 @@ export function CopySource() {
     const item = manifest.items[isCore ? 'core' : folder]
     if (!item || (!isCore && item.kind !== 'component')) return null
     const { items } = resolveItems(manifest, [item.name])
-    const has = new Set(items.flatMap((i) => i.files.map((f) => f.target)))
     const rows: Row[] = []
     const seen = new Set<string>()
     const add = (i: ManifestItem, group: string | ((target: string) => string)) => {
@@ -329,26 +429,14 @@ export function CopySource() {
         })
       }
     }
-    const inStyles = (t: string) => t.startsWith('styles/')
-    const ownGroup = (t: string) => (inStyles(t) ? '样式' : isCore ? '核心文件' : '组件')
-    add(item, ownGroup)
+    add(item, isCore ? '核心文件' : '组件')
     for (const i of items) {
       if (i.name === item.name || i.kind === 'core') continue
-      add(i, (t) => (inStyles(t) ? '样式' : i.kind === 'component' ? '依赖的组件' : '辅助文件'))
+      add(i, i.kind === 'component' ? '依赖的组件' : '辅助文件')
     }
     if (!isCore) {
       const core = items.find((i) => i.kind === 'core')
       if (core) add(core, () => '核心文件')
-    }
-    // The styles entry the CLI writes: the imports for exactly these parts, in cascade order.
-    const entryText = manifest.styles ? stylesEntry(manifest, (t) => has.has(t), null) : null
-    if (manifest.styles && entryText) {
-      rows.push({
-        key: 'styles-entry',
-        target: manifest.styles.entry,
-        group: '样式',
-        load: async () => entryText,
-      })
     }
     const own = npmDeps(items.filter((i) => i.kind !== 'core'))
     const all = npmDeps(items)
@@ -358,7 +446,7 @@ export function CopySource() {
   if (!folder || !data) return null
   const { item, isCore, rows, items, own, all } = data
   const shown = rows.filter((r) => withCore || r.group !== '核心文件')
-  const groupOrder = ['组件', '依赖的组件', '辅助文件', '样式', '核心文件']
+  const groupOrder = ['组件', '依赖的组件', '辅助文件', '核心文件']
   const groups = groupOrder
     .map((g) => ({ name: g, rows: shown.filter((r) => r.group === g) }))
     .filter((g) => g.rows.length)
@@ -369,7 +457,7 @@ export function CopySource() {
   const deps = Object.entries(withCore || isCore ? all : own)
   const install = deps.length ? `npm install ${deps.map(([n, v]) => `${n}@${v}`).join(' ')}` : null
   const others = items.filter((i) => i.kind === 'component' && i.name !== item.name)
-  const ownFiles = item.files.filter((f) => !f.target.startsWith('styles/')).length
+  const ownFiles = item.files.length
 
   const copyAll = async () => {
     const texts = await Promise.all(ordered.map((r) => r.load()))
@@ -390,9 +478,9 @@ export function CopySource() {
         文件写到 <code>components.json</code> 里 <code>aliases.components</code> 指向的目录下的{' '}
         <code>liquid-glass/</code>（Vite 是 <code>src/components/liquid-glass/</code>
         ，没有 <code>src/</code> 的 Next.js 是 <code>components/liquid-glass/</code>），和下面的 CLI
-        一致。第一个组件会带上基础文件（玻璃引擎、主题、令牌和全部组件样式，100 多
-        个文件），之后再加组件 只会新增这个组件自己的 {ownFiles}{' '}
-        个文件。样式随第一个组件自动加载，不需要改你的 CSS 文件。
+        一致。第一个组件会带上基础文件（玻璃引擎、主题，以及唯一的样式文件 <code>{STYLES}</code>
+        ），之后再加组件只会新增这个组件自己的 {ownFiles} 个 TypeScript 文件，不再带
+        CSS。样式随第一个组件自动加载，不需要改你的 CSS 文件。
       </p>
       <h4>配置命名空间（可选）</h4>
       <p>
@@ -411,7 +499,8 @@ export function CopySource() {
       <Source language="bash" code={`npx shadcn@latest add ${NAMESPACE}/${slug}`} dark />
       <h3>liquid-glass-elements CLI</h3>
       <p>
-        不用 shadcn 也行，自带的 CLI 复制的是同一批文件（按组件拆分样式，只带这个组件用到的 CSS）：
+        不用 shadcn 也行，自带的 CLI 复制的是同一批文件（<code>init</code> 写一个{' '}
+        <code>{STYLES}</code>，<code>add</code> 只复制组件的 TS 文件）：
       </p>
       <Source language="bash" code={`${CLI} ${cliName}`} dark />
       {isCore ? null : (
@@ -425,11 +514,14 @@ export function CopySource() {
   const manualPanel = (
     <div>
       <p>
-        手动复制：下面列的就是 CLI 会复制的全部 <strong>{ordered.length}</strong> 个文件，
-        路径相对于 <code>{DEFAULT_DIR}/</code>（导入路径已按这个目录改好）。每个文件可以单独复制，
-        也可以「全部复制」，剪贴板里每个文件前有路径注释，按注释拆成文件即可。
+        手动复制：这个组件一共 <strong>{ordered.length}</strong> 个 TypeScript 文件， 路径相对于{' '}
+        <code>{DEFAULT_DIR}/</code>（导入路径已按这个目录改好）。每个文件可以单独复制，
+        也可以「全部复制」，剪贴板里每个文件前有路径注释，按注释拆成文件即可。组件文件夹里只有 .ts /
+        .tsx，所有样式都在下面的一个 CSS 文件里。
       </p>
       <div style={box}>
+        <StylesSetup />
+        <h3>组件文件</h3>
         <div
           style={{
             display: 'flex',
@@ -440,7 +532,7 @@ export function CopySource() {
           }}
         >
           <CopyButton
-            label={`复制全部 ${ordered.length} 个文件（含路径注释）`}
+            label={`全部复制：${ordered.length} 个文件（含路径注释）`}
             getText={copyAll}
             announce={announce}
             primary
@@ -486,19 +578,17 @@ export function CopySource() {
                 <FileRow key={r.key} row={r} announce={announce} />
               ))}
             </ul>
-            {g.name === '样式' ? (
-              <p style={{ fontSize: 14, opacity: 0.85 }}>
-                <code>{manifest.styles?.entry}</code> 是样式入口，在应用里 Tailwind 之后导入一次；
-                已有其它组件时，把这里的导入按相同顺序合并进你已有的入口。
-              </p>
-            ) : null}
           </div>
         ))}
         <h3>npm 依赖</h3>
         {install ? (
           <>
             <Source language="bash" code={install} dark />
-            <CopyButton label="复制 npm 安装命令" getText={() => install} announce={announce}>
+            <CopyButton
+              label="复制安装命令（npm install）"
+              getText={() => install}
+              announce={announce}
+            >
               复制安装命令
             </CopyButton>
           </>
@@ -507,7 +597,7 @@ export function CopySource() {
         )}
         {isCore || withCore ? (
           <p style={{ fontSize: 14, opacity: 0.85 }}>
-            另需要 react / react-dom（18.2+ 或 19），以及 Tailwind CSS v4。
+            另需要 react / react-dom（18.2+ 或 19）；Tailwind 不是必需的。
             {links.guide ? (
               <>
                 {' '}

@@ -1,5 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks'
-import { CoreFiles, ComponentCount, StylesEntry } from './CoreFiles'
+import { CoreFiles, ComponentCount } from './CoreFiles'
+import { StylesSetup } from '../../.storybook/CopySource'
 
 <Meta title="开始使用/手动安装（复制代码）" />
 
@@ -10,7 +11,7 @@ import { CoreFiles, ComponentCount, StylesEntry } from './CoreFiles'
 有三种方式，复制出来的组件源码是同一份：
 
 - **shadcn CLI**：我们提供了一个 [shadcn registry](https://ui.shadcn.com/docs/registry)，已经在用 shadcn/ui 的项目一条 `npx shadcn@latest add <网址>` 就能装；
-- **自带的 CLI**（`npx liquid-glass-elements`）：不需要 shadcn、`components.json`，样式按组件拆分；
+- **自带的 CLI**（`npx liquid-glass-elements`）：不需要 shadcn、`components.json`；
 - **完全手动**：每个组件的文档页都列出全部文件，可以逐个复制或一键全部复制。
 
 每个组件页的「源码 / 复制代码」有 **命令行** 和 **手动** 两个标签页，分别对应前两种和第三种。
@@ -18,9 +19,9 @@ import { CoreFiles, ComponentCount, StylesEntry } from './CoreFiles'
 ## 前提
 
 - **React 18.2+ 或 19**，TypeScript（推荐）或 JavaScript 打包工具（Vite、Next.js 等）。
-- **Tailwind 不是必需的**：组件自己的样式全在 CSS 文件里（`lg-*` 类名），不用 Tailwind 也能工作。
-  装了 Tailwind 的话，可以额外得到 `bg-accent`、`text-label`、`rounded-card`、`shadow-glass` 这些工具类：
-  - **Tailwind v4**：引入复制过来的 `styles/theme.css`；
+- **Tailwind 不是必需的**：组件自己的样式全在一个 CSS 文件里（`lg-*` 类名），不用 Tailwind 也能工作，用了也不需要给它加 `@source`。
+  装了 Tailwind 的话，可以额外得到 `bg-accent`、`text-label`、`rounded-card`、`shadow-glass` 这些工具类（可选）：
+  - **Tailwind v4**：`npx liquid-glass-elements@latest init --theme` 多复制一个 `styles/theme.css` 并导入（shadcn 项目见上面的说明，它会盖掉 shadcn 自己的 accent 颜色变量）；
   - **Tailwind v3**：在 `tailwind.config` 里加 `presets: [require('./src/components/liquid-glass/tailwind-preset')]`。
 - 用 CLI 需要 Node 18+。`npx liquid-glass-elements@latest` 从 npm 下载 CLI 和它自带的组件源码；从 GitHub 运行（`npx github:kejie1/liquid-glass-ui`）还需要 git。
 - 用在 Next.js 里（App Router、`"use client"`、水合注意事项）见[在 Next.js 中使用](?path=/docs/开始使用-在-next-js-中使用--docs)。
@@ -55,11 +56,12 @@ npx shadcn@latest add @liquid-glass/dialog
 
 它装了什么：
 
-- 一个基础项 `liquid-glass`（所有组件都通过 `registryDependencies` 依赖它）：玻璃引擎、`ThemeProvider` 和令牌、`GlassSurface`、共用的辅助函数和**全部**组件的样式，100 多个文件，装第一个组件时一次写入；之后每个组件只新增它自己的文件。
-- 每个组件一个项：这个组件的源码，依赖的其它组件（`registryDependencies`，完整网址）和 npm 包（`dependencies`，比如 Radix）。
+- 一个基础项 `liquid-glass`（所有组件都通过 `registryDependencies` 依赖它）：玻璃引擎、`ThemeProvider`、`GlassSurface`、共用的辅助函数，以及**唯一的 CSS 文件** `styles/liquid-glass.css`（全部样式，约 150 kB 未压缩），装第一个组件时一次写入。
+- 每个组件一个项：只有这个组件的 `.ts` / `.tsx` 文件，依赖的其它组件（`registryDependencies`，完整网址）和 npm 包（`dependencies`，比如 Radix），没有 CSS。
+- 可选的 `liquid-glass-theme`：`styles/theme.css`，Tailwind v4 的 `bg-accent` 这类别名，默认不装。
 - 文件写在 `components.json` 里 `aliases.components` 指向的目录下的 `liquid-glass/`：Vite 是 `src/components/liquid-glass/`，没有 `src/` 的 Next.js 是 `components/liquid-glass/`，和自带 CLI 默认的位置一样，两条路径写出的文件内容完全一致（CI 会逐个字节比较，唯一的例外见下面的样式）。
 
-**样式怎么加载**：registry 的 `css` 字段会把 `@import` 路径原样写进你的 CSS 文件，而同一个相对路径在 Vite 的 `src/index.css` 里是对的，在 Next.js 的 `app/globals.css` 里就错了，`@/…` 别名在 Next 的 PostCSS 里又不能用。所以基础项里唯一的改动是：`lib/cx.ts`（每个组件都会导入它）多一行 `import '../styles/liquid-glass.css'`，样式随第一个组件加载，不用改你的 CSS 文件，也不碰 shadcn 的主题变量。（Vite 和 Next.js 的 App Router 都可以；Next 的 Pages Router 只允许在 `_app` 里导入全局 CSS，请改成在那里导入。）
+**样式怎么加载**：registry 的 `css` 字段会把 `@import` 路径原样写进你的 CSS 文件，而同一个相对路径在 Vite 的 `src/index.css` 里是对的，在 Next.js 的 `app/globals.css` 里就错了，`@/…` 别名在 Next 的 PostCSS 里又不能用。所以基础项里唯一的改动是：`lib/cx.ts`（每个组件都会导入它）多一行 `import '../styles/liquid-glass.css'`，样式随第一个组件加载（以后加的组件不需要任何 CSS），不用改你的 CSS 文件，也不碰 shadcn 的主题变量。（Vite 和 Next.js 的 App Router 都可以；Next 的 Pages Router 只允许在 `_app` 里导入全局 CSS，请改成在那里导入。）
 
 **主题**：用 `ThemeProvider` 包住应用：
 
@@ -67,15 +69,15 @@ npx shadcn@latest add @liquid-glass/dialog
 import { ThemeProvider } from '@/components/liquid-glass/theme'
 ```
 
-`.dark` 类和 shadcn 一样加在 `<html>` 上。`styles/theme.css`（`bg-accent` 这类 Tailwind 工具类别名）会被复制但**不会**自动导入，因为它会盖掉 shadcn 自己的 accent 颜色变量；想用就自己导入，并留意冲突。
+`.dark` 类和 shadcn 一样加在 `<html>` 上。`bg-accent` 这类 Tailwind 工具类别名是可选的（`npx shadcn@latest add liquid-glass-theme`，再自己导入 `styles/theme.css`），默认不装，因为它会盖掉 shadcn 自己的 accent 颜色变量，请留意冲突。
 
 ## 用自带的 CLI（不需要 shadcn）
 
 ```bash
-# 1. 复制核心文件，写入 liquid-glass.json，并把样式导入加到 src/index.css
+# 1. 复制核心文件，写入唯一的样式文件和 liquid-glass.json，并把样式导入加到 src/index.css
 npx liquid-glass-elements@latest init --css src/index.css
 
-# 2. 按需添加组件：会递归带上它依赖的组件和辅助文件，并提示要装的 npm 包
+# 2. 按需添加组件：只复制 .ts / .tsx，会递归带上它依赖的组件和辅助文件，并提示要装的 npm 包
 npx liquid-glass-elements@latest add button dialog select date-picker
 
 # 加 --install 直接用 npm / pnpm / yarn（按锁文件自动判断）安装依赖
@@ -95,12 +97,13 @@ npx liquid-glass-elements@latest list
 | `--alias <别名>`            | 用别名导入，例如 `@/components/liquid-glass`；默认全部用相对路径                                          |
 | `--tailwind <v4\|v3\|none>` | Tailwind 版本，默认从 package.json 检测                                                                   |
 | `--css <文件>`              | `init` 时把样式导入写进这个 CSS 文件                                                                      |
+| `--theme`                   | `init` 时多复制可选的 `styles/theme.css`（Tailwind v4 的 `bg-accent` 等别名）并导入                       |
 | `--overwrite`               | 覆盖已存在的文件（默认跳过，不会动你改过的代码）                                                          |
 | `--install`                 | 自动安装 npm 依赖                                                                                         |
 | `--ref <tag/分支/提交>`     | 从 GitHub 的指定版本复制，例如 `--ref v0.2.0`；默认用 CLI 自带的那份源码                                  |
 | `-y, --yes`                 | 不提问，全部用默认值                                                                                      |
 
-`init` 写下的 `liquid-glass.json` 记录目录、别名和 Tailwind 版本，之后的 `add` 会沿用：
+`init` 只写一个 CSS 文件 `styles/liquid-glass.css`，`add` 不复制任何 CSS。`init` 写下的 `liquid-glass.json` 记录目录、别名和 Tailwind 版本，之后的 `add` 会沿用：
 
 ```json
 {
@@ -110,36 +113,27 @@ npx liquid-glass-elements@latest list
 }
 ```
 
+**从旧版本升级**：以前的 CLI 把 CSS 拆成 `styles/parts/` 里的很多文件。重新运行 `init` 就会把 `styles/liquid-glass.css` 换成单文件版（你加在它末尾的规则会保留），并列出不再被导入的旧文件，终端里可以直接选择删除。旧布局下运行 `add` 会提示先 `init`，不会弄出一个不完整的样式。
+
 想固定在某个版本，可以 `npx liquid-glass-elements@0.2.0 add button`，或从 GitHub `npx github:kejie1/liquid-glass-ui#v0.2.0 add button`（`#` 后面是 git tag 或分支）。
 
 ## 完全手动复制
 
 ### 1. 复制核心文件（整个项目一次）
 
-核心是所有组件都要的部分：玻璃引擎（`vendor/liqui`）、`GlassSurface`、`cn`、`ThemeProvider` 与主题色、设计令牌和基础 CSS（玻璃引擎、主题色、无障碍和性能模式的规则）。每个组件自己的 CSS 在 `styles/parts/` 里，随组件一起复制。把仓库里的这些文件复制到 `src/components/liquid-glass/` 下对应位置（左边是目标路径，右边是仓库路径）：
+核心是所有组件都要的部分：玻璃引擎（`vendor/liqui`）、`GlassSurface`、`cn`、`ThemeProvider` 与主题色，全是 `.ts` / `.tsx`。把仓库里的这些文件复制到 `src/components/liquid-glass/` 下对应位置（左边是目标路径，右边是仓库路径）：
 
 <CoreFiles />
 
 核心文件之间都是相对导入，保持上面的目录结构就能直接用。
 
-### 2. 引入样式（一次）
+### 2. 复制样式文件（整个项目一次）
 
-在全局样式表里，放在 Tailwind 之后：
+所有样式只有一个文件，保存为 `src/components/liquid-glass/styles/liquid-glass.css`，在全局样式表里 Tailwind 之后导入一次。下面可以直接复制或下载（和 `init` 写出的完全一样）：
 
-```css
-/* src/index.css */
-@import 'tailwindcss';
-@import './components/liquid-glass/styles/liquid-glass.css';
-@import './components/liquid-glass/styles/theme.css'; /* 只有 Tailwind v4 需要 */
-```
+<StylesSetup />
 
-Tailwind v3 或不用 Tailwind 时，只要 `liquid-glass.css` 这一行。
-
-`styles/liquid-glass.css` 不在仓库里，需要你新建：它按层叠顺序导入基础样式和已安装组件的样式。只有核心时是：
-
-<StylesEntry />
-
-之后每加一个组件，把它文档页「样式」一节列出的 `@import` 行加进标记之间，顺序以 `cli/manifest.json` 的 `styles.order` 为准（用 CLI 时这些都是自动的）。
+用了 Tailwind v4 又想要 `bg-accent`、`rounded-card` 这类工具类的话，再复制仓库里的 `src/styles/theme.css`，同样导入。可选，不需要它组件也能工作。
 
 ### 3. 包一层 ThemeProvider
 
@@ -153,9 +147,9 @@ export default function App() {
 
 ### 4. 逐个添加组件
 
-打开组件的文档页（例如「Controls / Button」），页面里的 **源码 / 复制代码** 区块列出了 CLI 会复制的**全部文件**：
+打开组件的文档页（例如「Controls / Button」），页面里的 **源码 / 复制代码** 区块的「手动」标签页列出了 CLI 会复制的**全部文件**：
 
-- 组件自己的文件、它依赖的其它组件、共享的辅助文件（`lib/`）、它的 CSS（`styles/parts/`）和样式入口，以及核心文件（玻璃引擎、主题、令牌；整个项目只需一次，已有可以取消勾选），每个文件都有路径和单独的复制按钮；
+- 组件自己的 TypeScript 文件、它依赖的其它组件、共享的辅助文件（`lib/`），以及核心文件（玻璃引擎、主题；整个项目只需一次，已有可以取消勾选），每个文件都有路径和单独的复制按钮；样式不在这里，是上一步的那一个 CSS 文件（页面里的「样式」一节也有复制和下载按钮）；
 - 「全部复制」：一次复制所有文件，每个文件前有路径注释，按注释拆成文件即可（导入路径已按 `src/components/liquid-glass/` 改好）；
 - 需要安装的 npm 包和对应的 `npm install` 命令（带复制按钮）；
 - 等价的 CLI 命令（推荐，一条命令完成上面所有事）。
@@ -176,8 +170,8 @@ src/components/liquid-glass/
 ├── GlassSurface/     玻璃表面
 ├── theme/            ThemeProvider、主题色
 ├── lib/              cn 与各组件共用的 hooks
-├── styles/           tokens.css、theme.css、liquid-glass.css（导入入口）
-│   └── parts/        每个组件的 CSS（add 时复制）
+├── styles/
+│   └── liquid-glass.css  唯一的 CSS 文件（init 写入；--theme 时还有 theme.css）
 ├── tailwind-preset.ts  Tailwind v3 预设
 ├── Button/           ← add 之后出现的组件
 └── Dialog/
@@ -186,5 +180,16 @@ src/components/liquid-glass/
 ## 和 npm 包的区别
 
 - 一共 <ComponentCount /> 个组件可以复制，API 和 npm 包完全一样，文档页的示例代码把导入路径换掉就能用。
-- 自带 CLI 的 CSS 按组件拆分：每个组件只带自己用到的样式，`styles/liquid-glass.css` 只导入你已复制的那些；shadcn registry 一次带上全部样式（层叠顺序因此始终正确，不依赖安装顺序）。
+- 所有样式在一个 CSS 文件里，两条命令行路径一样：全部组件的样式（约 150 kB 未压缩，打包后和 npm 包的 `styles.css` 一样约 21 kB gzip），加组件不再需要改 CSS，层叠顺序始终正确。组件文件夹里只有 `.ts` / `.tsx`。
 - 更新靠重新复制：`add <名字> --overwrite`，shadcn 则是 `npx shadcn@latest add <网址> --overwrite`（都会覆盖你改过的地方，建议先提交再更新）。每个文件第一行注明了来源版本。
+
+## 为什么样式是 CSS 文件，而不是 Tailwind 类
+
+shadcn/ui 的组件把样式写成 Tailwind 类，复制进项目后由你的 Tailwind 生成。Liquid Glass 的外观有很多部分工具类写不出来，所以样式放在一个普通的 CSS 文件里，用 `lg-*` 类名引用：
+
+- **背景模糊和折射**：`backdrop-filter`、两层叠放的背景（一层模糊和饱和度，一层只做位移）和 SVG 位移图折射，是玻璃的本体。
+- **多层高光和边缘**：镜面高光、渐变描边、内阴影叠在一起，每层都跟着悬停、按下和焦点变化。
+- **系统偏好变体**：深色、降低透明度、增强对比度、减弱动态效果、强制颜色，以及按设备性能降级（`glass="auto | full | lite | off"`），一套规则要同时覆盖所有组件。
+- **设计令牌**：`--lg-*` 变量（主题色、圆角、阴影、间距、字体）在 `:root` 和 `data-accent`、`.dark` 作用域下推导，`ThemeProvider` 只是切换它们。
+
+所以复制进项目的是一个 CSS 文件，加上只含 `.ts` / `.tsx` 的组件文件夹：组件里没有 Tailwind 工具类，不需要 Tailwind 扫描它们，也不需要 `@source`。Tailwind 只在你自己的页面里用，想要主题别名时再加可选的 `theme.css`。

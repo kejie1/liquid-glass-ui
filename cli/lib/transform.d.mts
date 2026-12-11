@@ -4,7 +4,7 @@ export interface ManifestFile {
 }
 export interface ManifestItem {
   name: string
-  kind: 'core' | 'component' | 'lib' | 'css'
+  kind: 'core' | 'component' | 'lib' | 'theme'
   provides?: string[]
   files: ManifestFile[]
   deps: string[]
@@ -15,8 +15,8 @@ export interface Manifest {
   version: string
   repository: string
   peerDependencies: Record<string, string>
-  /** The generated styles entry and the cascade order of the stylesheets it may import. */
-  styles?: { entry: string; order: string[] }
+  /** The one stylesheet `init` writes: its target and the repository CSS files it is built from. */
+  styles?: { entry: string; sources: string[] }
   items: Record<string, ManifestItem>
 }
 export interface TransformOptions {
@@ -41,17 +41,16 @@ export function transformFile(
   known: Set<string>,
   options?: TransformOptions,
 ): string
+export function stripStyleImports(code: string): string
 export function normalizeName(name: string): string
 export function resolveItems(
   manifest: Manifest,
   names: string[],
 ): { items: ManifestItem[]; missing: string[] }
 export function npmDeps(items: ManifestItem[]): Record<string, string>
-export const STYLES_START: string
-export const STYLES_END: string
-export function stylesBlock(manifest: Manifest, has: (target: string) => boolean): string
-export function stylesEntry(
-  manifest: Manifest,
-  has: (target: string) => boolean,
-  current: string | null,
+export const LEGACY_STYLES_START: string
+export const LEGACY_STYLES_END: string
+export function buildStylesheet(
+  sources: { path: string; code: string }[],
+  options?: { version?: string; ref?: string },
 ): string
