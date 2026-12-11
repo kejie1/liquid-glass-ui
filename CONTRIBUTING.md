@@ -21,28 +21,30 @@ npm run storybook   # 文档站，本地 6006 端口
 
 ## 脚本
 
-| 命令                           | 作用                                                                                          |
-| ------------------------------ | --------------------------------------------------------------------------------------------- |
-| `npm run build`                | Vite library 模式产出 ESM、CJS、`dist/styles.css` 和 `.d.ts`                                  |
-| `npm test`                     | Vitest + Testing Library                                                                      |
-| `npm run lint`                 | ESLint                                                                                        |
-| `npm run format`               | Prettier                                                                                      |
-| `npm run typecheck`            | `tsc --noEmit`                                                                                |
-| `npm run storybook`            | 本地故事书，端口 6006                                                                         |
-| `npm run build-storybook`      | 静态故事书                                                                                    |
-| `npm run test:browsers`        | 构建故事书，Playwright 跨浏览器冒烟测试（Chromium、WebKit、Firefox）                          |
-| `npm run test:browsers:shots`  | 每个浏览器的亮/暗截图，写到 `browser-shots/`                                                  |
-| `npm run test:visual`          | 构建故事书，把 33 个故事的 94 张截图与 `e2e/__screenshots__` 逐像素比对（Chromium，仅 Linux） |
-| `npm run test:visual:update`   | 同上，但重写基线截图（有意改了外观之后用）                                                    |
-| `npm run perf`                 | 手机尺寸性能测量（Chromium，CPU 降速），结果写到 `perf-results/`                              |
-| `npm run a11y`                 | 构建故事书，用 axe 扫每个故事，按规则汇总违规                                                 |
-| `npm run manifest`             | 重新生成复制源码用的 `cli/manifest.json`（`manifest:check` 只检查）                           |
-| `npm run test:copy`            | 新建 Vite 应用，用 CLI 复制组件、构建并在 Chromium 里检查（复制源码的端到端测试）             |
-| `npm run test:next`            | 构建并运行 `examples/nextjs`（Next 16 App Router），在 Chromium 里检查水合警告和玻璃折射      |
-| `npm run test:next:copy`       | 全新 `create-next-app` + CLI `init`/`add`，同样的检查                                         |
-| `npm run size`                 | 包体积检查（先 `npm run build`）：对照 `size-budget.json` 的 gzip 预算，超出则失败            |
-| `node scripts/hero.mjs`        | 重拍 README 首图 `docs/assets/hero.webp`（要先构建故事书并起静态服务，见脚本开头的注释）      |
-| `node scripts/hero-motion.mjs` | 重录 README 动图 `docs/assets/glass-motion.webp`（同上，另需 ffmpeg）                         |
+| 命令                           | 作用                                                                                                        |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `npm run build`                | Vite library 模式产出 ESM、CJS、`dist/styles.css` 和 `.d.ts`                                                |
+| `npm test`                     | Vitest + Testing Library                                                                                    |
+| `npm run lint`                 | ESLint                                                                                                      |
+| `npm run format`               | Prettier                                                                                                    |
+| `npm run typecheck`            | `tsc --noEmit`                                                                                              |
+| `npm run storybook`            | 本地故事书，端口 6006                                                                                       |
+| `npm run build-storybook`      | 静态故事书                                                                                                  |
+| `npm run test:browsers`        | 构建故事书，Playwright 跨浏览器冒烟测试（Chromium、WebKit、Firefox）                                        |
+| `npm run test:browsers:shots`  | 每个浏览器的亮/暗截图，写到 `browser-shots/`                                                                |
+| `npm run test:visual`          | 构建故事书，把 33 个故事的 94 张截图与 `e2e/__screenshots__` 逐像素比对（Chromium，仅 Linux）               |
+| `npm run test:visual:update`   | 同上，但重写基线截图（有意改了外观之后用）                                                                  |
+| `npm run perf`                 | 手机尺寸性能测量（Chromium，CPU 降速），结果写到 `perf-results/`                                            |
+| `npm run a11y`                 | 构建故事书，用 axe 扫每个故事，按规则汇总违规                                                               |
+| `npm run manifest`             | 重新生成复制源码用的 `cli/manifest.json`（`manifest:check` 只检查）                                         |
+| `npm run test:copy`            | 新建 Vite 应用，用 CLI 复制组件、构建并在 Chromium 里检查（复制源码的端到端测试）                           |
+| `npm run single-file`          | 生成每个组件的单文件版本到 `generated/single-file/`（不提交；`single-file:check` 再用 tsc 检查全部）        |
+| `npm run test:single`          | 新建 Vite + Tailwind v4 应用，放入 Dialog、DatePicker、Select、Sheet 的单文件版本，构建并在 Chromium 里检查 |
+| `npm run test:next`            | 构建并运行 `examples/nextjs`（Next 16 App Router），在 Chromium 里检查水合警告和玻璃折射                    |
+| `npm run test:next:copy`       | 全新 `create-next-app` + CLI `init`/`add`，同样的检查                                                       |
+| `npm run size`                 | 包体积检查（先 `npm run build`）：对照 `size-budget.json` 的 gzip 预算，超出则失败                          |
+| `node scripts/hero.mjs`        | 重拍 README 首图 `docs/assets/hero.webp`（要先构建故事书并起静态服务，见脚本开头的注释）                    |
+| `node scripts/hero-motion.mjs` | 重录 README 动图 `docs/assets/glass-motion.webp`（同上，另需 ffmpeg）                                       |
 
 ## 视觉回归测试与 CI
 
@@ -85,7 +87,7 @@ npm run storybook   # 文档站，本地 6006 端口
 | Browser tests · Chromium         | 冒烟、主题色/玻璃模式测试和 axe 无障碍测试（`chromium` 与 Safari UA 两个项目）                                                                                                                   |
 | Visual regression · Chromium     | `npm run test:visual` 的 94 张截图比对                                                                                                                                                           |
 | Browser tests · webkit / firefox | WebKit、Firefox 冒烟（矩阵，互不影响）                                                                                                                                                           |
-| Copy-paste CLI · fresh Vite app  | `npm run test:copy`：全新 Vite 应用 + CLI `init`/`add`，构建并检查玻璃折射                                                                                                                       |
+| Copy-paste CLI · fresh Vite app  | `npm run test:copy`、`npm run test:single`：全新 Vite 应用 + CLI `init`/`add`（或单文件版本），构建并检查玻璃折射                                                                                |
 | Next.js · example and copy-paste | `examples/nextjs` 的生产构建和 dev 服务器，全新 `create-next-app` 的复制源码，三个时区下检查水合警告                                                                                             |
 | Bundle size                      | `npm run size`：体积表写进任务摘要（Summary），超预算报错并失败，接近预算（95% 以上）给警告                                                                                                      |
 | React 18.2.0 / 18.3.1            | 装上 React 18 的运行时和类型，跑 `tsc --noEmit` 和全部单元测试（矩阵）                                                                                                                           |

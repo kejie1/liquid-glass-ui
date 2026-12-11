@@ -96,7 +96,7 @@ npx liquid-glass-elements@latest list            # 全部组件
 | 引擎                               | 玻璃                                                   |
 | ---------------------------------- | ------------------------------------------------------ |
 | Chromium 111+（Chrome、Edge、Arc） | SVG 折射 + 磨砂                                        |
-| Safari、Firefox                    | 磨砂（`LiquiBackdrop` 内折射一份已知背景），边缘光仍在 |
+| Safari 16.4+、Firefox 121+         | 磨砂（`LiquiBackdrop` 内折射一份已知背景），边缘光仍在 |
 | 开启“降低透明度”                   | 实色表面                                               |
 
 React 18.2+ / 19，Next.js 14.2 / 15 / 16（App Router）。完整兼容表见[在 Next.js 中使用](https://kejie1.github.io/liquid-glass-ui/?path=/docs/%E5%BC%80%E5%A7%8B%E4%BD%BF%E7%94%A8-%E5%9C%A8-next-js-%E4%B8%AD%E4%BD%BF%E7%94%A8--docs)。包体积（gzip）：只用 `Button` 约 11 kB，全部样式约 21 kB；发布时由 `npm run size` 对照预算检查。

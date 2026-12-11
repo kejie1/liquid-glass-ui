@@ -11,3 +11,4 @@ coverage
 .eslintcache
 perf-results
 a11y-results
+generated
