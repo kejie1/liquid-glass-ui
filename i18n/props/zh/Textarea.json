@@ -1,0 +1,5 @@
+{
+  "Textarea": {
+    "invalid": "标记为无效：设置 `aria-invalid` 并显示红色描边。"
+  }
+}

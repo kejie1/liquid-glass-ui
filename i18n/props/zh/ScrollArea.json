@@ -1,0 +1,6 @@
+{
+  "ScrollArea": {
+    "orientation": "画哪个方向的滚动条。原生滚动、滚轮和触摸在任何情况下都可用。",
+    "viewportProps": "传给滚动视口的属性，例如 tabIndex 或 aria-label。"
+  }
+}

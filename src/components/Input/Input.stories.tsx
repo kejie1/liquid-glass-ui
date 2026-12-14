@@ -4,23 +4,11 @@ import { Input } from './Input'
 const meta = {
   title: 'Controls/Input',
   component: Input,
-  parameters: {
-    docs: {
-      description: {
-        component:
-          '单行文本框，包在玻璃面板里。放进 `Field` 后会自动接上标签、说明和错误提示；单独使用时请提供 `aria-label`。',
-      },
-    },
-  },
   argTypes: {
-    invalid: {
-      description:
-        '错误状态：显示红色描边并设置 `aria-invalid`。放在 `Field invalid` 里时自动继承。',
-    },
-    placeholder: { description: '占位文字。它不能代替标签。' },
-    disabled: { description: '禁用。' },
-    'aria-label': { description: '无障碍名称；没有可见文字时必须提供。' },
-    style: { description: '内联样式。' },
+    placeholder: { control: 'text' },
+    disabled: { control: 'boolean' },
+    'aria-label': { control: 'text' },
+    style: { control: 'object' },
   },
   args: { placeholder: 'Search', 'aria-label': 'Search', style: { maxWidth: 320 } },
 } satisfies Meta<typeof Input>

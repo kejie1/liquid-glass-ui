@@ -1,0 +1,22 @@
+# Browser support
+
+The shapes, strokes, highlights, shadows and interactions are the same in every engine; only the glass's "material layer" differs. `GlassSurface` picks a tier by capability after it mounts on the client (server rendering and the first frame are always frosted, to avoid hydration mismatches), and writes the tier into the class name `liqui-glass--refract | copy | frost | clear`.
+
+| Browser                                     | Material tier                                                                              | Notes                                                                                                                                          |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chrome / Edge / Arc / Opera (Chromium 111+) | **refract**: `backdrop-filter: url(#svg)` lens refraction + blur                           | The full effect; only Chromium draws the continuous corners of `corner-shape: squircle` too                                                    |
+| Safari 16.4+ (macOS, iOS)                   | **copy** inside `LiquiBackdrop` (copies the backdrop and refracts it), **frost** elsewhere | WebKit doesn't accept `url()` in `backdrop-filter`, so popovers and panels have no edge refraction; corners fall back to plain rounded corners |
+| Firefox 121+                                | Like Safari: **copy** / **frost**                                                          | As above                                                                                                                                       |
+| No `backdrop-filter` at all                 | **clear**                                                                                  | Firefox < 103, for example: a denser fill is used automatically, so text stays readable                                                        |
+
+## Other fallbacks
+
+- The **accent colour** has three levels: without `color-mix`, solid colours and a fixed grey stroke; with `color-mix`, derived hover, pressed, tinted fills and focus rings; with relative colour syntax too (`oklch(from …)`), an automatic dark variant, readable text colours and black / white foregrounds.
+- **Inputs** drop the native look everywhere: number fields have no spin arrows, and search fields have no WebKit rounding or clear button.
+- `prefers-reduced-motion` works in all three; `prefers-reduced-transparency` switches to the opaque material only in browsers that support that media query.
+
+> Tip: if you are viewing this site in Safari or Firefox, the frosted tier looks different from Chrome's refracting tier. That is the intended fallback, not a bug.
+
+## Testing
+
+`npm run test:browsers` builds the static Storybook, then runs smoke tests with Playwright in Chromium, WebKit and Firefox; `npm run test:visual` runs pixel-by-pixel visual regression in Chromium. CI runs both on every commit.

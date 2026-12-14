@@ -1,0 +1,17 @@
+{
+  "Autocomplete": {
+    "value": "受控的输入文字。",
+    "defaultValue": "非受控时的初始输入文字。",
+    "onValueChange": "输入文字变化时调用。",
+    "options": "候选项：`{ value, label, disabled? }` 数组。",
+    "invalid": "标记为无效：设置 `aria-invalid` 并显示红色描边。",
+    "openLabel": "展开按钮的无障碍名称（默认随语言）。",
+    "emptyText": "没有匹配项时显示的文字。",
+    "filter": "自定义匹配；默认对文字做不区分大小写的“包含”匹配。"
+  },
+  "Combobox": {
+    "options": "候选项：`{ value, label, disabled? }` 数组。",
+    "invalid": "标记为无效：设置 `aria-invalid` 并显示红色描边。",
+    "openLabel": "展开按钮的无障碍名称（默认随语言）。"
+  }
+}

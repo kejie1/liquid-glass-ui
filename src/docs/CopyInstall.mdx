@@ -1,8 +1,12 @@
 import { Meta } from '@storybook/addon-docs/blocks'
 import { CoreFiles, ComponentCount } from './CoreFiles'
 import { StylesSetup } from '../../.storybook/CopySource'
+import { Localized } from '../../.storybook/i18n'
+import En from '../../i18n/guides/en/CopyInstall.mdx'
 
 <Meta title="开始使用/手动安装（复制代码）" />
+
+<Localized en={<En />}>
 
 # 手动安装（复制代码）
 
@@ -193,3 +197,5 @@ shadcn/ui 的组件把样式写成 Tailwind 类，复制进项目后由你的 Ta
 - **设计令牌**：`--lg-*` 变量（主题色、圆角、阴影、间距、字体）在 `:root` 和 `data-accent`、`.dark` 作用域下推导，`ThemeProvider` 只是切换它们。
 
 所以复制进项目的是一个 CSS 文件，加上只含 `.ts` / `.tsx` 的组件文件夹：组件里没有 Tailwind 工具类，不需要 Tailwind 扫描它们，也不需要 `@source`。Tailwind 只在你自己的页面里用，想要主题别名时再加可选的 `theme.css`。
+
+</Localized>

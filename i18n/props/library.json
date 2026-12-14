@@ -1,0 +1,526 @@
+{
+  "AccordionImplSingleProps.collapsible": {
+    "en": "With `type=\"single\"`, allow closing the open item so none is open.",
+    "zh": "`type=\"single\"` 时允许收起当前项，使所有项都收起。"
+  },
+  "AccordionImplSingleProps.defaultValue": {
+    "en": "The item(s) open at first (uncontrolled): a `value`, or an array with `type=\"multiple\"`.",
+    "zh": "初始展开的项（非受控）：一个 `value`，`type=\"multiple\"` 时为数组。"
+  },
+  "AccordionImplSingleProps.onValueChange": {
+    "en": "Called with the open item's `value` (`''` when all are closed), or the array with `type=\"multiple\"`.",
+    "zh": "展开项变化时调用，参数是展开项的 `value`（全部收起时为 `''`），`type=\"multiple\"` 时为数组。"
+  },
+  "AccordionImplSingleProps.value": {
+    "en": "The open item's `value` (controlled); with `type=\"multiple\"`, an array of them.",
+    "zh": "展开项的 `value`（受控）；`type=\"multiple\"` 时是数组。"
+  },
+  "AccordionItemProps.value": {
+    "en": "Unique value identifying this item (used by the accordion's `value`).",
+    "zh": "这一项的唯一值（用于手风琴的 `value`）。"
+  },
+  "AccordionSingleProps.type": {
+    "en": "`single`: one item open at a time; `multiple`: any number.",
+    "zh": "`single`：同时只展开一项；`multiple`：可以展开多项。"
+  },
+  "CheckboxProps.checked": {
+    "en": "Checked state (controlled): `true`, `false` or `'indeterminate'` (the mixed dash). Pair with `onCheckedChange`.",
+    "zh": "选中状态（受控）：`true`、`false` 或 `'indeterminate'`（半选的横杠），配合 `onCheckedChange` 使用。"
+  },
+  "CollapsibleProps.disabled": {
+    "en": "Disables the trigger.",
+    "zh": "禁用触发器。"
+  },
+  "MenuCheckboxItemProps.checked": {
+    "en": "Whether the item shows its check mark: `true`, `false` or `'indeterminate'`. Pair with `onCheckedChange`.",
+    "zh": "这一项是否显示对勾：`true`、`false` 或 `'indeterminate'`，配合 `onCheckedChange` 使用。"
+  },
+  "MenuItemImplProps.disabled": {
+    "en": "Disables the item: it is skipped by the keyboard and cannot be chosen.",
+    "zh": "禁用这一项：键盘导航跳过它，也不能选择。"
+  },
+  "MenuRadioGroupProps.onValueChange": {
+    "en": "Called with the chosen item's `value`.",
+    "zh": "选中某一项时调用，参数是它的 `value`。"
+  },
+  "MenuRadioGroupProps.value": {
+    "en": "The selected item's `value` (controlled).",
+    "zh": "选中项的 `value`（受控）。"
+  },
+  "MenuRadioItemProps.value": {
+    "en": "This item's value within its radio group.",
+    "zh": "这一项在单选组中的值。"
+  },
+  "MenuSubContentProps.align": {
+    "en": "Alignment of the submenu against its item.",
+    "zh": "子菜单相对所在项的对齐。"
+  },
+  "MenubarMenuProps.value": {
+    "en": "Unique value of this menu (used by the menubar's `value`).",
+    "zh": "这个菜单的唯一值（用于菜单栏的 `value`）。"
+  },
+  "MenubarProps.defaultValue": {
+    "en": "The menu open at first (uncontrolled).",
+    "zh": "初始打开的菜单（非受控）。"
+  },
+  "MenubarProps.onValueChange": {
+    "en": "Called with the `value` of the menu that opens (`''` when all close).",
+    "zh": "打开某个菜单时调用，参数是它的 `value`（全部关闭时为 `''`）。"
+  },
+  "MenubarProps.value": {
+    "en": "The `value` of the open menu (controlled); `''` when none is open.",
+    "zh": "当前打开的菜单的 `value`（受控），都没打开时为 `''`。"
+  },
+  "NavigationMenuItemProps.value": {
+    "en": "Unique value of this item (used by the menu's `value`).",
+    "zh": "这一项的唯一值（用于导航菜单的 `value`）。"
+  },
+  "NavigationMenuLinkProps.onSelect": {
+    "en": "Called when the link is chosen; call `event.preventDefault()` to keep the menu open.",
+    "zh": "选中链接时调用；调用 `event.preventDefault()` 可以让菜单保持打开。"
+  },
+  "NavigationMenuProps.defaultValue": {
+    "en": "The item open at first (uncontrolled).",
+    "zh": "初始展开的项（非受控）。"
+  },
+  "NavigationMenuProps.onValueChange": {
+    "en": "Called with the `value` of the item that opens (`''` when it closes).",
+    "zh": "展开某一项时调用，参数是它的 `value`（收起时为 `''`）。"
+  },
+  "NavigationMenuProps.value": {
+    "en": "The `value` of the open item (controlled); `''` when none.",
+    "zh": "展开项的 `value`（受控），都没展开时为 `''`。"
+  },
+  "RadioGroupItemProps.value": {
+    "en": "This option's value, submitted with the form when selected.",
+    "zh": "这个选项的值，选中时随表单提交。"
+  },
+  "RadioGroupProps.defaultValue": {
+    "en": "The item selected at first (uncontrolled).",
+    "zh": "初始选中的项（非受控）。"
+  },
+  "RadioGroupProps.onValueChange": {
+    "en": "Called with the `value` of the newly selected item.",
+    "zh": "选中另一项时调用，参数是它的 `value`。"
+  },
+  "RadioGroupProps.value": {
+    "en": "The selected item's `value` (controlled).",
+    "zh": "选中项的 `value`（受控）。"
+  },
+  "RadioProps.checked": {
+    "en": "Whether this item is the selected one (normally set by the group).",
+    "zh": "这一项是否被选中（一般由所在的组决定）。"
+  },
+  "ScrollAreaProps.type": {
+    "en": "When the scrollbars show: `hover` (the default), `scroll` (while scrolling), `auto` (when content overflows) or `always`.",
+    "zh": "滚动条何时显示：`hover`（默认，悬停时）、`scroll`（滚动时）、`auto`（内容溢出时）或 `always`。"
+  },
+  "SelectItemProps.value": {
+    "en": "This option's value (must not be an empty string).",
+    "zh": "这个选项的值（不能是空字符串）。"
+  },
+  "SeparatorProps.orientation": {
+    "en": "Direction of the line: `horizontal` (the default) or `vertical`.",
+    "zh": "线的方向：`horizontal`（默认）或 `vertical`。"
+  },
+  "SliderProps.defaultValue": {
+    "en": "The initial thumb positions (uncontrolled).",
+    "zh": "初始滑块位置（非受控）。"
+  },
+  "SliderProps.onValueChange": {
+    "en": "Called with the new positions while a thumb moves.",
+    "zh": "滑块移动时调用，参数是新的位置数组。"
+  },
+  "SliderProps.value": {
+    "en": "The thumb positions (controlled): one number per thumb.",
+    "zh": "滑块位置（受控）：每个滑块一个数字。"
+  },
+  "TabsContentProps.value": {
+    "en": "Which tab this panel belongs to (matches a `TabsTrigger` `value`).",
+    "zh": "这个面板属于哪个标签（与某个 `TabsTrigger` 的 `value` 相同）。"
+  },
+  "TabsProps.defaultValue": {
+    "en": "The tab selected at first (uncontrolled).",
+    "zh": "初始选中的标签（非受控）。"
+  },
+  "TabsProps.onValueChange": {
+    "en": "Called with the `value` of the newly selected tab.",
+    "zh": "切换标签时调用，参数是新标签的 `value`。"
+  },
+  "TabsProps.value": {
+    "en": "The selected tab's `value` (controlled).",
+    "zh": "选中标签的 `value`（受控）。"
+  },
+  "TabsTriggerProps.value": {
+    "en": "Which tab this trigger selects (matches a `TabsContent` `value`).",
+    "zh": "这个触发器对应的标签（与某个 `TabsContent` 的 `value` 相同）。"
+  },
+  "ToastImplProps.type": {
+    "en": "`foreground` (from a user action; announced at once) or `background` (announced politely).",
+    "zh": "`foreground`：由用户操作引起，立即播报；`background`：礼貌地播报。"
+  },
+  "ToastProviderProps.children": {
+    "en": "The part of the app that can show toasts (with its `ToastViewport`).",
+    "zh": "可以显示通知的应用部分（含 `ToastViewport`）。"
+  },
+  "ToastProviderProps.label": {
+    "en": "Accessible label of each toast for screen readers, e.g. \"Notification\".",
+    "zh": "每条通知给读屏器的无障碍标签，例如“通知”。"
+  },
+  "ToastViewportProps.label": {
+    "en": "Accessible label of the toast region; `{hotkey}` is replaced by the hotkey.",
+    "zh": "通知区域的无障碍标签；`{hotkey}` 会替换成快捷键。"
+  },
+  "ToggleGroupImplSingleProps.defaultValue": {
+    "en": "The item(s) pressed at first (uncontrolled).",
+    "zh": "初始按下的项（非受控）。"
+  },
+  "ToggleGroupImplSingleProps.onValueChange": {
+    "en": "Called with the pressed item's `value` (`''` when none), or the array with `type=\"multiple\"`.",
+    "zh": "按下项变化时调用，参数是其 `value`（都没按下时为 `''`），`type=\"multiple\"` 时为数组。"
+  },
+  "ToggleGroupImplSingleProps.value": {
+    "en": "The pressed item's `value` (controlled); with `type=\"multiple\"`, an array.",
+    "zh": "按下项的 `value`（受控）；`type=\"multiple\"` 时为数组。"
+  },
+  "ToggleGroupItemImplProps.value": {
+    "en": "Unique value of this item within the group.",
+    "zh": "这一项在组内的唯一值。"
+  },
+  "ToggleGroupSingleProps.type": {
+    "en": "`single`: one item pressed at a time; `multiple`: any number.",
+    "zh": "`single`：同时只按下一项；`multiple`：可以按下多项。"
+  },
+  "TooltipContentImplProps.aria-label": {
+    "en": "Accessible text read for the tooltip instead of its content (when the content is not plain text).",
+    "zh": "读屏器朗读的提示文字，代替提示内容本身（内容不是纯文本时用）。"
+  },
+  "TooltipProviderProps.children": {
+    "en": "The part of the app the tooltip settings apply to.",
+    "zh": "这些提示设置作用的应用部分。"
+  },
+  "activationMode": {
+    "en": "`automatic`: a tab is selected when it gets focus; `manual`: only on Enter, Space or click.",
+    "zh": "`automatic`：标签获得焦点即选中；`manual`：按回车、空格或点击才选中。"
+  },
+  "active": {
+    "en": "Marks the link to the current page (`aria-current=\"page\"`).",
+    "zh": "标记为当前页面的链接（`aria-current=\"page\"`）。"
+  },
+  "align": {
+    "en": "Alignment against the trigger on the chosen side: `start`, `center` or `end`.",
+    "zh": "在所选一侧相对触发器的对齐：`start`、`center` 或 `end`。"
+  },
+  "alignOffset": {
+    "en": "Offset along the alignment axis, in px (from the `start` or `end` edge).",
+    "zh": "沿对齐方向的偏移（px，相对 `start` 或 `end` 边缘）。"
+  },
+  "altText": {
+    "en": "Short text read by screen readers in place of the action button (required for an action).",
+    "zh": "读屏器朗读的替代文字，代替操作按钮（操作按钮必填）。"
+  },
+  "announcerContainer": {
+    "en": "Element to render the screen-reader announcer into.",
+    "zh": "渲染读屏器播报节点的容器元素。"
+  },
+  "aria-label": {
+    "en": "Accessible name, for when there is no visible label.",
+    "zh": "无障碍名称，用于没有可见标签时。"
+  },
+  "arrowPadding": {
+    "en": "Space kept between the arrow and the content's corners, in px.",
+    "zh": "箭头与内容圆角之间保留的距离（px）。"
+  },
+  "asChild": {
+    "en": "Render the child element instead of the default one, merging this part's props and behaviour onto it (Radix `Slot`). The child must accept a ref and spread its props.",
+    "zh": "不渲染默认元素，而是把这一部分的属性和行为合并到唯一的子元素上（Radix `Slot`）。子元素要能接收 ref 并展开传入的属性。"
+  },
+  "autoComplete": {
+    "en": "Autofill hint for the hidden native select (as `autocomplete` on `<select>`).",
+    "zh": "隐藏的原生 select 的自动填充提示（同 `<select>` 的 `autocomplete`）。"
+  },
+  "avoidCollisions": {
+    "en": "Flip and shift to stay in view when it would overflow the `collisionBoundary`.",
+    "zh": "会超出 `collisionBoundary` 时自动翻转、平移以保持可见。"
+  },
+  "checked": {
+    "en": "Whether it is checked (controlled). Pair with `onCheckedChange`.",
+    "zh": "是否选中（受控），配合 `onCheckedChange` 使用。"
+  },
+  "children": {
+    "en": "The parts inside (trigger, content and so on).",
+    "zh": "里面的各个部分（触发器、内容等）。"
+  },
+  "closeDelay": {
+    "en": "Delay before closing after the pointer leaves, in ms.",
+    "zh": "指针离开后多久关闭（毫秒）。"
+  },
+  "collisionBoundary": {
+    "en": "Element or elements that count as the edges for collision detection; defaults to the viewport.",
+    "zh": "碰撞检测所用的边界元素（一个或多个），默认是视口。"
+  },
+  "collisionPadding": {
+    "en": "Distance from the boundary edges at which collision avoidance starts, in px (a number or per side).",
+    "zh": "距离边界多远开始避让（px，数字或分别指定各边）。"
+  },
+  "decorative": {
+    "en": "Purely visual: removes the separator from the accessibility tree (no `role=\"separator\"`).",
+    "zh": "仅作装饰：从无障碍树中移除（不设置 `role=\"separator\"`）。"
+  },
+  "defaultChecked": {
+    "en": "The initial checked state (uncontrolled).",
+    "zh": "初始选中状态（非受控）。"
+  },
+  "defaultOpen": {
+    "en": "Whether it starts open (uncontrolled).",
+    "zh": "初始是否打开（非受控）。"
+  },
+  "defaultPressed": {
+    "en": "Whether it starts pressed (uncontrolled).",
+    "zh": "初始是否按下（非受控）。"
+  },
+  "defaultValue": {
+    "en": "The initial value (uncontrolled).",
+    "zh": "初始值（非受控）。"
+  },
+  "deferPointerDownOutside": {
+    "en": "Wait for the pointer to come up before treating a press outside as a dismissal (Radix internal; rarely needed).",
+    "zh": "在外部按下后等指针抬起才当作关闭（Radix 内部选项，一般用不到）。"
+  },
+  "delayDuration": {
+    "en": "Delay before opening on hover, in ms.",
+    "zh": "悬停后多久打开（毫秒）。"
+  },
+  "dir": {
+    "en": "Reading direction, `ltr` or `rtl`, for keyboard navigation; defaults to the surrounding `DirectionProvider`, else `ltr`.",
+    "zh": "阅读方向 `ltr` 或 `rtl`，影响键盘导航；默认取外层 `DirectionProvider`，没有时为 `ltr`。"
+  },
+  "disableHoverableContent": {
+    "en": "Close as soon as the pointer leaves the trigger, even when it moves onto the content.",
+    "zh": "指针一离开触发器就关闭，即使移到了内容上。"
+  },
+  "disabled": {
+    "en": "Disables it: not focusable or operable.",
+    "zh": "禁用：不能聚焦或操作。"
+  },
+  "dom.children": {
+    "en": "The content.",
+    "zh": "内容。"
+  },
+  "dom.disabled": {
+    "en": "Disables the control: it cannot be focused or used.",
+    "zh": "禁用控件：不能聚焦或使用。"
+  },
+  "dom.placeholder": {
+    "en": "Hint text shown while the field is empty.",
+    "zh": "输入框为空时显示的提示文字。"
+  },
+  "duration": {
+    "en": "How long it stays before closing itself, in ms.",
+    "zh": "自动关闭前停留多久（毫秒）。"
+  },
+  "forceMount": {
+    "en": "Keep the part mounted while closed, e.g. to control the exit animation yourself or keep it in the DOM.",
+    "zh": "关闭时也保持挂载，例如自己控制退出动画，或让内容一直留在 DOM 里。"
+  },
+  "form": {
+    "en": "Id of the `<form>` to submit with when it is not inside one.",
+    "zh": "不在 `<form>` 里面时，要随之提交的表单的 id。"
+  },
+  "hideWhenDetached": {
+    "en": "Hide it when the trigger is fully scrolled out of view.",
+    "zh": "触发器完全滚出视野时隐藏。"
+  },
+  "hotkey": {
+    "en": "Keys that move focus to the toasts, e.g. `['F8']`.",
+    "zh": "把焦点移到通知区域的按键，例如 `['F8']`。"
+  },
+  "inverted": {
+    "en": "Reverse the direction: the maximum is at the start.",
+    "zh": "反转方向：最大值在起点一侧。"
+  },
+  "loop": {
+    "en": "Arrow-key navigation wraps from the last item to the first and back.",
+    "zh": "方向键导航到最后一项后回到第一项（反之亦然）。"
+  },
+  "max": {
+    "en": "The maximum.",
+    "zh": "最大值。"
+  },
+  "min": {
+    "en": "The minimum.",
+    "zh": "最小值。"
+  },
+  "minStepsBetweenThumbs": {
+    "en": "Minimum number of steps between two thumbs.",
+    "zh": "两个滑块之间至少相隔的步数。"
+  },
+  "modal": {
+    "en": "Modal: while open, the rest of the page is inert to pointers and screen readers, and focus stays inside.",
+    "zh": "模态：打开时页面其余部分不响应指针、对读屏器隐藏，焦点留在里面。"
+  },
+  "name": {
+    "en": "Form field name: the value is submitted with the form under this name.",
+    "zh": "表单字段名：值以这个名字随表单提交。"
+  },
+  "onCheckedChange": {
+    "en": "Called with the new checked state when it is toggled.",
+    "zh": "切换时调用，参数是新的选中状态。"
+  },
+  "onCloseAutoFocus": {
+    "en": "Called when focus returns to the trigger on close; call `event.preventDefault()` to stop that.",
+    "zh": "关闭时焦点回到触发器之前调用；调用 `event.preventDefault()` 可以阻止。"
+  },
+  "onEscapeKeyDown": {
+    "en": "Called when Escape is pressed while it is open; call `event.preventDefault()` to keep it open.",
+    "zh": "打开时按下 Esc 调用；调用 `event.preventDefault()` 可以阻止关闭。"
+  },
+  "onFocusOutside": {
+    "en": "Called when focus moves outside it; call `event.preventDefault()` to keep it open.",
+    "zh": "焦点移到它外面时调用；调用 `event.preventDefault()` 可以阻止关闭。"
+  },
+  "onInteractOutside": {
+    "en": "Called on a pointer down or a focus move outside it (both of the above); call `event.preventDefault()` to keep it open.",
+    "zh": "在它外面按下指针或焦点移出时调用（上面两种情况都会）；调用 `event.preventDefault()` 可以阻止关闭。"
+  },
+  "onOpenAutoFocus": {
+    "en": "Called when focus moves into it on open; call `event.preventDefault()` to stop that and focus something yourself.",
+    "zh": "打开时焦点移入之前调用；调用 `event.preventDefault()` 可以阻止，自己决定聚焦哪里。"
+  },
+  "onOpenChange": {
+    "en": "Called with the new open state when it opens or closes.",
+    "zh": "打开或关闭时调用，参数是新的打开状态。"
+  },
+  "onPause": {
+    "en": "Called when the dismiss timer pauses (hover, focus or a hidden window).",
+    "zh": "自动关闭计时暂停时调用（悬停、聚焦或窗口隐藏）。"
+  },
+  "onPointerDownOutside": {
+    "en": "Called when a pointer goes down outside it; call `event.preventDefault()` to keep it open.",
+    "zh": "在它外面按下指针时调用；调用 `event.preventDefault()` 可以阻止关闭。"
+  },
+  "onPressedChange": {
+    "en": "Called with the new pressed state.",
+    "zh": "按下状态改变时调用，参数是新的状态。"
+  },
+  "onResume": {
+    "en": "Called when the dismiss timer resumes.",
+    "zh": "自动关闭计时恢复时调用。"
+  },
+  "onSelect": {
+    "en": "Called when the item is chosen (click, Enter or Space); call `event.preventDefault()` to keep the menu open.",
+    "zh": "选中这一项时调用（点击、回车或空格）；调用 `event.preventDefault()` 可以让菜单保持打开。"
+  },
+  "onSwipeCancel": {
+    "en": "Called when a swipe ends without dismissing.",
+    "zh": "滑动未达到关闭距离而结束时调用。"
+  },
+  "onSwipeEnd": {
+    "en": "Called when a swipe dismisses it.",
+    "zh": "滑动关闭时调用。"
+  },
+  "onSwipeMove": {
+    "en": "Called while it is swiped.",
+    "zh": "滑动过程中调用。"
+  },
+  "onSwipeStart": {
+    "en": "Called when a swipe to dismiss starts.",
+    "zh": "开始滑动关闭时调用。"
+  },
+  "onValueChange": {
+    "en": "Called with the new value when it changes.",
+    "zh": "值改变时调用，参数是新的值。"
+  },
+  "onValueCommit": {
+    "en": "Called with the final positions when the user finishes a drag or a key press.",
+    "zh": "拖动结束或按键后调用，参数是最终位置。"
+  },
+  "open": {
+    "en": "Whether it is open (controlled). Pair with `onOpenChange`.",
+    "zh": "是否打开（受控），配合 `onOpenChange` 使用。"
+  },
+  "openDelay": {
+    "en": "Delay before opening on hover, in ms.",
+    "zh": "悬停后多久打开（毫秒）。"
+  },
+  "orientation": {
+    "en": "Layout direction, `horizontal` or `vertical`; also decides which arrow keys move between items.",
+    "zh": "排列方向 `horizontal` 或 `vertical`，也决定用哪组方向键在各项之间移动。"
+  },
+  "placeholder": {
+    "en": "Shown when nothing is selected.",
+    "zh": "未选择时显示的内容。"
+  },
+  "position": {
+    "en": "`item-aligned` places the list over the trigger with the selected item aligned (macOS style); `popper` opens it beside the trigger like a popover.",
+    "zh": "`item-aligned`：列表覆盖在触发器上，选中项与之对齐（macOS 风格）；`popper`：像弹层一样在触发器旁边打开。"
+  },
+  "preserveThumbOrder": {
+    "en": "Keep thumbs from crossing each other.",
+    "zh": "不让滑块彼此越过。"
+  },
+  "pressed": {
+    "en": "Whether it is pressed (controlled). Pair with `onPressedChange`.",
+    "zh": "是否按下（受控），配合 `onPressedChange` 使用。"
+  },
+  "required": {
+    "en": "Required: the form cannot be submitted without a value.",
+    "zh": "必填：没有值时表单不能提交。"
+  },
+  "rovingFocus": {
+    "en": "Move between items with the arrow keys (one tab stop for the group).",
+    "zh": "用方向键在各项之间移动（整组只占一个 Tab 位置）。"
+  },
+  "scrollHideDelay": {
+    "en": "How long the scrollbars stay after the pointer leaves or scrolling stops, in ms (`hover` and `scroll`).",
+    "zh": "指针离开或停止滚动后滚动条保留多久（毫秒，适用于 `hover` 和 `scroll`）。"
+  },
+  "side": {
+    "en": "Preferred side of the trigger to open on; it flips when there is no room (see `avoidCollisions`).",
+    "zh": "优先在触发器的哪一侧打开；空间不够时会翻转（见 `avoidCollisions`）。"
+  },
+  "sideOffset": {
+    "en": "Distance from the trigger, in px.",
+    "zh": "与触发器之间的距离（px）。"
+  },
+  "skipDelayDuration": {
+    "en": "How long after one closes another opens without the delay, in ms.",
+    "zh": "一个关闭后，在这段时间内（毫秒）打开另一个时不再等待延迟。"
+  },
+  "step": {
+    "en": "Granularity of the values (and of each arrow-key step).",
+    "zh": "取值的粒度（也是每次方向键移动的步长）。"
+  },
+  "sticky": {
+    "en": "`partial` keeps it attached while the trigger is partly visible; `always` keeps it in the boundary even when the trigger leaves.",
+    "zh": "`partial`：触发器部分可见时保持贴靠；`always`：触发器离开后也留在边界内。"
+  },
+  "style": {
+    "en": "Inline styles for the root element.",
+    "zh": "根元素的内联样式。"
+  },
+  "swipeDirection": {
+    "en": "Direction of the swipe that dismisses toasts: `right`, `left`, `up` or `down`.",
+    "zh": "滑动关闭通知的方向：`right`、`left`、`up` 或 `down`。"
+  },
+  "swipeThreshold": {
+    "en": "Distance a swipe must travel to dismiss, in px.",
+    "zh": "滑动多远才会关闭（px）。"
+  },
+  "textValue": {
+    "en": "Text used for typeahead (typing to jump to an item) when the item's content is not plain text.",
+    "zh": "当这一项的内容不是纯文本时，用于输入字母快速跳转的文字。"
+  },
+  "updatePositionStrategy": {
+    "en": "`optimized` repositions only when needed; `always` on every animation frame (for a moving trigger).",
+    "zh": "`optimized`：仅在需要时重新定位；`always`：每一帧都重新定位（触发器在移动时用）。"
+  },
+  "value": {
+    "en": "The current value (controlled). Pair with `onValueChange`.",
+    "zh": "当前值（受控），配合 `onValueChange` 使用。"
+  },
+  "virtualRef": {
+    "en": "A ref to a virtual element to position against instead of the trigger (Radix popper).",
+    "zh": "以一个虚拟元素而不是触发器为定位参照（Radix popper）。"
+  }
+}

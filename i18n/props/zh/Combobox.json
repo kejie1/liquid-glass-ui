@@ -1,0 +1,12 @@
+{
+  "Combobox": {
+    "value": "受控的选中值（`null` 表示未选）。",
+    "defaultValue": "非受控时的初始选中值。",
+    "onValueChange": "选中项变化时调用，清空时为 `null`。",
+    "options": "候选项：`{ value, label, disabled? }` 数组。",
+    "emptyText": "没有匹配项时显示的文字。",
+    "invalid": "标记为无效：设置 `aria-invalid` 并显示红色描边。",
+    "filter": "自定义匹配；默认对文字做不区分大小写的“包含”匹配。",
+    "openLabel": "展开列表按钮的无障碍名称（默认随语言）。"
+  }
+}

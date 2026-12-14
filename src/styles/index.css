@@ -6,3 +6,4 @@
 /* The vendored shadcn JSON Schemas mention class-like words ('--font-mono'); never generate
    utilities from them. */
 @source not '../../scripts/schemas';
+@source not '../../i18n';

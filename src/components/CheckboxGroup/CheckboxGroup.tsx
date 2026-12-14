@@ -25,23 +25,23 @@ export interface CheckboxGroupProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
   'defaultValue' | 'onChange'
 > {
-  /** 受控的已选值数组。 */
+  /** The checked values (controlled). */
   value?: string[]
   /**
-   * 非受控时的初始已选值。
+   * The initially checked values (uncontrolled).
    * @default []
    */
   defaultValue?: string[]
-  /** 已选值变化时调用，参数是新的值数组。 */
+  /** Called with the new array of checked values. */
   onValueChange?: (value: string[]) => void
   /** Every item value; needed by <CheckboxGroupParent> to check or clear them all. */
   allValues?: string[]
   /**
-   * 禁用整组（或这一项）。
+   * Disables the whole group.
    * @default false
    */
   disabled?: boolean
-  /** `CheckboxGroupItem` 列表。 */
+  /** The `CheckboxGroupItem`s (and an optional `CheckboxGroupParent`). */
   children?: ReactNode
 }
 
@@ -59,12 +59,12 @@ export const CheckboxGroup = forwardRef<HTMLDivElement, CheckboxGroupProps>(func
 })
 
 export interface CheckboxGroupItemProps {
-  /** 这一项的值。 */
+  /** This item's value. */
   value: string
-  /** 这一项的文字标签。 */
+  /** This item's label. */
   label: ReactNode
   /**
-   * 禁用整组（或这一项）。
+   * Disables this item.
    * @default false
    */
   disabled?: boolean

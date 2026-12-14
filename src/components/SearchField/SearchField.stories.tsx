@@ -5,7 +5,7 @@ const meta = {
   title: 'Controls/SearchField',
   component: SearchField,
   argTypes: {
-    'aria-label': { description: '无障碍名称；没有可见文字时必须提供。' },
+    'aria-label': { control: 'text' },
   },
   decorators: [
     (Story) => (

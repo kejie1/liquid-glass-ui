@@ -1,0 +1,22 @@
+{
+  "ActionSheet": {
+    "open": "受控的打开状态，配合 `onOpenChange` 使用。",
+    "defaultOpen": "非受控时的初始打开状态。",
+    "onOpenChange": "打开状态变化时调用。",
+    "children": "`ActionSheetTrigger`、`ActionSheetContent` 等子组件。",
+    "presentation": "`sheet`：像 iPhone 一样从底部升起，带单独的取消按钮。`popover`：iPad 的形式，同样的选项放在带小尾巴的玻璃面板里，锚定在触发器上，点外面关闭。`auto`（默认）在 768px 及以上宽度用 `popover`。"
+  },
+  "ActionSheetAction": {
+    "tone": "`destructive` 把操作画成红色，用于删除或丢弃。",
+    "icon": "前置图标。"
+  },
+  "ActionSheetContent": {
+    "title": "操作上方的简短标题。没有时用隐藏的“Actions”给对话框命名。",
+    "message": "一行说明这个选择，例如将要删除什么。",
+    "cancelLabel": "单独的取消按钮的文字（仅底部面板；弹层形式点外面即关闭）。",
+    "label": "没有可见标题时的无障碍名称。",
+    "side": "弹层形式：在触发器的哪一侧打开。",
+    "align": "弹层形式：相对触发器的对齐。",
+    "arrow": "弹层形式：画出指向触发器的小尾巴。"
+  }
+}

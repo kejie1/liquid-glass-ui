@@ -1,0 +1,13 @@
+{
+  "NumberField": {
+    "value": "受控的数值，`null` 表示空。",
+    "defaultValue": "非受控时的初始值。",
+    "min": "最小值。",
+    "max": "最大值。",
+    "step": "步长，默认 1。键盘上下键和加减按钮都按它增减。",
+    "invalid": "标记为无效：设置 `aria-invalid` 并显示红色描边。",
+    "onValueChange": "数值变化时调用；输入为空时是 `null`。",
+    "decrementLabel": "减号按钮的无障碍名称。",
+    "incrementLabel": "加号按钮的无障碍名称。"
+  }
+}

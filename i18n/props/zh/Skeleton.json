@@ -1,0 +1,13 @@
+{
+  "Skeleton": {
+    "width": "宽度：数字按 px，也可以是 CSS 长度。",
+    "height": "高度：数字按 px，也可以是 CSS 长度。",
+    "shape": "`text` 是一行正文；`circle` 是头像；`rect` 是其它任何东西。",
+    "radius": "圆角；默认随形状。",
+    "animate": "关闭闪烁动画（减弱动态效果时总是关闭）。"
+  },
+  "SkeletonText": {
+    "animate": "是否播放闪烁动画，默认 `true`；减少动态效果时自动关闭。",
+    "lines": "行数；最后一行较短。"
+  }
+}

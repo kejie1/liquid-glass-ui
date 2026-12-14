@@ -44,7 +44,7 @@ jobs:
         run: npm run registry:check
       - name: llms.txt covers every component
         run: npm run llms:check
-      - name: Every prop declared in src/ has a description (and its default)
+      - name: Docs complete in English and Chinese (every prop, guide and description)
         run: npm run docs:check
       - run: npm test
       - name: Date and time pickers under other process time zones

@@ -3,8 +3,12 @@ import * as ListStories from '../components/List/List.stories'
 import { ComponentGallery } from './ComponentGallery'
 import hero from '../../docs/assets/hero.webp'
 import motion from '../../docs/assets/glass-motion.webp'
+import { Localized } from '../../.storybook/i18n'
+import En from '../../i18n/guides/en/Introduction.mdx'
 
 <Meta title="开始使用/介绍" />
+
+<Localized en={<En />}>
 
 # Liquid Glass UI
 
@@ -40,7 +44,7 @@ import motion from '../../docs/assets/glass-motion.webp'
   </p>
 </div>
 
-> 左侧栏顶部的工具栏可以切换**亮 / 暗**、**主题色**、**玻璃模式**、**对比度**、**动态效果**和背景壁纸；本站所有示例都会跟着变。
+> 顶部的工具栏可以切换**亮 / 暗**、**主题色**、**玻璃模式**、**对比度**、**动态效果**、背景壁纸和**语言**（中文 / English）；本站所有示例都会跟着变。
 
 ## 组件一览
 
@@ -129,3 +133,5 @@ export function App() {
 - [浏览器支持](?path=/docs/开始使用-浏览器支持--docs)：各引擎画哪一档材质，哪里会降级。
 - 在左侧按分类浏览每个组件：每一页都有可交互的示例、属性表和亮 / 暗两种外观。
 - 源码、问题和更新记录在 [GitHub](https://github.com/kejie1/liquid-glass-ui)。
+
+</Localized>

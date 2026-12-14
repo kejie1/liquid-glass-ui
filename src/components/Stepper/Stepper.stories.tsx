@@ -7,7 +7,7 @@ const meta = {
   title: 'Controls/Stepper',
   component: Stepper,
   argTypes: {
-    'aria-label': { description: '无障碍名称；没有可见文字时必须提供。' },
+    'aria-label': { control: 'text' },
   },
 } satisfies Meta<typeof Stepper>
 export default meta

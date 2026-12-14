@@ -8,9 +8,9 @@ export interface ProgressProps extends HTMLAttributes<HTMLDivElement> {
    * @default null
    */
   value?: number | null
-  /** 最大值，默认 100。 */
+  /** The maximum. Defaults to 100. */
   max?: number
-  /** 进度条上方的文字标签；也是无障碍名称。 */
+  /** Label above the bar; also its accessible name. */
   label?: ReactNode
   /**
    * Show the percentage at the trailing end of the label row.

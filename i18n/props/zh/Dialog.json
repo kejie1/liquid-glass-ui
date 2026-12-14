@@ -1,0 +1,8 @@
+{
+  "DialogAction": {
+    "tone": "按钮语气：`default`、`prominent`（主题色，主要操作）或 `destructive`（红色，危险操作）。"
+  },
+  "DialogContent": {
+    "appearance": "外观：`alert`（居中的小警示框，默认）或 `sheet`（较大的内容面板）。"
+  }
+}

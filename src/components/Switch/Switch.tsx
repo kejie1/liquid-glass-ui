@@ -5,7 +5,7 @@ import { cx } from '../../lib/cx'
 import { GlassSurface } from '../GlassSurface'
 
 export interface SwitchProps extends ComponentPropsWithoutRef<typeof SwitchPrimitive.Root> {
-  /** 开关旁边的文字；点击文字也会切换。不传时请自行提供 `aria-label`。 */
+  /** Text next to the switch; clicking it toggles too. Without it, give the switch an `aria-label`. */
   label?: ReactNode
 }
 

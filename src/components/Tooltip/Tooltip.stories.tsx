@@ -4,21 +4,13 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './Tool
 
 const meta = {
   title: 'Overlays/Tooltip',
-  parameters: {
-    docs: {
-      description: {
-        component:
-          '提示气泡：悬停或聚焦时出现的简短说明，基于 Radix Tooltip。用 `TooltipProvider` 包住应用（设置延迟），再用 `Tooltip`、`TooltipTrigger` 和 `TooltipContent` 组合。',
-      },
-    },
-  },
   component: Tooltip,
   subcomponents: { TooltipContent, TooltipProvider },
   argTypes: {
-    children: { description: '内容。', control: false },
-    open: { description: '受控的打开状态，配合 `onOpenChange` 使用。', control: false },
-    defaultOpen: { description: '非受控时的初始打开状态。', control: false },
-    onOpenChange: { description: '打开状态变化时调用，参数是新的状态。', control: false },
+    children: { control: false },
+    open: { control: false },
+    defaultOpen: { control: false },
+    onOpenChange: { control: false },
     delayDuration: { control: 'number' },
     disableHoverableContent: { control: false },
   },

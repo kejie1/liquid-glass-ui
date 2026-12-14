@@ -1,0 +1,129 @@
+import { Canvas } from '@storybook/addon-docs/blocks'
+import * as ListStories from '../../../src/components/List/List.stories'
+import { ComponentGallery } from '../../../src/docs/ComponentGallery'
+import hero from '../../../docs/assets/hero.webp'
+import motion from '../../../docs/assets/glass-motion.webp'
+
+# Liquid Glass UI
+
+<img
+  src={hero}
+  alt="Liquid Glass components in light (left) and dark (right): a calendar, a card, a segmented control, a slider, a tab bar, a settings list and a search bar, floating over a colourful background"
+  width="1280"
+  height="720"
+  style={{ width: '100%', height: 'auto', borderRadius: 18, margin: '8px 0 20px' }}
+/>
+
+A **Liquid Glass** component library for React (npm package `liquid-glass-elements`), designed to match Apple's system controls in iOS 26 / macOS Tahoe: capsule buttons, floating tab bars and toolbars, segmented controls, alerts, and glass edges that bend the content behind them.
+
+- **Real refraction**: on Chromium an SVG displacement map refracts like a lens; Safari and Firefox fall back to frosted glass with the same shapes, strokes, highlights and interactions.
+- **Accent colour**: one variable, `--lg-accent`, 13 Apple system colour presets, or any colour you like; hover, pressed, tinted fills, focus rings, the dark variant and text colours are all derived for you.
+- **Performance modes**: `glass="auto | full | lite | off"`, so phones and low-end devices can draw less glass.
+- **Accessibility**: Reduce Transparency, Increase Contrast, Reduce Motion and forced colours all have matching styles; every story passes axe.
+- **One set of components**: buttons, forms, date picking, tables, navigation bars, popovers, drawers, breadcrumbs, empty states, skeletons… nearly 60, each with light and dark stories.
+
+<div
+  style={{ display: 'flex', gap: 24, alignItems: 'center', flexWrap: 'wrap', margin: '8px 0 24px' }}
+>
+  <img
+    src={motion}
+    alt="Animation: the highlight follows the pointer, then the bottom sheet is dragged away and a button brings it back"
+    width="400"
+    height="371"
+    style={{ borderRadius: 16, maxWidth: '100%', height: 'auto' }}
+  />
+  <p style={{ flex: '1 1 260px', margin: 0 }}>
+    The glass refracts what is behind it and the highlight follows the pointer; sheets, drawers and
+    notifications can be dragged away as on iOS. Try it on every component page below.
+  </p>
+</div>
+
+> The toolbar at the top switches **light / dark**, the **accent colour**, the **glass mode**, **contrast**, **motion**, the wallpaper and the **language** (中文 / English); every example on this site follows.
+
+## Components
+
+Click a card to open the component's page: an introduction, interactive examples, the props table, accessibility notes and the `npx liquid-glass-elements@latest add <name>` copy command.
+
+<ComponentGallery />
+
+## Install
+
+```bash
+npm install liquid-glass-elements
+# or
+pnpm add liquid-glass-elements
+yarn add liquid-glass-elements
+bun add liquid-glass-elements
+```
+
+The peer dependencies are `react` and `react-dom` (18.2+ or 19). Radix, `class-variance-authority`, `clsx` and `tailwind-merge` are installed with it as dependencies.
+
+> Published on npm: [`liquid-glass-elements`](https://www.npmjs.com/package/liquid-glass-elements) (`liquid-glass-ui` on npm is someone else's package and unrelated to this project). To try unreleased changes, run `npm run build && npm pack` in the repository, then `npm install ../liquid-glass-elements-x.y.z.tgz` in your project.
+
+If you would rather copy the source into your project and edit it than install the package, there are two command-line ways, and both copy the same source: in a shadcn project, `npx shadcn@latest add https://kejie1.github.io/liquid-glass-ui/r/dialog.json`; anywhere else, the bundled CLI: `npx liquid-glass-elements@latest init --css src/index.css` writes the core files and the one stylesheet, `styles/liquid-glass.css`, then `npx liquid-glass-elements@latest add dialog` adds components as you need them (the component folders hold only `.ts` / `.tsx`). The Tailwind v4 theme aliases are optional (`init --theme`). See [Install by copying the source](./?path=/docs/开始使用-手动安装（复制代码）--docs).
+
+## Import the styles
+
+Import the compiled styles at your app's entry (once):
+
+```tsx
+import 'liquid-glass-elements/styles.css'
+import { Button } from 'liquid-glass-elements'
+
+export function Example() {
+  return <Button variant="prominent">Continue</Button>
+}
+```
+
+The published CSS does **not** include Tailwind's preflight, so it won't reset your page. Projects that use Tailwind can take just the tokens:
+
+```css
+/* Tailwind v4 */
+@import 'tailwindcss';
+@import 'liquid-glass-elements/tokens.css';
+@import 'liquid-glass-elements/theme.css';
+```
+
+```js
+// Tailwind v3: tailwind.config.js
+import preset from 'liquid-glass-elements/preset'
+export default { presets: [preset], content: ['./src/**/*.{ts,tsx}'] }
+```
+
+Then utilities such as `text-label`, `bg-accent`, `rounded-card` and `shadow-glass` are available. The components still get their look from `styles.css`.
+
+## ThemeProvider
+
+`ThemeProvider` sets the accent colour, the appearance (light / dark) and the glass mode in one place. Menus, dialogs and tooltips that pop up render into a host node that carries the same settings, so they match the rest of the page.
+
+```tsx
+import 'liquid-glass-elements/styles.css'
+import { ThemeProvider } from 'liquid-glass-elements'
+
+export function App() {
+  return (
+    <ThemeProvider accent="purple" theme="system" glass="auto">
+      <Routes />
+    </ThemeProvider>
+  )
+}
+```
+
+| Prop         | Values                           | Description                                          |
+| ------------ | -------------------------------- | ---------------------------------------------------- |
+| `accent`     | a preset name, or any CSS colour | The accent colour; the system blue by default        |
+| `theme`      | `light` · `dark` · `system`      | The appearance; inherited from outside when not set  |
+| `glass`      | `auto` · `full` · `lite` · `off` | The glass mode                                       |
+| `tintSwitch` | `boolean`                        | Make `Switch` follow the accent too (iOS uses green) |
+
+Scopes can nest and the innermost wins; what an inner scope doesn't set is inherited from the outer one. You can do without the Provider: put `.dark` on `<html>`, and `data-accent` or `data-glass` on any ancestor.
+
+<Canvas of={ListStories.Settings} />
+
+## Next steps
+
+- [Theme and glass modes](?path=/docs/开始使用-主题与玻璃模式--docs): the 13 presets, custom colours, and how `auto` judges the device.
+- [Accessibility](?path=/docs/开始使用-无障碍--docs): system preferences, the matching attributes, contrast and the keyboard.
+- [Browser support](?path=/docs/开始使用-浏览器支持--docs): which material each engine draws, and where it falls back.
+- Browse every component by category in the sidebar: each page has interactive examples, the props table and both light and dark appearances.
+- The source, issues and the changelog are on [GitHub](https://github.com/kejie1/liquid-glass-ui).

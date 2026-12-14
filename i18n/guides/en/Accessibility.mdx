@@ -1,0 +1,38 @@
+import { Canvas } from '@storybook/addon-docs/blocks'
+import * as FieldStories from '../../../src/components/Field/Field.stories'
+
+# Accessibility
+
+The system's accessibility settings apply directly, and attributes can force them (for your app's own settings page; this site's **Contrast**, **Motion** and **Glass** toolbar items simulate them that way).
+
+| Preference                        | Media query                            | Attribute                             | Effect                                                                                                                              |
+| --------------------------------- | -------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Reduce Transparency               | `prefers-reduced-transparency: reduce` | `data-glass="off"` (or `glass="off"`) | Every glass surface becomes a solid material, with no blur or refraction                                                            |
+| Increase Contrast                 | `prefers-contrast: more`               | `data-contrast="more"`                | A nearly opaque backing under the glass and a hairline border; darker secondary text, separators and tracks; a 3px solid focus ring |
+| Reduce Motion                     | `prefers-reduced-motion: reduce`       | `data-motion="reduce"`                | Transitions, springs and spinning stop (the indicator pulses slowly instead, and skeletons stop shimmering)                         |
+| Forced colours (Windows contrast) | `forced-colors: active`                | —                                     | The glass layers are hidden; borders, selected states and focus rings use system colours                                            |
+
+```html
+<!-- Your app's own "Accessibility" settings page -->
+<html data-contrast="more" data-motion="reduce" data-glass="off"></html>
+```
+
+The attributes work on any ancestor (`<html>`, or the scope of a `ThemeProvider`).
+
+## Contrast
+
+- Secondary and tertiary text is lighter in dark mode and darker in light mode, to meet WCAG AA (4.5:1 for body text).
+- Accent fills with text on them (the `prominent` button, an on `Toggle`, `Switch`, `Checkbox`) are darkened, and the text is black or white by lightness: black on orange, green and yellow, white on blue, purple and red.
+- When frosted glass sits over a bright photo, text contrast depends on the background, and the normal mode doesn't guarantee AA; when you need that guarantee, use Increase Contrast or `glass="off"`.
+
+## Keyboard and semantics
+
+- Components built on Radix keep its keyboard behaviour; our own `TabBar`, `PageControl`, `Stepper`, `OTPField`, `Meter`, `NumberField` and `DatePicker` all work from the keyboard and have the matching ARIA roles.
+- Every focusable component has a `:focus-visible` focus ring.
+- Put form controls in a `Field` and the label, description and error message are wired up for you:
+
+<Canvas of={FieldStories.States} />
+
+## Testing
+
+Every story is checked with axe in both light and dark (WCAG 2.0–2.2 A/AA plus best practices); the main stories are scanned again with Increase Contrast, `off`, `lite` and Reduce Motion, and there are keyboard tests. `npm run a11y` prints a table of violations by rule.

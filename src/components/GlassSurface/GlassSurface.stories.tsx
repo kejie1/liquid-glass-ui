@@ -3,20 +3,12 @@ import { Glass, GlassSurface } from './GlassSurface'
 
 const meta = {
   title: 'Material/GlassSurface',
-  parameters: {
-    docs: {
-      description: {
-        component:
-          '玻璃表面：整个库的基础材质。给任意内容套上折射玻璃，用 `material`（`regular`、`clear`、`thick`）、`radius`、`elevation` 调整；其它组件都建立在它上面。`Glass` 是它的简写别名。',
-      },
-    },
-  },
   component: GlassSurface,
   subcomponents: { Glass },
   argTypes: {
     as: { control: false },
     tail: { control: false },
-    style: { description: '内联样式。', control: false },
+    style: { control: false },
   },
   args: { children: 'Liquid Glass', style: { padding: '18px 22px', width: 280 } },
 } satisfies Meta<typeof GlassSurface>

@@ -1,0 +1,12 @@
+{
+  "OTPField": {
+    "length": "位数，默认 6。",
+    "value": "受控的值。",
+    "defaultValue": "非受控时的初始值。",
+    "onValueChange": "输入变化时调用；输满时 `onComplete` 也会触发。",
+    "invalid": "标记为无效：设置 `aria-invalid` 并显示红色描边。",
+    "onComplete": "所有格子都填满时调用一次。",
+    "mode": "`numeric` 只保留数字；`alphanumeric` 保留字母和数字，并转为大写。",
+    "groupSize": "每 N 格后留一个小间隔，例如 3 显示为“123 456”。0 表示不分组。"
+  }
+}

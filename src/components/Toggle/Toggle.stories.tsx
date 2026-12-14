@@ -5,11 +5,6 @@ import { Toggle } from './Toggle'
 const meta = {
   title: 'Controls/Toggle',
   component: Toggle,
-  argTypes: {
-    asChild: {
-      description: '把行为合并到唯一的子元素上，而不是多渲染一层元素（Radix 的 `Slot`）。',
-    },
-  },
 } satisfies Meta<typeof Toggle>
 export default meta
 type Story = StoryObj<typeof meta>

@@ -1,0 +1,52 @@
+{
+  "ActionSheet": {
+    "AnchoredPopover": "iPad 形式：锚定在触发器上，带小尾巴，没有取消按钮（点外面关闭）。"
+  },
+  "DatePicker": {
+    "Compact": "iOS 紧凑样式，放在类似“设置”的行里。",
+    "MonthYearPicker": "点月份标题：出现年月滚轮（键盘：方向键，回车回到日期）。",
+    "WithTimeOpen": "`withTime`：日历下方是时间滚轮，值是 `YYYY-MM-DDTHH:mm`。",
+    "TimeZones": "同一个时刻，在四个时区读出。在任意一个里选日期或时间，其它的都会跟着变，因为它们持有同一个 `Date`。下方是最后一次选择时 `onValueChange` 给出的内容。",
+    "TimeZoneOpen": "滚轮和日历读的是该时区的时钟：这里是奥克兰（UTC+13）的 2026-12-11 07:00。"
+  },
+  "Input": {
+    "Types": "各种类型的输入框都保持玻璃外观：没有原生的数字微调按钮、搜索框装饰或 Safari 内边距。"
+  },
+  "MultiSelect": {
+    "ChipsOverflow": "选中的放不下时：显示两个标签，然后是“+N”。输入框保持单行高度。"
+  },
+  "NavigationMenu": {
+    "UnderSecondTrigger": "在自己的触发器（这里是第二个）下方打开，而不是在第一个下方。",
+    "ClampedAtEdge": "靠近窗口边缘时，面板保持在窗口内 12px，而不是溢出。"
+  },
+  "PageControl": {
+    "OnMedia": "白色圆点，直接放在照片上；托盘让它们在杂乱的照片上也清晰可读。"
+  },
+  "PopoverTail": {
+    "Sides": "小尾巴在面板的每一侧；每个都是同一个玻璃形状的一部分。",
+    "Shifted": "面板与触发器的末端或起始端对齐时，小尾巴沿着边缘移动。"
+  },
+  "Select": {
+    "Open": "菜单保持打开，方便查看选中行、对勾列和圆角。"
+  },
+  "Sheet": {
+    "DragToDismiss": "可滚动的内容：滚动列表，然后从顶部往下拉（或拖动标题栏）关闭。触摸时拖动抓手或标题栏。",
+    "NotDismissible": "`dismissible={false}`：不能拖动关闭，Esc 和点击外部也无效；只有按钮能关闭它。"
+  },
+  "Skeleton": {
+    "Static": "`animate={false}`：静止的占位，减弱动态效果时总是这样。"
+  },
+  "Slider": {
+    "Active": "按住时把手的样子：在轨道上方膨胀成透明镜头。"
+  },
+  "Table": {
+    "SelectAll": "内置选择：表头复选框选择所有行（部分选中时为半选），Shift 点击或 Shift+空格选择一段，空格切换当前聚焦的复选框。"
+  },
+  "TimePicker": {
+    "Inline": "内联的滚轮：12 小时制（en-US，带 AM/PM）和 24 小时制（de-DE，5 分钟步长）。",
+    "Compact": "iOS 紧凑样式，放在类似“设置”的行里；zh-CN 把“上午/下午”放在小时前面。"
+  },
+  "Toast": {
+    "Imperative": "在任意位置调用 `toast()`，由一个 `<Toaster />` 渲染。"
+  }
+}

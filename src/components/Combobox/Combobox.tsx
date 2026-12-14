@@ -31,39 +31,39 @@ type InputProps = Omit<
 >
 
 interface CoreProps extends InputProps {
-  /** 候选项：`{ value, label, disabled? }` 数组。 */
+  /** The suggestions: an array of `{ value, label, disabled? }`. */
   options: ComboboxOption[]
   /** Text shown when nothing matches. */
   emptyText?: ReactNode
-  /** 标记为无效：设置 `aria-invalid` 并显示红色描边。 */
+  /** Marks the field invalid: sets `aria-invalid` and draws the red outline. */
   invalid?: boolean
   /** Custom match; defaults to a case-insensitive "contains" on the label. */
   filter?: (option: ComboboxOption, query: string) => boolean
-  /** 展开按钮的无障碍名称（默认随语言）。 */
+  /** Accessible name of the button that opens the list (defaults by locale). */
   openLabel?: string
 }
 
 export interface ComboboxProps extends CoreProps {
-  /** 受控的选中值（`null` 表示未选）。 */
+  /** The selected value (controlled; `null` for none). */
   value?: string | null
   /**
-   * 非受控时的初始选中值。
+   * The initially selected value (uncontrolled).
    * @default null
    */
   defaultValue?: string | null
-  /** 选中项变化时调用，清空时为 `null`。 */
+  /** Called when the selection changes; `null` when it is cleared. */
   onValueChange?: (value: string | null) => void
 }
 
 export interface AutocompleteProps extends CoreProps {
-  /** 受控的输入文字。 */
+  /** The typed text (controlled). */
   value?: string
   /**
-   * 非受控时的初始输入文字。
+   * The initial text (uncontrolled).
    * @default ''
    */
   defaultValue?: string
-  /** 输入文字变化时调用。 */
+  /** Called with the new text as it is typed. */
   onValueChange?: (value: string) => void
 }
 

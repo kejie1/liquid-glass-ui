@@ -1,0 +1,9 @@
+{
+  "Field": {
+    "invalid": "标记为无效：子控件会设置 `aria-invalid`，错误信息 `FieldError` 随之显示。",
+    "required": "必填：标签后显示星号，并传给子控件。",
+    "disabled": "禁用：传给子控件。",
+    "name": "控件的名字；也是它在 <Form errors> 里对应消息的键。",
+    "error": "错误信息；字段无效时由 <FieldError> 显示。"
+  }
+}

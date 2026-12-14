@@ -1,5 +1,26 @@
 import { addons } from 'storybook/manager-api'
 import { create } from 'storybook/theming/create'
+import ui from '../i18n/ui.json'
+
+// The docs language (see .storybook/i18n.tsx): the URL's `globals=locale:…`, else the saved
+// choice, else the browser's. The sidebar labels follow it.
+const LOCALE_KEY = 'lg-docs-locale'
+function managerLocale(): 'zh' | 'en' {
+  const fromUrl = new URLSearchParams(location.search).get('globals')?.match(/locale:(zh|en)/)?.[1]
+  if (fromUrl === 'zh' || fromUrl === 'en') return fromUrl
+  try {
+    const saved = localStorage.getItem(LOCALE_KEY)
+    if (saved === 'zh' || saved === 'en') return saved
+  } catch {
+    // Storage blocked.
+  }
+  return (navigator.languages?.[0] ?? navigator.language ?? 'en').toLowerCase().startsWith('zh')
+    ? 'zh'
+    : 'en'
+}
+const locale = managerLocale()
+const labels = ui as Record<string, { zh: string; en: string }>
+const label = (name: string) => labels[`sidebar.${name}`]?.[locale] ?? name
 
 const dark = window.matchMedia?.('(prefers-color-scheme: dark)').matches
 // Relative to the page, so it works under any base path (e.g. /liquid-glass-ui/).
@@ -39,13 +60,39 @@ const night = create({
 
 addons.setConfig({
   theme: dark ? night : light,
-  sidebar: { showRoots: true },
+  sidebar: { showRoots: true, renderLabel: (item: { name: string }) => label(item.name) },
   enableShortcuts: true,
 })
 
-// Storybook titles every page "<page> ⋅ Storybook"; keep the page, name the site.
+// The sidebar is drawn once per language: when the toolbar or a docs page switches it, save the
+// choice and draw the manager again (the preview has already switched).
+addons.register('lg-docs-locale', (api) => {
+  api.on('globalsUpdated', (e: { globals?: { locale?: string } }) => {
+    const next = e.globals?.locale
+    if ((next !== 'zh' && next !== 'en') || next === locale) return
+    try {
+      localStorage.setItem(LOCALE_KEY, next)
+    } catch {
+      // Storage blocked: the URL still carries it.
+    }
+    const url = new URL(location.href)
+    const globals = (url.searchParams.get('globals') ?? '')
+      .split(';')
+      .filter((g) => g && !g.startsWith('locale:'))
+    url.searchParams.set('globals', [...globals, `locale:${next}`].join(';'))
+    location.replace(url)
+  })
+})
+
+// Storybook titles every page "<page> ⋅ Storybook"; keep the page, name the site, and translate
+// the guide titles.
+const translateTitle = (title: string) =>
+  title.replace(/[^/⋅]+/g, (part) => {
+    const name = part.trim()
+    return name && labels[`sidebar.${name}`] ? part.replace(name, label(name)) : part
+  })
 const retitle = () => {
-  const next = document.title
+  const next = translateTitle(document.title)
     .replace(/\s*⋅\s*Storybook$/, ' ⋅ Liquid Glass UI')
     .replace(/^(.+? \/ )?(.+?) - \2 ⋅/, '$1$2 ⋅')
   if (next !== document.title) document.title = next

@@ -10,16 +10,16 @@ export interface OTPFieldProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,
   'value' | 'defaultValue' | 'onChange' | 'type' | 'maxLength' | 'size'
 > {
-  /** 位数，默认 6。 */
+  /** Number of digits. Defaults to 6. */
   length?: number
-  /** 受控的值。 */
+  /** The code (controlled). */
   value?: string
   /**
-   * 非受控时的初始值。
+   * The initial code (uncontrolled).
    * @default ''
    */
   defaultValue?: string
-  /** 输入变化时调用；输满时 `onComplete` 也会触发。 */
+  /** Called on each change; once every digit is filled `onComplete` fires too. */
   onValueChange?: (value: string) => void
   /** Called once every cell is filled. */
   onComplete?: (value: string) => void
@@ -33,7 +33,7 @@ export interface OTPFieldProps extends Omit<
    * @default length === 6 ? 3 : 0
    */
   groupSize?: number
-  /** 标记为无效：设置 `aria-invalid` 并显示红色描边。 */
+  /** Marks the field invalid: sets `aria-invalid` and draws the red outline. */
   invalid?: boolean
 }
 

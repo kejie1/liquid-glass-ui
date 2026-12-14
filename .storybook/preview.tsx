@@ -1,8 +1,9 @@
 ﻿import { useEffect, useState } from 'react'
 import type { Decorator, Preview } from '@storybook/react-vite'
-import { Description, Primary, Stories, Subtitle, Title } from '@storybook/addon-docs/blocks'
+import { Primary, Subtitle, Title } from '@storybook/addon-docs/blocks'
 import { CopySource } from './CopySource'
-import { A11yNotes, Props, Usage } from './DocsBlocks'
+import { A11yNotes, Description, Props, Stories, Usage } from './DocsBlocks'
+import { LocaleSwitch, detectLocale, t } from './i18n'
 import { TooltipProvider } from '../src/components/Tooltip'
 import {
   ACCENT_NAMES,
@@ -15,6 +16,10 @@ import {
 import { LiquiBackdrop } from '../src/vendor/liqui/backdrop'
 import '../src/styles/index.css'
 import './preview.css'
+
+// The toolbar speaks the docs language; switching it reloads the manager, and so this frame.
+const LOCALE = detectLocale()
+const tb = (key: string, vars?: Record<string, string>) => t(`toolbar.${key}`, LOCALE, vars)
 
 /** The toolbar's custom accent: a brand colour that is not one of Apple's. */
 const BRAND = '#d946ef'
@@ -126,9 +131,11 @@ const preview: Preview = {
     docs: {
       // Stories render inline, so they follow the toolbar like the canvas does.
       canvas: { sourceState: 'hidden' },
-      // The default autodocs page plus the copy-paste block (see CopySource.tsx).
+      // The default autodocs page plus the copy-paste block (see CopySource.tsx), in the chosen
+      // language (see i18n.tsx): the description, the props table and the stories are ours.
       page: () => (
         <>
+          <LocaleSwitch />
           <Title />
           <Subtitle />
           <Description />
@@ -143,6 +150,8 @@ const preview: Preview = {
     },
   },
   initialGlobals: {
+    // The browser's language, or the one chosen before (see i18n.tsx).
+    locale: LOCALE,
     theme: 'light',
     wallpaper: 'valley',
     accent: 'blue',
@@ -151,78 +160,89 @@ const preview: Preview = {
     motion: 'normal',
   },
   globalTypes: {
-    theme: {
-      description: 'Light or dark Liquid Glass',
+    locale: {
+      description: tb('localeDesc'),
       toolbar: {
-        title: 'Theme',
+        title: tb('locale'),
+        icon: 'globe',
         items: [
-          { value: 'light', title: 'Light', icon: 'sun' },
-          { value: 'dark', title: 'Dark', icon: 'moon' },
+          { value: 'zh', title: '中文' },
+          { value: 'en', title: 'English' },
+        ],
+        dynamicTitle: true,
+      },
+    },
+    theme: {
+      description: tb('themeDesc'),
+      toolbar: {
+        title: tb('theme'),
+        items: [
+          { value: 'light', title: tb('light'), icon: 'sun' },
+          { value: 'dark', title: tb('dark'), icon: 'moon' },
         ],
         dynamicTitle: true,
       },
     },
     accent: {
-      description: 'Accent (tint) colour',
+      description: tb('accentDesc'),
       toolbar: {
-        title: 'Accent',
+        title: tb('accent'),
         icon: 'paintbrush',
         items: [
           ...ACCENT_NAMES.map((value) => ({ value, title: value })),
-          { value: 'brand', title: `custom ${BRAND}` },
+          { value: 'brand', title: tb('custom', { color: BRAND }) },
         ],
         dynamicTitle: true,
       },
     },
     contrast: {
-      description: 'Simulate Increase Contrast (prefers-contrast: more)',
+      description: tb('contrastDesc'),
       toolbar: {
-        title: 'Contrast',
+        title: tb('contrast'),
         icon: 'contrast',
         items: [
-          { value: 'normal', title: 'Normal contrast' },
-          { value: 'more', title: 'Increased contrast' },
+          { value: 'normal', title: tb('contrastNormal') },
+          { value: 'more', title: tb('contrastMore') },
         ],
         dynamicTitle: true,
       },
     },
     motion: {
-      description: 'Simulate Reduce Motion (prefers-reduced-motion: reduce)',
+      description: tb('motionDesc'),
       toolbar: {
-        title: 'Motion',
+        title: tb('motion'),
         icon: 'transfer',
         items: [
-          { value: 'normal', title: 'Normal motion' },
-          { value: 'reduce', title: 'Reduced motion' },
+          { value: 'normal', title: tb('motionNormal') },
+          { value: 'reduce', title: tb('motionReduce') },
         ],
         dynamicTitle: true,
       },
     },
     glass: {
-      description:
-        'Glass mode (ThemeProvider glass). Off simulates Reduce Transparency; lite and auto are the performance modes.',
+      description: tb('glassDesc'),
       toolbar: {
-        title: 'Glass',
+        title: tb('glass'),
         icon: 'lightning',
         items: [
-          { value: 'full', title: 'Full (refraction)' },
-          { value: 'lite', title: 'Lite (frost)' },
-          { value: 'off', title: 'Off (solid, Reduce Transparency)' },
-          { value: 'auto', title: 'Auto (device)' },
-          { value: 'system', title: 'System (follow Reduce Transparency)' },
+          { value: 'full', title: tb('glassFull') },
+          { value: 'lite', title: tb('glassLite') },
+          { value: 'off', title: tb('glassOff') },
+          { value: 'auto', title: tb('glassAuto') },
+          { value: 'system', title: tb('glassSystem') },
         ],
         dynamicTitle: true,
       },
     },
     wallpaper: {
-      description: 'Background behind the glass',
+      description: tb('wallpaperDesc'),
       toolbar: {
-        title: 'Wallpaper',
+        title: tb('wallpaper'),
         items: [
-          { value: 'valley', title: 'Yosemite' },
-          { value: 'coast', title: 'Coast' },
-          { value: 'mesh', title: 'Mesh' },
-          { value: 'stripes', title: 'Stripes' },
+          { value: 'valley', title: tb('valley') },
+          { value: 'coast', title: tb('coast') },
+          { value: 'mesh', title: tb('mesh') },
+          { value: 'stripes', title: tb('stripes') },
         ],
         dynamicTitle: true,
       },

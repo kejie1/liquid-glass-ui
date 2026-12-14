@@ -1,5 +1,6 @@
 import manifestJson from '../../cli/manifest.json'
 import type { Manifest } from '../../cli/lib/transform.mjs'
+import { T } from '../../.storybook/i18n'
 
 const manifest = manifestJson as Manifest
 
@@ -16,10 +17,10 @@ export function CoreFiles() {
         ))}
       </ul>
       <p>
-        npm 依赖：
+        <T k="core.npm" />
         {Object.entries(core.npm).map(([n, v], i) => (
           <span key={n}>
-            {i ? '、' : ''}
+            {i ? ', ' : ''}
             <code>
               {n}@{v}
             </code>

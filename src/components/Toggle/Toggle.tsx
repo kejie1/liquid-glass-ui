@@ -4,7 +4,7 @@ import { forwardRef, type ComponentPropsWithoutRef } from 'react'
 import { cx } from '../../lib/cx'
 
 export interface ToggleProps extends ComponentPropsWithoutRef<typeof TogglePrimitive.Root> {
-  /** 尺寸：`sm`、`md`（默认）、`icon`（正方形图标按钮，需要 `aria-label`）。 */
+  /** Size: `sm`, `md` (the default) or `icon` (a square icon button; needs an `aria-label`). */
   size?: 'sm' | 'md' | 'icon'
 }
 

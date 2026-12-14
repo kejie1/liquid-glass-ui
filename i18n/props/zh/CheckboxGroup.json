@@ -1,0 +1,18 @@
+{
+  "CheckboxGroup": {
+    "value": "受控的已选值数组。",
+    "defaultValue": "非受控时的初始已选值。",
+    "onValueChange": "已选值变化时调用，参数是新的值数组。",
+    "disabled": "禁用整组（或这一项）。",
+    "children": "`CheckboxGroupItem` 列表。",
+    "allValues": "所有项的值；`<CheckboxGroupParent>` 靠它来全选或全部清除。"
+  },
+  "CheckboxGroupItem": {
+    "value": "这一项的值。",
+    "label": "这一项的文字标签。",
+    "disabled": "禁用整组（或这一项）。"
+  },
+  "CheckboxGroupParent": {
+    "label": "“全选”框的文字，例如“全部通知”。"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "Stepper": {
+    "value": "受控的数值。",
+    "defaultValue": "非受控时的初始值。",
+    "min": "最小值。",
+    "max": "最大值。",
+    "step": "步长，默认 1。",
+    "disabled": "禁用两个按钮。",
+    "onValueChange": "数值变化时调用。",
+    "decrementLabel": "减号按钮的无障碍名称。",
+    "incrementLabel": "加号按钮的无障碍名称。"
+  }
+}

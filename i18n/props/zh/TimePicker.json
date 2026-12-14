@@ -1,0 +1,47 @@
+{
+  "TimePicker": {
+    "variant": "`field`：和 Select 一样的玻璃药丸（默认）；`compact`：iOS 紧凑的灰色时间按钮；`inline`：直接显示滚轮，没有弹层。",
+    "value": "受控的值（`null` 为未选）：`HH:mm`（24 小时制），如 `\"09:41\"`，和 `<input type=\"time\">` 一样。只是挂钟时间，不带日期和时区，所以可以直接从服务端传，也不涉及夏令时。",
+    "defaultValue": "非受控的初始值，`HH:mm`。",
+    "onValueChange": "滚轮每次转动时调用，参数是新的 `HH:mm`（总是 24 小时制，不管 `hourCycle` 怎么显示），分钟是 `minuteStep` 的倍数。",
+    "locale": "语言（BCP 47），决定按钮文字、默认的 12/24 小时制、上午/下午的名称和内置文字（`zh` 为中文）。",
+    "hourCycle": "12（带上午/下午）或 24 小时制，默认跟随 `locale`。",
+    "minuteStep": "分钟步长（1–30），如 5 或 15，默认 1。不在步长上的值显示为它下面的一档。",
+    "placeholderTime": "未选择时滚轮停在的时间（`HH:mm`），默认 `\"09:00\"`。",
+    "placeholder": "未选择时按钮上的文字。默认“Select time” / “选择时间”。",
+    "labels": "替换部分内置文字（时、分、上午/下午、弹层名称、占位文字）。默认英文，`zh` 语言为中文。",
+    "open": "弹层是否打开（受控），配合 `onOpenChange` 使用。`inline` 时不用。",
+    "defaultOpen": "弹层初始是否打开（非受控）。",
+    "onOpenChange": "弹层打开或关闭时调用，参数是新的打开状态。",
+    "name": "表单字段名，通过隐藏输入提交 `HH:mm`，未选为空。",
+    "id": "触发按钮的 id。在 `Field` 里默认用字段的 id（与标签关联）。",
+    "disabled": "禁用触发按钮（以及滚轮）。在 `Field` 里也会继承。",
+    "required": "标记为必填（`aria-required`）。在 `Field` 里也会继承。",
+    "invalid": "显示无效状态并设置 `aria-invalid`。在 `Field` 里也会继承。",
+    "aria-label": "没有外层 Field 标签时的无障碍名称。",
+    "className": "触发按钮（或内联滚轮）的额外类名。",
+    "side": "弹层在触发器的哪一侧打开（空间不够时会翻转）。",
+    "align": "弹层相对触发器的对齐。"
+  },
+  "TimeWheels": {
+    "value": "显示的时间 `{ hours, minutes }`（24 小时制）；`null` 时显示 `placeholderTime`。",
+    "onValueChange": "滚轮转动时调用，参数是新的 `{ hours, minutes }`；分钟是 `minuteStep` 的倍数。",
+    "placeholderTime": "没有值时显示的时间；第一次转动从它开始。默认 09:00。",
+    "locale": "语言（BCP 47），决定上午/下午的名称、列的顺序和内置文字。",
+    "hourCycle": "12（带上午/下午）或 24 小时制。默认跟随语言。",
+    "minuteStep": "分钟间隔，例如 5 或 15。默认 1。",
+    "rows": "每个滚轮显示几行：5 行和 iOS 一样，空间小时用 3 行。",
+    "labels": "替换部分列的无障碍名称。默认英文，`zh` 为中文。",
+    "disabled": "禁用所有滚轮。",
+    "className": "滚轮容器的额外类名。"
+  },
+  "Wheel": {
+    "options": "从上到下的选项：`{ value, label }`。",
+    "value": "选中选项的 `value`（受控）。",
+    "onValueChange": "滚轮停在某个选项上时调用（滚动或用按键移动），参数是它的 `value`。",
+    "aria-label": "这一列的无障碍名称，例如“时”。",
+    "rows": "显示几行（奇数）：5 行和 iOS 滚轮一样，空间小时用 3 行。",
+    "className": "滚轮的额外类名。",
+    "disabled": "禁用滚轮：移出 Tab 顺序并设置 `aria-disabled`。"
+  }
+}

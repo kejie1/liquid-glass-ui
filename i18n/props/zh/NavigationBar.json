@@ -1,0 +1,21 @@
+{
+  "NavigationBar": {
+    "title": "居中的标题；大标题模式下显示在下方。",
+    "subtitle": "标题下方：日期、数量或简短状态。",
+    "titleDisplay": "`large`：34pt 大标题放在按钮下方，用于滚动视图顶部；`inline`：17pt 标题放在按钮之间，用于滚动之后或推入的页面。",
+    "leading": "前缘的按钮，通常是返回按钮。",
+    "trailing": "后缘的按钮。",
+    "scrollEdge": "让滚到导航栏下面的内容渐隐并模糊，即 iOS 26 的滚动边缘效果。导航栏固定在滚动内容之上时打开。",
+    "headingLevel": "标题的标题级别。"
+  },
+  "NavigationBarBackButton": {
+    "label": "上一页的标题。没有时按钮是只有箭头的圆形。",
+    "size": "尺寸：`mini`、`sm`、`md`（默认）、`lg`、`xl`；`icon`、`icon-sm`、`icon-lg` 是正方形图标按钮，需要 `aria-label`。",
+    "loading": "显示加载菊花并禁用点击，按钮宽度保持不变。"
+  },
+  "NavigationBarButton": {
+    "size": "尺寸：`mini`、`sm`、`md`（默认）、`lg`、`xl`；`icon`、`icon-sm`、`icon-lg` 是正方形图标按钮，需要 `aria-label`。",
+    "loading": "显示加载菊花并禁用点击，按钮宽度保持不变。",
+    "prominent": "蓝色实心按钮，用于唯一的主要操作（完成、添加）。"
+  }
+}

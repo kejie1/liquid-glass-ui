@@ -1,111 +1,101 @@
+import { t, useLocale } from '../../.storybook/i18n'
+
 /**
- * The component grid on the docs landing page. Every card links to the component's docs page;
+ * The component grid on the docs landing page. The one-line blurbs are in i18n/ui.json
+ * (`gallery.<name>`, `gallery.group.<title>`), in both languages. Every card links to the component's docs page;
  * the id follows Storybook's rule (`<category>-<name>--docs`, lower-cased, spaces to dashes),
- * so a new component only needs a line here.
+ * so a new component only needs a line here and a blurb in i18n/ui.json.
  */
 const GROUPS: {
   title: string
-  blurb: string
-  items: [name: string, blurb: string, category?: string][]
+  items: [name: string, category?: string][]
 }[] = [
   {
     title: 'Controls',
-    blurb: '控件',
     items: [
-      ['Button', '五种样式、六种尺寸，加载态'],
-      ['Badge', '小胶囊，五种语义色'],
-      ['Checkbox', '圆形选择控件，带对勾动画'],
-      ['CheckboxGroup', '一组复选框'],
-      ['Input', '胶囊玻璃输入框'],
-      ['NumberField', '数字输入，键盘和按钮增减'],
-      ['RadioGroup', '单选组'],
-      ['SearchField', '带清除按钮的搜索栏'],
-      ['Select', '胶囊弹出按钮加玻璃菜单'],
-      ['Slider', '单滑块和区间滑块'],
-      ['Stepper', '加减步进器'],
-      ['Switch', '51×31 开关，弹簧旋钮'],
-      ['Tabs', '分段控件，选中项会滑动'],
-      ['Textarea', '大圆角玻璃文本区'],
-      ['Toggle', '开关按钮'],
-      ['ToggleGroup', '单选或多选的按钮组'],
+      ['Button'],
+      ['Badge'],
+      ['Checkbox'],
+      ['CheckboxGroup'],
+      ['Input'],
+      ['NumberField'],
+      ['RadioGroup'],
+      ['SearchField'],
+      ['Select'],
+      ['Slider'],
+      ['Stepper'],
+      ['Switch'],
+      ['Tabs'],
+      ['Textarea'],
+      ['Toggle'],
+      ['ToggleGroup'],
     ],
   },
   {
     title: 'Forms',
-    blurb: '表单',
     items: [
-      ['Field', '标签、说明和错误信息'],
-      ['Fieldset', '给一组控件加标题'],
-      ['Form', '校验和服务端错误'],
-      ['Autocomplete', '输入时给出建议'],
-      ['Combobox', '输入过滤并选一项'],
-      ['MultiSelect', '带搜索的多选'],
-      ['OTPField', '验证码输入'],
-      ['DatePicker', '日历弹出层，单选、范围、带时间'],
-      ['TimePicker', 'iOS 时间滚轮'],
+      ['Field'],
+      ['Fieldset'],
+      ['Form'],
+      ['Autocomplete'],
+      ['Combobox'],
+      ['MultiSelect'],
+      ['OTPField'],
+      ['DatePicker'],
+      ['TimePicker'],
     ],
   },
   {
     title: 'Content',
-    blurb: '内容',
     items: [
-      ['List', 'iOS 设置式分组列表'],
-      ['Table', '排序、多选、吸顶表头'],
-      ['Accordion', '可展开的分组'],
-      ['Collapsible', '单个折叠区'],
-      ['Avatar', '图片或姓名首字母'],
-      ['Empty', '空状态与无搜索结果'],
-      ['ScrollArea', '自定义滚动条'],
-      ['Separator', '分隔线'],
+      ['List'],
+      ['Table'],
+      ['Accordion'],
+      ['Collapsible'],
+      ['Avatar'],
+      ['Empty'],
+      ['ScrollArea'],
+      ['Separator'],
     ],
   },
   {
     title: 'Navigation',
-    blurb: '导航',
     items: [
-      ['TabBar', '浮动标签栏'],
-      ['Toolbar', '图标共享一块玻璃'],
-      ['NavigationBar', '大标题导航栏'],
-      ['NavigationMenu', '带下拉面板的导航'],
-      ['Menubar', '菜单栏'],
-      ['Breadcrumb', '面包屑路径'],
-      ['Pagination', '页码'],
-      ['PageControl', '页面圆点'],
+      ['TabBar'],
+      ['Toolbar'],
+      ['NavigationBar'],
+      ['NavigationMenu'],
+      ['Menubar'],
+      ['Breadcrumb'],
+      ['Pagination'],
+      ['PageControl'],
     ],
   },
   {
     title: 'Overlays',
-    blurb: '浮层',
     items: [
-      ['Dialog', '警告框和较大的面板'],
-      ['Sheet', '可拖动关闭的底部面板'],
-      ['Drawer', '左右侧抽屉'],
-      ['ActionSheet', '操作菜单'],
-      ['Popover', '带尖角的弹出层'],
-      ['Popover tail', '弹出层的尖角'],
-      ['Tooltip', '帮助标签'],
-      ['PreviewCard', '悬停预览卡片'],
-      ['DropdownMenu', '下拉菜单'],
-      ['ContextMenu', '右键菜单'],
-      ['Toast', '通知，可滑动关闭'],
+      ['Dialog'],
+      ['Sheet'],
+      ['Drawer'],
+      ['ActionSheet'],
+      ['Popover'],
+      ['Popover tail'],
+      ['Tooltip'],
+      ['PreviewCard'],
+      ['DropdownMenu'],
+      ['ContextMenu'],
+      ['Toast'],
     ],
   },
   {
     title: 'Status',
-    blurb: '状态',
-    items: [
-      ['Progress', '进度条，含不确定态'],
-      ['Meter', '带好、一般、差颜色的度量'],
-      ['ActivityIndicator', '菊花'],
-      ['Skeleton', '带光泽扫过的加载占位'],
-    ],
+    items: [['Progress'], ['Meter'], ['ActivityIndicator'], ['Skeleton']],
   },
   {
     title: 'Material & Layout',
-    blurb: '材质与布局',
     items: [
-      ['GlassSurface', '所有玻璃表面的原语', 'Material'],
-      ['Card', '内容层的分组表面', 'Layout'],
+      ['GlassSurface', 'Material'],
+      ['Card', 'Layout'],
     ],
   },
 ]
@@ -130,6 +120,7 @@ const CSS = `
 `
 
 export function ComponentGallery() {
+  const locale = useLocale()
   return (
     <div className="lg-gallery">
       <style>{CSS}</style>
@@ -137,14 +128,14 @@ export function ComponentGallery() {
         <section key={group.title} aria-label={group.title}>
           <h3>
             {group.title}
-            <small>{group.blurb}</small>
+            {locale === 'zh' ? <small>{t(`gallery.group.${group.title}`, locale)}</small> : null}
           </h3>
           <ul>
-            {group.items.map(([name, blurb, category]) => (
+            {group.items.map(([name, category]) => (
               <li key={name}>
                 <a href={`?path=/docs/${slug(category ?? group.title)}-${slug(name)}--docs`}>
                   <strong>{name}</strong>
-                  <span>{blurb}</span>
+                  <span>{t(`gallery.${name}`, locale)}</span>
                 </a>
               </li>
             ))}

@@ -1,0 +1,16 @@
+{
+  "ListItem": {
+    "tone": "行的语气：`default`、`destructive`（红色）或 `accent`（主题色）。",
+    "disabled": "禁用：变暗并且不可点击。",
+    "href": "不是链接。给 `onClick` 则渲染成按钮。",
+    "icon": "前置图标，以白色画在圆角彩色方块上。",
+    "iconColor": "方块的颜色，例如 var(--lg-blue) 或 '#ff9500'。",
+    "subtitle": "标题下方的一行文字。",
+    "detail": "尾部的次要值，例如当前设置。",
+    "accessory": "`chevron` 表示可以进入下一级，`check` 表示选中的选项，或者放一个控件，例如 Switch。"
+  },
+  "ListSection": {
+    "header": "分组上方的小标题。",
+    "footer": "分组下方的说明文字。"
+  }
+}

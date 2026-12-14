@@ -1,0 +1,234 @@
+{
+  "Accordion": {
+    "en": "Collapsible rows in one inset-grouped container. The container is the frosted content-layer material (like Card), not a lens: it changes height as rows open, and Apple keeps glass for the controls that float over content.",
+    "zh": "一个内缩分组容器里的多行可展开内容。容器是磨砂的内容层材质（和 Card 一样），不是镜头：行展开时它会改变高度，而 Apple 只把玻璃留给浮在内容之上的控件。"
+  },
+  "ActionSheet": {
+    "en": "An action sheet: a set of actions that rises from the bottom (iOS style), built on Radix Dialog. Compose it from `ActionSheetTrigger`, `ActionSheetContent` and `ActionSheetAction`.",
+    "zh": "操作表：从底部弹出的一组操作（iOS 风格），基于 Radix Dialog。用 `ActionSheetTrigger`、`ActionSheetContent` 和 `ActionSheetAction` 组合。"
+  },
+  "ActivityIndicator": {
+    "en": "The iOS eight-spoke spinner. It turns in 45° steps, like UIActivityIndicatorView.",
+    "zh": "iOS 的八辐加载指示器，像 UIActivityIndicatorView 一样按 45° 一步转动。"
+  },
+  "Autocomplete": {
+    "en": "A text field that filters a list of suggestions as you type, and still accepts text that is not in the list. It shares its field and popup with `Combobox`.",
+    "zh": "自动补全：边输入边过滤建议列表的文本框，同时允许输入列表以外的内容；和 `Combobox` 共用同一套输入框和弹层。"
+  },
+  "Avatar": {
+    "en": "Content, not chrome: Apple keeps glass out of the content layer, so an avatar is a plain picture with a hairline inner edge. Without a picture it shows initials on the iOS Contacts grey gradient.",
+    "zh": "头像是内容而不是界面外壳：Apple 不在内容层用玻璃，所以头像是一张带细线内边缘的普通图片。没有图片时，在 iOS“通讯录”的灰色渐变上显示首字母。"
+  },
+  "Badge": {
+    "en": "A small capsule for a status or a count; its colours follow the accent and the system colours.",
+    "zh": "小号胶囊徽标，用来显示状态或数量；颜色语义跟随主题色与系统色。"
+  },
+  "Breadcrumb": {
+    "en": "A trail of links to the current page. Name it with `aria-label` (defaults to \"Breadcrumb\").",
+    "zh": "通往当前页面的一串链接。用 `aria-label` 命名（默认“Breadcrumb”）。"
+  },
+  "Button": {
+    "en": "The iOS 26 capsule button. `glass` is the default refracting glass, `prominent` is filled with the accent (one primary action per screen), `tinted` has a pale fill, `plain` has no background, and `destructive` is for deleting. `loading` shows the spinner and blocks clicks.",
+    "zh": "iOS 26 胶囊按钮。`glass` 是默认的折射玻璃，`prominent` 用主题色填充（每个界面一个主操作），`tinted` 是淡色底，`plain` 无背景，`destructive` 用于删除类操作。`loading` 会显示菊花并禁用点击。"
+  },
+  "Card": {
+    "en": "A container for content on the glass material. Compose it from `CardHeader`, `CardTitle`, `CardDescription`, `CardContent` and `CardFooter`.",
+    "zh": "卡片：玻璃材质的内容容器。用 `CardHeader`、`CardTitle`、`CardDescription`、`CardContent` 和 `CardFooter` 组合。"
+  },
+  "Checkbox": {
+    "en": "An iOS-style checkbox, built on Radix Checkbox. It can be unchecked, checked or mixed (`checked=\"indeterminate\"`); with `label` the text is tied to the box, and clicking the text toggles it too.",
+    "zh": "iOS 风格的复选框，基于 Radix Checkbox。支持未选、选中和半选（`checked=\"indeterminate\"`）；传 `label` 时文字与复选框关联，点击文字也能切换。"
+  },
+  "CheckboxGroup": {
+    "en": "Shared state for a stack of checkboxes.",
+    "zh": "一组复选框的共享状态。"
+  },
+  "Collapsible": {
+    "en": "One region that opens and closes, built on Radix Collapsible: `CollapsibleTrigger` toggles `CollapsibleContent`. For several sections where one opens at a time, use `Accordion`.",
+    "zh": "单个可展开、收起的区域，基于 Radix Collapsible：`CollapsibleTrigger` 切换 `CollapsibleContent`。多个互斥的区块请用 `Accordion`。"
+  },
+  "Combobox": {
+    "en": "A glass field with a filtering popup; the value is one of the options. Typing filters, the arrow keys move, Enter picks, and leaving the field restores the chosen label.",
+    "zh": "带筛选弹层的玻璃输入框，值是其中一个选项。输入即筛选，方向键移动，回车选择，离开输入框时恢复已选项的文字。"
+  },
+  "ContextMenu": {
+    "en": "The menu for a right-click (a long press on touch screens), built on Radix Context Menu, in the glass menu style. It supports icons, checkbox items, radio items, submenus and the `destructive` tone.",
+    "zh": "右键菜单（触摸设备上是长按），基于 Radix Context Menu，玻璃菜单样式。支持图标、勾选项、单选项、子菜单和 `destructive` 语气。"
+  },
+  "DatePicker": {
+    "en": "A date field: a trigger button and a calendar popover. `mode=\"single\"` picks one day, `mode=\"range\"` picks a range; it submits with forms (`name`), is localised and works inside `Field`.\n\n### Time zones (`timeZone`)\n\nPass an IANA zone name (such as `\"Asia/Shanghai\"` or `\"America/New_York\"`) and the picker works in that zone's wall-clock time; without it, it uses the browser's zone, exactly as before. An invalid name falls back to the local zone, with a single console warning.\n\n- **Today, `min`, `max`, `today`, the chosen value, the trigger text, the time wheels and the form value** are all computed in that zone. `Calendar` takes `timeZone` too.\n- **A `Date` is an exact instant.** A `Date` you pass in is read in that zone for its date and time; `onValueChange` also gives a `Date`: the chosen day plus the time on the wheels (midnight without `withTime`), as the instant that reads so in that zone.\n- **Strings are read as wall-clock time:** `YYYY-MM-DD` and `YYYY-MM-DDTHH:mm` are a date and time in that zone; a string with an offset (`2026-12-18T09:30:00+08:00`, `…Z`) is an exact instant and is not affected by `timeZone`. Strings are the safest way to pass a value from a server component to the client.\n- **`onValueChange(value, details)`:** the second argument, `details`, is the same value as strings: `details.value` is `YYYY-MM-DD` (`YYYY-MM-DDTHH:mm` with `withTime`, wall-clock time in that zone), `details.iso` carries the zone's UTC offset, e.g. `2026-12-18T09:30:00+08:00`, and `details.timeZone` is the zone it was read in. Code that only uses the first argument is not affected.\n- **Daylight saving rules:** a wall-clock time skipped by daylight saving (e.g. 02:30 on 2026-03-08 in New York) moves forward by the gap, to 03:30 EDT; a time that happens twice (e.g. 01:30 on 2026-11-01 in New York) takes the first one (daylight time). This matches `new Date(y, m, d, h, min)` and Temporal's `\"compatible\"`. The time kept when you pick another day follows the same rule.\n- **`min` / `max` compare days** (calendar days in that zone), not times. The `Date` that `isDateDisabled` receives is local midnight of that day: read it with `getDay()` and `getDate()`, whatever `timeZone` is.\n- **The form value** (`name`) submits wall-clock time in that zone: `YYYY-MM-DD` or `YYYY-MM-DDTHH:mm`; if the server needs the zone, it knows it itself (or add another field).\n- **Server rendering:** with `timeZone` set, the trigger text depends on neither the server's zone nor the browser's, so there is no hydration mismatch. Only the browser knows \"today\": to render its highlight on the server, pass `today` (a string is fine).\n\nTo pick a day with no time zones involved, a `YYYY-MM-DD` string is simplest and needs no `timeZone`.",
+    "zh": "日期选择器：触发按钮加日历弹层。`mode=\"single\"` 选一天，`mode=\"range\"` 选一个区间；支持表单提交（`name`）、本地化与 `Field` 集成。\n\n### 时区（`timeZone`）\n\n传入 IANA 时区名（如 `\"Asia/Shanghai\"`、`\"America/New_York\"`），选择器就按那个时区的挂钟时间工作；不传则使用浏览器所在时区，行为和以前完全一致。无效的名字会退回本地时区，并在控制台提示一次。\n\n- **今天、`min`、`max`、`today`、已选的值、触发按钮上的文字、时间滚轮和表单值**，都按该时区计算。`Calendar` 也支持 `timeZone`。\n- **`Date` 是一个确切的时刻（instant）。** 传入的 `Date` 按该时区读出日期和时间；`onValueChange` 返回的也是 `Date`：所选日期加滚轮上的时间（没有 `withTime` 时是当天 0 点），在该时区读出来的那个时刻。\n- **字符串按挂钟时间读：** `YYYY-MM-DD`、`YYYY-MM-DDTHH:mm` 是该时区的日期与时间；带偏移的字符串（`2026-12-18T09:30:00+08:00`、`…Z`）是确切的时刻，不受 `timeZone` 影响。服务端组件向客户端传值时用字符串最稳妥。\n- **`onValueChange(value, details)`：** 第二个参数 `details` 是同一个值的字符串形式：`details.value` 为 `YYYY-MM-DD`（`withTime` 时为 `YYYY-MM-DDTHH:mm`，该时区的挂钟时间），`details.iso` 带该时区的 UTC 偏移，如 `2026-12-18T09:30:00+08:00`，`details.timeZone` 是读取所用的时区。只用第一个参数的旧代码不受影响。\n- **夏令时规则：** 某个挂钟时间被夏令时跳过（如纽约 2026-03-08 的 02:30）时，向后顺延一个空档，变成 03:30 EDT；某个时间出现两次（如纽约 2026-11-01 的 01:30）时，取第一次（夏令时）。这和 `new Date(y, m, d, h, min)` 以及 Temporal 的 `\"compatible\"` 一致。选择日期时保留的时间也遵循这一规则。\n- **`min` / `max` 按日比较**（该时区的日历日），不比较具体时间。`isDateDisabled` 收到的 `Date` 是那一天的本地零点：用 `getDay()`、`getDate()` 读它，不管 `timeZone` 是什么。\n- **表单值**（`name`）提交该时区的挂钟时间：`YYYY-MM-DD` 或 `YYYY-MM-DDTHH:mm`，需要时区的话由服务端自己知道（或另加一个字段）。\n- **服务端渲染：** 传了 `timeZone` 后，触发按钮上的文字和服务器所在时区、浏览器所在时区都无关，不会出现 hydration 不一致。“今天”只有浏览器知道，要在服务端渲染高亮的话传 `today`（字符串即可）。\n\n只想选一天、不涉及时区时，用字符串 `YYYY-MM-DD` 最简单，不需要 `timeZone`。"
+  },
+  "Dialog": {
+    "en": "A modal dialog, built on Radix Dialog. By default it is the centred iOS alert (`appearance=\"alert\"`); `appearance=\"sheet\"` is a larger content panel. Compose it from `DialogTrigger`, `DialogContent`, `DialogTitle`, `DialogDescription`, `DialogFooter` and `DialogAction`.",
+    "zh": "模态对话框，基于 Radix Dialog。默认是居中的 iOS 警示框（`appearance=\"alert\"`），`appearance=\"sheet\"` 是较大的内容面板。用 `DialogTrigger`、`DialogContent`、`DialogTitle`、`DialogDescription`、`DialogFooter` 和 `DialogAction` 组合。"
+  },
+  "Drawer": {
+    "en": "A glass panel that slides in from the left or right edge of the screen, for navigation and inspectors. It is the side form of `Sheet` (plus the left side and a width, `size`); for a bottom drawer use `Sheet`.",
+    "zh": "从屏幕左侧或右侧滑出的玻璃面板，适合导航和检查器。它是 `Sheet` 的侧边形式（多了左侧和宽度 `size`）；底部抽屉请用 `Sheet`。"
+  },
+  "DropdownMenu": {
+    "en": "A menu that opens from a trigger, built on Radix Dropdown Menu, in the glass menu style. It supports icons, checkbox items, radio items, submenus and the `destructive` tone.",
+    "zh": "点击触发器打开的菜单，基于 Radix Dropdown Menu，玻璃菜单样式。支持图标、勾选项、单选项、子菜单和 `destructive` 语气。"
+  },
+  "Empty": {
+    "en": "The iOS ContentUnavailableView: a centred glyph, a bold title, a secondary description and optional actions, for empty lists, searches with no results and offline states.",
+    "zh": "iOS 的 ContentUnavailableView：居中的图标、粗体标题、次级说明和可选操作，用于空列表、无搜索结果与离线状态。"
+  },
+  "Field": {
+    "en": "A labelled form field. The control (Input, Textarea, NumberField, SearchField, Select) sits on its own glass surface; the field itself is layout only. It hands the control its id, aria-describedby, aria-invalid, required and disabled.",
+    "zh": "带标签的表单字段。控件（Input、Textarea、NumberField、SearchField、Select）在自己的玻璃表面上，字段本身只负责布局。它把 id、aria-describedby、aria-invalid、required 和 disabled 交给控件。"
+  },
+  "Fieldset": {
+    "en": "A legend and a gap. The container deliberately is not a surface: it would only be a lens for the lenses inside it to bend.",
+    "zh": "一个图例（legend）加间距。容器刻意不做成玻璃表面：否则它只会成为一块镜头，让里面的镜头再被折射一次。"
+  },
+  "Form": {
+    "en": "Routes errors to the field they belong to. It has no surface of its own.",
+    "zh": "把错误信息送到所属的字段上。它本身没有表面。"
+  },
+  "GlassSurface": {
+    "en": "The glass surface: the base material of the whole library. Wraps any content in refracting glass, tuned with `material` (`regular`, `clear`, `thick`), `radius` and `elevation`; every other component is built on it. `Glass` is its short alias.",
+    "zh": "玻璃表面：整个库的基础材质。给任意内容套上折射玻璃，用 `material`（`regular`、`clear`、`thick`）、`radius`、`elevation` 调整；其它组件都建立在它上面。`Glass` 是它的简写别名。"
+  },
+  "Input": {
+    "en": "A single-line text field on a glass panel. Inside a `Field` it is wired to the label, the description and the error message; on its own, give it an `aria-label`.",
+    "zh": "单行文本框，包在玻璃面板里。放进 `Field` 后会自动接上标签、说明和错误提示；单独使用时请提供 `aria-label`。"
+  },
+  "List": {
+    "en": "A stack of inset-grouped sections, as in Settings.",
+    "zh": "一组内缩分组的区块，像“设置”里那样。"
+  },
+  "Menubar": {
+    "en": "A glass capsule of menu titles, as on iPadOS 26 and macOS 26. Arrow keys move between the menus; once one is open, hovering another title switches to it.",
+    "zh": "由菜单标题组成的玻璃胶囊，和 iPadOS 26、macOS 26 一样。方向键在菜单之间移动；打开一个菜单后，悬停在另一个标题上会切换过去。"
+  },
+  "Meter": {
+    "en": "A reading, not progress: a flat track whose fill changes colour by range (green, orange, red) the way <meter> does with low/high/optimum.",
+    "zh": "表示读数而不是进度：扁平轨道的填充色随区间变化（绿、橙、红），和 <meter> 的 low/high/optimum 一样。"
+  },
+  "MultiSelect": {
+    "en": "A select that holds several values. Radix Select is single-value, so this is its own component, but it wears Select's trigger and menu (same glass, 38px check column, concentric corners). The trigger shows the selection as chips, the menu stays open while you toggle, and the value is a `string[]`.\n\nKeyboard: Down/Up open and move, Space/Enter toggle, Esc closes, Backspace removes the last chip, Left/Right walk the chips and Backspace/Delete removes the one you are on.",
+    "zh": "可以选择多个值的下拉选择。Radix Select 只能单选，所以这是一个独立组件，但用的是 Select 的触发器和菜单（同样的玻璃、38px 的对勾列、同心圆角）。触发器用标签显示已选项，切换时菜单保持打开，值是 `string[]`。\n\n键盘：下/上方向键打开并移动，空格/回车切换，Esc 关闭，Backspace 删除最后一个标签，左/右方向键在标签间移动，Backspace/Delete 删除当前标签。"
+  },
+  "NavigationBar": {
+    "en": "The iOS 26 navigation bar: no bar background; glass buttons float at the edges, the title sits between them inline or below them large, and an optional accessory (a search field, a segmented control) follows. `children` is that accessory.",
+    "zh": "iOS 26 导航栏：没有栏背景；玻璃按钮浮在两侧，标题以内联形式位于它们之间或以大标题形式位于下方，后面可以跟一个附件（搜索框、分段控制）。`children` 就是这个附件。"
+  },
+  "NavigationMenu": {
+    "en": "Site navigation: a glass capsule of links and section triggers. Each section opens a glass panel centred under its trigger (kept inside the viewport); moving to another trigger slides and resizes the same panel instead of replacing it.",
+    "zh": "站点导航：由链接和分区触发器组成的玻璃胶囊。每个分区在触发器下方居中打开一个玻璃面板（保持在视口内）；移到另一个触发器时，同一个面板滑动并改变大小，而不是被替换。"
+  },
+  "NumberField": {
+    "en": "One glass capsule holding a numeric input and two flat steppers. The steppers are 32px circles inset 6px from a 44px capsule, so their radius (16) is the capsule's (22) minus the inset.",
+    "zh": "一个玻璃胶囊里放一个数字输入框和两个扁平的步进按钮。按钮是距离 44px 胶囊边缘 6px 的 32px 圆，所以它们的圆角（16）等于胶囊的圆角（22）减去内缩。"
+  },
+  "OTPField": {
+    "en": "One-time-code entry: identical glass cells over a single real input, so paste, autofill (\"one-time-code\"), Backspace and screen readers all work as for one text field.",
+    "zh": "一次性验证码输入：一排相同的玻璃格子盖在一个真实的输入框上，所以粘贴、自动填充（\"one-time-code\"）、Backspace 和读屏器都像操作一个文本框一样正常。"
+  },
+  "PageControl": {
+    "en": "The row of dots under a pager. Each dot is a button; arrow keys move the page, and only the current dot is in the tab order.",
+    "zh": "分页视图下方的一排圆点。每个圆点是一个按钮；方向键翻页，只有当前圆点在 Tab 顺序里。"
+  },
+  "Pagination": {
+    "en": "Page navigation. `full` puts numbered pages in a glass capsule; `compact` shows \"Page 3 of 12\" between two arrows, for narrow screens. Controlled or uncontrolled; its text is localised with `labels` and `locale`.",
+    "zh": "分页器。`full` 是玻璃胶囊里的数字页码，`compact` 是「第 3 页，共 12 页」加两个箭头，适合窄屏。可受控也可非受控，文案可通过 `labels` 与 `locale` 本地化。"
+  },
+  "Popover": {
+    "en": "A glass panel anchored to a trigger, built on Radix Popover, for any content (an explanation, a slider, a form). By default it has a tail pointing at the trigger; turn it off with `tail={false}`.",
+    "zh": "锚定在触发器上的玻璃浮层，基于 Radix Popover，可以放任意内容（说明、滑块、表单）。默认带一个指向触发器的小尾巴，用 `tail={false}` 关掉。"
+  },
+  "PopoverTail": {
+    "en": "A Popover with a tail: the tail is part of the glass outline and points at the trigger. Shown here on all four sides and with each alignment; `tail={false}` removes it.",
+    "zh": "带尾巴的 Popover：尾巴是玻璃轮廓的一部分，指向触发器。这里展示四个方向和对齐方式；`tail={false}` 可以去掉尾巴。"
+  },
+  "PreviewCard": {
+    "en": "A glass preview that appears when the pointer rests on a link or name, the web counterpart of an iOS long-press preview. It adds to the link and never replaces it: keyboard and touch users get the link itself.",
+    "zh": "指针停在链接或名字上时出现的玻璃预览，相当于 iOS 长按预览的网页版。它只是对链接的补充，从不取代链接：键盘和触摸用户直接使用链接本身。"
+  },
+  "Progress": {
+    "en": "The HIG progress bar: a 4px flat track with an accent fill. A `null` `value` shows indeterminate progress.",
+    "zh": "HIG 进度条：4px 的扁平轨道加主题色填充。`value` 为 `null` 时显示不确定进度。"
+  },
+  "RadioGroup": {
+    "en": "A radio group, built on Radix Radio Group. Compose the round radio buttons from `RadioGroupItem`; with `label` the text is tied to the option, and the arrow keys move between options and select them.",
+    "zh": "单选组，基于 Radix Radio Group。圆形的单选按钮用 `RadioGroupItem` 组合；传 `label` 时文字与选项关联，方向键在选项之间移动并选中。"
+  },
+  "ScrollArea": {
+    "en": "A scroll container with the thin iOS indicator: a rounded thumb that appears while you scroll or hover, thickens under the pointer, and fades out when idle.",
+    "zh": "带 iOS 细滚动条的滚动容器：圆角滑块在滚动或悬停时出现，指针移上去时变粗，空闲时淡出。"
+  },
+  "SearchField": {
+    "en": "iOS 26 search field: a glass capsule with a magnifier and a clear button once it has text.",
+    "zh": "iOS 26 搜索框：带放大镜的玻璃胶囊，有文字时出现清除按钮。"
+  },
+  "Select": {
+    "en": "A dropdown select, built on Radix Select. The trigger is a glass capsule and it opens a glass menu with a checkmark before the chosen item. Compose it from `Select`, `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem` and so on; for search or several values use `Combobox` or `MultiSelect`.",
+    "zh": "下拉选择，基于 Radix Select。触发器是玻璃胶囊，展开后是玻璃菜单，选中项前有对勾。用 `Select`、`SelectTrigger`、`SelectValue`、`SelectContent`、`SelectItem` 等组合；需要搜索或多选时用 `Combobox`、`MultiSelect`。"
+  },
+  "Separator": {
+    "en": "A hairline groove: a dark line with a faint lit line beside it. It is one pixel wide, so it is never a glass surface of its own; it is cut into whatever it sits on.",
+    "zh": "一道细线凹槽：一条暗线旁边是一条淡淡的亮线。它只有 1 像素宽，所以自己从不是玻璃表面，而是刻在所在的表面上。"
+  },
+  "Sheet": {
+    "en": "A glass panel that rises from the bottom (or a side), built on Radix Dialog: it has a grabber at the top and can be dragged down to close. Compose it from `SheetTrigger`, `SheetContent`, `SheetTitle`, `SheetBody` and so on.",
+    "zh": "从底部（或侧边）升起的玻璃面板，基于 Radix Dialog：顶部有抓手，可以向下拖动关闭。用 `SheetTrigger`、`SheetContent`、`SheetTitle`、`SheetBody` 等组合。"
+  },
+  "Skeleton": {
+    "en": "A loading placeholder: a soft block in the shape of the content, with a slow shimmer. It is decorative (`aria-hidden`): set `aria-busy=\"true\"` on the loading region and give a status message.",
+    "zh": "加载占位：和内容形状一致的柔和色块，带缓慢的闪光。属于装饰元素（`aria-hidden`），请在加载区域上设置 `aria-busy=\"true\"` 并提供状态说明。"
+  },
+  "Slider": {
+    "en": "The iOS slider: a flat track, an accent fill and a white capsule knob that turns into a clear lens while held. Give it two values for a range slider.",
+    "zh": "iOS 滑块：扁平轨道、主题色填充、按住时变成透明镜头的白色胶囊把手。传两个值即可得到区间滑块。"
+  },
+  "Stepper": {
+    "en": "HIG stepper: a 94×32 capsule split into − and +. It sits in the content layer, so it is a frosted fill rather than a lens. The value itself is shown by the caller, as on iOS.",
+    "zh": "HIG 步进器：一个 94×32 的胶囊，分成 − 和 +。它在内容层，所以是磨砂填充而不是镜头。数值本身由调用方显示，和 iOS 一样。"
+  },
+  "Switch": {
+    "en": "The iOS switch; its knob is a clear lens that grows while pressed. Built on Radix Switch: controlled or uncontrolled, submits with forms and works from the keyboard.",
+    "zh": "iOS 开关，滑块是一个会在按下时放大的透明镜头。基于 Radix Switch，支持受控与非受控、表单提交和键盘操作。"
+  },
+  "TabBar": {
+    "en": "The iOS tab bar: a floating glass capsule of icon-and-label items, with a sliding glass indicator under the chosen one. Compose it from `TabBar` and `TabBarItem`, controlled (`value`) or uncontrolled (`defaultValue`).",
+    "zh": "iOS 底部标签栏：悬浮的玻璃胶囊，每项是图标加文字，选中项下有会滑动的玻璃指示。用 `TabBar` 和 `TabBarItem` 组合，受控（`value`）或非受控（`defaultValue`）都可以。"
+  },
+  "Table": {
+    "en": "A data table in the iOS list language: rows 44pt+, 17pt text, inset hairline separators. Compose with TableHeader / TableBody / TableRow / TableHead / TableCell like plain HTML.",
+    "zh": "采用 iOS 列表语言的数据表格：行高 44pt 以上、17pt 文字、内缩的细分隔线。像普通 HTML 一样用 TableHeader / TableBody / TableRow / TableHead / TableCell 组合。"
+  },
+  "Tabs": {
+    "en": "A segmented control / tabs, built on Radix Tabs, with a sliding glass indicator under the chosen item. Compose it from `TabsList`, `TabsTrigger` and `TabsContent`.",
+    "zh": "分段控制 / 标签页，基于 Radix Tabs，选中项下是一块会滑动的玻璃指示器。用 `TabsList`、`TabsTrigger`、`TabsContent` 组合。"
+  },
+  "Textarea": {
+    "en": "A multi-line text field that looks like `Input`. `invalid` shows a red outline and sets `aria-invalid`; inside a `Field` it gets the label, the description and the error message.",
+    "zh": "多行文本输入，外观和 `Input` 一致。`invalid` 显示红色描边并设置 `aria-invalid`；放进 `Field` 可以得到标签、说明和错误信息。"
+  },
+  "TimePicker": {
+    "en": "A time picker: iOS wheels (hour, minute, and AM/PM for 12-hour time). It picks 12 or 24-hour time from `locale` (`hourCycle` overrides it) and `minuteStep` sets the minute step; the value is an `HH:mm` string. `variant` is `field` (a glass capsule), `compact` (the small grey iOS button) or `inline` (the wheels themselves).",
+    "zh": "时间选择器：iOS 滚轮（时、分，12 小时制时还有上午/下午）。按 `locale` 自动选 12/24 小时制，`hourCycle` 可覆盖，`minuteStep` 设分钟步长；值是 `HH:mm` 字符串。`variant` 为 `field`（玻璃胶囊）、`compact`（iOS 灰色小按钮）或 `inline`（直接显示滚轮）。"
+  },
+  "Toast": {
+    "en": "A notification banner: glass over the page, dropped in from the top. Each toast is its own surface in a column, so none of them sits on top of another and loses the page behind it.",
+    "zh": "通知横幅：浮在页面上的玻璃，从顶部落下。每条通知是一列里独立的表面，所以不会叠在另一条上面而挡住后面的页面。"
+  },
+  "Toggle": {
+    "en": "A two-state button, flat in both states: a quiet fill when off, the accent when on.",
+    "zh": "两态按钮，两种状态都是扁平的：关闭时是淡淡的填充，打开时是主题色。"
+  },
+  "ToggleGroup": {
+    "en": "One glass strip holding several toggles. The toggles flatten inside it, so the strip keeps the only lens; an \"on\" item lifts as a soft selection pill. Items are 36px capsules inset 4px from a 44px strip, so their radius is the strip's minus the inset.",
+    "zh": "一条玻璃条里放几个切换按钮。按钮在里面变平，所以只有这条玻璃条是镜头；“打开”的项像一个柔和的选中药丸一样浮起。每项是距离 44px 玻璃条边缘 4px 的 36px 胶囊，所以它们的圆角等于玻璃条的圆角减去内缩。"
+  },
+  "Toolbar": {
+    "en": "The iOS floating toolbar: one glass capsule of icon buttons (`ToolbarButton`) and separators (`ToolbarSeparator`).",
+    "zh": "iOS 悬浮工具栏：一个玻璃胶囊，里面是图标按钮 `ToolbarButton` 和分隔线 `ToolbarSeparator`。"
+  },
+  "Tooltip": {
+    "en": "A short explanation that appears on hover or focus, built on Radix Tooltip. Wrap the app in `TooltipProvider` (it sets the delay), then compose `Tooltip`, `TooltipTrigger` and `TooltipContent`.",
+    "zh": "提示气泡：悬停或聚焦时出现的简短说明，基于 Radix Tooltip。用 `TooltipProvider` 包住应用（设置延迟），再用 `Tooltip`、`TooltipTrigger` 和 `TooltipContent` 组合。"
+  }
+}

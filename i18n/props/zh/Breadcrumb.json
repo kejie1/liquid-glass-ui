@@ -1,0 +1,11 @@
+{
+  "Breadcrumb": {
+    "variant": "`plain`：直接放在页面上的文字。`glass`：悬浮的玻璃胶囊，像路径栏。"
+  },
+  "BreadcrumbEllipsis": {
+    "label": "读屏器朗读的文字，默认“More”。"
+  },
+  "BreadcrumbLink": {
+    "asChild": "渲染你的路由库的链接组件而不是 <a>，样式不变。"
+  }
+}

@@ -6,7 +6,7 @@ import { GlassSurface } from '../GlassSurface'
 
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   /**
-   * 标记为无效：设置 `aria-invalid` 并显示红色描边。
+   * Marks the field invalid: sets `aria-invalid` and draws the red outline.
    * @default false
    */
   invalid?: boolean

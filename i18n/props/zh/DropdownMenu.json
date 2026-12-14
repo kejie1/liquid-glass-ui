@@ -1,0 +1,18 @@
+{
+  "DropdownMenuItem": {
+    "tone": "`default` 或 `destructive`（删除类操作，红色）。",
+    "icon": "尾部的 SF Symbol 风格图标，和 iOS 菜单的位置一样。",
+    "shortcut": "尾部的快捷键文字，例如“⌘C”。"
+  },
+  "DropdownMenuSubTrigger": {
+    "icon": "前置图标（SVG），随文字颜色。"
+  },
+  "DropdownMenuCheckboxItem": {
+    "icon": "尾部的 SF Symbol 风格图标，和 iOS 菜单的位置一样。",
+    "shortcut": "尾部的快捷键文字，例如“⌘C”。"
+  },
+  "DropdownMenuRadioItem": {
+    "icon": "尾部的 SF Symbol 风格图标，和 iOS 菜单的位置一样。",
+    "shortcut": "尾部的快捷键文字，例如“⌘C”。"
+  }
+}

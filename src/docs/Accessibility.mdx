@@ -1,7 +1,11 @@
 import { Meta, Canvas } from '@storybook/addon-docs/blocks'
 import * as FieldStories from '../components/Field/Field.stories'
+import { Localized } from '../../.storybook/i18n'
+import En from '../../i18n/guides/en/Accessibility.mdx'
 
 <Meta title="开始使用/无障碍" />
+
+<Localized en={<En />}>
 
 # 无障碍
 
@@ -38,3 +42,5 @@ import * as FieldStories from '../components/Field/Field.stories'
 ## 测试
 
 每个故事都在亮、暗两种外观下过 axe（WCAG 2.0–2.2 A/AA 加最佳实践），主要故事再在增强对比度、`off`、`lite` 和减弱动态下各扫一遍，并有键盘操作测试。`npm run a11y` 输出按规则汇总的违规表。
+
+</Localized>

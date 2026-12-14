@@ -1,0 +1,15 @@
+{
+  "TabBar": {
+    "value": "受控的当前项。",
+    "defaultValue": "非受控时的初始项。",
+    "onValueChange": "切换项时调用。",
+    "children": "`TabBarItem` 列表。"
+  },
+  "TabBarItem": {
+    "value": "这一项的值。",
+    "label": "图标下方的文字，也是无障碍名称。",
+    "icon": "图标（SVG），随文字颜色。",
+    "selected": "是否为当前项（由 `TabBar` 注入，一般不用手写）。",
+    "onSelect": "点击这一项时调用（由 `TabBar` 注入，一般不用手写）。"
+  }
+}

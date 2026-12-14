@@ -18,39 +18,39 @@ export interface NumberFieldProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,
   'value' | 'defaultValue' | 'onChange' | 'type' | 'min' | 'max' | 'step' | 'size'
 > {
-  /** 受控的数值，`null` 表示空。 */
+  /** The number (controlled); `null` when empty. */
   value?: number | null
   /**
-   * 非受控时的初始值。
+   * The initial number (uncontrolled).
    * @default null
    */
   defaultValue?: number | null
   /**
-   * 最小值。
+   * The minimum.
    * @default Number.NEGATIVE_INFINITY
    */
   min?: number
   /**
-   * 最大值。
+   * The maximum.
    * @default Number.POSITIVE_INFINITY
    */
   max?: number
-  /** 步长，默认 1。键盘上下键和加减按钮都按它增减。 */
+  /** Step of the arrow keys and the plus / minus buttons. Defaults to 1. */
   step?: number
   /**
-   * 标记为无效：设置 `aria-invalid` 并显示红色描边。
+   * Marks the field invalid: sets `aria-invalid` and draws the red outline.
    * @default false
    */
   invalid?: boolean
-  /** 数值变化时调用；输入为空时是 `null`。 */
+  /** Called with the new number; `null` when the field is emptied. */
   onValueChange?: (value: number | null) => void
   /**
-   * 减号按钮的无障碍名称。
+   * Accessible name of the minus button.
    * @default 'Decrease'
    */
   decrementLabel?: string
   /**
-   * 加号按钮的无障碍名称。
+   * Accessible name of the plus button.
    * @default 'Increase'
    */
   incrementLabel?: string

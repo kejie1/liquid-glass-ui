@@ -56,10 +56,10 @@ interface ListItemBase {
    * @default 'none'
    */
   accessory?: Accessory
-  /** 行的语气：`default`、`destructive`（红色）或 `accent`（主题色）。 */
+  /** Tone of the row: `default`, `destructive` (red) or `accent`. */
   tone?: 'default' | 'destructive' | 'accent'
   /**
-   * 禁用：变暗并且不可点击。
+   * Disabled: dimmed and not clickable.
    * @default false
    */
   disabled?: boolean
@@ -67,7 +67,7 @@ interface ListItemBase {
 
 type AsButton = ListItemBase &
   Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'disabled'> & {
-    /** 不是链接。给 `onClick` 则渲染成按钮。 */
+    /** Not a link. Give `onClick` to render it as a button. */
     href?: undefined
   }
 type AsLink = ListItemBase &

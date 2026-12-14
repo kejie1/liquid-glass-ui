@@ -1,0 +1,5 @@
+{
+  "Toggle": {
+    "size": "尺寸：`sm`、`md`（默认）、`icon`（正方形图标按钮，需要 `aria-label`）。"
+  }
+}

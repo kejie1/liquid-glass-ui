@@ -122,7 +122,7 @@ export const DropdownMenuSubContent = forwardRef<
 
 export interface DropdownMenuItemProps
   extends ComponentPropsWithoutRef<typeof MenuPrimitive.Item>, ItemExtras {
-  /** `default` 或 `destructive`（删除类操作，红色）。 */
+  /** `default`, or `destructive` (red, for delete-like actions). */
   tone?: 'default' | 'destructive'
 }
 
@@ -182,7 +182,7 @@ export const DropdownMenuRadioItem = forwardRef<HTMLDivElement, DropdownMenuRadi
 export interface DropdownMenuSubTriggerProps extends ComponentPropsWithoutRef<
   typeof MenuPrimitive.SubTrigger
 > {
-  /** 前置图标（SVG），随文字颜色。 */
+  /** Leading icon (an SVG); takes the text colour. */
   icon?: ReactNode
 }
 

@@ -1,0 +1,193 @@
+import { CoreFiles, ComponentCount } from '../../../src/docs/CoreFiles'
+import { StylesSetup } from '../../../.storybook/CopySource'
+
+# Install by copying the source
+
+Besides `npm install liquid-glass-elements`, you can, as with shadcn/ui, **copy the components' source straight into your project**: you own the code, change the styles or the behaviour by editing the files, and don't depend on our release schedule.
+
+There are three ways, and all of them copy the same component source:
+
+- **The shadcn CLI**: we publish a [shadcn registry](https://ui.shadcn.com/docs/registry), so a project already on shadcn/ui installs with one `npx shadcn@latest add <url>`;
+- **The bundled CLI** (`npx liquid-glass-elements`): no shadcn and no `components.json` needed;
+- **Fully by hand**: every component's docs page lists all its files, to copy one by one or all at once.
+
+The "Source / copy the code" block on each component page has two tabs, **Command line** and **Manual**: the first two ways and the third.
+
+## Requirements
+
+- **React 18.2+ or 19**, and a TypeScript (recommended) or JavaScript bundler (Vite, Next.js and so on).
+- **Tailwind is not required**: the components' own styles are all in one CSS file (`lg-*` class names), so they work without Tailwind, and with it they need no `@source`.
+  With Tailwind installed, you can optionally get utilities such as `bg-accent`, `text-label`, `rounded-card` and `shadow-glass`:
+  - **Tailwind v4**: `npx liquid-glass-elements@latest init --theme` copies one more file, `styles/theme.css`, and imports it (for shadcn projects see the note above: it overrides shadcn's own accent colour variables);
+  - **Tailwind v3**: add `presets: [require('./src/components/liquid-glass/tailwind-preset')]` to `tailwind.config`.
+- The CLI needs Node 18+. `npx liquid-glass-elements@latest` downloads the CLI and the component source it carries from npm; running it from GitHub (`npx github:kejie1/liquid-glass-ui`) needs git too.
+- For Next.js (App Router, `"use client"`, hydration notes), see [Use with Next.js](?path=/docs/开始使用-在-next-js-中使用--docs).
+
+## With the shadcn CLI
+
+For projects set up with `npx shadcn@latest init` (Vite, Next.js and others, Tailwind v4; shadcn CLI 4.7 or later, because the registry uses the `@components/` target alias).
+
+```bash
+# One component (brings the base files and the other components it uses)
+npx shadcn@latest add https://kejie1.github.io/liquid-glass-ui/r/dialog.json
+
+# Several at once
+npx shadcn@latest add https://kejie1.github.io/liquid-glass-ui/r/select.json https://kejie1.github.io/liquid-glass-ui/r/date-picker.json
+```
+
+Each component's registry URL is `https://kejie1.github.io/liquid-glass-ui/r/<name>.json`, where the name is kebab-case (`date-picker`, `otp-field`, `action-sheet`), the same as `liquid-glass-elements add` uses; the index is [`r/registry.json`](https://kejie1.github.io/liquid-glass-ui/r/registry.json).
+
+**Namespace (optional)**: add `registries` to `components.json`, and `@liquid-glass/name` works in place of the full URL:
+
+```json
+{
+  "registries": {
+    "@liquid-glass": "https://kejie1.github.io/liquid-glass-ui/r/{name}.json"
+  }
+}
+```
+
+```bash
+npx shadcn@latest add @liquid-glass/dialog
+```
+
+What it installs:
+
+- A base item, `liquid-glass` (every component depends on it through `registryDependencies`): the glass engine, `ThemeProvider`, `GlassSurface`, shared helpers and **the one CSS file**, `styles/liquid-glass.css` (every style, about 150 kB uncompressed), written once with the first component.
+- One item per component: only that component's `.ts` / `.tsx` files, the other components it uses (`registryDependencies`, as full URLs) and npm packages (`dependencies`, such as Radix); no CSS.
+- An optional `liquid-glass-theme`: `styles/theme.css`, the Tailwind v4 aliases such as `bg-accent`; not installed by default.
+- The files go to `liquid-glass/` under the directory that `aliases.components` points to in `components.json`: `src/components/liquid-glass/` in Vite, `components/liquid-glass/` in a Next.js app without `src/`, the same place as the bundled CLI's default. Both ways write exactly the same file contents (CI compares them byte by byte; the one exception is the styles, below).
+
+**How the styles load**: the registry's `css` field writes the `@import` path into your CSS file as is, and the same relative path that is right in Vite's `src/index.css` is wrong in Next.js's `app/globals.css`, while `@/…` aliases don't work in Next's PostCSS. So the base item's one change is that `lib/cx.ts` (which every component imports) has one more line, `import '../styles/liquid-glass.css'`: the styles load with the first component (components added later need no CSS at all), your CSS file stays untouched, and shadcn's theme variables are left alone. (This works in Vite and in the Next.js App Router; the Next Pages Router allows global CSS imports only in `_app`, so import it there instead.)
+
+**Theme**: wrap the app in `ThemeProvider`:
+
+```tsx
+import { ThemeProvider } from '@/components/liquid-glass/theme'
+```
+
+The `.dark` class goes on `<html>`, as with shadcn. The Tailwind utility aliases such as `bg-accent` are optional (`npx shadcn@latest add liquid-glass-theme`, then import `styles/theme.css` yourself) and not installed by default, because they override shadcn's own accent colour variables; watch for the conflict.
+
+## With the bundled CLI (no shadcn needed)
+
+```bash
+# 1. Copy the core files, write the one stylesheet and liquid-glass.json, and add the styles import to src/index.css
+npx liquid-glass-elements@latest init --css src/index.css
+
+# 2. Add components as you need them: only .ts / .tsx are copied, with the components and helpers they use, and it lists the npm packages to install
+npx liquid-glass-elements@latest add button dialog select date-picker
+
+# Add --install to install the dependencies with npm / pnpm / yarn (chosen from the lock file)
+npx liquid-glass-elements@latest add date-picker --install
+
+# List every component
+npx liquid-glass-elements@latest list
+```
+
+> You can also skip npm and run the same CLI from GitHub: replace `npx liquid-glass-elements@latest` with `npx github:kejie1/liquid-glass-ui` (needs git), e.g. `npx github:kejie1/liquid-glass-ui add button`.
+
+Common options:
+
+| Option                      | What it does                                                                                                               |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `--dir <path>`              | Where to copy to; by default `src/components/liquid-glass` (`components/liquid-glass` in a Next.js project without `src/`) |
+| `--alias <alias>`           | Import through an alias, e.g. `@/components/liquid-glass`; relative paths everywhere by default                            |
+| `--tailwind <v4\|v3\|none>` | The Tailwind version; detected from package.json by default                                                                |
+| `--css <file>`              | With `init`, write the styles import into this CSS file                                                                    |
+| `--theme`                   | With `init`, also copy the optional `styles/theme.css` (the Tailwind v4 aliases such as `bg-accent`) and import it         |
+| `--overwrite`               | Overwrite existing files (skipped by default, so your edits are never touched)                                             |
+| `--install`                 | Install the npm dependencies                                                                                               |
+| `--ref <tag/branch/commit>` | Copy from that version on GitHub, e.g. `--ref v0.2.0`; by default the source the CLI carries                               |
+| `-y, --yes`                 | Ask nothing and use the defaults                                                                                           |
+
+`init` writes only one CSS file, `styles/liquid-glass.css`, and `add` copies no CSS. The `liquid-glass.json` that `init` writes records the directory, the alias and the Tailwind version, and later `add` runs reuse them:
+
+```json
+{
+  "dir": "src/components/liquid-glass",
+  "alias": "",
+  "tailwind": "v4"
+}
+```
+
+**Upgrading from an older version**: the old CLI split the CSS into many files under `styles/parts/`. Run `init` again and `styles/liquid-glass.css` is replaced by the single-file version (rules you added at its end are kept), and it lists the old files that are no longer imported, which you can delete right there in the terminal. Running `add` on the old layout asks you to `init` first, so you never end up with incomplete styles.
+
+To pin a version, use `npx liquid-glass-elements@0.2.0 add button`, or from GitHub `npx github:kejie1/liquid-glass-ui#v0.2.0 add button` (after `#` comes a git tag or branch).
+
+## Fully by hand
+
+### 1. Copy the core files (once per project)
+
+The core is what every component needs: the glass engine (`vendor/liqui`), `GlassSurface`, `cn`, `ThemeProvider` and the accent colour, all `.ts` / `.tsx`. Copy these files from the repository to the matching places under `src/components/liquid-glass/` (target path on the left, repository path on the right):
+
+<CoreFiles />
+
+The core files import each other with relative paths, so keep the directory structure above and they work as is.
+
+### 2. Copy the stylesheet (once per project)
+
+All the styles are one file: save it as `src/components/liquid-glass/styles/liquid-glass.css` and import it once in your global stylesheet, after Tailwind. Copy or download it right here (it is exactly what `init` writes):
+
+<StylesSetup />
+
+If you use Tailwind v4 and want utilities such as `bg-accent` and `rounded-card`, also copy `src/styles/theme.css` from the repository and import it the same way. It is optional; the components work without it.
+
+### 3. Wrap the app in ThemeProvider
+
+```tsx
+import { ThemeProvider } from './components/liquid-glass/theme'
+
+export default function App() {
+  return <ThemeProvider accent="blue">{/* … */}</ThemeProvider>
+}
+```
+
+### 4. Add components one by one
+
+Open a component's docs page (e.g. "Controls / Button"): the **Manual** tab of its **Source / copy the code** block lists **every file** the CLI would copy:
+
+- the component's own TypeScript files, the other components it uses, shared helpers (`lib/`) and the core files (glass engine, theme; once per project, so untick them if you have them), each with its path and its own copy button. The styles are not here: they are the one CSS file from the previous step (the page's "Styles" section has copy and download buttons too);
+- "Copy all": every file in one go, each preceded by a path comment, so split it into files at the comments (the imports are already rewritten for `src/components/liquid-glass/`);
+- the npm packages to install and the matching `npm install` command (with a copy button);
+- the equivalent CLI command (recommended: one command does all of the above).
+
+Once copied, use it like this:
+
+```tsx
+import { Button } from './components/liquid-glass/Button'
+
+;<Button variant="prominent">Continue</Button>
+```
+
+## Directory structure
+
+```text
+src/components/liquid-glass/
+├── vendor/liqui/     the glass engine (refraction, displacement maps, backdrop)
+├── GlassSurface/     the glass surface
+├── theme/            ThemeProvider, the accent colour
+├── lib/              cn and the hooks the components share
+├── styles/
+│   └── liquid-glass.css  the one CSS file (written by init; plus theme.css with --theme)
+├── tailwind-preset.ts  the Tailwind v3 preset
+├── Button/           ← components appear here after add
+└── Dialog/
+```
+
+## How it differs from the npm package
+
+- <ComponentCount /> components can be copied, with exactly the same API as the npm package; the
+  examples on the docs pages work once you change the import path.
+- All the styles are in one CSS file, the same for both command-line ways: the styles of every component (about 150 kB uncompressed; once bundled, about 21 kB gzipped, like the npm package's `styles.css`). Adding components never needs CSS changes, and the cascade order is always right. The component folders hold only `.ts` / `.tsx`.
+- Updating means copying again: `add <name> --overwrite`, or with shadcn `npx shadcn@latest add <url> --overwrite` (both overwrite your edits, so commit before updating). The first line of every file names the version it came from.
+
+## Why the styles are a CSS file, not Tailwind classes
+
+shadcn/ui components write their styles as Tailwind classes, which your Tailwind generates once they are copied into the project. Much of the Liquid Glass look can't be written as utilities, so the styles are in a plain CSS file, referenced by `lg-*` class names:
+
+- **Backdrop blur and refraction**: `backdrop-filter`, two stacked backdrops (one for blur and saturation, one only for displacement) and SVG displacement-map refraction are the glass itself.
+- **Layered highlights and edges**: specular highlights, gradient strokes and inner shadows stacked together, each layer reacting to hover, press and focus.
+- **System preference variants**: dark, Reduce Transparency, Increase Contrast, Reduce Motion, forced colours, and falling back by device performance (`glass="auto | full | lite | off"`): one set of rules has to cover every component at once.
+- **Design tokens**: the `--lg-*` variables (accent, radii, shadows, spacing, type) are derived in `:root` and in the `data-accent` and `.dark` scopes; `ThemeProvider` only switches them.
+
+So what you copy into the project is one CSS file plus component folders that hold only `.ts` / `.tsx`: the components have no Tailwind utilities, so Tailwind doesn't need to scan them and no `@source` is needed. Tailwind is only for your own pages; add the optional `theme.css` when you want the theme aliases.

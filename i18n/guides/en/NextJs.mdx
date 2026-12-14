@@ -1,0 +1,165 @@
+# Use with Next.js
+
+Liquid Glass UI (`liquid-glass-elements`) works directly in the Next.js **App Router** (import components straight into Server Component pages) and the **Pages Router**, and it supports the [copy-the-source](?path=/docs/开始使用-手动安装（复制代码）--docs) mode too. [`examples/nextjs`](https://github.com/kejie1/liquid-glass-ui/tree/main/examples/nextjs) in the repository is a complete runnable example (Next 16, React 19, Tailwind v4).
+
+## Supported versions
+
+| Dependency             | Supported versions                               | How CI tests it                                                                                                                             |
+| ---------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| React / React DOM      | 18.2+, 19                                        | Unit tests and type checks: React 18.2.0, 18.3.1, 19                                                                                        |
+| Next.js (App Router)   | 14.2+ (React 18.3), 15 (React 19), 16 (React 19) | The packed tarball installed in an app, `next build` + `next start`, rendering, hydration (no warnings) and interaction checked in Chromium |
+| Next.js (Pages Router) | As above                                         | Documented; not covered on its own in CI                                                                                                    |
+| Tailwind CSS           | Optional; the preset for v3, `theme.css` for v4  | v4 (Vite and Next apps)                                                                                                                     |
+
+## How it works
+
+- **Every module that uses hooks, context, refs or event handlers carries `"use client"`**. The build uses `preserveModules`, so each component file in the output keeps its own directive, instead of one at the top of the whole package. A Server Component can therefore `import { Button } from 'liquid-glass-elements'` directly, without pulling components it doesn't need into the client bundle (tree shaking works as usual).
+- **Pure functions and data carry no directive**, so Server Components can call them directly: import `cn`, `buttonVariants`, `badgeVariants`, `accentStyle`, `sortRows`, `paginationRange`, `parseISODate`, `toISODate`, `initialsOf` and others from `liquid-glass-elements/utils`.
+- **Safe to render on the server**: nothing touches `window`, `document` or `matchMedia` during render or at module top level; `useLayoutEffect` falls back to `useEffect` on the server; overlays (Dialog, Popover, Select, Tooltip, Toast…) mount only on the client.
+
+## App Router
+
+### 1. Import the styles
+
+Import the compiled styles once, in the root `layout.tsx`:
+
+```tsx
+// app/layout.tsx (a Server Component; no "use client" needed)
+import type { ReactNode } from 'react'
+import { ThemeProvider, ThemeScript } from 'liquid-glass-elements'
+import 'liquid-glass-elements/styles.css'
+import './globals.css'
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <ThemeScript theme="system" glass="auto" storageKey="lg-theme" />
+      </head>
+      <body>
+        <ThemeProvider accent="purple" theme="system" glass="auto" storageKey="lg-theme">
+          {children}
+        </ThemeProvider>
+      </body>
+    </html>
+  )
+}
+```
+
+Put `styles.css` before your own `globals.css`, so your overrides win. The published CSS has no Tailwind preflight and won't reset your page.
+
+### 2. Tailwind (optional)
+
+The components' own styles are all in `styles.css`, so they work without Tailwind. To use utilities such as `bg-accent`, `text-label`, `rounded-card` and `shadow-glass`:
+
+**Tailwind v4** (the `create-next-app` default), in `globals.css`:
+
+```css
+@import 'tailwindcss';
+@import 'liquid-glass-elements/tokens.css';
+@import 'liquid-glass-elements/theme.css';
+```
+
+PostCSS uses `@tailwindcss/postcss` (`create-next-app` sets it up).
+
+**Tailwind v3**:
+
+```ts
+// tailwind.config.ts
+import preset from 'liquid-glass-elements/preset'
+import type { Config } from 'tailwindcss'
+
+export default {
+  presets: [preset],
+  content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}'],
+} satisfies Config
+```
+
+Write `@tailwind base; @tailwind components; @tailwind utilities;` in `globals.css` as usual, and `import 'liquid-glass-elements/styles.css'` in `layout.tsx`.
+
+### 3. Where ThemeProvider goes
+
+The root `layout.tsx` is the place. It is a client component, but a Server Component can render it directly, and its `children` are still rendered on the server. Points to note:
+
+- One is enough: menus, dialogs and tooltips that pop up render into a host node with the same theme, matching the rest of the page.
+- For a different accent in one area, nest another `ThemeProvider` in that subtree (`accent`, `theme` and `glass` are inherited from the parent when not set).
+- `theme="system"` and `glass="auto"` must wait for the browser to report the system appearance and the device's capabilities. `<ThemeScript />` in `<head>` is a small inline blocking script (as next-themes does it, with no cookie) that writes `data-theme`, the `dark` class, `color-scheme`, `data-glass` and Increase Contrast onto `<html>` before the first frame, so on a dark system **the first frame is dark**. `ThemeProvider` doesn't write these attributes on the server and takes over the values on `<html>` when it hydrates, so there is no hydration mismatch. Add `suppressHydrationWarning` to `<html>` (the script changes its attributes; it affects only that one element).
+- Give both the same `storageKey` and the user's light / dark choice is remembered in localStorage: `const { theme, setTheme } = useTheme()`, `setTheme('dark' | 'light' | 'system')`, and after a reload the first frame is the user's choice.
+- You can do without `ThemeScript`: the server renders light with full glass first and switches after hydration (a dark system may flash white). Or hard-code `theme="light"` / `"dark"` and `glass="full"`.
+- With a CSP nonce: `<ThemeScript nonce={nonce} />`. `npm run test:next` checks that the first frame is dark with a simulated dark system and JavaScript disabled.
+
+### 4. Use it directly in a Server Component
+
+```tsx
+// app/page.tsx (a Server Component)
+import {
+  Button,
+  DatePicker,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from 'liquid-glass-elements'
+import { buttonVariants } from 'liquid-glass-elements/utils'
+
+export default function Page() {
+  return (
+    <>
+      <Button variant="prominent">Continue</Button>
+      <a className={buttonVariants({ variant: 'tinted' })} href="/docs">
+        Docs
+      </a>
+      <DatePicker aria-label="Date" defaultValue="2026-12-10" />
+    </>
+  )
+}
+```
+
+When you need state and events, write your own `"use client"` component (`app/interactive.tsx` in the example).
+
+## Pages Router
+
+Put `ThemeProvider` in `pages/_app.tsx` and import the styles there (global styles all go in `_app`):
+
+```tsx
+import type { AppProps } from 'next/app'
+import { ThemeProvider } from 'liquid-glass-elements'
+import 'liquid-glass-elements/styles.css'
+import '../styles/globals.css'
+
+export default function App({ Component, pageProps }: AppProps) {
+  return (
+    <ThemeProvider accent="purple" theme="system" glass="auto">
+      <Component {...pageProps} />
+    </ThemeProvider>
+  )
+}
+```
+
+In pages, `import { Button } from 'liquid-glass-elements'` as usual. In the Pages Router every component is plain server rendering + hydration, with none of the Server Component restrictions.
+
+## Copy-the-source mode
+
+In a fresh `create-next-app` project:
+
+```bash
+npx liquid-glass-elements@latest init --css app/globals.css --alias @/components/liquid-glass
+npx liquid-glass-elements@latest add button dialog select date-picker tabs table --install
+```
+
+- In a project without a `src/` directory (the `create-next-app` default) the source goes to `components/liquid-glass`; with `src/`, to `src/components/liquid-glass`. Use `--dir` to put it elsewhere.
+- `--alias @/components/liquid-glass` makes the copied files and your code import each other through the alias. The default `create-next-app` `tsconfig` already has `"paths": { "@/*": ["./*"] }` (`./src/*` with `src/`), and Next reads it automatically, so no bundler alias is needed. **The alias must point at the `--dir` folder**.
+- The copied files **keep `"use client"`** (after the file's header comment, still the first statement); pure-function files (`Button/variants.ts`, `Table/sort.ts`…) don't have it and can be used in Server Components directly.
+- Styles: `init` writes one `styles/liquid-glass.css` (every style; `add` copies no CSS) and adds its `@import` to the file you pass as `--css`, so there is nothing to import in `layout.tsx`. The optional Tailwind v4 aliases come with `init --theme`.
+- Import `ThemeProvider` from `@/components/liquid-glass/theme`; the rest is as above.
+
+## Things to watch
+
+1. **A Server Component can't pass functions to client components**. Props such as `onValueChange`, `onClick`, `isDateDisabled` and `renderItem` belong in your own `"use client"` component. Next reports "Functions cannot be passed directly to Client Components".
+2. **Use `'YYYY-MM-DD'` strings for dates**. A `Date` passed from a Server Component to the client is serialised as an instant, and in another browser time zone it can be a day off. The `value`, `defaultValue`, `min`, `max` and `today` of `DatePicker` and `Calendar` (and a range's `from` and `to`) all accept strings; the `onValueChange` callback still gives a `Date`.
+3. **Only the browser knows "today"**. A calendar rendered on the server draws no "today" highlight; it appears after hydration (with no value, month or `today` at all, the server first outputs an empty box of the same size). For the server to draw it too, pass `today="2026-12-10"`.
+4. **`toast()` and `Toaster`** are client-side: put them in your client components, and don't call `toast()` in a Server Component.
+5. **Import the functions a Server Component calls from `liquid-glass-elements/utils`**. A function imported from a component module with `"use client"` is a "client reference" on the server and can't be called. `/utils` has no directive and brings in no React components.
+6. **Don't use symlinks when developing locally** (`npm link`, or the default behaviour of `file:../..`): the library resolves `react` from its own repository root, the page ends up with two copies of React, and hooks throw. Use a tarball from `npm pack`, or npm's `install-links=true` (as the example's `.npmrc` does).
+7. Tested (on every CI run): Next 16 (Turbopack and webpack, React 19), Next 15.5 (React 19) and Next 14.2 (React 18.3), with no hydration warnings in Chromium in the UTC, Los Angeles and Auckland time zones. The peer dependency is React 18.2+ or 19. Next 14 doesn't support `next.config.ts`; use `next.config.mjs`.

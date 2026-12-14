@@ -40,14 +40,14 @@ export interface MultiSelectProps extends Omit<
 > {
   /** Options, optionally grouped under a label. */
   options: MultiSelectItem[]
-  /** 受控的已选值数组。 */
+  /** The selected values (controlled). */
   value?: string[]
-  /** 非受控时的初始已选值。 */
+  /** The initially selected values (uncontrolled). */
   defaultValue?: string[]
-  /** 已选值变化时调用。 */
+  /** Called with the new array of selected values. */
   onValueChange?: (value: string[]) => void
   /**
-   * 没有选中时显示的占位文字。
+   * Placeholder shown while nothing is selected.
    * @default 'Select…'
    */
   placeholder?: ReactNode
@@ -72,47 +72,47 @@ export interface MultiSelectProps extends Omit<
   selectAll?: boolean
   /** Show the clear-all button when something is selected. Default true. */
   clearable?: boolean
-  /** 禁用整个控件（或这一项）。 */
+  /** Disables the whole control. */
   disabled?: boolean
-  /** 标记为无效：设置 `aria-invalid` 并显示红色描边。 */
+  /** Marks the field invalid: sets `aria-invalid` and draws the red outline. */
   invalid?: boolean
-  /** 必填：用于表单校验。 */
+  /** Required, for form validation. */
   required?: boolean
   /** Submitted once per selected value, as hidden inputs. */
   name?: string
-  /** 受控的打开状态，配合 `onOpenChange` 使用。 */
+  /** Whether the menu is open (controlled). Pair with `onOpenChange`. */
   open?: boolean
   /**
-   * 非受控时的初始打开状态。
+   * Whether the menu starts open (uncontrolled).
    * @default false
    */
   defaultOpen?: boolean
-  /** 打开状态变化时调用。 */
+  /** Called with the new open state when the menu opens or closes. */
   onOpenChange?: (open: boolean) => void
   /** Custom match; defaults to a case-insensitive "contains" on the label. */
   filter?: (option: MultiSelectOption, query: string) => boolean
   /**
-   * 搜索框的占位文字。
+   * Placeholder of the filter field.
    * @default 'Search'
    */
   searchPlaceholder?: string
   /**
-   * 没有匹配项时显示的文字。
+   * Shown when nothing matches the filter.
    * @default 'No results'
    */
   emptyText?: ReactNode
   /**
-   * “全选”按钮的文字。
+   * Text of the "select all" row.
    * @default 'Select all'
    */
   selectAllLabel?: string
   /**
-   * “清除”按钮的文字和无障碍名称。
+   * Text and accessible name of the clear-all button.
    * @default 'Clear all'
    */
   clearLabel?: string
   /**
-   * 每个已选标签上“移除”按钮的无障碍名称，参数是该项的文字。
+   * Accessible name of the remove button on each chip; gets the item's label.
    * @default (label) => `Remove ${label}`
    */
   removeLabel?: (label: string) => string

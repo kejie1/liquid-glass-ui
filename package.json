@@ -112,7 +112,7 @@
     "llms:check": "node scripts/llms.mjs --check",
     "docs:props": "node scripts/props-docs.mjs",
     "docs:check": "node scripts/props-docs.mjs --check",
-    "site-files": "node scripts/registry.mjs && node scripts/llms.mjs",
+    "site-files": "node scripts/registry.mjs && node scripts/llms.mjs && node scripts/props-docs.mjs --quiet",
     "prestorybook": "npm run site-files",
     "storybook": "storybook dev -p 6006",
     "prebuild-storybook": "npm run site-files",

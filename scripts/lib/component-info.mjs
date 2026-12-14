@@ -1,6 +1,7 @@
-// What each component's stories file says about it: the Storybook title (group and name) and the
-// description shown at the top of its docs page. The registry and llms.txt read it from here, so
-// they say what the docs say.
+// What the docs say about each component: the Storybook title (group and name), from its stories
+// file, and the description shown at the top of its docs page, from i18n/components.json (English;
+// the Chinese is beside it). The registry and llms.txt read it from here, so they say what the
+// docs say.
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import ts from 'typescript'
@@ -75,9 +76,11 @@ export function componentInfo(root, folder) {
     info.group = rest.length ? group : undefined
     info.title = rest.length ? rest.join('/') : group
   }
-  const docs = prop(prop(meta, 'parameters'), 'docs')
-  const description = stringOf(prop(prop(docs, 'description'), 'component'))
-  info.description = (description ?? jsdocOf(root, folder)).trim()
+  const texts = join(root, 'i18n/components.json')
+  const described = existsSync(texts)
+    ? JSON.parse(readFileSync(texts, 'utf8'))[folder]?.en
+    : undefined
+  info.description = (described ?? jsdocOf(root, folder)).trim()
   return info
 }
 

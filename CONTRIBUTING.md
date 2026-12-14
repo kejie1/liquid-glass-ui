@@ -21,32 +21,44 @@ npm run storybook   # 文档站，本地 6006 端口
 
 ## 脚本
 
-| 命令                           | 作用                                                                                                                                                                               |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run build`                | Vite library 模式产出 ESM、CJS、`dist/styles.css` 和 `.d.ts`                                                                                                                       |
-| `npm test`                     | Vitest + Testing Library                                                                                                                                                           |
-| `npm run lint`                 | ESLint                                                                                                                                                                             |
-| `npm run format`               | Prettier                                                                                                                                                                           |
-| `npm run typecheck`            | `tsc --noEmit`                                                                                                                                                                     |
-| `npm run storybook`            | 本地故事书，端口 6006                                                                                                                                                              |
-| `npm run build-storybook`      | 静态故事书                                                                                                                                                                         |
-| `npm run test:browsers`        | 构建故事书，Playwright 跨浏览器冒烟测试（Chromium、WebKit、Firefox）                                                                                                               |
-| `npm run test:browsers:shots`  | 每个浏览器的亮/暗截图，写到 `browser-shots/`                                                                                                                                       |
-| `npm run test:visual`          | 构建故事书，把 33 个故事的 94 张截图与 `e2e/__screenshots__` 逐像素比对（Chromium，仅 Linux）                                                                                      |
-| `npm run test:visual:update`   | 同上，但重写基线截图（有意改了外观之后用）                                                                                                                                         |
-| `npm run perf`                 | 手机尺寸性能测量（Chromium，CPU 降速），结果写到 `perf-results/`                                                                                                                   |
-| `npm run a11y`                 | 构建故事书，用 axe 扫每个故事，按规则汇总违规                                                                                                                                      |
-| `npm run manifest`             | 重新生成复制源码用的 `cli/manifest.json`（`manifest:check` 只检查）：组件的 TS 文件和依赖，以及唯一样式文件由哪些 CSS 拼成                                                         |
-| `npm run test:copy`            | 新建 Vite 应用，用 CLI 复制组件、构建并在 Chromium 里检查，并断言复制出的 CSS 恰好一个文件（复制源码的端到端测试；`src/test/cli.test.ts` 在单元测试里覆盖 `--theme` 和旧布局迁移） |
-| `npm run registry`             | 生成 shadcn registry 到 `generated/site/r/`（不提交；`registry:check` 再用 shadcn 的 JSON Schema 校验，并和 CLI 写出的文件逐字节比较）                                             |
-| `npm run llms`                 | 生成 `llms.txt` 和 `llms-full.txt` 到 `generated/site/`（`llms:check` 检查每个组件都在里面）                                                                                       |
-| `npm run docs:props`           | 列出 `src/` 里声明却没有 JSDoc 说明的属性，以及组件给了默认值、JSDoc 却没写（`@default`）的属性；属性表和 `llms-full.txt` 都取自这些 JSDoc。`docs:check` 在有遗漏时失败（CI 会跑） |
-| `npm run test:shadcn`          | 新建 shadcn 初始化的 Vite 应用，用 `shadcn add` 从本地 registry 装 Dialog、DatePicker、Select、Sheet，构建并在 Chromium 里检查（`-- --framework next` 是 Next.js）                 |
-| `npm run test:next`            | 构建并运行 `examples/nextjs`（Next 16 App Router），在 Chromium 里检查水合警告和玻璃折射                                                                                           |
-| `npm run test:next:copy`       | 全新 `create-next-app` + CLI `init`/`add`，同样的检查                                                                                                                              |
-| `npm run size`                 | 包体积检查（先 `npm run build`）：对照 `size-budget.json` 的 gzip 预算，超出则失败                                                                                                 |
-| `node scripts/hero.mjs`        | 重拍 README 首图 `docs/assets/hero.webp`（要先构建故事书并起静态服务，见脚本开头的注释）                                                                                           |
-| `node scripts/hero-motion.mjs` | 重录 README 动图 `docs/assets/glass-motion.webp`（同上，另需 ffmpeg）                                                                                                              |
+| 命令                           | 作用                                                                                                                                                                                                                                                |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run build`                | Vite library 模式产出 ESM、CJS、`dist/styles.css` 和 `.d.ts`                                                                                                                                                                                        |
+| `npm test`                     | Vitest + Testing Library                                                                                                                                                                                                                            |
+| `npm run lint`                 | ESLint                                                                                                                                                                                                                                              |
+| `npm run format`               | Prettier                                                                                                                                                                                                                                            |
+| `npm run typecheck`            | `tsc --noEmit`                                                                                                                                                                                                                                      |
+| `npm run storybook`            | 本地故事书，端口 6006                                                                                                                                                                                                                               |
+| `npm run build-storybook`      | 静态故事书                                                                                                                                                                                                                                          |
+| `npm run test:browsers`        | 构建故事书，Playwright 跨浏览器冒烟测试（Chromium、WebKit、Firefox）                                                                                                                                                                                |
+| `npm run test:browsers:shots`  | 每个浏览器的亮/暗截图，写到 `browser-shots/`                                                                                                                                                                                                        |
+| `npm run test:visual`          | 构建故事书，把 33 个故事的 94 张截图与 `e2e/__screenshots__` 逐像素比对（Chromium，仅 Linux）                                                                                                                                                       |
+| `npm run test:visual:update`   | 同上，但重写基线截图（有意改了外观之后用）                                                                                                                                                                                                          |
+| `npm run perf`                 | 手机尺寸性能测量（Chromium，CPU 降速），结果写到 `perf-results/`                                                                                                                                                                                    |
+| `npm run a11y`                 | 构建故事书，用 axe 扫每个故事，按规则汇总违规                                                                                                                                                                                                       |
+| `npm run manifest`             | 重新生成复制源码用的 `cli/manifest.json`（`manifest:check` 只检查）：组件的 TS 文件和依赖，以及唯一样式文件由哪些 CSS 拼成                                                                                                                          |
+| `npm run test:copy`            | 新建 Vite 应用，用 CLI 复制组件、构建并在 Chromium 里检查，并断言复制出的 CSS 恰好一个文件（复制源码的端到端测试；`src/test/cli.test.ts` 在单元测试里覆盖 `--theme` 和旧布局迁移）                                                                  |
+| `npm run registry`             | 生成 shadcn registry 到 `generated/site/r/`（不提交；`registry:check` 再用 shadcn 的 JSON Schema 校验，并和 CLI 写出的文件逐字节比较）                                                                                                              |
+| `npm run llms`                 | 生成 `llms.txt` 和 `llms-full.txt` 到 `generated/site/`（`llms:check` 检查每个组件都在里面）                                                                                                                                                        |
+| `npm run docs:props`           | 检查文档的中英文是否齐全：每个属性（`src/` 里声明的和来自 Radix 的）都要有英文和中文说明，组件简介、无障碍说明、故事说明、界面文字和每篇指南都要有两种语言（见下方「文档的中英文」）。`--todo` 列出缺的条目，`docs:check` 在有遗漏时失败（CI 会跑） |
+| `npm run test:shadcn`          | 新建 shadcn 初始化的 Vite 应用，用 `shadcn add` 从本地 registry 装 Dialog、DatePicker、Select、Sheet，构建并在 Chromium 里检查（`-- --framework next` 是 Next.js）                                                                                  |
+| `npm run test:next`            | 构建并运行 `examples/nextjs`（Next 16 App Router），在 Chromium 里检查水合警告和玻璃折射                                                                                                                                                            |
+| `npm run test:next:copy`       | 全新 `create-next-app` + CLI `init`/`add`，同样的检查                                                                                                                                                                                               |
+| `npm run size`                 | 包体积检查（先 `npm run build`）：对照 `size-budget.json` 的 gzip 预算，超出则失败                                                                                                                                                                  |
+| `node scripts/hero.mjs`        | 重拍 README 首图 `docs/assets/hero.webp`（要先构建故事书并起静态服务，见脚本开头的注释）                                                                                                                                                            |
+| `node scripts/hero-motion.mjs` | 重录 README 动图 `docs/assets/glass-motion.webp`（同上，另需 ffmpeg）                                                                                                                                                                               |
+
+## 文档的中英文
+
+文档站（Storybook）有中文和英文两种语言，工具栏的「语言」（地球图标）和每个文档页右上角的「中文 | English」都能切换；第一次打开时按浏览器语言选，之后记在 `localStorage` 的 `lg-docs-locale` 里，链接里的 `globals=locale:en` 也能指定语言。每种语言下页面只有一种语言。
+
+- **英文以源码为准**：组件属性的英文说明就是 `src/` 里的 JSDoc，故事的英文说明是故事导出上的 JSDoc，都必须写英文。
+- **中文按组件分文件**：`i18n/props/zh/<组件目录>.json`，按导出和属性名对应（`{ "DialogContent": { "appearance": "…" } }`；`"*"` 对这个目录的所有导出都有效）。
+- **Radix 和 HTML 属性**：`i18n/props/library.json` 是共用词典（`{ "en", "zh" }`），查找顺序是 `dom.<属性>`（HTML 属性）、`<接口>.<属性>`，再到 `<属性>`；某个组件要写得不一样，就在 `i18n/props/zh/<组件目录>.json`（英文是 `i18n/props/en/<组件目录>.json`）里按同样的格式覆盖。
+- **其余文字**：组件简介在 `i18n/components.json`，无障碍说明在 `i18n/a11y.json`，故事说明的中文在 `i18n/stories/zh.json`，界面和侧栏文字在 `i18n/ui.json`。
+- **指南**：`src/docs/*.mdx` 写中文，对应的英文在 `i18n/guides/en/` 里同名的文件，用 `<Localized en={...}>` 包起来。
+- 属性表由 `scripts/props-docs.mjs` 生成到 `generated/props/`（不提交，`npm run storybook` 和构建前会自动生成）。
+- 这些翻译只在文档站里用，不会进 npm 包；`i18n/` 也不在 Tailwind 扫描范围内。
 
 ## 视觉回归测试与 CI
 

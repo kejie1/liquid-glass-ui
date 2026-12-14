@@ -4,11 +4,6 @@ import { Avatar } from './Avatar'
 const meta = {
   title: 'Content/Avatar',
   component: Avatar,
-  argTypes: {
-    asChild: {
-      description: '把行为合并到唯一的子元素上，而不是多渲染一层元素（Radix 的 `Slot`）。',
-    },
-  },
 } satisfies Meta<typeof Avatar>
 export default meta
 type Story = StoryObj<typeof meta>

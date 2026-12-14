@@ -1,6 +1,10 @@
 import { Meta } from '@storybook/addon-docs/blocks'
+import { Localized } from '../../.storybook/i18n'
+import En from '../../i18n/guides/en/NextJs.mdx'
 
 <Meta title="开始使用/在 Next.js 中使用" />
+
+<Localized en={<En />}>
 
 # 在 Next.js 中使用
 
@@ -167,3 +171,5 @@ npx liquid-glass-elements@latest add button dialog select date-picker tabs table
 5. **Server Component 里调用的函数要从 `liquid-glass-elements/utils` 导入**。从带 `"use client"` 的组件模块导入的函数在服务端是“客户端引用”，不能调用。`/utils` 不含任何指令，也不引入 React 组件。
 6. **本地联调不要用符号链接**（`npm link`、`file:../..` 默认行为）：库会从自己的仓库根解析 `react`，页面里出现两份 React，hooks 报错。用 `npm pack` 出来的 tarball，或者 npm 的 `install-links=true`（例子的 `.npmrc` 里就是这样）。
 7. 已测试（每次 CI）：Next 16（Turbopack 和 webpack，React 19）、Next 15.5（React 19）、Next 14.2（React 18.3），Chromium 在 UTC、洛杉矶、奥克兰三个时区下没有水合警告。peer 依赖是 React 18.2+ 或 19。Next 14 不支持 `next.config.ts`，用 `next.config.mjs`。
+
+</Localized>

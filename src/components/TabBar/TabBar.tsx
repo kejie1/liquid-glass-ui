@@ -18,18 +18,18 @@ import { mergeRefs } from '../../lib/merge-refs'
 import { GlassSurface } from '../GlassSurface'
 
 export interface TabBarItemProps {
-  /** 这一项的值。 */
+  /** This item's value. */
   value: string
-  /** 图标下方的文字，也是无障碍名称。 */
+  /** Text under the icon; also the accessible name. */
   label: string
-  /** 图标（SVG），随文字颜色。 */
+  /** The icon (an SVG); takes the text colour. */
   icon?: ReactNode
   /**
-   * 是否为当前项（由 `TabBar` 注入，一般不用手写）。
+   * Whether this is the selected item (set by `TabBar`; rarely written by hand).
    * @default false
    */
   selected?: boolean
-  /** 点击这一项时调用（由 `TabBar` 注入，一般不用手写）。 */
+  /** Called when this item is clicked (set by `TabBar`; rarely written by hand). */
   onSelect?: () => void
 }
 
@@ -55,13 +55,13 @@ export const TabBarItem = forwardRef<HTMLButtonElement, TabBarItemProps>(functio
 })
 
 export interface TabBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
-  /** 受控的当前项。 */
+  /** The selected item (controlled). */
   value?: string
-  /** 非受控时的初始项。 */
+  /** The initially selected item (uncontrolled). */
   defaultValue?: string
-  /** 切换项时调用。 */
+  /** Called with the item's value when another item is chosen. */
   onValueChange?: (value: string) => void
-  /** `TabBarItem` 列表。 */
+  /** The `TabBarItem`s. */
   children?: ReactNode
 }
 

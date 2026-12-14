@@ -1,0 +1,698 @@
+{
+  "locale.label": {
+    "zh": "语言",
+    "en": "Language"
+  },
+  "locale.switch": {
+    "zh": "文档语言",
+    "en": "Documentation language"
+  },
+  "usage.heading": {
+    "zh": "安装与引入",
+    "en": "Install and import"
+  },
+  "usage.npm": {
+    "zh": "**npm 包**：装一次，样式在应用入口引入一次。",
+    "en": "**npm package**: install it once and import the styles once, at your app's entry."
+  },
+  "usage.entryComment": {
+    "zh": "// 应用入口，只需一次",
+    "en": "// App entry, once"
+  },
+  "usage.copy": {
+    "zh": "**复制源码**：不装包，把这个组件和它依赖的文件复制进项目，样式是唯一的 `styles/liquid-glass.css`（详见页面下方的“源码 / 复制代码”和[手动安装]({guide})）。用自带的 CLI：",
+    "en": "**Copy the source**: no package; copy this component and the files it depends on into your project, with one stylesheet, `styles/liquid-glass.css` (see \"Source / copy the code\" below and [Install by copying]({guide})). With the bundled CLI:"
+  },
+  "usage.firstTime": {
+    "zh": "# 第一次：核心文件和样式",
+    "en": "# first time: core files and styles"
+  },
+  "usage.shadcn": {
+    "zh": "或者在 shadcn 项目里（Tailwind v4，shadcn CLI 4.7+）用 registry：",
+    "en": "Or, in a shadcn project (Tailwind v4, shadcn CLI 4.7+), use the registry:"
+  },
+  "a11y.heading": {
+    "zh": "无障碍",
+    "en": "Accessibility"
+  },
+  "a11y.more": {
+    "zh": "系统偏好（降低透明度、增强对比度、减弱动态效果）和键盘的通用说明见[无障碍]({guide})。",
+    "en": "For the system preferences (Reduce Transparency, Increase Contrast, Reduce Motion) and the keyboard in general, see [Accessibility]({guide})."
+  },
+  "props.heading": {
+    "zh": "属性",
+    "en": "Props"
+  },
+  "props.live": {
+    "zh": "改动下面的控件，上方的示例会实时更新。有多个子组件的页面，用表格上方的标签页切换。",
+    "en": "Change the controls below and the example above updates live. On pages with several parts, switch parts with the tabs above the table."
+  },
+  "props.static": {
+    "zh": "有多个子组件的页面，用表格上方的标签页切换。其余的 HTML 属性（`className`、`style`、`aria-*` 等）和 `ref` 会传给底层元素。",
+    "en": "On pages with several parts, switch parts with the tabs above the table. Other HTML attributes (`className`, `style`, `aria-*` and so on) and `ref` are passed to the underlying element."
+  },
+  "props.tabs": {
+    "zh": "子组件",
+    "en": "Parts"
+  },
+  "props.none": {
+    "zh": "这个组件没有自己的属性。",
+    "en": "This component has no props of its own."
+  },
+  "stories.heading": {
+    "zh": "示例",
+    "en": "Stories"
+  },
+  "copy.heading": {
+    "zh": "源码 / 复制代码",
+    "en": "Source / copy the code"
+  },
+  "copy.tabs": {
+    "zh": "安装方式",
+    "en": "How to install"
+  },
+  "copy.tabCli": {
+    "zh": "命令行",
+    "en": "Command line"
+  },
+  "copy.tabManual": {
+    "zh": "手动",
+    "en": "Manual"
+  },
+  "copy.copy": {
+    "zh": "复制",
+    "en": "Copy"
+  },
+  "copy.copied": {
+    "zh": "已复制",
+    "en": "Copied"
+  },
+  "copy.copiedWhat": {
+    "zh": "已复制：{what}",
+    "en": "Copied: {what}"
+  },
+  "copy.failed": {
+    "zh": "复制失败，请手动选中复制",
+    "en": "Copy failed; select the text and copy it yourself"
+  },
+  "copy.copyFile": {
+    "zh": "复制 {file}",
+    "en": "Copy {file}"
+  },
+  "copy.loading": {
+    "zh": "// 加载中…",
+    "en": "// Loading…"
+  },
+  "copy.groupComponent": {
+    "zh": "组件",
+    "en": "Component"
+  },
+  "copy.groupDeps": {
+    "zh": "依赖的组件",
+    "en": "Components it uses"
+  },
+  "copy.groupHelpers": {
+    "zh": "辅助文件",
+    "en": "Helper files"
+  },
+  "copy.groupCore": {
+    "zh": "核心文件",
+    "en": "Core files"
+  },
+  "copy.shadcnHeading": {
+    "zh": "shadcn CLI（推荐）",
+    "en": "shadcn CLI (recommended)"
+  },
+  "copy.shadcnIntro": {
+    "zh": "在已经用 `npx shadcn@latest init` 初始化的项目里（Vite、Next.js 等，Tailwind v4，shadcn CLI 4.7 以上），一条命令把这个组件、它依赖的组件和基础文件{others}复制进项目，并装好 npm 依赖：",
+    "en": "In a project set up with `npx shadcn@latest init` (Vite, Next.js and others, Tailwind v4, shadcn CLI 4.7 or later), one command copies this component, the components it uses and the base files{others} into the project and installs the npm dependencies:"
+  },
+  "copy.othersList": {
+    "zh": "（{list}）",
+    "en": " ({list})"
+  },
+  "copy.listSep": {
+    "zh": "、",
+    "en": ", "
+  },
+  "copy.shadcnWhere": {
+    "zh": "文件写到 `components.json` 里 `aliases.components` 指向的目录下的 `liquid-glass/`（Vite 是 `src/components/liquid-glass/`，没有 `src/` 的 Next.js 是 `components/liquid-glass/`），和下面的 CLI 一致。第一个组件会带上基础文件（玻璃引擎、主题，以及唯一的样式文件 `{styles}`），之后再加组件只会新增这个组件自己的 {ownFiles} 个 TypeScript 文件，不再带 CSS。样式随第一个组件自动加载，不需要改你的 CSS 文件。",
+    "en": "The files go to `liquid-glass/` under the directory that `aliases.components` points to in `components.json` (`src/components/liquid-glass/` in Vite, `components/liquid-glass/` in a Next.js app without `src/`), the same place as the CLI below. The first component brings the base files (the glass engine, the theme and the one stylesheet, `{styles}`); each component after that adds only its own {ownFiles} TypeScript files and no CSS. The styles load with the first component, so your CSS file needs no change."
+  },
+  "copy.namespaceHeading": {
+    "zh": "配置命名空间（可选）",
+    "en": "Set up the namespace (optional)"
+  },
+  "copy.namespaceIntro": {
+    "zh": "在 `components.json` 里加上 `registries`，之后就可以用 `{ns}/名字` 代替完整网址：",
+    "en": "Add `registries` to `components.json`, and then `{ns}/name` works in place of the full URL:"
+  },
+  "copy.ownCli": {
+    "zh": "不用 shadcn 也行，自带的 CLI 复制的是同一批文件（`init` 写一个 `{styles}`，`add` 只复制组件的 TS 文件）：",
+    "en": "Without shadcn, the bundled CLI copies the same files (`init` writes one `{styles}`, `add` copies only the component's TS files):"
+  },
+  "copy.ownCliFirst": {
+    "zh": "第一次使用先 `{cli} init`。两条路径写出的组件源码完全一样。",
+    "en": "Run `{cli} init` the first time. Both ways write exactly the same component source."
+  },
+  "copy.manualIntro": {
+    "zh": "手动复制：这个组件一共 **{count}** 个 TypeScript 文件，路径相对于 `{dir}/`（导入路径已按这个目录改好）。每个文件可以单独复制，也可以「全部复制」，剪贴板里每个文件前有路径注释，按注释拆成文件即可。组件文件夹里只有 .ts / .tsx，所有样式都在下面的一个 CSS 文件里。",
+    "en": "Copy by hand: this component is **{count}** TypeScript files, with paths relative to `{dir}/` (the imports are already rewritten for that directory). Copy each file on its own, or use \"Copy all\": in the clipboard each file starts with a path comment, so split it into files at the comments. The component folders hold only .ts / .tsx; all the styles are in the one CSS file below."
+  },
+  "copy.filesHeading": {
+    "zh": "组件文件",
+    "en": "Component files"
+  },
+  "copy.copyAllLabel": {
+    "zh": "全部复制：{count} 个文件（含路径注释）",
+    "en": "Copy all: {count} files (with path comments)"
+  },
+  "copy.copyAll": {
+    "zh": "全部复制",
+    "en": "Copy all"
+  },
+  "copy.withCore": {
+    "zh": "包含核心文件（玻璃引擎、主题、令牌；整个项目只需复制一次，已有则取消勾选）",
+    "en": "Include the core files (glass engine, theme, tokens; copied once per project, so untick this if you have them)"
+  },
+  "copy.usesPrefix": {
+    "zh": "依赖的组件：",
+    "en": "Components it uses: "
+  },
+  "copy.usesSuffix": {
+    "zh": "，它们的文件已包含在下面。",
+    "en": "; their files are included below."
+  },
+  "copy.npmHeading": {
+    "zh": "npm 依赖",
+    "en": "npm dependencies"
+  },
+  "copy.copyInstallLabel": {
+    "zh": "复制安装命令（npm install）",
+    "en": "Copy the install command (npm install)"
+  },
+  "copy.copyInstall": {
+    "zh": "复制安装命令",
+    "en": "Copy install command"
+  },
+  "copy.noDeps": {
+    "zh": "没有额外的 npm 依赖（需要 react 和 react-dom）。",
+    "en": "No other npm dependencies (it needs react and react-dom)."
+  },
+  "copy.reactNote": {
+    "zh": "另需要 react / react-dom（18.2+ 或 19）；Tailwind 不是必需的。",
+    "en": "It also needs react / react-dom (18.2+ or 19); Tailwind is not required."
+  },
+  "copy.fullSteps": {
+    "zh": "完整步骤见[手动安装（复制代码）]({guide})。",
+    "en": "For every step, see [Install by copying the source]({guide})."
+  },
+  "styles.heading": {
+    "zh": "样式（整个项目只需一次）",
+    "en": "Styles (once per project)"
+  },
+  "styles.intro": {
+    "zh": "所有组件共用一个样式文件，保存为 `{path}`{size}，在全局样式表里 Tailwind 之后导入一次；之后添加组件不再需要 CSS。CLI 的 `init` 会自动完成这两步。",
+    "en": "Every component shares one stylesheet: save it as `{path}`{size} and import it once in your global stylesheet, after Tailwind; components you add later need no more CSS. The CLI's `init` does both steps for you."
+  },
+  "styles.size": {
+    "zh": "（约 {kb} kB，未压缩）",
+    "en": " (about {kb} kB, uncompressed)"
+  },
+  "styles.copyLabel": {
+    "zh": "复制样式文件（{file}）",
+    "en": "Copy the stylesheet ({file})"
+  },
+  "styles.copy": {
+    "zh": "复制样式文件",
+    "en": "Copy stylesheet"
+  },
+  "styles.downloadLabel": {
+    "zh": "下载 {file}",
+    "en": "Download {file}"
+  },
+  "styles.downloaded": {
+    "zh": "已下载 {file}",
+    "en": "Downloaded {file}"
+  },
+  "styles.download": {
+    "zh": "下载 {file}",
+    "en": "Download {file}"
+  },
+  "styles.why": {
+    "zh": "这里是 CSS 而不是 Tailwind 类：背景模糊（backdrop-filter）、SVG 折射、多层高光、系统偏好（深色、降低透明度、增强对比度、减弱动态效果、强制颜色）的变体和设计令牌都不是工具类能表达的。文件里没有 Tailwind 指令，组件也不用 Tailwind 工具类，所以不需要 `@source`。",
+    "en": "This is CSS rather than Tailwind classes: backdrop blur (backdrop-filter), SVG refraction, layered highlights, the variants for system preferences (dark, Reduce Transparency, Increase Contrast, Reduce Motion, forced colours) and the design tokens are not things utility classes can express. The file has no Tailwind directives and the components use no Tailwind utilities, so no `@source` is needed."
+  },
+  "core.npm": {
+    "zh": "npm 依赖：",
+    "en": "npm dependencies: "
+  },
+  "sidebar.开始使用": {
+    "zh": "开始使用",
+    "en": "Get started"
+  },
+  "sidebar.介绍": {
+    "zh": "介绍",
+    "en": "Introduction"
+  },
+  "sidebar.手动安装（复制代码）": {
+    "zh": "手动安装（复制代码）",
+    "en": "Install by copying the source"
+  },
+  "sidebar.在 Next.js 中使用": {
+    "zh": "在 Next.js 中使用",
+    "en": "Use with Next.js"
+  },
+  "sidebar.主题与玻璃模式": {
+    "zh": "主题与玻璃模式",
+    "en": "Theme and glass modes"
+  },
+  "sidebar.无障碍": {
+    "zh": "无障碍",
+    "en": "Accessibility"
+  },
+  "sidebar.浏览器支持": {
+    "zh": "浏览器支持",
+    "en": "Browser support"
+  },
+  "sidebar.Overview": {
+    "zh": "总览",
+    "en": "Overview"
+  },
+  "sidebar.Material": {
+    "zh": "材质",
+    "en": "Material"
+  },
+  "sidebar.Controls": {
+    "zh": "控件",
+    "en": "Controls"
+  },
+  "sidebar.Forms": {
+    "zh": "表单",
+    "en": "Forms"
+  },
+  "sidebar.Content": {
+    "zh": "内容",
+    "en": "Content"
+  },
+  "sidebar.Navigation": {
+    "zh": "导航",
+    "en": "Navigation"
+  },
+  "sidebar.Overlays": {
+    "zh": "浮层",
+    "en": "Overlays"
+  },
+  "sidebar.Status": {
+    "zh": "状态",
+    "en": "Status"
+  },
+  "sidebar.Layout": {
+    "zh": "布局",
+    "en": "Layout"
+  },
+  "sidebar.Docs": {
+    "zh": "文档",
+    "en": "Docs"
+  },
+  "gallery.group.Controls": {
+    "zh": "控件",
+    "en": "Controls"
+  },
+  "gallery.group.Forms": {
+    "zh": "表单",
+    "en": "Forms"
+  },
+  "gallery.group.Content": {
+    "zh": "内容",
+    "en": "Content"
+  },
+  "gallery.group.Navigation": {
+    "zh": "导航",
+    "en": "Navigation"
+  },
+  "gallery.group.Overlays": {
+    "zh": "浮层",
+    "en": "Overlays"
+  },
+  "gallery.group.Status": {
+    "zh": "状态",
+    "en": "Status"
+  },
+  "gallery.group.Material & Layout": {
+    "zh": "材质与布局",
+    "en": "Material & Layout"
+  },
+  "gallery.Button": {
+    "zh": "五种样式、六种尺寸，加载态",
+    "en": "Five styles, six sizes, a loading state"
+  },
+  "gallery.Badge": {
+    "zh": "小胶囊，五种语义色",
+    "en": "Small capsules in five semantic colours"
+  },
+  "gallery.Checkbox": {
+    "zh": "圆形选择控件，带对勾动画",
+    "en": "A round check control with an animated checkmark"
+  },
+  "gallery.CheckboxGroup": {
+    "zh": "一组复选框",
+    "en": "A group of checkboxes"
+  },
+  "gallery.Input": {
+    "zh": "胶囊玻璃输入框",
+    "en": "A glass capsule text field"
+  },
+  "gallery.NumberField": {
+    "zh": "数字输入，键盘和按钮增减",
+    "en": "Numeric input; step with keys or buttons"
+  },
+  "gallery.RadioGroup": {
+    "zh": "单选组",
+    "en": "A group of radio buttons"
+  },
+  "gallery.SearchField": {
+    "zh": "带清除按钮的搜索栏",
+    "en": "A search bar with a clear button"
+  },
+  "gallery.Select": {
+    "zh": "胶囊弹出按钮加玻璃菜单",
+    "en": "A capsule pop-up button with a glass menu"
+  },
+  "gallery.Slider": {
+    "zh": "单滑块和区间滑块",
+    "en": "Single and range sliders"
+  },
+  "gallery.Stepper": {
+    "zh": "加减步进器",
+    "en": "A − / + stepper"
+  },
+  "gallery.Switch": {
+    "zh": "51×31 开关，弹簧旋钮",
+    "en": "A 51×31 switch with a springy knob"
+  },
+  "gallery.Tabs": {
+    "zh": "分段控件，选中项会滑动",
+    "en": "A segmented control with a sliding selection"
+  },
+  "gallery.Textarea": {
+    "zh": "大圆角玻璃文本区",
+    "en": "A glass text area with large corners"
+  },
+  "gallery.Toggle": {
+    "zh": "开关按钮",
+    "en": "A two-state button"
+  },
+  "gallery.ToggleGroup": {
+    "zh": "单选或多选的按钮组",
+    "en": "A button group, single or multiple choice"
+  },
+  "gallery.Field": {
+    "zh": "标签、说明和错误信息",
+    "en": "Label, description and error message"
+  },
+  "gallery.Fieldset": {
+    "zh": "给一组控件加标题",
+    "en": "A heading for a group of controls"
+  },
+  "gallery.Form": {
+    "zh": "校验和服务端错误",
+    "en": "Validation and server errors"
+  },
+  "gallery.Autocomplete": {
+    "zh": "输入时给出建议",
+    "en": "Suggestions as you type"
+  },
+  "gallery.Combobox": {
+    "zh": "输入过滤并选一项",
+    "en": "Type to filter, then pick one"
+  },
+  "gallery.MultiSelect": {
+    "zh": "带搜索的多选",
+    "en": "Multiple choice with search"
+  },
+  "gallery.OTPField": {
+    "zh": "验证码输入",
+    "en": "One-time code entry"
+  },
+  "gallery.DatePicker": {
+    "zh": "日历弹出层，单选、范围、带时间",
+    "en": "Calendar popover: a day, a range, with time"
+  },
+  "gallery.TimePicker": {
+    "zh": "iOS 时间滚轮",
+    "en": "iOS time wheels"
+  },
+  "gallery.List": {
+    "zh": "iOS 设置式分组列表",
+    "en": "Grouped lists, as in iOS Settings"
+  },
+  "gallery.Table": {
+    "zh": "排序、多选、吸顶表头",
+    "en": "Sorting, selection, a sticky header"
+  },
+  "gallery.Accordion": {
+    "zh": "可展开的分组",
+    "en": "Expandable groups"
+  },
+  "gallery.Collapsible": {
+    "zh": "单个折叠区",
+    "en": "One collapsible region"
+  },
+  "gallery.Avatar": {
+    "zh": "图片或姓名首字母",
+    "en": "A picture or initials"
+  },
+  "gallery.Empty": {
+    "zh": "空状态与无搜索结果",
+    "en": "Empty states and no search results"
+  },
+  "gallery.ScrollArea": {
+    "zh": "自定义滚动条",
+    "en": "Custom scrollbars"
+  },
+  "gallery.Separator": {
+    "zh": "分隔线",
+    "en": "A dividing line"
+  },
+  "gallery.TabBar": {
+    "zh": "浮动标签栏",
+    "en": "A floating tab bar"
+  },
+  "gallery.Toolbar": {
+    "zh": "图标共享一块玻璃",
+    "en": "Icons sharing one piece of glass"
+  },
+  "gallery.NavigationBar": {
+    "zh": "大标题导航栏",
+    "en": "A navigation bar with a large title"
+  },
+  "gallery.NavigationMenu": {
+    "zh": "带下拉面板的导航",
+    "en": "Navigation with drop-down panels"
+  },
+  "gallery.Menubar": {
+    "zh": "菜单栏",
+    "en": "A menu bar"
+  },
+  "gallery.Breadcrumb": {
+    "zh": "面包屑路径",
+    "en": "A breadcrumb trail"
+  },
+  "gallery.Pagination": {
+    "zh": "页码",
+    "en": "Page numbers"
+  },
+  "gallery.PageControl": {
+    "zh": "页面圆点",
+    "en": "Page dots"
+  },
+  "gallery.Dialog": {
+    "zh": "警告框和较大的面板",
+    "en": "Alerts and larger panels"
+  },
+  "gallery.Sheet": {
+    "zh": "可拖动关闭的底部面板",
+    "en": "A bottom sheet you can drag away"
+  },
+  "gallery.Drawer": {
+    "zh": "左右侧抽屉",
+    "en": "Left and right drawers"
+  },
+  "gallery.ActionSheet": {
+    "zh": "操作菜单",
+    "en": "A menu of actions"
+  },
+  "gallery.Popover": {
+    "zh": "带尖角的弹出层",
+    "en": "A popover with a tail"
+  },
+  "gallery.Popover tail": {
+    "zh": "弹出层的尖角",
+    "en": "The popover's tail"
+  },
+  "gallery.Tooltip": {
+    "zh": "帮助标签",
+    "en": "Help tags"
+  },
+  "gallery.PreviewCard": {
+    "zh": "悬停预览卡片",
+    "en": "A preview card on hover"
+  },
+  "gallery.DropdownMenu": {
+    "zh": "下拉菜单",
+    "en": "A drop-down menu"
+  },
+  "gallery.ContextMenu": {
+    "zh": "右键菜单",
+    "en": "A context menu"
+  },
+  "gallery.Toast": {
+    "zh": "通知，可滑动关闭",
+    "en": "Notifications you can swipe away"
+  },
+  "gallery.Progress": {
+    "zh": "进度条，含不确定态",
+    "en": "A progress bar, with an indeterminate state"
+  },
+  "gallery.Meter": {
+    "zh": "带好、一般、差颜色的度量",
+    "en": "A meter coloured good, fair or poor"
+  },
+  "gallery.ActivityIndicator": {
+    "zh": "菊花",
+    "en": "The spinner"
+  },
+  "gallery.Skeleton": {
+    "zh": "带光泽扫过的加载占位",
+    "en": "A loading placeholder with a sheen"
+  },
+  "gallery.GlassSurface": {
+    "zh": "所有玻璃表面的原语",
+    "en": "The primitive behind every glass surface"
+  },
+  "gallery.Card": {
+    "zh": "内容层的分组表面",
+    "en": "A grouping surface in the content layer"
+  },
+  "toolbar.localeDesc": {
+    "zh": "文档语言",
+    "en": "Documentation language"
+  },
+  "toolbar.locale": {
+    "zh": "语言",
+    "en": "Language"
+  },
+  "toolbar.themeDesc": {
+    "zh": "亮色或暗色 Liquid Glass",
+    "en": "Light or dark Liquid Glass"
+  },
+  "toolbar.theme": {
+    "zh": "外观",
+    "en": "Theme"
+  },
+  "toolbar.light": {
+    "zh": "亮色",
+    "en": "Light"
+  },
+  "toolbar.dark": {
+    "zh": "暗色",
+    "en": "Dark"
+  },
+  "toolbar.accentDesc": {
+    "zh": "主题色",
+    "en": "Accent (tint) colour"
+  },
+  "toolbar.accent": {
+    "zh": "主题色",
+    "en": "Accent"
+  },
+  "toolbar.custom": {
+    "zh": "自定义 {color}",
+    "en": "custom {color}"
+  },
+  "toolbar.contrastDesc": {
+    "zh": "模拟增强对比度（prefers-contrast: more）",
+    "en": "Simulate Increase Contrast (prefers-contrast: more)"
+  },
+  "toolbar.contrast": {
+    "zh": "对比度",
+    "en": "Contrast"
+  },
+  "toolbar.contrastNormal": {
+    "zh": "普通对比度",
+    "en": "Normal contrast"
+  },
+  "toolbar.contrastMore": {
+    "zh": "增强对比度",
+    "en": "Increased contrast"
+  },
+  "toolbar.motionDesc": {
+    "zh": "模拟减弱动态效果（prefers-reduced-motion: reduce）",
+    "en": "Simulate Reduce Motion (prefers-reduced-motion: reduce)"
+  },
+  "toolbar.motion": {
+    "zh": "动态效果",
+    "en": "Motion"
+  },
+  "toolbar.motionNormal": {
+    "zh": "正常动态效果",
+    "en": "Normal motion"
+  },
+  "toolbar.motionReduce": {
+    "zh": "减弱动态效果",
+    "en": "Reduced motion"
+  },
+  "toolbar.glassDesc": {
+    "zh": "玻璃模式（ThemeProvider 的 glass）。off 模拟降低透明度；lite 和 auto 是性能模式。",
+    "en": "Glass mode (ThemeProvider glass). Off simulates Reduce Transparency; lite and auto are the performance modes."
+  },
+  "toolbar.glass": {
+    "zh": "玻璃",
+    "en": "Glass"
+  },
+  "toolbar.glassFull": {
+    "zh": "完整（折射）",
+    "en": "Full (refraction)"
+  },
+  "toolbar.glassLite": {
+    "zh": "轻量（磨砂）",
+    "en": "Lite (frost)"
+  },
+  "toolbar.glassOff": {
+    "zh": "关闭（实色，降低透明度）",
+    "en": "Off (solid, Reduce Transparency)"
+  },
+  "toolbar.glassAuto": {
+    "zh": "自动（按设备）",
+    "en": "Auto (device)"
+  },
+  "toolbar.glassSystem": {
+    "zh": "跟随系统（降低透明度）",
+    "en": "System (follow Reduce Transparency)"
+  },
+  "toolbar.wallpaperDesc": {
+    "zh": "玻璃后面的背景",
+    "en": "Background behind the glass"
+  },
+  "toolbar.wallpaper": {
+    "zh": "壁纸",
+    "en": "Wallpaper"
+  },
+  "toolbar.valley": {
+    "zh": "优胜美地",
+    "en": "Yosemite"
+  },
+  "toolbar.coast": {
+    "zh": "海岸",
+    "en": "Coast"
+  },
+  "toolbar.mesh": {
+    "zh": "网格渐变",
+    "en": "Mesh"
+  },
+  "toolbar.stripes": {
+    "zh": "条纹",
+    "en": "Stripes"
+  }
+}

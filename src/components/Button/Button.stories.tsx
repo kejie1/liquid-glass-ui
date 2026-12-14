@@ -4,29 +4,17 @@ import { Button } from './Button'
 const meta = {
   title: 'Controls/Button',
   component: Button,
-  parameters: {
-    docs: {
-      description: {
-        component:
-          'iOS 26 胶囊按钮。`glass` 是默认的折射玻璃，`prominent` 用主题色填充（每个界面一个主操作），`tinted` 是淡色底，`plain` 无背景，`destructive` 用于删除类操作。`loading` 会显示菊花并禁用点击。',
-      },
-    },
-  },
   argTypes: {
+    disabled: { control: 'boolean' },
+    children: { control: 'text' },
     variant: {
-      description:
-        '按钮样式：`glass` 折射玻璃（默认）、`prominent` 主题色实心、`tinted` 淡色、`plain` 纯文字、`destructive` 危险操作。',
       control: 'select',
       options: ['glass', 'prominent', 'tinted', 'plain', 'destructive'],
     },
     size: {
-      description: '尺寸。`icon*` 系列是正方形图标按钮，必须配 `aria-label`。',
       control: 'select',
       options: ['mini', 'sm', 'md', 'lg', 'xl', 'icon', 'icon-sm', 'icon-lg'],
     },
-    loading: { description: '显示加载菊花并禁用按钮，宽度保持不变。' },
-    disabled: { description: '禁用。' },
-    children: { description: '按钮上的文字或图标。' },
   },
   args: { children: 'Continue' },
 } satisfies Meta<typeof Button>

@@ -37,11 +37,11 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLElement>, 'onCh
   /** Current page, 1-based (controlled). */
   page?: number
   /**
-   * 非受控时的初始页（从 1 开始）。
+   * The initial page, from 1 (uncontrolled).
    * @default 1
    */
   defaultPage?: number
-  /** 页码变化时调用。 */
+  /** Called with the new page. */
   onPageChange?: (page: number) => void
   /**
    * Pages shown on each side of the current one.
@@ -58,12 +58,12 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLElement>, 'onCh
    * @default 'full'
    */
   variant?: 'full' | 'compact'
-  /** 决定默认文案的语言：`zh` 开头用中文，其余用英文。 */
+  /** Language of the default text: Chinese for a locale starting with `zh`, else English. */
   locale?: string
-  /** 覆盖默认文案（上一页、下一页、页码的无障碍名称等）。 */
+  /** Replaces the default text (previous, next, the pages' accessible names and so on). */
   labels?: Partial<PaginationLabels>
   /**
-   * 禁用全部按钮。
+   * Disables every button.
    * @default false
    */
   disabled?: boolean

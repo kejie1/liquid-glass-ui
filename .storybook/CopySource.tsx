@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Source, useOf } from '@storybook/addon-docs/blocks'
+import { Rich, t, useLocale } from './i18n'
 import manifestJson from '../cli/manifest.json'
 import { CORE_ITEM, NAMESPACE, SITE, kebab } from '../scripts/lib/names.mjs'
 import {
@@ -27,8 +28,16 @@ interface Row {
   key: string
   /** Path inside the install directory, e.g. `Button/Button.tsx`. */
   target: string
-  group: string
+  group: Group
   load: () => Promise<string>
+}
+
+type Group = 'component' | 'deps' | 'helpers' | 'core'
+const GROUP_KEYS: Record<Group, string> = {
+  component: 'copy.groupComponent',
+  deps: 'copy.groupDeps',
+  helpers: 'copy.groupHelpers',
+  core: 'copy.groupCore',
 }
 
 const cache = new Map<string, Promise<string>>()
@@ -151,7 +160,7 @@ type Announce = (message: string) => void
 /** A button that copies what `getText` returns, labelled for screen readers, then says so. */
 function CopyButton({
   label,
-  children = '复制',
+  children,
   getText,
   announce,
   primary,
@@ -162,6 +171,7 @@ function CopyButton({
   announce: Announce
   primary?: boolean
 }) {
+  const locale = useLocale()
   const [done, setDone] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -174,23 +184,22 @@ function CopyButton({
         try {
           await writeClipboard(await getText())
           setDone(true)
-          announce(
-            `已复制：${label.replace(/^(全部)?复制[：\s]*/, (_, all) => (all ? '全部 ' : ''))}`,
-          )
+          announce(t('copy.copiedWhat', locale, { what: label }))
           clearTimeout(timer.current)
           timer.current = setTimeout(() => setDone(false), 2000)
         } catch {
-          announce('复制失败，请手动选中复制')
+          announce(t('copy.failed', locale))
         }
       }}
     >
-      {done ? '已复制' : children}
+      {done ? t('copy.copied', locale) : (children ?? t('copy.copy', locale))}
     </button>
   )
 }
 
 /** One file: its path, a copy button and the code on demand. */
 function FileRow({ row, announce }: { row: Row; announce: Announce }) {
+  const locale = useLocale()
   const [open, setOpen] = useState(false)
   const [code, setCode] = useState<string>()
   useEffect(() => {
@@ -217,7 +226,7 @@ function FileRow({ row, announce }: { row: Row; announce: Announce }) {
             style={{ display: 'flex' }}
           >
             <CopyButton
-              label={`复制 ${row.target}`}
+              label={t('copy.copyFile', locale, { file: row.target })}
               getText={() => row.load()}
               announce={announce}
             />
@@ -226,7 +235,7 @@ function FileRow({ row, announce }: { row: Row; announce: Announce }) {
         {open ? (
           <Source
             language={row.target.endsWith('.css') ? 'css' : 'tsx'}
-            code={code ?? '// 加载中…'}
+            code={code ?? t('copy.loading', locale)}
             dark
           />
         ) : null}
@@ -315,6 +324,7 @@ function Tabs({
 
 /** The one-time setup: the single stylesheet, with copy and download buttons and the import line. */
 export function StylesSetup() {
+  const locale = useLocale()
   const [css, setCss] = useState<string>()
   const [message, setMessage] = useState('')
   const announce = useCallback<Announce>((text) => {
@@ -331,31 +341,34 @@ export function StylesSetup() {
   const kb = css ? Math.round(css.length / 1024) : null
   return (
     <div id="copy-styles">
-      <h3>样式（整个项目只需一次）</h3>
+      <h3>{t('styles.heading', locale)}</h3>
       <p style={{ fontSize: 14 }}>
-        所有组件共用一个样式文件，保存为 <code>{`${DEFAULT_DIR}/${STYLES}`}</code>
-        {kb ? `（约 ${kb} kB，未压缩）` : ''}，在全局样式表里 Tailwind
-        之后导入一次；之后添加组件不再需要 CSS。CLI 的 <code>init</code> 会自动完成这两步。
+        <Rich
+          text={t('styles.intro', locale, {
+            path: `${DEFAULT_DIR}/${STYLES}`,
+            size: kb ? t('styles.size', locale, { kb }) : '',
+          })}
+        />
       </p>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '8px 0' }}>
         <CopyButton
-          label={`复制样式文件（${STYLES}）`}
+          label={t('styles.copyLabel', locale, { file: STYLES })}
           getText={loadStylesheet}
           announce={announce}
           primary
         >
-          复制样式文件
+          {t('styles.copy', locale)}
         </CopyButton>
         <button
           type="button"
           style={button()}
-          aria-label={`下载 ${STYLES.split('/').pop()}`}
+          aria-label={t('styles.downloadLabel', locale, { file: STYLES.split('/').pop()! })}
           onClick={async () => {
             download('liquid-glass.css', await loadStylesheet())
-            announce('已下载 liquid-glass.css')
+            announce(t('styles.downloaded', locale, { file: 'liquid-glass.css' }))
           }}
         >
-          下载 liquid-glass.css
+          {t('styles.download', locale, { file: 'liquid-glass.css' })}
         </button>
       </div>
       <span
@@ -378,21 +391,20 @@ export function StylesSetup() {
         dark
       />
       <p style={{ fontSize: 14, opacity: 0.85 }}>
-        这里是 CSS 而不是 Tailwind 类：背景模糊（backdrop-filter）、SVG 折射、多层高光、系统偏好
-        （深色、降低透明度、增强对比度、减弱动态效果、强制颜色）的变体和设计令牌都不是工具类能表达的。
-        文件里没有 Tailwind 指令，组件也不用 Tailwind 工具类，所以不需要 <code>@source</code>。
+        <Rich text={t('styles.why', locale)} />
       </p>
     </div>
   )
 }
 
 /**
- * The "源码 / 复制代码" block of every component docs page, in two tabs like shadcn/ui's:
- * "命令行" (the shadcn registry URL and namespace, and this library's own CLI) and "手动" (every
+ * The "Source / copy the code" block of every component docs page, in two tabs like shadcn/ui's:
+ * "Command line" (the shadcn registry URL and namespace, and this library's own CLI) and "Manual" (every
  * file the CLI's `add` copies, with a copy button each and one for all of them, and the npm
  * install command). Driven by cli/manifest.json, so it never needs editing per page.
  */
 export function CopySource() {
+  const locale = useLocale()
   const meta = useOf('meta')
   const fileName = String((meta.preparedMeta.parameters as { fileName?: string }).fileName ?? '')
   const folder = fileName.match(/\/components\/([^/]+)\//)?.[1]
@@ -417,7 +429,7 @@ export function CopySource() {
     const { items } = resolveItems(manifest, [item.name])
     const rows: Row[] = []
     const seen = new Set<string>()
-    const add = (i: ManifestItem, group: string | ((target: string) => string)) => {
+    const add = (i: ManifestItem, group: Group | ((target: string) => Group)) => {
       for (const f of i.files) {
         if (seen.has(f.path)) continue
         seen.add(f.path)
@@ -429,14 +441,14 @@ export function CopySource() {
         })
       }
     }
-    add(item, isCore ? '核心文件' : '组件')
+    add(item, isCore ? 'core' : 'component')
     for (const i of items) {
       if (i.name === item.name || i.kind === 'core') continue
-      add(i, i.kind === 'component' ? '依赖的组件' : '辅助文件')
+      add(i, i.kind === 'component' ? 'deps' : 'helpers')
     }
     if (!isCore) {
       const core = items.find((i) => i.kind === 'core')
-      if (core) add(core, () => '核心文件')
+      if (core) add(core, () => 'core')
     }
     const own = npmDeps(items.filter((i) => i.kind !== 'core'))
     const all = npmDeps(items)
@@ -445,8 +457,8 @@ export function CopySource() {
 
   if (!folder || !data) return null
   const { item, isCore, rows, items, own, all } = data
-  const shown = rows.filter((r) => withCore || r.group !== '核心文件')
-  const groupOrder = ['组件', '依赖的组件', '辅助文件', '核心文件']
+  const shown = rows.filter((r) => withCore || r.group !== 'core')
+  const groupOrder: Group[] = ['component', 'deps', 'helpers', 'core']
   const groups = groupOrder
     .map((g) => ({ name: g, rows: shown.filter((r) => r.group === g) }))
     .filter((g) => g.rows.length)
@@ -466,26 +478,25 @@ export function CopySource() {
 
   const commandPanel = (
     <div>
-      <h3>shadcn CLI（推荐）</h3>
+      <h3>{t('copy.shadcnHeading', locale)}</h3>
       <p>
-        在已经用 <code>npx shadcn@latest init</code> 初始化的项目里（Vite、Next.js 等，Tailwind v4，
-        shadcn CLI 4.7 以上），一条命令把这个组件、它依赖的组件和基础文件
-        {others.length ? <>（{others.map((c) => c.name).join('、')}）</> : null}
-        复制进项目，并装好 npm 依赖：
+        <Rich
+          text={t('copy.shadcnIntro', locale, {
+            others: others.length
+              ? t('copy.othersList', locale, {
+                  list: others.map((c) => c.name).join(t('copy.listSep', locale)),
+                })
+              : '',
+          })}
+        />
       </p>
       <Source language="bash" code={`npx shadcn@latest add ${registryUrl}`} dark />
       <p style={{ fontSize: 14 }}>
-        文件写到 <code>components.json</code> 里 <code>aliases.components</code> 指向的目录下的{' '}
-        <code>liquid-glass/</code>（Vite 是 <code>src/components/liquid-glass/</code>
-        ，没有 <code>src/</code> 的 Next.js 是 <code>components/liquid-glass/</code>），和下面的 CLI
-        一致。第一个组件会带上基础文件（玻璃引擎、主题，以及唯一的样式文件 <code>{STYLES}</code>
-        ），之后再加组件只会新增这个组件自己的 {ownFiles} 个 TypeScript 文件，不再带
-        CSS。样式随第一个组件自动加载，不需要改你的 CSS 文件。
+        <Rich text={t('copy.shadcnWhere', locale, { styles: STYLES, ownFiles })} />
       </p>
-      <h4>配置命名空间（可选）</h4>
+      <h4>{t('copy.namespaceHeading', locale)}</h4>
       <p>
-        在 <code>components.json</code> 里加上 <code>registries</code>，之后就可以用{' '}
-        <code>{NAMESPACE}/名字</code> 代替完整网址：
+        <Rich text={t('copy.namespaceIntro', locale, { ns: NAMESPACE })} />
       </p>
       <Source
         language="json"
@@ -499,13 +510,12 @@ export function CopySource() {
       <Source language="bash" code={`npx shadcn@latest add ${NAMESPACE}/${slug}`} dark />
       <h3>liquid-glass-elements CLI</h3>
       <p>
-        不用 shadcn 也行，自带的 CLI 复制的是同一批文件（<code>init</code> 写一个{' '}
-        <code>{STYLES}</code>，<code>add</code> 只复制组件的 TS 文件）：
+        <Rich text={t('copy.ownCli', locale, { styles: STYLES })} />
       </p>
       <Source language="bash" code={`${CLI} ${cliName}`} dark />
       {isCore ? null : (
         <p style={{ fontSize: 14 }}>
-          第一次使用先 <code>{CLI} init</code>。两条路径写出的组件源码完全一样。
+          <Rich text={t('copy.ownCliFirst', locale, { cli: CLI })} />
         </p>
       )}
     </div>
@@ -514,14 +524,11 @@ export function CopySource() {
   const manualPanel = (
     <div>
       <p>
-        手动复制：这个组件一共 <strong>{ordered.length}</strong> 个 TypeScript 文件， 路径相对于{' '}
-        <code>{DEFAULT_DIR}/</code>（导入路径已按这个目录改好）。每个文件可以单独复制，
-        也可以「全部复制」，剪贴板里每个文件前有路径注释，按注释拆成文件即可。组件文件夹里只有 .ts /
-        .tsx，所有样式都在下面的一个 CSS 文件里。
+        <Rich text={t('copy.manualIntro', locale, { count: ordered.length, dir: DEFAULT_DIR })} />
       </p>
       <div style={box}>
         <StylesSetup />
-        <h3>组件文件</h3>
+        <h3>{t('copy.filesHeading', locale)}</h3>
         <div
           style={{
             display: 'flex',
@@ -532,12 +539,12 @@ export function CopySource() {
           }}
         >
           <CopyButton
-            label={`全部复制：${ordered.length} 个文件（含路径注释）`}
+            label={t('copy.copyAllLabel', locale, { count: ordered.length })}
             getText={copyAll}
             announce={announce}
             primary
           >
-            全部复制
+            {t('copy.copyAll', locale)}
           </CopyButton>
           {!isCore ? (
             <label style={{ fontSize: 14 }}>
@@ -546,16 +553,16 @@ export function CopySource() {
                 checked={withCore}
                 onChange={(e) => setWithCore(e.target.checked)}
               />{' '}
-              包含核心文件（玻璃引擎、主题、令牌；整个项目只需复制一次，已有则取消勾选）
+              {t('copy.withCore', locale)}
             </label>
           ) : null}
         </div>
         {others.length ? (
           <p style={{ fontSize: 14, margin: '4px 0' }}>
-            依赖的组件：
+            {t('copy.usesPrefix', locale)}
             {others.map((c, i) => (
               <span key={c.name}>
-                {i ? '、' : ''}
+                {i ? t('copy.listSep', locale) : ''}
                 {links.byFolder[c.name] ? (
                   <a href={docsHref(links.byFolder[c.name])} target="_top">
                     {c.name}
@@ -565,47 +572,44 @@ export function CopySource() {
                 )}
               </span>
             ))}
-            ，它们的文件已包含在下面。
+            {t('copy.usesSuffix', locale)}
           </p>
         ) : null}
         {groups.map((g) => (
           <div key={g.name}>
             <h3>
-              {g.name} <span style={{ opacity: 0.6, fontWeight: 400 }}>({g.rows.length})</span>
+              {t(GROUP_KEYS[g.name], locale)}{' '}
+              <span style={{ opacity: 0.6, fontWeight: 400 }}>({g.rows.length})</span>
             </h3>
-            <ul style={{ padding: 0, margin: 0 }} aria-label={g.name}>
+            <ul style={{ padding: 0, margin: 0 }} aria-label={t(GROUP_KEYS[g.name], locale)}>
               {g.rows.map((r) => (
                 <FileRow key={r.key} row={r} announce={announce} />
               ))}
             </ul>
           </div>
         ))}
-        <h3>npm 依赖</h3>
+        <h3>{t('copy.npmHeading', locale)}</h3>
         {install ? (
           <>
             <Source language="bash" code={install} dark />
             <CopyButton
-              label="复制安装命令（npm install）"
+              label={t('copy.copyInstallLabel', locale)}
               getText={() => install}
               announce={announce}
             >
-              复制安装命令
+              {t('copy.copyInstall', locale)}
             </CopyButton>
           </>
         ) : (
-          <p>没有额外的 npm 依赖（需要 react 和 react-dom）。</p>
+          <p>{t('copy.noDeps', locale)}</p>
         )}
         {isCore || withCore ? (
           <p style={{ fontSize: 14, opacity: 0.85 }}>
-            另需要 react / react-dom（18.2+ 或 19）；Tailwind 不是必需的。
+            {t('copy.reactNote', locale)}
             {links.guide ? (
               <>
                 {' '}
-                完整步骤见{' '}
-                <a href={docsHref(links.guide)} target="_top">
-                  手动安装（复制代码）
-                </a>
-                。
+                <Rich text={t('copy.fullSteps', locale, { guide: docsHref(links.guide) })} />
               </>
             ) : null}
           </p>
@@ -616,12 +620,12 @@ export function CopySource() {
 
   return (
     <section>
-      <h2 id="copy-source">源码 / 复制代码</h2>
+      <h2 id="copy-source">{t('copy.heading', locale)}</h2>
       <Tabs
-        label="安装方式"
+        label={t('copy.tabs', locale)}
         tabs={[
-          { id: 'cli', label: '命令行', panel: commandPanel },
-          { id: 'manual', label: '手动', panel: manualPanel },
+          { id: 'cli', label: t('copy.tabCli', locale), panel: commandPanel },
+          { id: 'manual', label: t('copy.tabManual', locale), panel: manualPanel },
         ]}
       />
       <div

@@ -1,0 +1,6 @@
+{
+  "NavigationMenuLink": {
+    "description": "次要说明，用于面板里的链接。",
+    "icon": "前置图标，用于面板里的链接。"
+  }
+}

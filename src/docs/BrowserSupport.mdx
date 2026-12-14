@@ -1,6 +1,10 @@
 import { Meta } from '@storybook/addon-docs/blocks'
+import { Localized } from '../../.storybook/i18n'
+import En from '../../i18n/guides/en/BrowserSupport.mdx'
 
 <Meta title="开始使用/浏览器支持" />
+
+<Localized en={<En />}>
 
 # 浏览器支持
 
@@ -24,3 +28,5 @@ import { Meta } from '@storybook/addon-docs/blocks'
 ## 测试
 
 `npm run test:browsers` 先构建静态故事书，再用 Playwright 在 Chromium、WebKit、Firefox 上跑冒烟测试；`npm run test:visual` 在 Chromium 上做逐像素的视觉回归。CI 里每次提交都会跑。
+
+</Localized>

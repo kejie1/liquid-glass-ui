@@ -1,0 +1,7 @@
+{
+  "ActivityIndicator": {
+    "size": "尺寸：`medium`（默认，20pt）或 `large`（37pt）。",
+    "label": "由 status 角色播报的无障碍标签。",
+    "animating": "停止旋转但不卸载；辐条保持可见，和 iOS 关闭 hidesWhenStopped 时一样。"
+  }
+}

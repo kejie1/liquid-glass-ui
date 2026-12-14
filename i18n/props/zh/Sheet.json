@@ -1,0 +1,8 @@
+{
+  "SheetContent": {
+    "side": "`bottom` 是 iOS 的底部面板；`right` 和 `left` 是宽屏布局用的侧边抽屉（见 Drawer）。",
+    "grabber": "显示拖动条。底部面板默认显示。",
+    "draggable": "把面板往边缘拖可以关闭（指针、触摸或笔）：超过大约四分之一，或快速一甩。默认 true。",
+    "dismissible": "为 false 时面板一直打开，直到代码关闭它：不能拖走，Esc 和点击外部都无效。默认 true。"
+  }
+}

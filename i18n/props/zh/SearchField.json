@@ -1,0 +1,9 @@
+{
+  "SearchField": {
+    "value": "受控的输入文字。",
+    "defaultValue": "非受控时的初始文字。",
+    "onValueChange": "文字变化时调用（清除按钮也会触发，参数为空字符串）。",
+    "clearLabel": "清除按钮的无障碍名称。",
+    "onClear": "清除按钮或 Esc 清空输入后调用。"
+  }
+}

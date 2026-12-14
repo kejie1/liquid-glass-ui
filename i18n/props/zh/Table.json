@@ -1,0 +1,34 @@
+{
+  "TableCell": {
+    "align": "单元格内容的对齐：`start`、`center` 或 `end`（数字列用 `end`）。",
+    "muted": "次要文字颜色，例如日期和大小。"
+  },
+  "TableHead": {
+    "align": "单元格内容的对齐：`start`、`center` 或 `end`（数字列用 `end`）。",
+    "children": "表头单元格的内容。",
+    "sort": "这一列当前的排序。给了它（或 `onSort`）表头就成为排序按钮。",
+    "onSort": "调用时参数是下一个方向：无 → 升序 → 降序 → 升序。"
+  },
+  "Table": {
+    "variant": "`grouped`：内容材质上内缩的圆角分组，像“设置”。`plain`：通栏的行，以细线分隔，像“邮件”或“文件”的列表。",
+    "stickyHeader": "表体滚动时保持表头可见（需要 `maxHeight` 或一个会滚动的祖先元素）。",
+    "maxHeight": "表体在表格内部按这个高度滚动（CSS 长度或 px）。",
+    "scrollLabel": "滚动区域的名称，获得焦点时朗读。默认用表格标题（caption）。",
+    "density": "行高：52pt（`regular`，设置行）或 44pt（`compact`）。",
+    "containerClassName": "加在表格外层容器上的类名，例如分组表格上方的标题。",
+    "selectable": "加一列复选框：每个有 `value` 的表体行一个，表头一个全选框（选中、半选或未选）。按住 Shift 点击（或 Shift+空格）选择一段。",
+    "selectedKeys": "选中行的值（受控）。",
+    "defaultSelectedKeys": "初始选中行的值（非受控）。",
+    "onSelectionChange": "选择变化时调用，参数是所有选中行的值，按行出现的顺序。",
+    "selectAllLabel": "全选框的无障碍名称。默认“Select all rows”。"
+  },
+  "TableEmpty": {
+    "colSpan": "横跨的列数。"
+  },
+  "TableRow": {
+    "selected": "把行画成选中（主题色底）。在 `selectable` 表格里跟随选择；否则请配一个复选框单元格提供语义。",
+    "interactive": "悬停和按下时高亮，用于点击后打开内容的行。",
+    "value": "这一行在 `selectable` 表格中的键（`selectedKeys` 存的就是它）。没有的行不显示复选框。",
+    "selectLabel": "这一行复选框的无障碍名称。默认“Select”加第一个单元格的文字。"
+  }
+}

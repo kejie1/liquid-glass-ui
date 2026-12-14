@@ -1,0 +1,117 @@
+import { Canvas } from '@storybook/addon-docs/blocks'
+import * as AccentStories from '../../../src/accent.stories'
+import * as SurfaceStories from '../../../src/components/GlassSurface/GlassSurface.stories'
+
+# Theme and glass modes
+
+## Accent colour
+
+As with an iOS app's accent colour, there is only one source, `--lg-accent` (the system blue by default); every other colour is derived in CSS, with no JS.
+
+<Canvas of={AccentStories.Board} />
+
+### Usage
+
+```tsx
+import { ThemeProvider, accentStyle } from 'liquid-glass-elements'
+
+<ThemeProvider accent="purple">…</ThemeProvider>   {/* a system colour preset */}
+<ThemeProvider accent="#ff4d00">…</ThemeProvider>  {/* any CSS colour */}
+<ThemeProvider accent="green" tintSwitch>…</ThemeProvider>  {/* Switch uses the accent too */}
+
+<div style={accentStyle('#ff4d00')}>…</div>  {/* without the Provider */}
+```
+
+```html
+<div data-accent="teal">…</div>
+<div data-accent="custom" style="--lg-accent: #ff4d00">…</div>
+```
+
+The presets are `blue purple pink red orange yellow green mint teal cyan indigo brown graphite`, with light and dark values from the HIG's system colours. The dark variant of a custom colour is lightened automatically, or set it with `accentDark`; the text on a fill (black or white) is chosen by lightness, or force it with `accentOn`.
+
+### Derived variables
+
+| Variable                                        | Meaning                                                        |
+| ----------------------------------------------- | -------------------------------------------------------------- |
+| `--lg-accent` / `--lg-accent-dark`              | The accent in light / dark (the one source you set)            |
+| `--lg-accent-ui`                                | The colour actually used in the current appearance             |
+| `--lg-accent-text`                              | The version used for text, so yellow doesn't wash out on white |
+| `--lg-accent-on`                                | Text on the fill: black when it is light, white otherwise      |
+| `--lg-accent-hover` / `--lg-accent-pressed`     | Lighter on hover, darker when pressed                          |
+| `--lg-accent-subtle` / `-border` / `-selection` | Tints at 14% / 34% / 30% opacity                               |
+| `--lg-focus-ring`                               | The two-layer focus ring                                       |
+
+These don't follow the accent: destructive red, success green, warning orange, and the default green `Switch`.
+
+## No flash on first paint (ThemeScript)
+
+Only the browser knows the answer for `theme="system"` and `glass="auto"`. Put `<ThemeScript />` in `<head>` and, before the first frame, it writes `data-theme`, the `dark` class, `color-scheme`, `data-glass` (`auto` is judged the same way as `detectGlassMode()`) and `data-contrast="more"` onto `<html>`. `ThemeProvider` takes them over when it hydrates, with no flash and no hydration mismatch.
+
+```tsx
+// Frameworks where React renders <head> (Next.js App Router and others)
+<html lang="en" suppressHydrationWarning>
+  <head>
+    <ThemeScript theme="system" glass="auto" storageKey="lg-theme" />
+  </head>
+  <body>
+    <ThemeProvider theme="system" glass="auto" storageKey="lg-theme">
+      …
+    </ThemeProvider>
+  </body>
+</html>
+```
+
+Vite and plain HTML have no `<head>` rendered by React: `getThemeScript()` gives the same script as a string (it works on the server; it comes from `liquid-glass-elements/utils`):
+
+```ts
+// vite.config.ts
+import { getThemeScript } from 'liquid-glass-elements/utils'
+
+export default defineConfig({
+  plugins: [
+    react(),
+    {
+      name: 'lg-theme-script',
+      transformIndexHtml: () => [
+        {
+          tag: 'script',
+          children: getThemeScript({ theme: 'system', glass: 'auto', storageKey: 'lg-theme' }),
+          injectTo: 'head-prepend',
+        },
+      ],
+    },
+  ],
+})
+```
+
+In plain HTML, paste the output of `getThemeScript({...})` as is into a `<script>` at the very start of `<head>`.
+
+| Option       | What it does                                                                                                                  |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `theme`      | `light` / `dark` / `system` (the default); write it the same as the `ThemeProvider`'s `theme`                                 |
+| `glass`      | The glass tier; `auto` judges by the system settings and the device                                                           |
+| `storageKey` | The localStorage key that remembers the user's choice; `useTheme().setTheme('dark')` writes it, and the script reads it first |
+| `nonce`      | `<ThemeScript>` only: the CSP nonce                                                                                           |
+
+`useTheme()` returns `{ accent, theme, setting, setTheme }`: `theme` is the light or dark in effect (`undefined` while unknown before hydration), and `setting` is the user's setting (which may be `system`).
+
+## Glass modes
+
+Glass is the most expensive thing in the library: at the full tier each surface has two `backdrop-filter` layers, plus generating the displacement and highlight maps. `glass` decides how much to draw.
+
+```tsx
+<ThemeProvider glass="auto">…</ThemeProvider>
+```
+
+| Value            | What it draws                                                                                                                      |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `full` (default) | The full Liquid Glass: SVG refraction on Chromium; other engines pick a tier as in the browser support table                       |
+| `lite`           | Always the frosted tier: blur + tint + a baked stroke highlight, with no displacement map or SVG filter; half the rendering passes |
+| `off`            | iOS's Reduce Transparency: no `backdrop-filter`, a solid material with the same shapes, strokes, highlights and shadows            |
+| `auto`           | By device: the system asks for reduced transparency → `off`; data saver or a weak device → `lite`; otherwise `full`                |
+
+It applies to a scope: `glass` is written to the `data-glass` attribute, and popovers and menus change with it. `useGlassMode()` returns the value in effect; `detectGlassMode()` and `resolveGlassMode()` are pure functions, easy to test.
+
+<Canvas of={SurfaceStories.Materials} />
+
+**Performance tips**: use `auto` for long lists on phones and for pages with dozens of glass surfaces on screen, or go straight to `lite` for the steadiest frame rate; use `GlassSurface material="frost"` for small controls; avoid glass on glass: one piece each for a floating bar and a popover is enough.

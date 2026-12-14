@@ -1,8 +1,12 @@
 import { Meta, Canvas } from '@storybook/addon-docs/blocks'
 import * as AccentStories from '../accent.stories'
 import * as SurfaceStories from '../components/GlassSurface/GlassSurface.stories'
+import { Localized } from '../../.storybook/i18n'
+import En from '../../i18n/guides/en/ThemeAndGlass.mdx'
 
 <Meta title="开始使用/主题与玻璃模式" />
+
+<Localized en={<En />}>
 
 # 主题色与玻璃模式
 
@@ -117,3 +121,5 @@ export default defineConfig({
 <Canvas of={SurfaceStories.Materials} />
 
 **性能建议**：手机上的长列表和一屏几十块玻璃的页面用 `auto`，要最稳的帧率直接 `lite`；小面积控件用 `GlassSurface material="frost"`；避免玻璃叠玻璃，浮动条和弹层各用一块就够。
+
+</Localized>

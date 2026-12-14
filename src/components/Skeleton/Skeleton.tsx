@@ -9,9 +9,9 @@ export interface SkeletonProps extends HTMLAttributes<HTMLSpanElement> {
    * @default 'rect'
    */
   shape?: 'rect' | 'text' | 'circle'
-  /** 宽度：数字按 px，也可以是 CSS 长度。 */
+  /** Width: a number in px, or any CSS length. */
   width?: number | string
-  /** 高度：数字按 px，也可以是 CSS 长度。 */
+  /** Height: a number in px, or any CSS length. */
   height?: number | string
   /** Corner radius; defaults by shape. */
   radius?: number | string
@@ -57,7 +57,7 @@ export interface SkeletonTextProps extends HTMLAttributes<HTMLSpanElement> {
    * @default 3
    */
   lines?: number
-  /** 是否播放闪烁动画，默认 `true`；减少动态效果时自动关闭。 */
+  /** Whether to play the shimmer. Defaults to `true`; off when Reduce Motion is on. */
   animate?: boolean
 }
 

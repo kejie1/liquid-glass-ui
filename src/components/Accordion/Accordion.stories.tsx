@@ -11,9 +11,8 @@ const meta = {
     onValueChange: { control: false },
     orientation: { control: false },
     dir: { control: false },
-    type: { description: '`single` 同时只展开一项，`multiple` 可以展开多项。', control: false },
+    type: { control: false },
     asChild: {
-      description: '把行为合并到唯一的子元素上，而不是多渲染一层元素（Radix 的 `Slot`）。',
       control: false,
     },
   },
