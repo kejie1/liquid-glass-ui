@@ -1,7 +1,7 @@
 # Docs site
 
-A shadcn/ui-style documentation site for `liquid-glass-elements`: one page per component with a live
-**Preview / Code**, install tabs (**shadcn CLI**, our **CLI**, **npm**, **Manual**), usage,
+The documentation site for `liquid-glass-elements` (built on Radix UI): one page per component with a live
+**Preview / Code**, install tabs (**npm**, our **CLI**, the **shadcn CLI** for the compatible registry, **Manual**), usage,
 examples, the **API reference** and **accessibility** notes, in English and Chinese, light and dark.
 
 Next.js 16 (App Router, `output: 'export'`) + [Fumadocs](https://fumadocs.dev) 16 (notebook layout,

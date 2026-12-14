@@ -14,7 +14,7 @@ import motion from '../../../docs/assets/glass-motion.webp'
   style={{ width: '100%', height: 'auto', borderRadius: 18, margin: '8px 0 20px' }}
 />
 
-A **Liquid Glass** component library for React (npm package `liquid-glass-elements`), designed to match Apple's system controls in iOS 26 / macOS Tahoe: capsule buttons, floating tab bars and toolbars, segmented controls, alerts, and glass edges that bend the content behind them.
+A **Liquid Glass** component library for React (npm package `liquid-glass-elements`), built on [Radix UI](https://www.radix-ui.com/) primitives and compatible with the shadcn CLI and registry, designed to match Apple's system controls in iOS 26 / macOS Tahoe: capsule buttons, floating tab bars and toolbars, segmented controls, alerts, and glass edges that bend the content behind them.
 
 - **Real refraction**: on Chromium an SVG displacement map refracts like a lens; Safari and Firefox fall back to frosted glass with the same shapes, strokes, highlights and interactions.
 - **Accent colour**: one variable, `--lg-accent`, 13 Apple system colour presets, or any colour you like; hover, pressed, tinted fills, focus rings, the dark variant and text colours are all derived for you.
@@ -60,7 +60,7 @@ The peer dependencies are `react` and `react-dom` (18.2+ or 19). Radix, `class-v
 
 > Published on npm: [`liquid-glass-elements`](https://www.npmjs.com/package/liquid-glass-elements) (`liquid-glass-ui` on npm is someone else's package and unrelated to this project). To try unreleased changes, run `npm run build && npm pack` in the repository, then `npm install ../liquid-glass-elements-x.y.z.tgz` in your project.
 
-If you would rather copy the source into your project and edit it than install the package, there are two command-line ways, and both copy the same source: in a shadcn project, `npx shadcn@latest add https://kejie1.github.io/liquid-glass-ui/r/dialog.json`; anywhere else, the bundled CLI: `npx liquid-glass-elements@latest init --css src/index.css` writes the core files and the one stylesheet, `styles/liquid-glass.css`, then `npx liquid-glass-elements@latest add dialog` adds components as you need them (the component folders hold only `.ts` / `.tsx`). The Tailwind v4 theme aliases are optional (`init --theme`). See [Install by copying the source](./?path=/docs/开始使用-手动安装（复制代码）--docs).
+If you would rather copy the source into your project and edit it than install the package, there are two command-line ways, and both copy the same source: the bundled CLI, where `npx liquid-glass-elements@latest init --css src/index.css` writes the core files and the one stylesheet, `styles/liquid-glass.css`, then `npx liquid-glass-elements@latest add dialog` adds components as you need them (the component folders hold only `.ts` / `.tsx`); or, if your project already uses shadcn, our registry is compatible with the shadcn CLI: `npx shadcn@latest add https://kejie1.github.io/liquid-glass-ui/r/dialog.json`. The Tailwind v4 theme aliases are optional (`init --theme`). See [Install by copying the source](./?path=/docs/开始使用-手动安装（复制代码）--docs).
 
 ## Import the styles
 

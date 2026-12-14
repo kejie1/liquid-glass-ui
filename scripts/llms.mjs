@@ -196,9 +196,9 @@ function installBlock(c) {
   const npm = npmDeps(items.filter((i) => c.core || i.kind !== 'core'))
   const specs = Object.entries(npm).map(([n, v]) => `${n}@${v}`)
   return [
-    `- shadcn registry: \`npx shadcn@latest add ${SITE}/r/${slug}.json\` (or \`${NAMESPACE}/${slug}\` once components.json has the \`${NAMESPACE}\` registry)`,
-    `- liquid-glass-elements CLI: \`${CLI} ${c.core ? 'init' : `add ${slug}`}\``,
     `- npm package: \`import { ${c.core ? 'GlassSurface' : c.name} } from '${NAME}'\` (plus \`import '${NAME}/styles.css'\` once)`,
+    `- liquid-glass-elements CLI: \`${CLI} ${c.core ? 'init' : `add ${slug}`}\``,
+    `- shadcn CLI (compatible registry): \`npx shadcn@latest add ${SITE}/r/${slug}.json\` (or \`${NAMESPACE}/${slug}\` once components.json has the \`${NAMESPACE}\` registry)`,
     ...(specs.length ? [`- npm dependencies of the copied source: ${specs.join(', ')}`] : []),
   ].join('\n')
 }
@@ -214,20 +214,20 @@ const features = readFileSync(join(root, 'src/docs/Introduction.mdx'), 'utf8')
   .filter((l) => /^- \*\*/.test(l))
   .map((l) => l.replace(/\*\*/g, ''))
 
-const summary = `${(pkg.description ?? 'Liquid Glass components for React').replace(/\.$/, '')}. React component library (npm package \`${NAME}\`) with iOS 26 / macOS Tahoe style glass: ${components.length} components, light/dark, 13 accent presets, performance modes, accessibility modes. Install it from npm, with the shadcn CLI (a shadcn registry), or with its own copy-paste CLI.`
+const summary = `${(pkg.description ?? 'Liquid Glass components for React').replace(/\.$/, '')}. React component library (npm package \`${NAME}\`) built on Radix UI primitives, with iOS 26 / macOS Tahoe style glass: ${components.length} components, light/dark, 13 accent presets, performance modes, accessibility modes. Install it from npm, or copy the source with its own CLI; the registry is also compatible with the shadcn CLI.`
 
 const install = `## Install
 
 Three routes; pick one.
 
-1. **shadcn registry** (copies source into a shadcn project; Tailwind v4, shadcn CLI 4.7+):
+1. **npm package** (recommended): \`npm install ${NAME}\`, then \`import '${NAME}/styles.css'\` once and \`import { Button } from '${NAME}'\`. Peer dependencies: react and react-dom 18.2+ or 19.
+2. **liquid-glass-elements CLI** (copies the source into any React project): \`${CLI} init\` writes the one stylesheet \`styles/liquid-glass.css\` and the core, then \`${CLI} add dialog select\` copies only .ts/.tsx (\`list\` shows all names; \`--all\` adds everything; \`init --theme\` adds the optional Tailwind v4 aliases).
+   The CSS is one plain file (no Tailwind classes or \`@source\` needed): backdrop-filter, SVG refraction, layered highlights, system-preference variants and tokens are not expressible as utilities.
+3. **shadcn CLI** (if the project already uses shadcn: the registry is compatible with the shadcn CLI and copies the same source; Tailwind v4, shadcn CLI 4.7+):
    \`npx shadcn@latest add ${SITE}/r/<name>.json\`, for example \`npx shadcn@latest add ${SITE}/r/dialog.json\`.
    Items: \`${CORE_ITEM}\` (the base: glass engine, ThemeProvider and the one stylesheet \`styles/liquid-glass.css\`; every component depends on it), one TypeScript-only item per component (kebab-case, e.g. \`date-picker\`, \`otp-field\`) and the optional \`${CORE_ITEM}-theme\` (Tailwind v4 colour, radius and shadow aliases). The catalog is ${SITE}/r/registry.json.
    Optional namespace in components.json: \`"registries": { "${NAMESPACE}": "${SITE}/r/{name}.json" }\`, then \`npx shadcn@latest add ${NAMESPACE}/dialog\`.
-   Files go to \`<aliases.components>/liquid-glass/\` (src/components/liquid-glass in Vite, components/liquid-glass in Next.js without src/). The stylesheet loads with the first component; wrap the app in \`ThemeProvider\` from \`@/components/liquid-glass/theme\`.
-2. **liquid-glass-elements CLI** (copies the same source): \`${CLI} init\` writes the one stylesheet \`styles/liquid-glass.css\` and the core, then \`${CLI} add dialog select\` copies only .ts/.tsx (\`list\` shows all names; \`--all\` adds everything; \`init --theme\` adds the optional Tailwind v4 aliases).
-   The CSS is one plain file (no Tailwind classes or \`@source\` needed): backdrop-filter, SVG refraction, layered highlights, system-preference variants and tokens are not expressible as utilities.
-3. **npm package**: \`npm install ${NAME}\`, then \`import '${NAME}/styles.css'\` once and \`import { Button } from '${NAME}'\`. Peer dependencies: react and react-dom 18.2+ or 19.`
+   Files go to \`<aliases.components>/liquid-glass/\` (src/components/liquid-glass in Vite, components/liquid-glass in Next.js without src/). The stylesheet loads with the first component; wrap the app in \`ThemeProvider\` from \`@/components/liquid-glass/theme\`.`
 
 function componentSection(c, full) {
   const { values, types } = describeExports(c)
@@ -280,7 +280,7 @@ ${features.map((f) => f).join('\n')}
 ## Docs
 
 - [Introduction](${guidePage('')}): overview and gallery
-- [Install by copying the source](${guidePage('installation')}): shadcn registry, CLI and manual copy
+- [Install by copying the source](${guidePage('installation')}): npm, the bundled CLI, the shadcn CLI (compatible registry) and manual copy
 - [Use with Next.js](${guidePage('nextjs')}): App Router and Pages Router
 - [Theme and glass modes](${guidePage('theme')}): accent colours, light/dark, performance modes
 - [Accessibility](${guidePage('accessibility')})

@@ -1,57 +1,16 @@
 ---
 title: 安装
-description: 安装 npm 包，或者用 shadcn CLI、自带 CLI 或手动复制源码。
+description: 安装 npm 包，或者用自带 CLI、shadcn CLI 或手动复制源码。
 ---
 
-两种用法，得到的是同一套组件：
+组件基于 [Radix UI](https://www.radix-ui.com/) 原语构建。两种用法，得到的是同一套组件：
 
-- **npm 包**：`npm install liquid-glass-elements`，随包管理器更新。
-- **复制源码**：代码归你、随便改，和 shadcn/ui 一样。可以用 shadcn CLI、包里自带的 CLI，或者手动复制文件。
+- **npm 包**（推荐）：`npm install liquid-glass-elements`，随包管理器更新。
+- **复制源码**：代码归你、随便改。可以用包里自带的 CLI，或者手动复制文件；如果项目已经在用 shadcn，我们的 registry 也兼容 shadcn CLI。
 
 要求：**React 18.2+ 或 19**。**不需要 Tailwind**：样式是一个只含 `lg-*` 类名的 CSS 文件。
 
-<Tabs groupId="install" persist items={["shadcn","CLI","npm","手动"]}>
-
-<Tab value="shadcn">
-
-用于用 `npx shadcn@latest init` 初始化过的项目（Vite、Next.js 等；Tailwind v4；shadcn CLI 4.7+）。
-
-```bash
-npx shadcn@latest add https://kejie1.github.io/liquid-glass-ui/r/dialog.json
-```
-
-每个组件一个地址：`https://kejie1.github.io/liquid-glass-ui/r/<名字>.json`（kebab-case：`date-picker`、`otp-field`）。第一个组件会同时写入共用的核心文件：玻璃引擎、`ThemeProvider`、`GlassSurface`、工具函数和唯一的样式文件 `styles/liquid-glass.css`。目录见 [`r/registry.json`](https://kejie1.github.io/liquid-glass-ui/r/registry.json)。
-
-可选：在 `components.json` 里配置命名空间，之后可以用 `@liquid-glass/dialog`：
-
-```json title="components.json"
-{
-  "registries": {
-    "@liquid-glass": "https://kejie1.github.io/liquid-glass-ui/r/{name}.json"
-  }
-}
-```
-
-</Tab>
-
-<Tab value="CLI">
-
-不需要 shadcn，CLI 随 npm 包发布。
-
-```bash
-# 1. 核心文件、唯一的样式文件，以及在 CSS 入口里的导入
-npx liquid-glass-elements@latest init --css src/index.css
-
-# 2. 按需添加组件（只复制 .ts / .tsx），递归带上依赖
-npx liquid-glass-elements@latest add button dialog date-picker
-
-# 全部组件
-npx liquid-glass-elements@latest list
-```
-
-默认复制到 `src/components/liquid-glass/`。Tailwind v4 的 `bg-accent`、`rounded-card` 这类别名是可选的：`init --theme`。
-
-</Tab>
+<Tabs groupId="install-method" persist items={["npm","CLI","shadcn","手动"]}>
 
 <Tab value="npm">
 
@@ -71,6 +30,47 @@ export function Example() {
 ```
 
 这份 CSS 不含 Tailwind 的 preflight 和工具类，不会重置你的页面，也不会盖掉你的工具类。用 Tailwind v4 的项目还可以引入令牌：`@import 'liquid-glass-elements/tokens.css'` 和 `@import 'liquid-glass-elements/theme.css'`。
+
+</Tab>
+
+<Tab value="CLI">
+
+适用于任何 React 项目，CLI 随 npm 包发布。
+
+```bash
+# 1. 核心文件、唯一的样式文件，以及在 CSS 入口里的导入
+npx liquid-glass-elements@latest init --css src/index.css
+
+# 2. 按需添加组件（只复制 .ts / .tsx），递归带上依赖
+npx liquid-glass-elements@latest add button dialog date-picker
+
+# 全部组件
+npx liquid-glass-elements@latest list
+```
+
+默认复制到 `src/components/liquid-glass/`。Tailwind v4 的 `bg-accent`、`rounded-card` 这类别名是可选的：`init --theme`。
+
+</Tab>
+
+<Tab value="shadcn">
+
+如果你的项目已经在用 shadcn（用 `npx shadcn@latest init` 初始化过；Vite、Next.js 等；Tailwind v4；shadcn CLI 4.7+），可以从我们的 registry 添加组件，它兼容 shadcn CLI。
+
+```bash
+npx shadcn@latest add https://kejie1.github.io/liquid-glass-ui/r/dialog.json
+```
+
+每个组件一个地址：`https://kejie1.github.io/liquid-glass-ui/r/<名字>.json`（kebab-case：`date-picker`、`otp-field`）。第一个组件会同时写入共用的核心文件：玻璃引擎、`ThemeProvider`、`GlassSurface`、工具函数和唯一的样式文件 `styles/liquid-glass.css`。目录见 [`r/registry.json`](https://kejie1.github.io/liquid-glass-ui/r/registry.json)。
+
+可选：在 `components.json` 里配置命名空间，之后可以用 `@liquid-glass/dialog`：
+
+```json title="components.json"
+{
+  "registries": {
+    "@liquid-glass": "https://kejie1.github.io/liquid-glass-ui/r/{name}.json"
+  }
+}
+```
 
 </Tab>
 

@@ -9,6 +9,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 (`0.1.0` → `0.2.0`) may contain breaking changes, a patch bump (`0.1.0` → `0.1.1`) never does.
 From `1.0.0` on, breaking changes only come with a major bump.
 
+## [Unreleased]
+
+### Changed
+
+- **Positioning in the docs.** The README, the docs site, the Storybook guides, `llms.txt` and the
+  package description now say what the library is: built on Radix UI primitives, and compatible
+  with the shadcn CLI and registry (one way to install, not its base). npm is the first install
+  tab on every component page, then the bundled CLI, the shadcn CLI and the manual copy. No code,
+  CSS, registry URL or install layout changed.
+
 ## [0.5.1] - 2026-12-14
 
 ### Fixed
@@ -513,6 +523,7 @@ The refraction kernel in `src/vendor/liqui/` is adapted from
 [@liqui-design/glass](https://github.com/leefanv/liqui-design) (see
 [liqui.design](https://liqui.design/docs/handbook/glass)), Copyright (c) 2026 Fan Li, MIT License.
 
+[Unreleased]: https://github.com/kejie1/liquid-glass-ui/compare/v0.5.1...HEAD
 [0.5.1]: https://github.com/kejie1/liquid-glass-ui/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/kejie1/liquid-glass-ui/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/kejie1/liquid-glass-ui/compare/v0.3.0...v0.4.0

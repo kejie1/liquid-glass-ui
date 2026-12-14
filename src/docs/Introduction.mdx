@@ -20,7 +20,7 @@ import En from '../../i18n/guides/en/Introduction.mdx'
   style={{ width: '100%', height: 'auto', borderRadius: 18, margin: '8px 0 20px' }}
 />
 
-一套面向 React 的 **Liquid Glass** 组件库（npm 包名 `liquid-glass-elements`），视觉规范对齐 Apple 在 iOS 26 / macOS Tahoe 里的系统控件：胶囊按钮、浮动标签栏与工具栏、分段控件、警告框，以及会随背后内容弯曲的玻璃边缘。
+一套面向 React 的 **Liquid Glass** 组件库（npm 包名 `liquid-glass-elements`），基于 [Radix UI](https://www.radix-ui.com/) 原语构建，兼容 shadcn CLI 与 registry；视觉规范对齐 Apple 在 iOS 26 / macOS Tahoe 里的系统控件：胶囊按钮、浮动标签栏与工具栏、分段控件、警告框，以及会随背后内容弯曲的玻璃边缘。
 
 - **真折射**：Chromium 上用 SVG 位移图做透镜折射，Safari 和 Firefox 自动降级为磨砂，同一套形状、描边、高光和交互。
 - **主题色**：一个变量 `--lg-accent`，13 个 Apple 系统色预设，任意颜色都行；悬停、按下、淡底、焦点环、深色版和文字色全部自动推导。
@@ -66,7 +66,7 @@ bun add liquid-glass-elements
 
 > 已发布到 npm：[`liquid-glass-elements`](https://www.npmjs.com/package/liquid-glass-elements)（npm 上的 `liquid-glass-ui` 是别人的包，与本项目无关）。想试未发布的改动，可以在仓库里 `npm run build && npm pack`，再在你的项目里 `npm install ../liquid-glass-elements-x.y.z.tgz`。
 
-不想装包、想把源码复制进项目改的话，有两种命令行方式，复制出来的是同一份源码：shadcn 项目用 `npx shadcn@latest add https://kejie1.github.io/liquid-glass-ui/r/dialog.json`；其它项目用自带的 CLI，`npx liquid-glass-elements@latest init --css src/index.css` 写入核心文件和唯一的样式文件 `styles/liquid-glass.css`，再 `npx liquid-glass-elements@latest add dialog` 按需添加组件（组件文件夹里只有 `.ts` / `.tsx`）。Tailwind v4 的主题别名是可选的（`init --theme`）。详见[手动安装（复制代码）](./?path=/docs/开始使用-手动安装（复制代码）--docs)。
+不想装包、想把源码复制进项目改的话，有两种命令行方式，复制出来的是同一份源码：用自带的 CLI，`npx liquid-glass-elements@latest init --css src/index.css` 写入核心文件和唯一的样式文件 `styles/liquid-glass.css`，再 `npx liquid-glass-elements@latest add dialog` 按需添加组件（组件文件夹里只有 `.ts` / `.tsx`）；如果项目已经在用 shadcn，我们的 registry 也兼容 shadcn CLI：`npx shadcn@latest add https://kejie1.github.io/liquid-glass-ui/r/dialog.json`。Tailwind v4 的主题别名是可选的（`init --theme`）。详见[手动安装（复制代码）](./?path=/docs/开始使用-手动安装（复制代码）--docs)。
 
 ## 引入样式
 

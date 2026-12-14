@@ -55,8 +55,9 @@ const T = {
     entry: '// once, at your app entry',
     npmIntro: 'Install the package and import its stylesheet once.',
     shadcnIntro:
-      'In a project set up with shadcn/ui (Tailwind v4, shadcn CLI 4.7+). The first component also brings the shared core (glass engine, theme and the one stylesheet, `styles/liquid-glass.css`).',
-    cliIntro: 'No shadcn needed: the CLI that ships with the package copies the same source.',
+      'If your project already uses shadcn (Tailwind v4, shadcn CLI 4.7+), our registry is compatible with its CLI. The first component also brings the shared core (glass engine, theme and the one stylesheet, `styles/liquid-glass.css`).',
+    cliIntro:
+      'To copy the source instead of installing the package, the CLI that ships with it copies the components into your project.',
     manualDeps: 'Install the dependencies:',
     manualCore:
       'Add the shared core once (glass engine, theme, helpers and the one stylesheet): run `init`, or copy the core files listed in [Installation](/docs/installation).',
@@ -77,8 +78,8 @@ const T = {
     entry: '// 应用入口，只需一次',
     npmIntro: '装包，并在应用入口引入一次样式。',
     shadcnIntro:
-      '用于已经用 shadcn/ui 初始化过的项目（Tailwind v4，shadcn CLI 4.7+）。第一个组件会带上共用的核心文件（玻璃引擎、主题和唯一的样式文件 `styles/liquid-glass.css`）。',
-    cliIntro: '不需要 shadcn：随 npm 包发布的 CLI 复制的是同一份源码。',
+      '如果你的项目已经在用 shadcn（Tailwind v4，shadcn CLI 4.7+），我们的 registry 兼容它的 CLI。第一个组件会带上共用的核心文件（玻璃引擎、主题和唯一的样式文件 `styles/liquid-glass.css`）。',
+    cliIntro: '想复制源码而不是装包：随 npm 包发布的 CLI 把组件复制进你的项目。',
     manualDeps: '安装依赖：',
     manualCore:
       '先加一次共用的核心文件（玻璃引擎、主题、工具函数和唯一的样式文件）：运行 `init`，或按[安装](/docs/installation)里的清单复制核心文件。',
@@ -671,14 +672,16 @@ for (const item of componentItems) {
     }
     // Installation
     out.push(`## ${t.installation}`, '')
-    const tabs = ['shadcn', 'CLI', 'npm', lang === 'zh' ? '手动' : 'Manual']
-    out.push(`<Tabs groupId="install" persist items={${JSON.stringify(tabs)}}>`, '')
+    const tabs = ['npm', 'CLI', 'shadcn', lang === 'zh' ? '手动' : 'Manual']
+    out.push(`<Tabs groupId="install-method" persist items={${JSON.stringify(tabs)}}>`, '')
     out.push(
-      `<Tab value="shadcn">`,
+      `<Tab value="npm">`,
       '',
-      t.shadcnIntro,
+      t.npmIntro,
       '',
-      fence('bash', `npx shadcn@latest add ${SITE}/r/${slug}.json`),
+      fence('bash', 'npm install liquid-glass-elements'),
+      '',
+      fence('tsx', `import 'liquid-glass-elements/styles.css' ${t.entry}`),
       '',
       '</Tab>',
       '',
@@ -697,13 +700,11 @@ for (const item of componentItems) {
       '',
     )
     out.push(
-      `<Tab value="npm">`,
+      `<Tab value="shadcn">`,
       '',
-      t.npmIntro,
+      t.shadcnIntro,
       '',
-      fence('bash', 'npm install liquid-glass-elements'),
-      '',
-      fence('tsx', `import 'liquid-glass-elements/styles.css' ${t.entry}`),
+      fence('bash', `npx shadcn@latest add ${SITE}/r/${slug}.json`),
       '',
       '</Tab>',
       '',

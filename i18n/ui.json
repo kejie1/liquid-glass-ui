@@ -28,8 +28,8 @@
     "en": "# first time: core files and styles"
   },
   "usage.shadcn": {
-    "zh": "或者在 shadcn 项目里（Tailwind v4，shadcn CLI 4.7+）用 registry：",
-    "en": "Or, in a shadcn project (Tailwind v4, shadcn CLI 4.7+), use the registry:"
+    "zh": "项目已经在用 shadcn 的话（Tailwind v4，shadcn CLI 4.7+），也可以用兼容 shadcn CLI 的 registry：",
+    "en": "If your project already uses shadcn (Tailwind v4, shadcn CLI 4.7+), you can also use our registry, which is compatible with the shadcn CLI:"
   },
   "a11y.heading": {
     "zh": "无障碍",
@@ -120,12 +120,12 @@
     "en": "Core files"
   },
   "copy.shadcnHeading": {
-    "zh": "shadcn CLI（推荐）",
-    "en": "shadcn CLI (recommended)"
+    "zh": "shadcn CLI（项目已经在用 shadcn 时）",
+    "en": "shadcn CLI (if your project already uses shadcn)"
   },
   "copy.shadcnIntro": {
-    "zh": "在已经用 `npx shadcn@latest init` 初始化的项目里（Vite、Next.js 等，Tailwind v4，shadcn CLI 4.7 以上），一条命令把这个组件、它依赖的组件和基础文件{others}复制进项目，并装好 npm 依赖：",
-    "en": "In a project set up with `npx shadcn@latest init` (Vite, Next.js and others, Tailwind v4, shadcn CLI 4.7 or later), one command copies this component, the components it uses and the base files{others} into the project and installs the npm dependencies:"
+    "zh": "我们的 registry 兼容 shadcn CLI。在已经用 `npx shadcn@latest init` 初始化的项目里（Vite、Next.js 等，Tailwind v4，shadcn CLI 4.7 以上），一条命令把这个组件、它依赖的组件和基础文件{others}复制进项目，并装好 npm 依赖：",
+    "en": "Our registry is compatible with the shadcn CLI. In a project set up with `npx shadcn@latest init` (Vite, Next.js and others, Tailwind v4, shadcn CLI 4.7 or later), one command copies this component, the components it uses and the base files{others} into the project and installs the npm dependencies:"
   },
   "copy.othersList": {
     "zh": "（{list}）",
@@ -136,8 +136,8 @@
     "en": ", "
   },
   "copy.shadcnWhere": {
-    "zh": "文件写到 `components.json` 里 `aliases.components` 指向的目录下的 `liquid-glass/`（Vite 是 `src/components/liquid-glass/`，没有 `src/` 的 Next.js 是 `components/liquid-glass/`），和下面的 CLI 一致。第一个组件会带上基础文件（玻璃引擎、主题，以及唯一的样式文件 `{styles}`），之后再加组件只会新增这个组件自己的 {ownFiles} 个 TypeScript 文件，不再带 CSS。样式随第一个组件自动加载，不需要改你的 CSS 文件。",
-    "en": "The files go to `liquid-glass/` under the directory that `aliases.components` points to in `components.json` (`src/components/liquid-glass/` in Vite, `components/liquid-glass/` in a Next.js app without `src/`), the same place as the CLI below. The first component brings the base files (the glass engine, the theme and the one stylesheet, `{styles}`); each component after that adds only its own {ownFiles} TypeScript files and no CSS. The styles load with the first component, so your CSS file needs no change."
+    "zh": "文件写到 `components.json` 里 `aliases.components` 指向的目录下的 `liquid-glass/`（Vite 是 `src/components/liquid-glass/`，没有 `src/` 的 Next.js 是 `components/liquid-glass/`），和上面的 CLI 一致。第一个组件会带上基础文件（玻璃引擎、主题，以及唯一的样式文件 `{styles}`），之后再加组件只会新增这个组件自己的 {ownFiles} 个 TypeScript 文件，不再带 CSS。样式随第一个组件自动加载，不需要改你的 CSS 文件。",
+    "en": "The files go to `liquid-glass/` under the directory that `aliases.components` points to in `components.json` (`src/components/liquid-glass/` in Vite, `components/liquid-glass/` in a Next.js app without `src/`), the same place as the CLI above. The first component brings the base files (the glass engine, the theme and the one stylesheet, `{styles}`); each component after that adds only its own {ownFiles} TypeScript files and no CSS. The styles load with the first component, so your CSS file needs no change."
   },
   "copy.namespaceHeading": {
     "zh": "配置命名空间（可选）",
@@ -148,8 +148,8 @@
     "en": "Add `registries` to `components.json`, and then `{ns}/name` works in place of the full URL:"
   },
   "copy.ownCli": {
-    "zh": "不用 shadcn 也行，自带的 CLI 复制的是同一批文件（`init` 写一个 `{styles}`，`add` 只复制组件的 TS 文件）：",
-    "en": "Without shadcn, the bundled CLI copies the same files (`init` writes one `{styles}`, `add` copies only the component's TS files):"
+    "zh": "任何 React 项目都能用随包发布的 CLI 复制这个组件（`init` 写一个 `{styles}`，`add` 只复制组件的 TS 文件）：",
+    "en": "The CLI that ships with the package copies this component into any React project (`init` writes one `{styles}`, `add` copies only the component's TS files):"
   },
   "copy.ownCliFirst": {
     "zh": "第一次使用先 `{cli} init`。两条路径写出的组件源码完全一样。",

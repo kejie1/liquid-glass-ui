@@ -478,6 +478,16 @@ export function CopySource() {
 
   const commandPanel = (
     <div>
+      <h3>liquid-glass-elements CLI</h3>
+      <p>
+        <Rich text={t('copy.ownCli', locale, { styles: STYLES })} />
+      </p>
+      <Source language="bash" code={`${CLI} ${cliName}`} dark />
+      {isCore ? null : (
+        <p style={{ fontSize: 14 }}>
+          <Rich text={t('copy.ownCliFirst', locale, { cli: CLI })} />
+        </p>
+      )}
       <h3>{t('copy.shadcnHeading', locale)}</h3>
       <p>
         <Rich
@@ -508,16 +518,6 @@ export function CopySource() {
         dark
       />
       <Source language="bash" code={`npx shadcn@latest add ${NAMESPACE}/${slug}`} dark />
-      <h3>liquid-glass-elements CLI</h3>
-      <p>
-        <Rich text={t('copy.ownCli', locale, { styles: STYLES })} />
-      </p>
-      <Source language="bash" code={`${CLI} ${cliName}`} dark />
-      {isCore ? null : (
-        <p style={{ fontSize: 14 }}>
-          <Rich text={t('copy.ownCliFirst', locale, { cli: CLI })} />
-        </p>
-      )}
     </div>
   )
 

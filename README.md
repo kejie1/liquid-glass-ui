@@ -6,6 +6,8 @@
 
 **Apple 的 Liquid Glass（iOS 26 / macOS Tahoe）风格的 React 组件库：会折射背后内容的玻璃按钮、标签栏、工具栏、弹层和表单。**
 
+基于 [Radix UI](https://www.radix-ui.com/) 原语构建（类名用 `cn` / `cva` 组合），兼容 shadcn CLI 与 registry。
+
 [![npm](https://img.shields.io/npm/v/liquid-glass-elements?logo=npm&label=npm)](https://www.npmjs.com/package/liquid-glass-elements)
 [![downloads](https://img.shields.io/npm/dm/liquid-glass-elements?logo=npm&label=downloads)](https://www.npmjs.com/package/liquid-glass-elements)
 [![CI](https://github.com/kejie1/liquid-glass-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/kejie1/liquid-glass-ui/actions/workflows/ci.yml)
@@ -22,7 +24,7 @@
 - **一个变量换主题色**：13 个 Apple 系统色预设或任意颜色，悬停、按下、淡底、焦点环和深色版全部自动推导。
 - **性能模式**：`glass="auto | full | lite | off"`，手机和低端设备可以少画玻璃。
 - **无障碍**：降低透明度、增强对比度、减弱动态效果、强制颜色都有对应样式；每个故事都过了 axe（0 违规）。
-- **三种用法**：装 npm 包；用 `npx shadcn@latest add` 从我们的 shadcn registry 复制源码；或用自带的 CLI 复制（不需要 shadcn）。
+- **三种用法**：装 npm 包（推荐）；用自带的 CLI 把源码复制进项目；项目已经在用 shadcn 的话，也可以用 `npx shadcn@latest add` 从我们兼容 shadcn 的 registry 安装。
 - **TypeScript 和 Next.js**：自带类型；`'use client'` 已标好，App Router 的 Server Component 里可以直接引组件，首屏不闪。
 
 <p align="center">
@@ -57,7 +59,15 @@ export function App() {
 
 代码归你、随便改。两种命令行方式，复制出来的源码是同一份。
 
-**shadcn CLI**（项目已经用 shadcn/ui 初始化过：Tailwind v4，shadcn CLI 4.7+）：
+**自带 CLI**（任何 React 项目都能用），随 npm 包发布，`npx` 直接运行：
+
+```bash
+npx liquid-glass-elements@latest init --css src/index.css  # 核心文件、唯一的 liquid-glass.css、样式导入
+npx liquid-glass-elements@latest add button tabs # 按需添加（只复制 .ts/.tsx），递归带上依赖
+npx liquid-glass-elements@latest list            # 全部组件
+```
+
+**shadcn CLI**（如果你的项目已经在用 shadcn：Tailwind v4，shadcn CLI 4.7+；我们的 registry 兼容它）：
 
 ```bash
 npx shadcn@latest add https://kejie1.github.io/liquid-glass-ui/r/dialog.json
@@ -67,14 +77,6 @@ npx shadcn@latest add https://kejie1.github.io/liquid-glass-ui/r/dialog.json
 
 ```json
 { "registries": { "@liquid-glass": "https://kejie1.github.io/liquid-glass-ui/r/{name}.json" } }
-```
-
-**自带 CLI**（不需要 shadcn），随 npm 包发布，`npx` 直接运行：
-
-```bash
-npx liquid-glass-elements@latest init --css src/index.css  # 核心文件、唯一的 liquid-glass.css、样式导入
-npx liquid-glass-elements@latest add button tabs # 按需添加（只复制 .ts/.tsx），递归带上依赖
-npx liquid-glass-elements@latest list            # 全部组件
 ```
 
 复制进项目的 CSS 永远只有一个文件（`liquid-glass.css`，导入一次），组件文件夹里只有 `.ts` / `.tsx`。样式是 CSS 而不是 Tailwind 类，因为背景模糊、SVG 折射、多层高光、系统偏好变体和设计令牌工具类写不出来，所以也不需要给 Tailwind 加 `@source`。Tailwind v4 的 `bg-accent` 这类别名是可选的（`init --theme`）。

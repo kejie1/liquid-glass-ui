@@ -3,12 +3,12 @@ import { StylesSetup } from '../../../.storybook/CopySource'
 
 # Install by copying the source
 
-Besides `npm install liquid-glass-elements`, you can, as with shadcn/ui, **copy the components' source straight into your project**: you own the code, change the styles or the behaviour by editing the files, and don't depend on our release schedule.
+Besides `npm install liquid-glass-elements` (recommended), you can **copy the components' source straight into your project**: you own the code, change the styles or the behaviour by editing the files, and don't depend on our release schedule.
 
 There are three ways, and all of them copy the same component source:
 
-- **The shadcn CLI**: we publish a [shadcn registry](https://ui.shadcn.com/docs/registry), so a project already on shadcn/ui installs with one `npx shadcn@latest add <url>`;
-- **The bundled CLI** (`npx liquid-glass-elements`): no shadcn and no `components.json` needed;
+- **The bundled CLI** (`npx liquid-glass-elements`): works in any React project, no `components.json` needed;
+- **The shadcn CLI**: if your project already uses shadcn, our registry is compatible with the [shadcn registry](https://ui.shadcn.com/docs/registry) format, so one `npx shadcn@latest add <url>` installs a component;
 - **Fully by hand**: every component's docs page lists all its files, to copy one by one or all at once.
 
 The "Source / copy the code" block on each component page has two tabs, **Command line** and **Manual**: the first two ways and the third.
@@ -18,58 +18,13 @@ The "Source / copy the code" block on each component page has two tabs, **Comman
 - **React 18.2+ or 19**, and a TypeScript (recommended) or JavaScript bundler (Vite, Next.js and so on).
 - **Tailwind is not required**: the components' own styles are all in one CSS file (`lg-*` class names), so they work without Tailwind, and with it they need no `@source`.
   With Tailwind installed, you can optionally get utilities such as `bg-accent`, `text-label`, `rounded-card` and `shadow-glass`:
-  - **Tailwind v4**: `npx liquid-glass-elements@latest init --theme` copies one more file, `styles/theme.css`, and imports it (for shadcn projects see the note above: it overrides shadcn's own accent colour variables);
+  - **Tailwind v4**: `npx liquid-glass-elements@latest init --theme` copies one more file, `styles/theme.css`, and imports it (for shadcn projects see the note under "With the shadcn CLI" below: it overrides shadcn's own accent colour variables);
   - **Tailwind v3**: add `presets: [require('./src/components/liquid-glass/tailwind-preset')]` to `tailwind.config`.
 - **Your own `dark:` classes**: `ThemeProvider` puts a `.dark` class on its wrapper element when it switches to dark. `theme.css` and shadcn both point Tailwind v4's `dark:` variant at that class; with neither, the `dark:` classes you write follow the system setting instead of `ThemeProvider`. To make them follow it, add `@custom-variant dark (&:where(.dark, .dark *));` to your stylesheet (`init` reminds you).
 - The CLI needs Node 18+. `npx liquid-glass-elements@latest` downloads the CLI and the component source it carries from npm; running it from GitHub (`npx github:kejie1/liquid-glass-ui`) needs git too.
 - For Next.js (App Router, `"use client"`, hydration notes), see [Use with Next.js](?path=/docs/开始使用-在-next-js-中使用--docs).
 
-## With the shadcn CLI
-
-For projects set up with `npx shadcn@latest init` (Vite, Next.js and others, Tailwind v4; shadcn CLI 4.7 or later, because the registry uses the `@components/` target alias).
-
-```bash
-# One component (brings the base files and the other components it uses)
-npx shadcn@latest add https://kejie1.github.io/liquid-glass-ui/r/dialog.json
-
-# Several at once
-npx shadcn@latest add https://kejie1.github.io/liquid-glass-ui/r/select.json https://kejie1.github.io/liquid-glass-ui/r/date-picker.json
-```
-
-Each component's registry URL is `https://kejie1.github.io/liquid-glass-ui/r/<name>.json`, where the name is kebab-case (`date-picker`, `otp-field`, `action-sheet`), the same as `liquid-glass-elements add` uses; the index is [`r/registry.json`](https://kejie1.github.io/liquid-glass-ui/r/registry.json).
-
-**Namespace (optional)**: add `registries` to `components.json`, and `@liquid-glass/name` works in place of the full URL:
-
-```json
-{
-  "registries": {
-    "@liquid-glass": "https://kejie1.github.io/liquid-glass-ui/r/{name}.json"
-  }
-}
-```
-
-```bash
-npx shadcn@latest add @liquid-glass/dialog
-```
-
-What it installs:
-
-- A base item, `liquid-glass` (every component depends on it through `registryDependencies`): the glass engine, `ThemeProvider`, `GlassSurface`, shared helpers and **the one CSS file**, `styles/liquid-glass.css` (every style, about 150 kB uncompressed), written once with the first component.
-- One item per component: only that component's `.ts` / `.tsx` files, the other components it uses (`registryDependencies`, as full URLs) and npm packages (`dependencies`, such as Radix); no CSS.
-- An optional `liquid-glass-theme`: `styles/theme.css`, the Tailwind v4 aliases such as `bg-accent`; not installed by default.
-- The files go to `liquid-glass/` under the directory that `aliases.components` points to in `components.json`: `src/components/liquid-glass/` in Vite, `components/liquid-glass/` in a Next.js app without `src/`, the same place as the bundled CLI's default. Both ways write exactly the same file contents (CI compares them byte by byte; the one exception is the styles, below).
-
-**How the styles load**: the registry's `css` field writes the `@import` path into your CSS file as is, and the same relative path that is right in Vite's `src/index.css` is wrong in Next.js's `app/globals.css`, while `@/…` aliases don't work in Next's PostCSS. So the base item's one change is that `lib/cx.ts` (which every component imports) has one more line, `import '../styles/liquid-glass.css'`: the styles load with the first component (components added later need no CSS at all), your CSS file stays untouched, and shadcn's theme variables are left alone. (This works in Vite and in the Next.js App Router; the Next Pages Router allows global CSS imports only in `_app`, so import it there instead.)
-
-**Theme**: wrap the app in `ThemeProvider`:
-
-```tsx
-import { ThemeProvider } from '@/components/liquid-glass/theme'
-```
-
-The `.dark` class goes on `<html>`, as with shadcn. The Tailwind utility aliases such as `bg-accent` are optional (`npx shadcn@latest add liquid-glass-theme`, then import `styles/theme.css` yourself) and not installed by default, because both it and shadcn define `--color-accent` and whichever comes later in the stylesheet wins: imported before shadcn's `@theme inline`, `bg-accent` stays shadcn's light grey (while `text-accent-on` is white, so the pair is unreadable); imported after it, shadcn's menu items and ghost-button hovers turn the accent colour. In a shadcn project the components already follow the accent, so you rarely need it.
-
-## With the bundled CLI (no shadcn needed)
+## With the bundled CLI
 
 ```bash
 # 1. Copy the core files, write the one stylesheet and liquid-glass.json, and add the styles import to src/index.css
@@ -114,6 +69,51 @@ Common options:
 **Upgrading from an older version**: the old CLI split the CSS into many files under `styles/parts/`. Run `init` again and `styles/liquid-glass.css` is replaced by the single-file version (rules you added at its end are kept), and it lists the old files that are no longer imported, which you can delete right there in the terminal. Running `add` on the old layout asks you to `init` first, so you never end up with incomplete styles.
 
 To pin a version, use `npx liquid-glass-elements@0.2.0 add button`, or from GitHub `npx github:kejie1/liquid-glass-ui#v0.2.0 add button` (after `#` comes a git tag or branch).
+
+## With the shadcn CLI
+
+If your project already uses shadcn, our registry is compatible with the shadcn CLI. For projects set up with `npx shadcn@latest init` (Vite, Next.js and others, Tailwind v4; shadcn CLI 4.7 or later, because the registry uses the `@components/` target alias).
+
+```bash
+# One component (brings the base files and the other components it uses)
+npx shadcn@latest add https://kejie1.github.io/liquid-glass-ui/r/dialog.json
+
+# Several at once
+npx shadcn@latest add https://kejie1.github.io/liquid-glass-ui/r/select.json https://kejie1.github.io/liquid-glass-ui/r/date-picker.json
+```
+
+Each component's registry URL is `https://kejie1.github.io/liquid-glass-ui/r/<name>.json`, where the name is kebab-case (`date-picker`, `otp-field`, `action-sheet`), the same as `liquid-glass-elements add` uses; the index is [`r/registry.json`](https://kejie1.github.io/liquid-glass-ui/r/registry.json).
+
+**Namespace (optional)**: add `registries` to `components.json`, and `@liquid-glass/name` works in place of the full URL:
+
+```json
+{
+  "registries": {
+    "@liquid-glass": "https://kejie1.github.io/liquid-glass-ui/r/{name}.json"
+  }
+}
+```
+
+```bash
+npx shadcn@latest add @liquid-glass/dialog
+```
+
+What it installs:
+
+- A base item, `liquid-glass` (every component depends on it through `registryDependencies`): the glass engine, `ThemeProvider`, `GlassSurface`, shared helpers and **the one CSS file**, `styles/liquid-glass.css` (every style, about 150 kB uncompressed), written once with the first component.
+- One item per component: only that component's `.ts` / `.tsx` files, the other components it uses (`registryDependencies`, as full URLs) and npm packages (`dependencies`, such as Radix); no CSS.
+- An optional `liquid-glass-theme`: `styles/theme.css`, the Tailwind v4 aliases such as `bg-accent`; not installed by default.
+- The files go to `liquid-glass/` under the directory that `aliases.components` points to in `components.json`: `src/components/liquid-glass/` in Vite, `components/liquid-glass/` in a Next.js app without `src/`, the same place as the bundled CLI's default. Both ways write exactly the same file contents (CI compares them byte by byte; the one exception is the styles, below).
+
+**How the styles load**: the registry's `css` field writes the `@import` path into your CSS file as is, and the same relative path that is right in Vite's `src/index.css` is wrong in Next.js's `app/globals.css`, while `@/…` aliases don't work in Next's PostCSS. So the base item's one change is that `lib/cx.ts` (which every component imports) has one more line, `import '../styles/liquid-glass.css'`: the styles load with the first component (components added later need no CSS at all), your CSS file stays untouched, and shadcn's theme variables are left alone. (This works in Vite and in the Next.js App Router; the Next Pages Router allows global CSS imports only in `_app`, so import it there instead.)
+
+**Theme**: wrap the app in `ThemeProvider`:
+
+```tsx
+import { ThemeProvider } from '@/components/liquid-glass/theme'
+```
+
+The `.dark` class goes on `<html>`, as with shadcn. The Tailwind utility aliases such as `bg-accent` are optional (`npx shadcn@latest add liquid-glass-theme`, then import `styles/theme.css` yourself) and not installed by default, because both it and shadcn define `--color-accent` and whichever comes later in the stylesheet wins: imported before shadcn's `@theme inline`, `bg-accent` stays shadcn's light grey (while `text-accent-on` is white, so the pair is unreadable); imported after it, shadcn's menu items and ghost-button hovers turn the accent colour. In a shadcn project the components already follow the accent, so you rarely need it.
 
 ## Fully by hand
 
