@@ -81,7 +81,7 @@ export function Example() {
 }
 ```
 
-发布的 CSS **不包含** Tailwind preflight，不会重置你的页面。用 Tailwind 的项目可以只拿令牌：
+发布的 CSS **不包含** Tailwind 的 preflight 和工具类，不会重置你的页面，也不会和你自己的 Tailwind 工具类抢优先级，放在你的样式表之前或之后都可以。用 Tailwind 的项目可以只拿令牌：
 
 ```css
 /* Tailwind v4 */

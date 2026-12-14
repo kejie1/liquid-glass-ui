@@ -46,7 +46,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 }
 ```
 
-Put `styles.css` before your own `globals.css`, so your overrides win. The published CSS has no Tailwind preflight and won't reset your page.
+Put `styles.css` before your own `globals.css`, so your overrides win. The published CSS has no Tailwind preflight or utilities, so it won't reset your page or override your Tailwind utilities.
 
 ### 2. Tailwind (optional)
 

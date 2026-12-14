@@ -1,0 +1,47 @@
+// Checks that the CSS we hand to other people's apps cannot change their own Tailwind classes.
+//
+// - dist/styles.css (run `npm run build` first) holds only the library's classes (lg-*, lq-*,
+//   liqui-* and the .dark state) and no Tailwind theme, components or utilities layer. A stray
+//   utility (.hidden, .flex...) would join the host app's utilities layer and beat its responsive
+//   variants, and an early `@layer utilities` would order the app's `base` (preflight) after its
+//   utilities, so p-6 or text-2xl stop working.
+// - src/styles/theme.css (the optional Tailwind v4 aliases) defines no --spacing-*, --container-*
+//   or --breakpoint-* keys: Tailwind reads max-w-md, w-sm... from --spacing-* first, so an alias
+//   such as --spacing-md shrinks every max-w-md box in the app.
+import { readFileSync } from 'node:fs'
+
+const problems = []
+const css = readFileSync('dist/styles.css', 'utf8')
+const bare = css.replace(/url\([^)]*\)/g, '').replace(/"[^"]*"|'[^']*'/g, '')
+const OURS = /^(lg|lq|liqui)-|^dark$/
+const foreign = [
+  ...new Set([...bare.matchAll(/(?<![\w-])\.(-?[A-Za-z_][\w-]*)/g)].map((m) => m[1])),
+]
+  .filter((name) => !OURS.test(name))
+  .filter((name) => !/^\d/.test(name))
+if (foreign.length)
+  problems.push(`dist/styles.css has classes that are not ours: .${foreign.join(', .')}`)
+const layers = [
+  ...new Set(
+    [...bare.matchAll(/@layer\s+([\w-]+(?:\s*,\s*[\w-]+)*)/g)].flatMap((m) =>
+      m[1].split(/\s*,\s*/),
+    ),
+  ),
+]
+const extra = layers.filter((l) => l !== 'base' && l !== 'properties')
+if (extra.length) problems.push(`dist/styles.css declares the cascade layer(s) ${extra.join(', ')}`)
+
+const theme = readFileSync('src/styles/theme.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+const clash = [...theme.matchAll(/(--(?:spacing|container|breakpoint)-[\w-]+)\s*:/g)].map(
+  (m) => m[1],
+)
+if (clash.length)
+  problems.push(`src/styles/theme.css redefines Tailwind size keys: ${clash.join(', ')}`)
+
+if (problems.length) {
+  for (const p of problems) console.error(`\u2716 ${p}`)
+  process.exit(1)
+}
+console.log(
+  `\u2714 styles.css has only lg-/lq-/liqui- classes and no Tailwind layers; theme.css leaves Tailwind's sizes alone`,
+)

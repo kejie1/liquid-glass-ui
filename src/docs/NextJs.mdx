@@ -54,7 +54,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 }
 ```
 
-`styles.css` 放在你自己的 `globals.css` 前面，这样你的覆盖样式优先。发布的 CSS 不含 Tailwind preflight，不会重置你的页面。
+`styles.css` 放在你自己的 `globals.css` 前面，这样你的覆盖样式优先。发布的 CSS 不含 Tailwind 的 preflight 和工具类，不会重置你的页面，也不会盖掉你的 Tailwind 工具类。
 
 ### 2. Tailwind（可选）
 

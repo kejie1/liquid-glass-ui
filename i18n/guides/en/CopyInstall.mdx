@@ -20,6 +20,7 @@ The "Source / copy the code" block on each component page has two tabs, **Comman
   With Tailwind installed, you can optionally get utilities such as `bg-accent`, `text-label`, `rounded-card` and `shadow-glass`:
   - **Tailwind v4**: `npx liquid-glass-elements@latest init --theme` copies one more file, `styles/theme.css`, and imports it (for shadcn projects see the note above: it overrides shadcn's own accent colour variables);
   - **Tailwind v3**: add `presets: [require('./src/components/liquid-glass/tailwind-preset')]` to `tailwind.config`.
+- **Your own `dark:` classes**: `ThemeProvider` puts a `.dark` class on its wrapper element when it switches to dark. `theme.css` and shadcn both point Tailwind v4's `dark:` variant at that class; with neither, the `dark:` classes you write follow the system setting instead of `ThemeProvider`. To make them follow it, add `@custom-variant dark (&:where(.dark, .dark *));` to your stylesheet (`init` reminds you).
 - The CLI needs Node 18+. `npx liquid-glass-elements@latest` downloads the CLI and the component source it carries from npm; running it from GitHub (`npx github:kejie1/liquid-glass-ui`) needs git too.
 - For Next.js (App Router, `"use client"`, hydration notes), see [Use with Next.js](?path=/docs/开始使用-在-next-js-中使用--docs).
 
@@ -66,7 +67,7 @@ What it installs:
 import { ThemeProvider } from '@/components/liquid-glass/theme'
 ```
 
-The `.dark` class goes on `<html>`, as with shadcn. The Tailwind utility aliases such as `bg-accent` are optional (`npx shadcn@latest add liquid-glass-theme`, then import `styles/theme.css` yourself) and not installed by default, because they override shadcn's own accent colour variables; watch for the conflict.
+The `.dark` class goes on `<html>`, as with shadcn. The Tailwind utility aliases such as `bg-accent` are optional (`npx shadcn@latest add liquid-glass-theme`, then import `styles/theme.css` yourself) and not installed by default, because both it and shadcn define `--color-accent` and whichever comes later in the stylesheet wins: imported before shadcn's `@theme inline`, `bg-accent` stays shadcn's light grey (while `text-accent-on` is white, so the pair is unreadable); imported after it, shadcn's menu items and ghost-button hovers turn the accent colour. In a shadcn project the components already follow the accent, so you rarely need it.
 
 ## With the bundled CLI (no shadcn needed)
 
@@ -178,7 +179,7 @@ src/components/liquid-glass/
 
 - <ComponentCount /> components can be copied, with exactly the same API as the npm package; the
   examples on the docs pages work once you change the import path.
-- All the styles are in one CSS file, the same for both command-line ways: the styles of every component (about 150 kB uncompressed; once bundled, about 21 kB gzipped, like the npm package's `styles.css`). Adding components never needs CSS changes, and the cascade order is always right. The component folders hold only `.ts` / `.tsx`.
+- All the styles are in one CSS file, the same for both command-line ways: the styles of every component (about 150 kB uncompressed; once bundled, about 19 kB gzipped, like the npm package's `styles.css`). Adding components never needs CSS changes, and the cascade order is always right. The component folders hold only `.ts` / `.tsx`.
 - Updating means copying again: `add <name> --overwrite`, or with shadcn `npx shadcn@latest add <url> --overwrite` (both overwrite your edits, so commit before updating). The first line of every file names the version it came from.
 
 ## Why the styles are a CSS file, not Tailwind classes

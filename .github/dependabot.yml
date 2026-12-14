@@ -14,10 +14,16 @@ updates:
       prefix: deps
       prefix-development: deps-dev
     labels: [dependencies]
-    # Held back majors. Remove each rule once the ecosystem supports the new major:
-    # - eslint / @eslint/js 10: the ESLint plugins used here (eslint-plugin-react and others)
-    #   do not support ESLint 10 yet, so `npm ci` fails on their peer range (PR #4).
-    # - typescript: typescript-eslint allows only typescript < 6.1 so far.
+    # Held back majors. Re-checked 2026-12-14 by installing each new major; remove a rule
+    # once its blocker is gone:
+    # - eslint / @eslint/js 10: eslint-plugin-react (latest 7.37.5, no release since 2025-04) allows
+    #   only eslint up to ^9.7, so `npm ci` fails with ERESOLVE (PR #4). Forced in anyway, its React
+    #   version detection crashes on ESLint 10 (`contextOrFilename.getFilename is not a function`;
+    #   the context methods it calls were removed). Unblocked by a plugin release that supports
+    #   ESLint 10, or by switching to @eslint-react/eslint-plugin.
+    # - typescript 7: it ships no JavaScript compiler API, which vite-plugin-dts (the .d.ts build),
+    #   scripts/props-docs.mjs (docs:check) and typescript-eslint (peer typescript < 6.1) all need;
+    #   `npm run build` and `docs:check` fail, and typecheck reports 77 errors. 6.x updates still come.
     ignore:
       - dependency-name: eslint
         update-types: ['version-update:semver-major']

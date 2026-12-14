@@ -374,6 +374,16 @@ async function init(flags, cwd) {
       `\nOptional, Tailwind v4: \`${CMD} init --theme\` also copies styles/theme.css, which adds\ncolour, radius and shadow aliases. The components do not need it.`,
     )
   }
+  // theme.css (and shadcn/ui) switch Tailwind's dark: variant to the .dark class ThemeProvider sets;
+  // without either, the app's own dark: classes keep following the system setting instead.
+  const sheet = cssFile ?? css
+  const sheetText =
+    sheet && existsSync(join(cwd, sheet)) ? readFileSync(join(cwd, sheet), 'utf8') : ''
+  if (config.tailwind === 'v4' && !withTheme && !/@custom-variant\s+dark\b/.test(sheetText)) {
+    log(
+      `\nYour own \`dark:\` classes follow the system setting, not <ThemeProvider theme="dark">. To make\nthem follow it, add this line to ${sheet ?? 'your stylesheet'}:\n  @custom-variant dark (&:where(.dark, .dark *));`,
+    )
+  }
   if (config.tailwind === 'v3') {
     log(
       `\nTailwind v3: add the preset to tailwind.config:\n  presets: [require('./${config.dir}/tailwind-preset')]`,

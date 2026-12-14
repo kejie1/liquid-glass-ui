@@ -1,4 +1,7 @@
-import './styles/index.css'
+// The package's styles.css: the library's own CSS only (tokens, glass engine, components), no
+// Tailwind theme, preflight or utilities, so it cannot reorder or override a host app's Tailwind.
+// See src/styles/package.css.
+import './styles/package.css'
 
 export { cn } from './lib/cn'
 export {

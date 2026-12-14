@@ -31,19 +31,20 @@ if (typeof window !== 'undefined') {
     Element.prototype.scrollIntoView = () => {}
   }
 
-  if (!window.matchMedia) {
-    window.matchMedia = (query: string) =>
-      ({
-        matches: false,
-        media: query,
-        onchange: null,
-        addListener() {},
-        removeListener() {},
-        addEventListener() {},
-        removeEventListener() {},
-        dispatchEvent() {
-          return false
-        },
-      }) as MediaQueryList
-  }
+  // Always stubbed, matching nothing: jsdom 31.1 evaluates media queries itself against a
+  // 1024px window, which would make width-dependent components (ActionSheet's `auto`) wide.
+  // Tests that need a match stub matchMedia themselves.
+  window.matchMedia = (query: string) =>
+    ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener() {},
+      removeListener() {},
+      addEventListener() {},
+      removeEventListener() {},
+      dispatchEvent() {
+        return false
+      },
+    }) as MediaQueryList
 }

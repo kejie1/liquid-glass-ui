@@ -25,14 +25,10 @@
   --radius-menu: var(--lg-radius-menu);
   --shadow-glass: var(--lg-shadow);
   --shadow-float: var(--lg-shadow-float);
-  --spacing-2xs: var(--lg-space-2xs);
-  --spacing-xs: var(--lg-space-xs);
-  --spacing-sm: var(--lg-space-sm);
-  --spacing-md: var(--lg-space-md);
-  --spacing-lg: var(--lg-space-lg);
-  --spacing-xl: var(--lg-space-xl);
-  --spacing-2xl: var(--lg-space-2xl);
-  --spacing-3xl: var(--lg-space-3xl);
+  /* No --spacing-* aliases: Tailwind looks up max-w-md, w-sm, min-w-xs, basis-lg... in --spacing-*
+     before --container-*, so names like --spacing-md shrank every max-w-md box in the app to 12px.
+     The --lg-space-* steps equal Tailwind's own scale (xs 1, sm 2, md 3, lg 4, xl 5, 2xl 6, 3xl 8),
+     or use p-(--lg-space-lg). */
   --text-caption: var(--lg-text-caption);
   --text-caption--line-height: 1.25;
   --text-footnote: var(--lg-text-footnote);

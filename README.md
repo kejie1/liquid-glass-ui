@@ -51,7 +51,7 @@ export function App() {
 }
 ```
 
-`ThemeProvider` 一次设置主题色、亮 / 暗和玻璃模式；弹出的菜单和对话框也会带上同样的设置。样式不含 Tailwind preflight，不会重置你的页面；用 Tailwind 的项目可以另外取令牌和预设，见[文档](https://kejie1.github.io/liquid-glass-ui/?path=/docs/%E5%BC%80%E5%A7%8B%E4%BD%BF%E7%94%A8-%E4%BB%8B%E7%BB%8D--docs)。
+`ThemeProvider` 一次设置主题色、亮 / 暗和玻璃模式；弹出的菜单和对话框也会带上同样的设置。样式不含 Tailwind 的 preflight 和工具类，不会重置你的页面，也不会盖掉你的 Tailwind 工具类；用 Tailwind 的项目可以另外取令牌和预设，见[文档](https://kejie1.github.io/liquid-glass-ui/?path=/docs/%E5%BC%80%E5%A7%8B%E4%BD%BF%E7%94%A8-%E4%BB%8B%E7%BB%8D--docs)。
 
 ### 复制源码（不装包）
 
@@ -117,7 +117,7 @@ npx liquid-glass-elements@latest list            # 全部组件
 | Safari 16.4+、Firefox 121+         | 磨砂（`LiquiBackdrop` 内折射一份已知背景），边缘光仍在 |
 | 开启“降低透明度”                   | 实色表面                                               |
 
-React 18.2+ / 19，Next.js 14.2 / 15 / 16（App Router）。完整兼容表见[在 Next.js 中使用](https://kejie1.github.io/liquid-glass-ui/?path=/docs/%E5%BC%80%E5%A7%8B%E4%BD%BF%E7%94%A8-%E5%9C%A8-next-js-%E4%B8%AD%E4%BD%BF%E7%94%A8--docs)。包体积（gzip）：只用 `Button` 约 11 kB，全部样式约 21 kB；发布时由 `npm run size` 对照预算检查。
+React 18.2+ / 19，Next.js 14.2 / 15 / 16（App Router）。完整兼容表见[在 Next.js 中使用](https://kejie1.github.io/liquid-glass-ui/?path=/docs/%E5%BC%80%E5%A7%8B%E4%BD%BF%E7%94%A8-%E5%9C%A8-next-js-%E4%B8%AD%E4%BD%BF%E7%94%A8--docs)。包体积（gzip）：只用 `Button` 约 11 kB，全部样式约 19 kB；发布时由 `npm run size` 对照预算检查。
 
 ## 材质与设计依据
 

@@ -26,10 +26,12 @@ import { GlassSurface } from 'liquid-glass-elements'
 
 组件内部使用 `forwardRef`。变体用 `class-variance-authority` 描述。组件自己的类名都是 `lg-*`（由库的 CSS 定义，不是 Tailwind 工具类），所以内部用 `cx()`（`clsx` + 去重）拼接，不再打包 tailwind-merge；导出的 `cn()`（`clsx` + `tailwind-merge`）不变，给你自己的标记用。
 
-Tailwind 工具类（写在组件源码里，会进入编译 CSS）：
+Tailwind v4 工具类（在可选的 `theme.css` 里，见下文「设计令牌」）：
 
 - `glass-blur-sm` / `glass-blur-md` / `glass-blur-lg` 调整 `--lg-blur`
 - `glass-saturate`、`glass-highlight` 调整饱和度与高光
+
+不用 `theme.css` 时直接设变量，例如 `style={{ '--lg-blur': '14px' }}`。
 
 ## 浏览器支持与降级
 
@@ -144,7 +146,17 @@ Tailwind v4：
 @import 'liquid-glass-elements/theme.css';
 ```
 
-之后可以使用 `text-label`、`bg-accent`、`rounded-card`、`shadow-glass`、`p-lg`、`text-body` 等工具类，以及 `dark:` 变体。
+之后可以使用 `text-label`、`bg-accent`、`rounded-card`、`shadow-glass`、`text-body` 等工具类，`dark:` 变体也改为跟随 `.dark` 类（`ThemeProvider` 加在包裹元素上）。
+
+`theme.css` 只加新名字，有三处会和项目已有的设置重叠，后声明的生效：
+
+- `--color-accent`：shadcn/ui 也用它（菜单项、ghost 按钮的悬停底色），见「手动安装」页的 shadcn 说明；
+- `--font-sans`：设为系统字体（`--lg-font`），项目自己在 `@theme` 里再写一次就会覆盖它；
+- `dark:` 变体：改成跟随 `.dark` 类，和 shadcn 的写法等价。
+
+间距没有别名：Tailwind 查找 `max-w-md`、`w-sm` 这类尺寸时先看 `--spacing-*` 再看 `--container-*`，加 `--spacing-md` 这样的名字会让项目里的 `max-w-md` 变成 12px。`--lg-space-*` 和 Tailwind 自己的刻度一致（`lg` = `p-4`），也可以写 `p-(--lg-space-lg)`。
+
+不装 `theme.css` 时，想让自己写的 `dark:` 类跟随 `ThemeProvider`，在样式表里加 `@custom-variant dark (&:where(.dark, .dark *));`。
 
 Tailwind v3：
 
@@ -158,7 +170,7 @@ export default {
 }
 ```
 
-预设只映射变量，不包含预编译的组件样式。组件外观仍来自 `liquid-glass-elements/styles.css`。发布的 CSS **不包含** Tailwind preflight，避免重置宿主页面。
+预设只映射变量，不包含预编译的组件样式。组件外观仍来自 `liquid-glass-elements/styles.css`。发布的 CSS **不包含** Tailwind 的 preflight、工具类和主题层，避免重置宿主页面或打乱它的层叠顺序。
 
 对比度：实心主按钮使用 `#0066cc` 配白字；危险实心按钮使用 `#d70015`。玻璃中心的染色在纯黑底上仍能让 `#1c1c1e` 正文超过 4.5:1。暗色材质同理，保证浅色文字。次要说明文字使用 `#3a3a3c` / `#e5e5ea`，而不是系统里偏淡、经常不达标的 60% 标签色。
 

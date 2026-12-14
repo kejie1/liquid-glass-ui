@@ -50,6 +50,8 @@ jobs:
       - name: Date and time pickers under other process time zones
         run: npm run test:tz
       - run: npm run build
+      - name: styles.css cannot override the host app's Tailwind (and theme.css keeps its sizes)
+        run: npm run styles:check
       - name: Package contents (npm pack --dry-run)
         run: npm pack --dry-run
 

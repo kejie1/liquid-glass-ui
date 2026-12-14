@@ -1,0 +1,6 @@
+/* The npm package's styles.css: the library's own CSS (liquid-glass.css) only, run through
+   Tailwind's compiler for its colour-mix fallbacks, but with no Tailwind theme, preflight or
+   utilities: those would join the host app's cascade layers (and reorder them, putting `base`
+   after `utilities`) and override its own utility classes. The docs site uses index.css. */
+@import 'tailwindcss/utilities.css' source(none);
+@import './liquid-glass.css';

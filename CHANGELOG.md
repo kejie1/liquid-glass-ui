@@ -9,6 +9,38 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 (`0.1.0` → `0.2.0`) may contain breaking changes, a patch bump (`0.1.0` → `0.1.1`) never does.
 From `1.0.0` on, breaking changes only come with a major bump.
 
+## [Unreleased]
+
+### Fixed
+
+- **The npm package's `styles.css` no longer breaks the host app's Tailwind.** It used to carry a
+  Tailwind theme layer and about 40 stray utilities (`.hidden`, `.flex`, `.container`, `.table`,
+  `.collapse`, `.bg-accent`...) picked up from the docs. Imported after the app's Tailwind, those
+  beat the app's responsive variants (`hidden md:flex` stayed hidden); imported before it, as the
+  docs recommend, its early `@layer utilities` put the app's `base` layer (preflight) after its
+  utilities, so `p-6`, `border` or `text-2xl` stopped applying. `styles.css` now holds only the
+  library's own `lg-*` / `lq-*` / `liqui-*` rules (identical to before, colour-mix fallbacks
+  included), 131,456 → 122,562 bytes. The `glass-blur-*`, `glass-saturate` and `glass-highlight`
+  utilities, which were only in it by accident, are in the optional `theme.css`, as documented.
+  `npm run styles:check` (in CI) keeps it that way.
+- **`theme.css` no longer shrinks `max-w-md` boxes.** Its `--spacing-2xs` … `--spacing-3xl`
+  aliases made Tailwind read `max-w-sm`, `max-w-md`, `w-lg` and the like from them (`max-w-md`
+  became 12px). They are gone (the `--lg-space-*` steps equal Tailwind's own scale: `p-4` is
+  `--lg-space-lg`).
+- **`init` without `--theme`** (Tailwind v4) now says how to make the app's own `dark:` classes
+  follow `ThemeProvider` (`@custom-variant dark (&:where(.dark, .dark *));`); without it they
+  follow the system setting. The docs say so too, and spell out how `theme.css` and shadcn's
+  `--color-accent` interact.
+
+### Development
+
+- Dev dependencies: Storybook 11.0.4, `@playwright/test` 1.66.0 (pinned; the visual baselines
+  still match), `eslint-config-prettier` 10.2.0, `@microsoft/api-extractor` 7.61.0,
+  `@testing-library/user-event` 14.6.15, `@types/node` 26.6.12, jsdom 31.1.0 and Vite 8.4.2. jsdom
+  31.1 answers media queries for a 1024px window, so the test setup now always stubs
+  `matchMedia`. ESLint 10 and TypeScript 7 stay held back in `.github/dependabot.yml`, which now
+  says why.
+
 ## [0.5.0] - 2026-12-11
 
 ### Breaking and behaviour changes

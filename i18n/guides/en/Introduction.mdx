@@ -75,7 +75,7 @@ export function Example() {
 }
 ```
 
-The published CSS does **not** include Tailwind's preflight, so it won't reset your page. Projects that use Tailwind can take just the tokens:
+The published CSS does **not** include Tailwind's preflight or utilities, so it won't reset your page or compete with your own Tailwind utilities, whether it comes before or after your stylesheet. Projects that use Tailwind can take just the tokens:
 
 ```css
 /* Tailwind v4 */
