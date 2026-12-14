@@ -5,9 +5,9 @@
     "index",
     "installation",
     "theme",
-    "nextjs",
+    "...components",
+    "---Reference---",
     "accessibility",
-    "browser-support",
-    "...components"
+    "browser-support"
   ]
 }

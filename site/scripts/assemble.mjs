@@ -8,7 +8,7 @@
  * Needs site/out (npm run build --prefix site), storybook-static (npm run build-storybook) and
  * generated/site (npm run site-files, which build-storybook runs first).
  */
-import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -32,8 +32,33 @@ cpSync(join(root, 'storybook-static'), join(out, 'storybook'), { recursive: true
 for (const p of ['r', 'llms.txt', 'llms-full.txt'])
   rmSync(join(out, 'storybook', p), { recursive: true, force: true })
 cpSync(join(root, 'generated/site'), out, { recursive: true })
+// Pages that moved keep their old URLs: a static redirect (with the reader's #anchor, if any).
+const MOVED = { 'docs/nextjs': ['docs/installation/', '#nextjs'] }
+for (const lang of ['en', 'zh'])
+  for (const [from, [to, anchor]] of Object.entries(MOVED)) {
+    const target = `${'../'.repeat(from.split('/').length)}${to}`
+    mkdirSync(join(out, lang, from), { recursive: true })
+    writeFileSync(
+      join(out, lang, from, 'index.html'),
+      `<!doctype html>
+<html lang="${lang === 'zh' ? 'zh-CN' : 'en'}">
+  <head>
+    <meta charset="utf-8" />
+    <title>Liquid Glass UI</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="${target}${anchor}" />
+    <script>location.replace(${JSON.stringify(target)} + (location.hash || ${JSON.stringify(anchor)}))</script>
+    <noscript><meta http-equiv="refresh" content="0; url=${target}${anchor}" /></noscript>
+  </head>
+  <body><a href="${target}${anchor}">${target}${anchor}</a></body>
+</html>
+`,
+    )
+  }
 for (const p of [
   'index.html',
+  'en/docs/nextjs/index.html',
+  'zh/docs/nextjs/index.html',
   'r/registry.json',
   'r/button.json',
   'llms.txt',

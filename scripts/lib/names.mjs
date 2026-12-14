@@ -19,5 +19,5 @@ export const STORYBOOK = `${SITE}/storybook`
 /** A component's page on the docs site (`lang`: `en` or `zh`). */
 export const componentPage = (name, lang = 'en') =>
   `${SITE}/${lang}/docs/components/${kebab(name)}/`
-/** A guide on the docs site: '' (introduction), installation, theme, nextjs, accessibility, browser-support. */
+/** A guide on the docs site: '' (introduction), installation (Next.js is its #nextjs section), theme, accessibility, browser-support. */
 export const guidePage = (slug, lang = 'en') => `${SITE}/${lang}/docs/${slug ? `${slug}/` : ''}`

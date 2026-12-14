@@ -10,9 +10,7 @@ description: 安装 npm 包，或者用自带 CLI、shadcn CLI 或手动复制�
 
 要求：**React 18.2+ 或 19**。**不需要 Tailwind**：样式是一个只含 `lg-*` 类名的 CSS 文件。
 
-<Tabs groupId="install-method" persist items={["npm","CLI","shadcn","手动"]}>
-
-<Tab value="npm">
+## npm 包
 
 ```bash
 npm install liquid-glass-elements
@@ -31,7 +29,9 @@ export function Example() {
 
 这份 CSS 不含 Tailwind 的 preflight 和工具类，不会重置你的页面，也不会盖掉你的工具类。用 Tailwind v4 的项目还可以引入令牌：`@import 'liquid-glass-elements/tokens.css'` 和 `@import 'liquid-glass-elements/theme.css'`。
 
-</Tab>
+## 其他安装方式
+
+<Tabs groupId="install-method" persist items={["CLI","shadcn","手动"]}>
 
 <Tab value="CLI">
 
@@ -120,24 +120,4 @@ export function App() {
 
 ## Next.js
 
-在 App Router 的根 `layout.tsx` 里引入样式并包上 `ThemeProvider`。组件已经标了 `'use client'`，Server Component 可以直接引用。在 `<head>` 里放 `ThemeScript`，暗色首屏就不会闪。
-
-```tsx title="app/layout.tsx"
-import 'liquid-glass-elements/styles.css'
-import { ThemeProvider, ThemeScript } from 'liquid-glass-elements'
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="zh-CN" suppressHydrationWarning>
-      <head>
-        <ThemeScript />
-      </head>
-      <body>
-        <ThemeProvider theme="system">{children}</ThemeProvider>
-      </body>
-    </html>
-  )
-}
-```
-
-可运行的示例在 [`examples/nextjs`](https://github.com/kejie1/liquid-glass-ui/tree/main/examples/nextjs)。
+<include>../partials/nextjs.zh.mdx</include>

@@ -10,9 +10,7 @@ The components are built on [Radix UI](https://www.radix-ui.com/) primitives. Th
 
 Requirements: **React 18.2+ or 19**. **Tailwind is not required**: the styles are one CSS file with `lg-*` class names.
 
-<Tabs groupId="install-method" persist items={["npm","CLI","shadcn","Manual"]}>
-
-<Tab value="npm">
+## npm package
 
 ```bash
 npm install liquid-glass-elements
@@ -31,7 +29,9 @@ export function Example() {
 
 The CSS has no Tailwind preflight or utilities, so it neither resets your page nor overrides your own utilities. With Tailwind v4 you can also take the tokens: `@import 'liquid-glass-elements/tokens.css'` and `@import 'liquid-glass-elements/theme.css'`.
 
-</Tab>
+## Other install methods
+
+<Tabs groupId="install-method" persist items={["CLI","shadcn","Manual"]}>
 
 <Tab value="CLI">
 
@@ -120,24 +120,4 @@ You can do without it: put `.dark` on `<html>`, and `data-accent` or `data-glass
 
 ## Next.js
 
-In the App Router, import the styles and wrap the app in `ThemeProvider` in the root `layout.tsx`. The components are already marked `'use client'`, so Server Components can import them directly. Render `ThemeScript` in `<head>` so a dark first paint doesn't flash.
-
-```tsx title="app/layout.tsx"
-import 'liquid-glass-elements/styles.css'
-import { ThemeProvider, ThemeScript } from 'liquid-glass-elements'
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        <ThemeScript />
-      </head>
-      <body>
-        <ThemeProvider theme="system">{children}</ThemeProvider>
-      </body>
-    </html>
-  )
-}
-```
-
-A runnable example is in [`examples/nextjs`](https://github.com/kejie1/liquid-glass-ui/tree/main/examples/nextjs).
+<include>../partials/nextjs.mdx</include>

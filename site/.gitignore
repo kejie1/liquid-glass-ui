@@ -9,6 +9,8 @@ next-env.d.ts
 /lib/generated/
 .examples/
 /content/docs/theme*.mdx
+/content/partials/
+# the Next.js guide was a page of its own before it moved into Installation
 /content/docs/nextjs*.mdx
 /content/docs/accessibility*.mdx
 /content/docs/browser-support*.mdx

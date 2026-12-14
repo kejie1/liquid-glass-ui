@@ -15,9 +15,15 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 - **Positioning in the docs.** The README, the docs site, the Storybook guides, `llms.txt` and the
   package description now say what the library is: built on Radix UI primitives, and compatible
-  with the shadcn CLI and registry (one way to install, not its base). npm is the first install
-  tab on every component page, then the bundled CLI, the shadcn CLI and the manual copy. No code,
-  CSS, registry URL or install layout changed.
+  with the shadcn CLI and registry (one way to install, not its base). No code, CSS, registry URL
+  or install layout changed.
+- **A simpler docs site.** Each component page opens with one sentence on what it does and its
+  simplest example, then the other examples; installing is one `npm install` and import, with
+  the bundled CLI, the shadcn CLI and the manual copy folded under "Other install methods"; the
+  API reference and the (folded) accessibility notes close the page. Getting Started is three
+  pages: Introduction, Installation (now with the Next.js guide as a section) and Theme;
+  Accessibility and Browser support moved to a Reference group after the components.
+  `/docs/nextjs/` redirects to `/docs/installation/#nextjs`.
 
 ## [0.5.1] - 2026-12-14
 

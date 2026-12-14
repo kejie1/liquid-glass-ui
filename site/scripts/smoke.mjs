@@ -2,7 +2,7 @@
 /**
  * Smoke test of the assembled Pages artifact, served under /liquid-glass-ui/ like GitHub Pages:
  * every docs page and preview frame opens in Chromium without page errors, console errors or a
- * failed example (a few also in dark mode), the old Storybook links redirect, and the registry,
+ * failed example (a few also in dark mode), the old Storybook and Next.js guide links redirect, and the registry,
  * llms files and Storybook are where they always were.
  *
  *   node site/scripts/smoke.mjs [dir=_site]
@@ -131,6 +131,14 @@ await page.goto(`${site}/`)
 await page
   .waitForURL(/\/(en|zh)\/docs\/$/, { timeout: 10000 })
   .catch(() => fail(`/ did not redirect to the docs (at ${page.url()})`))
+// The Next.js guide moved into Installation; its old URLs land on that section.
+for (const lang of ['en', 'zh']) {
+  await page.goto(`${site}/${lang}/docs/nextjs/`)
+  await page
+    .waitForURL(new RegExp(`/${lang}/docs/installation/#nextjs$`), { timeout: 10000 })
+    .catch(() => fail(`/${lang}/docs/nextjs/ did not redirect to Installation (at ${page.url()})`))
+  if (!(await page.locator('#nextjs').count())) fail(`/${lang}/docs/installation/ has no #nextjs`)
+}
 await browser.close()
 server.close()
 

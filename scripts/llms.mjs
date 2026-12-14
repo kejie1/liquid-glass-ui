@@ -280,8 +280,8 @@ ${features.map((f) => f).join('\n')}
 ## Docs
 
 - [Introduction](${guidePage('')}): overview and gallery
-- [Install by copying the source](${guidePage('installation')}): npm, the bundled CLI, the shadcn CLI (compatible registry) and manual copy
-- [Use with Next.js](${guidePage('nextjs')}): App Router and Pages Router
+- [Installation](${guidePage('installation')}): npm, the bundled CLI, the shadcn CLI (compatible registry) and manual copy
+- [Use with Next.js](${guidePage('installation')}#nextjs): App Router and Pages Router (a section of Installation)
 - [Theme and glass modes](${guidePage('theme')}): accent colours, light/dark, performance modes
 - [Accessibility](${guidePage('accessibility')})
 - [Browser support](${guidePage('browser-support')})

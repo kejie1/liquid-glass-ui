@@ -53,7 +53,7 @@ const T = {
     a11y: 'Accessibility',
     firstTime: '# first time only: core files and the one stylesheet',
     entry: '// once, at your app entry',
-    npmIntro: 'Install the package and import its stylesheet once.',
+    npmIntro: 'Install the package:',
     shadcnIntro:
       'If your project already uses shadcn (Tailwind v4, shadcn CLI 4.7+), our registry is compatible with its CLI. The first component also brings the shared core (glass engine, theme and the one stylesheet, `styles/liquid-glass.css`).',
     cliIntro:
@@ -66,7 +66,9 @@ const T = {
     noProps: 'No props of its own.',
     soon: (url) =>
       `Live previews and examples for this page are on the way. Until then, see this component in [Storybook](${url}).`,
-    usageText: 'Import it from the package (or from your copy of the source):',
+    installImport: 'Then import it (and the stylesheet, once):',
+    otherInstall: 'Other install methods',
+    a11yToggle: (n) => `Keyboard, screen reader and focus notes (${n})`,
   },
   zh: {
     installation: '安装',
@@ -76,7 +78,7 @@ const T = {
     a11y: '无障碍',
     firstTime: '# 第一次：核心文件和唯一的样式文件',
     entry: '// 应用入口，只需一次',
-    npmIntro: '装包，并在应用入口引入一次样式。',
+    npmIntro: '安装 npm 包：',
     shadcnIntro:
       '如果你的项目已经在用 shadcn（Tailwind v4，shadcn CLI 4.7+），我们的 registry 兼容它的 CLI。第一个组件会带上共用的核心文件（玻璃引擎、主题和唯一的样式文件 `styles/liquid-glass.css`）。',
     cliIntro: '想复制源码而不是装包：随 npm 包发布的 CLI 把组件复制进你的项目。',
@@ -87,8 +89,30 @@ const T = {
     alsoNeeds: (names) => `它还用到 ${names}，用同样的方式添加。`,
     noProps: '没有自己的属性。',
     soon: (url) => `这一页的实时预览和示例还在制作中，先看 [Storybook](${url}) 里的这个组件。`,
-    usageText: '从包里引入（复制源码时从你的副本引入）：',
+    installImport: '然后引入组件（样式只需引入一次）：',
+    otherInstall: '其他安装方式',
+    a11yToggle: (n) => `键盘、读屏和焦点说明（${n} 条）`,
   },
+}
+
+/**
+ * The first sentence of a description (outside inline code), and the rest. The page opens with
+ * the first one; the rest is written under Usage.
+ */
+function firstSentence(text) {
+  let code = false
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]
+    if (ch === '`') code = !code
+    if (code) continue
+    const end =
+      '。！？'.includes(ch) ||
+      (ch === '.' &&
+        /\s/.test(text[i + 1] ?? '') &&
+        !/\b(e\.g|i\.e|etc|vs)$/i.test(text.slice(0, i)))
+    if (end && text.slice(i + 1).trim()) return [text.slice(0, i + 1), text.slice(i + 1).trim()]
+  }
+  return [text, '']
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -643,50 +667,65 @@ for (const item of componentItems) {
     const t = T[lang]
     // The first paragraph is the page description; anything after it (DatePicker's time zones,
     // for example) is written out under Usage.
-    const [desc = '', ...more] = (descriptions[folder]?.[lang] ?? '').trim().split(/\n\s*\n/)
+    const [lead = '', ...more] = (descriptions[folder]?.[lang] ?? '').trim().split(/\n\s*\n/)
+    const [desc, rest] = firstSentence(lead.replace(/\s*\n\s*/g, ' '))
+    if (rest) more.unshift(rest)
     const out = []
-    out.push(
-      '---',
-      `title: ${folder}`,
-      `description: ${attr(desc.replace(/\s*\n\s*/g, ' '))}`,
-      '---',
-      '',
-    )
+    out.push('---', `title: ${folder}`, `description: ${attr(desc)}`, '---', '')
     out.push(
       `<ComponentCategory label=${attr(lang === 'zh' ? (CATEGORY_ZH[category] ?? category) : category)} />`,
       '',
     )
-    if (full && examples[0]) {
-      const e = examples[0]
-      out.push(
-        `<ComponentPreview file=${attr(e.key)} story=${attr(e.story.exportName)} lang=${attr(lang)}${e.frame ? ` frame={${e.frame}}` : ''}>`,
-        '',
-        fence('tsx', e.code, e.css ? 'example.tsx' : undefined),
-        ...(e.css ? ['', fence('css', e.css, 'demo.css')] : []),
-        '',
-        '</ComponentPreview>',
-        '',
-      )
-    } else if (!full) {
-      out.push(`<Callout>${t.soon(storybookUrl)}</Callout>`, '')
+    const preview = (e) => [
+      `<ComponentPreview file=${attr(e.key)} story=${attr(e.story.exportName)} lang=${attr(lang)}${e.frame ? ` frame={${e.frame}}` : ''}>`,
+      '',
+      fence('tsx', e.code, e.css ? 'example.tsx' : undefined),
+      ...(e.css ? ['', fence('css', e.css, 'demo.css')] : []),
+      '',
+      '</ComponentPreview>',
+      '',
+    ]
+    // The simplest example first, then the others.
+    if (full && examples[0]) out.push(...preview(examples[0]))
+    else if (!full) out.push(`<Callout>${t.soon(storybookUrl)}</Callout>`, '')
+    if (examples.length > 1) {
+      out.push(`## ${t.examples}`, '')
+      for (const e of examples.slice(1)) {
+        const text = lang === 'zh' ? (e.zh ?? e.story.description) : e.story.description
+        out.push(`### ${lang === 'zh' ? (e.titleZh ?? e.story.title) : e.story.title}`, '')
+        if (text) out.push(mdx(text), '')
+        out.push(...preview(e))
+      }
     }
-    // Installation
-    out.push(`## ${t.installation}`, '')
-    const tabs = ['npm', 'CLI', 'shadcn', lang === 'zh' ? '手动' : 'Manual']
-    out.push(`<Tabs groupId="install-method" persist items={${JSON.stringify(tabs)}}>`, '')
+    // Installation: the npm package, with the other ways folded away.
+    const importNames = exportNames.length ? exportNames : [folder]
+    const imp = `import { ${importNames.join(', ')} } from 'liquid-glass-elements'`
     out.push(
-      `<Tab value="npm">`,
+      `## ${t.installation}`,
       '',
       t.npmIntro,
       '',
       fence('bash', 'npm install liquid-glass-elements'),
       '',
-      fence('tsx', `import 'liquid-glass-elements/styles.css' ${t.entry}`),
+      t.installImport,
       '',
-      '</Tab>',
+      fence(
+        'tsx',
+        `import 'liquid-glass-elements/styles.css' ${t.entry}\n${
+          imp.length > 88
+            ? `import {\n${importNames.map((n) => `  ${n},`).join('\n')}\n} from 'liquid-glass-elements'`
+            : imp
+        }`,
+      ),
       '',
     )
+    const tabs = ['CLI', 'shadcn', lang === 'zh' ? '手动' : 'Manual']
     out.push(
+      '<Accordions type="single">',
+      `<Accordion title=${attr(t.otherInstall)} id="other-install-methods">`,
+      '',
+      `<Tabs groupId="install-method" persist items={${JSON.stringify(tabs)}}>`,
+      '',
       `<Tab value="CLI">`,
       '',
       t.cliIntro,
@@ -698,8 +737,6 @@ for (const item of componentItems) {
       '',
       '</Tab>',
       '',
-    )
-    out.push(
       `<Tab value="shadcn">`,
       '',
       t.shadcnIntro,
@@ -708,9 +745,7 @@ for (const item of componentItems) {
       '',
       '</Tab>',
       '',
-    )
-    out.push(
-      `<Tab value=${attr(tabs[3])}>`,
+      `<Tab value=${attr(tabs[2])}>`,
       '',
       '<Steps>',
       '<Step>',
@@ -751,40 +786,24 @@ for (const item of componentItems) {
         t.alsoNeeds(deps.map((d) => `[${d.name}](/docs/components/${kebab(d.name)})`).join(', ')),
         '',
       )
-    out.push('</Step>', '</Steps>', '', '</Tab>', '', '</Tabs>', '')
-    // Usage
-    out.push(`## ${t.usage}`, '', t.usageText, '')
-    const importNames = exportNames.length ? exportNames : [folder]
-    const imp = `import { ${importNames.join(', ')} } from 'liquid-glass-elements'`
     out.push(
-      fence(
-        'tsx',
-        imp.length > 88
-          ? `import {\n${importNames.map((n) => `  ${n},`).join('\n')}\n} from 'liquid-glass-elements'`
-          : imp,
-      ),
+      '</Step>',
+      '</Steps>',
+      '',
+      '</Tab>',
+      '',
+      '</Tabs>',
+      '',
+      '</Accordion>',
+      '</Accordions>',
       '',
     )
+    // Usage: how the parts fit, and anything the description says beyond its first sentence.
     const usage = examples.find((e) => e.usage)?.usage
-    if (usage) out.push(fence('tsx', usage), '')
-    if (more.length) out.push(mdx(more.join('\n\n')), '')
-    // Examples
-    if (examples.length > 1) {
-      out.push(`## ${t.examples}`, '')
-      for (const e of examples.slice(1)) {
-        const text = lang === 'zh' ? (e.zh ?? e.story.description) : e.story.description
-        out.push(`### ${lang === 'zh' ? (e.titleZh ?? e.story.title) : e.story.title}`, '')
-        if (text) out.push(mdx(text), '')
-        out.push(
-          `<ComponentPreview file=${attr(e.key)} story=${attr(e.story.exportName)} lang=${attr(lang)}${e.frame ? ` frame={${e.frame}}` : ''}>`,
-          '',
-          fence('tsx', e.code, e.css ? 'example.tsx' : undefined),
-          ...(e.css ? ['', fence('css', e.css, 'demo.css')] : []),
-          '',
-          '</ComponentPreview>',
-          '',
-        )
-      }
+    if (usage || more.length) {
+      out.push(`## ${t.usage}`, '')
+      if (more.length) out.push(mdx(more.join('\n\n')), '')
+      if (usage) out.push(fence('tsx', usage), '')
     }
     // API
     if (props.exports.length) {
@@ -799,12 +818,18 @@ for (const item of componentItems) {
         )
       }
     }
-    // Accessibility
+    // Accessibility, folded.
     const notes = a11y[folder]?.[lang]
     if (notes?.length) {
-      out.push(`## ${t.a11y}`, '')
+      out.push(
+        `## ${t.a11y}`,
+        '',
+        '<Accordions type="single">',
+        `<Accordion title=${attr(t.a11yToggle(notes.length))} id="accessibility-notes">`,
+        '',
+      )
       for (const n of notes) out.push(`- ${mdx(n)}`)
-      out.push('')
+      out.push('', '</Accordion>', '</Accordions>', '')
     }
     writeFileSync(join(outDir, `${slug}${lang === 'en' ? '' : `.${lang}`}.mdx`), out.join('\n'))
   }
@@ -832,14 +857,13 @@ for (const lang of ['en', 'zh']) {
 // Guides: the Storybook guide pages (zh in src/docs, en in i18n/guides/en) as site pages.
 const GUIDES = [
   ['ThemeAndGlass', 'theme'],
-  ['NextJs', 'nextjs'],
   ['Accessibility', 'accessibility'],
   ['BrowserSupport', 'browser-support'],
 ]
 // Storybook doc ids the guides link to -> site pages.
 const GUIDE_LINKS = {
   '开始使用-主题与玻璃模式': 'theme',
-  '开始使用-在-next-js-中使用': 'nextjs',
+  '开始使用-在-next-js-中使用': 'installation#nextjs',
   '开始使用-无障碍': 'accessibility',
   '开始使用-浏览器支持': 'browser-support',
   '开始使用-手动安装（复制代码）': 'installation',
@@ -852,7 +876,7 @@ const GUIDE_TEXT = [
   ],
   ['本站工具栏的', `[Storybook](${SITE}/storybook/) 工具栏的`],
 ]
-async function guidePage(file, lang) {
+async function guidePage(file, lang, { section = false } = {}) {
   const lines = readFileSync(file, 'utf8').split('\n')
   const stories = new Map() // namespace -> stories file
   let title
@@ -907,6 +931,15 @@ async function guidePage(file, lang) {
   }
   if (!title) throw new Error(`${file}: no title`)
   while (out[0] === '') out.shift()
+  if (section) {
+    // A section of another page: its headings go one level down.
+    let inFence = false
+    const body = out.map((l) => {
+      if (/^\s*(```|~~~)/.test(l)) inFence = !inFence
+      return !inFence && /^#{2,5} /.test(l) ? `#${l}` : l
+    })
+    return `{/* Written by site/scripts/generate.mjs from ${relative(root, file)}. Do not edit. */}\n\n${body.join('\n').trim()}\n`
+  }
   return `---\ntitle: ${JSON.stringify(title)}\n---\n\n{/* Written by site/scripts/generate.mjs from ${relative(root, file)}. Do not edit. */}\n\n${out.join('\n').trim()}\n`
 }
 for (const [name, slug] of GUIDES) {
@@ -919,6 +952,20 @@ for (const [name, slug] of GUIDES) {
     await guidePage(join(root, 'src/docs', `${name}.mdx`), 'zh'),
   )
 }
+
+// The Next.js guide is a section of the Installation page (content/docs/installation*.mdx
+// include it); its old URL redirects there (assemble.mjs writes <lang>/docs/nextjs/).
+mkdirSync(join(site, 'content/partials'), { recursive: true })
+for (const f of ['nextjs.mdx', 'nextjs.zh.mdx'])
+  rmSync(join(site, 'content/docs', f), { force: true })
+writeFileSync(
+  join(site, 'content/partials/nextjs.mdx'),
+  await guidePage(join(root, 'i18n/guides/en/NextJs.mdx'), 'en', { section: true }),
+)
+writeFileSync(
+  join(site, 'content/partials/nextjs.zh.mdx'),
+  await guidePage(join(root, 'src/docs/NextJs.mdx'), 'zh', { section: true }),
+)
 
 // One lazy loader per stories file; a preview loads only the file it shows.
 const loaderLines = [...loaders].map(

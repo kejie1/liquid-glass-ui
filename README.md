@@ -87,7 +87,7 @@ npx shadcn@latest add https://kejie1.github.io/liquid-glass-ui/r/dialog.json
 
 ### Next.js
 
-在 App Router 里：在根 `layout.tsx` 引一次样式并包上 `ThemeProvider`，`'use client'` 已经标在组件上，Server Component 里可以直接引用；用 `ThemeScript` 避免暗色首屏闪烁。Pages Router、Tailwind 和复制源码模式见[在 Next.js 中使用](https://kejie1.github.io/liquid-glass-ui/zh/docs/nextjs/)，仓库里有[可运行的示例](./examples/nextjs)。
+在 App Router 里：在根 `layout.tsx` 引一次样式并包上 `ThemeProvider`，`'use client'` 已经标在组件上，Server Component 里可以直接引用；用 `ThemeScript` 避免暗色首屏闪烁。Pages Router、Tailwind 和复制源码模式见[在 Next.js 中使用](https://kejie1.github.io/liquid-glass-ui/zh/docs/installation/#nextjs)，仓库里有[可运行的示例](./examples/nextjs)。
 
 ## 组件
 
@@ -105,7 +105,7 @@ npx shadcn@latest add https://kejie1.github.io/liquid-glass-ui/r/dialog.json
 
 - [介绍](https://kejie1.github.io/liquid-glass-ui/zh/docs/)：安装、样式、`ThemeProvider`。
 - [手动安装（复制代码）](https://kejie1.github.io/liquid-glass-ui/zh/docs/installation/)：CLI 和完全手动两种方式。
-- [在 Next.js 中使用](https://kejie1.github.io/liquid-glass-ui/zh/docs/nextjs/)：App Router、Pages Router、Tailwind、支持的版本。
+- [在 Next.js 中使用](https://kejie1.github.io/liquid-glass-ui/zh/docs/installation/#nextjs)：App Router、Pages Router、Tailwind、支持的版本。
 - [主题色与玻璃模式](https://kejie1.github.io/liquid-glass-ui/zh/docs/theme/)：13 个预设、自定义颜色、`ThemeScript`、`auto` 怎么判断设备。
 - [无障碍](https://kejie1.github.io/liquid-glass-ui/zh/docs/accessibility/)：系统偏好、对比度、键盘与语义。
 - [浏览器支持](https://kejie1.github.io/liquid-glass-ui/zh/docs/browser-support/)：各引擎画哪一档材质，哪里降级。
@@ -119,7 +119,7 @@ npx shadcn@latest add https://kejie1.github.io/liquid-glass-ui/r/dialog.json
 | Safari 16.4+、Firefox 121+         | 磨砂（`LiquiBackdrop` 内折射一份已知背景），边缘光仍在 |
 | 开启“降低透明度”                   | 实色表面                                               |
 
-React 18.2+ / 19，Next.js 14.2 / 15 / 16（App Router）。完整兼容表见[在 Next.js 中使用](https://kejie1.github.io/liquid-glass-ui/zh/docs/nextjs/)。包体积（gzip）：只用 `Button` 约 11 kB，全部样式约 19 kB；发布时由 `npm run size` 对照预算检查。
+React 18.2+ / 19，Next.js 14.2 / 15 / 16（App Router）。完整兼容表见[在 Next.js 中使用](https://kejie1.github.io/liquid-glass-ui/zh/docs/installation/#nextjs)。包体积（gzip）：只用 `Button` 约 11 kB，全部样式约 19 kB；发布时由 `npm run size` 对照预算检查。
 
 ## 材质与设计依据
 
