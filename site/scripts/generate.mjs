@@ -1,0 +1,631 @@
+// Writes the component pages of the docs site from the data the repository already keeps, so
+// nothing is maintained twice:
+//
+//   cli/manifest.json          the component list, files, npm deps (install + manual tabs)
+//   src/components/*/*.stories.tsx
+//                              category (meta title), live examples and their code, story
+//                              descriptions (English JSDoc)
+//   i18n/components.json       one-line description, English and Chinese
+//   i18n/stories/zh.json       Chinese story descriptions
+//   i18n/a11y.json             accessibility notes, English and Chinese
+//   generated/props/*.json     props tables (npm run docs:props in the repository)
+//
+// Output (gitignored): content/docs/components/<slug>.mdx + <slug>.zh.mdx + meta(.zh).json, and
+// lib/generated/stories.tsx (one lazy loader per stories file, for the live previews).
+//
+//   node scripts/generate.mjs
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { basename, join, relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import ts from 'typescript'
+import * as prettier from 'prettier'
+import { kebab, SITE } from '../../scripts/lib/names.mjs'
+import { DEFAULT_DIR, npmDeps, resolveItems, transformFile } from '../../cli/lib/transform.mjs'
+
+const site = fileURLToPath(new URL('..', import.meta.url))
+const root = join(site, '..')
+const readJson = (p, fallback = {}) =>
+  existsSync(join(root, p)) ? JSON.parse(readFileSync(join(root, p), 'utf8')) : fallback
+
+const manifest = readJson('cli/manifest.json')
+const descriptions = readJson('i18n/components.json')
+const a11y = readJson('i18n/a11y.json')
+const storiesZh = readJson('i18n/stories/zh.json')
+const prettierConfig = (await prettier.resolveConfig(join(root, 'package.json'))) ?? {}
+
+/** Pages with live previews and examples; the others get install, API and accessibility. */
+const FULL = new Set(['Button', 'Switch', 'Slider', 'Dialog', 'DatePicker'])
+const CATEGORY_ORDER = [
+  'Controls',
+  'Forms',
+  'Navigation',
+  'Overlays',
+  'Content',
+  'Layout',
+  'Status',
+  'Material',
+]
+const CATEGORY_ZH = {
+  Controls: '控件',
+  Forms: '表单',
+  Navigation: '导航',
+  Overlays: '浮层',
+  Content: '内容',
+  Layout: '布局',
+  Status: '状态',
+  Material: '材质',
+}
+const T = {
+  en: {
+    installation: 'Installation',
+    usage: 'Usage',
+    examples: 'Examples',
+    api: 'API Reference',
+    a11y: 'Accessibility',
+    firstTime: '# first time only: core files and the one stylesheet',
+    entry: '// once, at your app entry',
+    npmIntro: 'Install the package and import its stylesheet once.',
+    shadcnIntro:
+      'In a project set up with shadcn/ui (Tailwind v4, shadcn CLI 4.7+). The first component also brings the shared core (glass engine, theme and the one stylesheet, `styles/liquid-glass.css`).',
+    cliIntro: 'No shadcn needed: the CLI that ships with the package copies the same source.',
+    manualDeps: 'Install the dependencies:',
+    manualCore:
+      'Add the shared core once (glass engine, theme, helpers and the one stylesheet): run `init`, or copy the core files listed in [Installation](/docs/installation).',
+    manualFiles: (dir) => `Copy these files into \`${dir}\`:`,
+    alsoNeeds: (names) => `It also uses ${names}; add them the same way.`,
+    noProps: 'No props of its own.',
+    soon: (url) =>
+      `Live previews and examples for this page are on the way. Until then, see this component in [Storybook](${url}).`,
+    usageText: 'Import it from the package (or from your copy of the source):',
+  },
+  zh: {
+    installation: '安装',
+    usage: '用法',
+    examples: '示例',
+    api: 'API 参考',
+    a11y: '无障碍',
+    firstTime: '# 第一次：核心文件和唯一的样式文件',
+    entry: '// 应用入口，只需一次',
+    npmIntro: '装包，并在应用入口引入一次样式。',
+    shadcnIntro:
+      '用于已经用 shadcn/ui 初始化过的项目（Tailwind v4，shadcn CLI 4.7+）。第一个组件会带上共用的核心文件（玻璃引擎、主题和唯一的样式文件 `styles/liquid-glass.css`）。',
+    cliIntro: '不需要 shadcn：随 npm 包发布的 CLI 复制的是同一份源码。',
+    manualDeps: '安装依赖：',
+    manualCore:
+      '先加一次共用的核心文件（玻璃引擎、主题、工具函数和唯一的样式文件）：运行 `init`，或按[安装](/docs/installation)里的清单复制核心文件。',
+    manualFiles: (dir) => `把下面的文件复制到 \`${dir}\`：`,
+    alsoNeeds: (names) => `它还用到 ${names}，用同样的方式添加。`,
+    noProps: '没有自己的属性。',
+    soon: (url) => `这一页的实时预览和示例还在制作中，先看 [Storybook](${url}) 里的这个组件。`,
+    usageText: '从包里引入（复制源码时从你的副本引入）：',
+  },
+}
+
+// ---------------------------------------------------------------------------------------------
+// Stories
+
+/** Plain values from an object literal (strings, numbers, booleans, arrays, nested objects). */
+function literal(node) {
+  if (!node) return undefined
+  while (
+    ts.isSatisfiesExpression(node) ||
+    ts.isAsExpression(node) ||
+    ts.isParenthesizedExpression(node)
+  )
+    node = node.expression
+  if (ts.isStringLiteralLike(node)) return node.text
+  if (ts.isNumericLiteral(node)) return Number(node.text)
+  if (ts.isPrefixUnaryExpression(node) && ts.isNumericLiteral(node.operand))
+    return node.operator === ts.SyntaxKind.MinusToken
+      ? -Number(node.operand.text)
+      : Number(node.operand.text)
+  if (node.kind === ts.SyntaxKind.TrueKeyword) return true
+  if (node.kind === ts.SyntaxKind.FalseKeyword) return false
+  if (ts.isArrayLiteralExpression(node)) return node.elements.map(literal)
+  if (ts.isObjectLiteralExpression(node)) {
+    const out = {}
+    for (const p of node.properties)
+      if (ts.isPropertyAssignment(p))
+        out[p.name.getText().replace(/^['"]|['"]$/g, '')] = literal(p.initializer)
+    return out
+  }
+  return { __expr: node.getText() }
+}
+const unwrap = (n) => {
+  while (
+    n &&
+    (ts.isSatisfiesExpression(n) || ts.isAsExpression(n) || ts.isParenthesizedExpression(n))
+  )
+    n = n.expression
+  return n
+}
+const propOf = (obj, name) =>
+  obj && ts.isObjectLiteralExpression(obj)
+    ? obj.properties.find(
+        (p) =>
+          (ts.isPropertyAssignment(p) || ts.isMethodDeclaration(p)) && p.name.getText() === name,
+      )
+    : undefined
+const jsdoc = (node) =>
+  (ts.getJSDocCommentsAndTags(node) ?? [])
+    .map((d) =>
+      typeof d.comment === 'string' ? d.comment : (d.comment ?? []).map((c) => c.text).join(''),
+    )
+    .join('\n')
+    .trim()
+
+function parseStories(file) {
+  const text = readFileSync(file, 'utf8')
+  const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  const imports = new Map() // local name -> { module, type }
+  const locals = new Map() // top-level helper name -> statement
+  let meta
+  const stories = []
+  for (const st of sf.statements) {
+    if (ts.isImportDeclaration(st)) {
+      const module = st.moduleSpecifier.text
+      const clause = st.importClause
+      if (!clause) continue
+      if (clause.name)
+        imports.set(clause.name.text, { module, type: clause.isTypeOnly, default: true })
+      if (clause.namedBindings && ts.isNamedImports(clause.namedBindings))
+        for (const el of clause.namedBindings.elements)
+          imports.set(el.name.text, {
+            module,
+            type: clause.isTypeOnly || el.isTypeOnly,
+            imported: el.propertyName?.text ?? el.name.text,
+          })
+      continue
+    }
+    const exported = st.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)
+    if (ts.isVariableStatement(st)) {
+      for (const d of st.declarationList.declarations) {
+        const name = d.name.getText()
+        if (name === 'meta') meta = unwrap(d.initializer)
+        else if (exported) {
+          const obj = unwrap(d.initializer)
+          const p = (k) => propOf(obj, k)
+          const params = literal(p('parameters')?.initializer) ?? {}
+          stories.push({
+            exportName: name,
+            title: literal(p('name')?.initializer) ?? name.replace(/([a-z0-9])([A-Z])/g, '$1 $2'),
+            args: literal(p('args')?.initializer) ?? {},
+            render: p('render'),
+            tags: literal(p('tags')?.initializer) ?? [],
+            inline: params?.docs?.story?.inline !== false,
+            description: jsdoc(st),
+          })
+        } else locals.set(name, st)
+      }
+    } else if ((ts.isFunctionDeclaration(st) || ts.isClassDeclaration(st)) && st.name) {
+      locals.set(st.name.text, st)
+    } else if (
+      (ts.isTypeAliasDeclaration(st) || ts.isInterfaceDeclaration(st)) &&
+      st.name.text !== 'Story'
+    ) {
+      locals.set(st.name.text, st)
+    }
+  }
+  const metaInfo = {
+    title: literal(propOf(meta, 'title')?.initializer),
+    component: propOf(meta, 'component')?.initializer?.getText(),
+    args: literal(propOf(meta, 'args')?.initializer) ?? {},
+    tags: literal(propOf(meta, 'tags')?.initializer) ?? [],
+  }
+  return { file, sf, text, imports, locals, meta: metaInfo, stories }
+}
+
+function jsxAttrs(args) {
+  const attrs = []
+  for (const [k, v] of Object.entries(args)) {
+    if (k === 'children' || v === undefined) continue
+    if (v && typeof v === 'object' && '__expr' in v) attrs.push(`${k}={${v.__expr}}`)
+    else if (typeof v === 'string') attrs.push(`${k}=${JSON.stringify(v)}`)
+    else if (v === true) attrs.push(k)
+    else attrs.push(`${k}={${JSON.stringify(v)}}`)
+  }
+  return attrs.join(' ')
+}
+function jsxOf(component, args) {
+  const attrs = jsxAttrs(args)
+  const open = attrs ? `${component} ${attrs}` : component
+  const ch = args.children
+  if (ch === undefined) return `<${open} />`
+  const inner = typeof ch === 'string' ? ch : `{${ch?.__expr ?? JSON.stringify(ch)}}`
+  return `<${open}>${inner}</${open.split(' ')[0]}>`
+}
+
+/** Identifiers a node uses (JSX tags included). */
+function usedNames(node, out = new Set()) {
+  const visit = (n) => {
+    if (ts.isIdentifier(n)) out.add(n.text)
+    ts.forEachChild(n, visit)
+  }
+  visit(node)
+  return out
+}
+
+/** A copy-ready example file for one story: imports, the helpers it uses, the component. */
+async function storyCode(parsed, story) {
+  const args = { ...parsed.meta.args, ...story.args }
+  const fnName = `${story.exportName}Demo`
+  let body
+  let jsxOnly
+  let nodes = []
+  const render = story.render
+  if (render) {
+    const fn = ts.isPropertyAssignment(render) ? unwrap(render.initializer) : render
+    nodes.push(fn)
+    const argsParam = fn.parameters?.[0]?.name?.getText()
+    let b = fn.body
+    if (b && !ts.isBlock(b)) {
+      let jsx = unwrap(b).getText()
+      if (argsParam)
+        jsx = jsx.replace(new RegExp(`\\{\\.\\.\\.${argsParam}\\}`, 'g'), jsxAttrs(args))
+      jsxOnly = jsx
+      body = `return (\n${jsx}\n)`
+    } else if (b) {
+      body = b.statements.map((s) => s.getText()).join('\n')
+      if (argsParam) body = `const ${argsParam} = ${JSON.stringify(args)}\n${body}`
+    }
+  } else {
+    jsxOnly = jsxOf(parsed.meta.component, args)
+    body = `return ${jsxOnly}`
+  }
+  // Helpers declared in the stories file, in source order, with what they use in turn.
+  const names = usedNames(ts.factory.createIdentifier('x'))
+  for (const n of nodes) usedNames(n, names)
+  if (!render) names.add(parsed.meta.component)
+  const helperNames = new Set()
+  let grew = true
+  while (grew) {
+    grew = false
+    for (const [name, st] of parsed.locals)
+      if (names.has(name) && !helperNames.has(name)) {
+        helperNames.add(name)
+        usedNames(st, names)
+        grew = true
+      }
+  }
+  const helpers = [...parsed.locals]
+    .filter(([n]) => helperNames.has(n))
+    .map(([, st]) => st.getText())
+  // Imports: the library's own modules become the package; others stay as they are.
+  const lib = new Set()
+  const libTypes = new Set()
+  const others = new Map()
+  for (const name of names) {
+    const imp = parsed.imports.get(name)
+    if (!imp || imp.module.startsWith('@storybook') || imp.module.startsWith('storybook')) continue
+    if (imp.module.startsWith('.')) (imp.type ? libTypes : lib).add(imp.imported ?? name)
+    else {
+      const list = others.get(imp.module) ?? []
+      list.push(
+        imp.default ? { def: name } : imp.imported === name ? name : `${imp.imported} as ${name}`,
+      )
+      others.set(imp.module, list)
+    }
+  }
+  const lines = []
+  for (const [mod, list] of others) {
+    const def = list.find((x) => typeof x === 'object')
+    const named = list.filter((x) => typeof x === 'string')
+    lines.push(
+      `import ${[def?.def, named.length ? `{ ${named.join(', ')} }` : ''].filter(Boolean).join(', ')} from '${mod}'`,
+    )
+  }
+  if (lib.size) lines.push(`import { ${[...lib].sort().join(', ')} } from 'liquid-glass-elements'`)
+  if (libTypes.size)
+    lines.push(`import type { ${[...libTypes].sort().join(', ')} } from 'liquid-glass-elements'`)
+  const source = `${lines.join('\n')}\n\n${helpers.join('\n\n')}${helpers.length ? '\n\n' : ''}export function ${fnName}() {\n${body}\n}\n`
+  let code = source
+  try {
+    code = await prettier.format(source, {
+      ...prettierConfig,
+      parser: 'typescript',
+      printWidth: 88,
+    })
+  } catch {
+    /* show it unformatted */
+  }
+  let usage
+  if (jsxOnly) {
+    try {
+      usage = (
+        await prettier.format(`<>${jsxOnly}</>`, {
+          ...prettierConfig,
+          parser: 'typescript',
+          printWidth: 88,
+        })
+      )
+        .trim()
+        .replace(/^;?<>\s*/, '')
+        .replace(/\s*<\/>;?$/, '')
+        .replace(/^ {2}/gm, '')
+    } catch {
+      usage = jsxOnly
+    }
+  }
+  return { code: code.trim(), usage }
+}
+
+// ---------------------------------------------------------------------------------------------
+// MDX helpers
+
+/** Escape text for MDX outside code spans: braces and angle brackets. */
+function mdx(text = '') {
+  return text
+    .split(/(`[^`]*`)/)
+    .map((part, i) => (i % 2 ? part : part.replace(/[{}<>]/g, (c) => `\\${c}`)))
+    .join('')
+}
+const fence = (lang, code, title) =>
+  `\`\`\`\`${lang}${title ? ` title="${title}"` : ''}\n${code}\n\`\`\`\``
+const attr = (s) => JSON.stringify(s)
+
+// ---------------------------------------------------------------------------------------------
+// Pages
+
+const componentItems = Object.values(manifest.items).filter((i) => i.kind === 'component')
+const known = new Set(Object.values(manifest.items).flatMap((i) => i.files.map((f) => f.path)))
+const outDir = join(site, 'content/docs/components')
+rmSync(outDir, { recursive: true, force: true })
+mkdirSync(outDir, { recursive: true })
+mkdirSync(join(site, 'lib/generated'), { recursive: true })
+
+const loaders = new Map()
+const pages = []
+
+for (const item of componentItems) {
+  const folder = item.name
+  const dir = join(root, 'src/components', folder)
+  const storyFiles = existsSync(dir)
+    ? readdirSync(dir)
+        .filter((f) => f.endsWith('.stories.tsx'))
+        .sort((a, b) =>
+          a === `${folder}.stories.tsx`
+            ? -1
+            : b === `${folder}.stories.tsx`
+              ? 1
+              : a.localeCompare(b),
+        )
+    : []
+  const parsedFiles = storyFiles.map((f) => parseStories(join(dir, f)))
+  const main = parsedFiles[0]
+  const category = main?.meta.title?.split('/')[0] ?? 'Components'
+  const slug = kebab(folder)
+  const full = FULL.has(folder)
+  const storybookUrl = main?.meta.title
+    ? `${SITE}/storybook/?path=/docs/${main.meta.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}--docs`
+    : `${SITE}/storybook/`
+
+  // Examples: every story a docs page would show inline.
+  const examples = []
+  if (full)
+    for (const parsed of parsedFiles) {
+      const key = `${folder}/${basename(parsed.file, '.stories.tsx')}`
+      for (const story of parsed.stories) {
+        if (!story.inline || story.tags.includes('!autodocs') || story.tags.includes('!dev'))
+          continue
+        loaders.set(key, relative(join(site, 'lib/generated'), parsed.file).replace(/\.tsx$/, ''))
+        const { code, usage } = await storyCode(parsed, story)
+        examples.push({
+          key,
+          story,
+          code,
+          usage,
+          zh: storiesZh[basename(parsed.file, '.stories.tsx')]?.[story.exportName],
+        })
+      }
+    }
+
+  const propsFile = join(root, 'generated/props', `${folder}.json`)
+  const props = existsSync(propsFile)
+    ? JSON.parse(readFileSync(propsFile, 'utf8'))
+    : { exports: [] }
+  const exportNames = props.exports.map((e) => e.name)
+
+  // Install: the registry slug, the CLI name, npm deps and the files to copy by hand.
+  const { items } = resolveItems(manifest, [folder])
+  const own = items.filter((i) => i.name === folder)
+  const deps = items.filter((i) => i.name !== folder && i.name !== 'core' && i.kind === 'component')
+  const npm = Object.entries(npmDeps(items)).map(([n, v]) => `${n}@${v}`)
+  const files = own.flatMap((i) => i.files)
+
+  for (const lang of ['en', 'zh']) {
+    const t = T[lang]
+    const desc = descriptions[folder]?.[lang] ?? ''
+    const out = []
+    out.push(
+      '---',
+      `title: ${folder}`,
+      `description: ${attr(desc.replace(/\s*\n\s*/g, ' '))}`,
+      '---',
+      '',
+    )
+    if (full && examples[0]) {
+      const e = examples[0]
+      out.push(
+        `<ComponentPreview file=${attr(e.key)} story=${attr(e.story.exportName)} lang=${attr(lang)}>`,
+        '',
+        fence('tsx', e.code),
+        '',
+        '</ComponentPreview>',
+        '',
+      )
+    } else if (!full) {
+      out.push(`<Callout>${t.soon(storybookUrl)}</Callout>`, '')
+    }
+    // Installation
+    out.push(`## ${t.installation}`, '')
+    const tabs = ['shadcn', 'CLI', 'npm', lang === 'zh' ? '手动' : 'Manual']
+    out.push(`<Tabs groupId="install" persist items={${JSON.stringify(tabs)}}>`, '')
+    out.push(
+      `<Tab value="shadcn">`,
+      '',
+      t.shadcnIntro,
+      '',
+      fence('bash', `npx shadcn@latest add ${SITE}/r/${slug}.json`),
+      '',
+      '</Tab>',
+      '',
+    )
+    out.push(
+      `<Tab value="CLI">`,
+      '',
+      t.cliIntro,
+      '',
+      fence(
+        'bash',
+        `npx liquid-glass-elements@latest init --css src/index.css   ${t.firstTime}\nnpx liquid-glass-elements@latest add ${slug}`,
+      ),
+      '',
+      '</Tab>',
+      '',
+    )
+    out.push(
+      `<Tab value="npm">`,
+      '',
+      t.npmIntro,
+      '',
+      fence('bash', 'npm install liquid-glass-elements'),
+      '',
+      fence('tsx', `import 'liquid-glass-elements/styles.css' ${t.entry}`),
+      '',
+      '</Tab>',
+      '',
+    )
+    out.push(
+      `<Tab value=${attr(tabs[3])}>`,
+      '',
+      '<Steps>',
+      '<Step>',
+      '',
+      t.manualDeps,
+      '',
+      fence('bash', `npm install ${npm.join(' ')}`),
+      '',
+      '</Step>',
+      '<Step>',
+      '',
+      t.manualCore,
+      '',
+      '</Step>',
+      '<Step>',
+      '',
+    )
+    out.push(t.manualFiles(DEFAULT_DIR), '')
+    for (const f of files) {
+      const code = transformFile(readFileSync(join(root, f.path), 'utf8'), f.path, known, {
+        version: manifest.version,
+      })
+      out.push(
+        fence(
+          f.path.endsWith('.css') ? 'css' : f.path.endsWith('.tsx') ? 'tsx' : 'ts',
+          code.trimEnd(),
+          `${DEFAULT_DIR}/${f.target}`,
+        ),
+        '',
+      )
+    }
+    if (deps.length)
+      out.push(
+        t.alsoNeeds(deps.map((d) => `[${d.name}](/docs/components/${kebab(d.name)})`).join(', ')),
+        '',
+      )
+    out.push('</Step>', '</Steps>', '', '</Tab>', '', '</Tabs>', '')
+    // Usage
+    out.push(`## ${t.usage}`, '', t.usageText, '')
+    const importNames = exportNames.length ? exportNames : [folder]
+    const imp = `import { ${importNames.join(', ')} } from 'liquid-glass-elements'`
+    out.push(
+      fence(
+        'tsx',
+        imp.length > 88
+          ? `import {\n${importNames.map((n) => `  ${n},`).join('\n')}\n} from 'liquid-glass-elements'`
+          : imp,
+      ),
+      '',
+    )
+    const usage = examples.find((e) => e.usage)?.usage
+    if (usage) out.push(fence('tsx', usage), '')
+    // Examples
+    if (examples.length > 1) {
+      out.push(`## ${t.examples}`, '')
+      for (const e of examples.slice(1)) {
+        const text = lang === 'zh' ? (e.zh ?? e.story.description) : e.story.description
+        out.push(`### ${e.story.title}`, '')
+        if (text) out.push(mdx(text), '')
+        out.push(
+          `<ComponentPreview file=${attr(e.key)} story=${attr(e.story.exportName)} lang=${attr(lang)}>`,
+          '',
+          fence('tsx', e.code),
+          '',
+          '</ComponentPreview>',
+          '',
+        )
+      }
+    }
+    // API
+    if (props.exports.length) {
+      out.push(`## ${t.api}`, '')
+      for (const e of props.exports) {
+        out.push(`### ${e.name}`, '')
+        out.push(
+          e.rows.length
+            ? `<PropsTable folder=${attr(folder)} name=${attr(e.name)} lang=${attr(lang)} />`
+            : t.noProps,
+          '',
+        )
+      }
+    }
+    // Accessibility
+    const notes = a11y[folder]?.[lang]
+    if (notes?.length) {
+      out.push(`## ${t.a11y}`, '')
+      for (const n of notes) out.push(`- ${mdx(n)}`)
+      out.push('')
+    }
+    writeFileSync(join(outDir, `${slug}${lang === 'en' ? '' : `.${lang}`}.mdx`), out.join('\n'))
+  }
+  pages.push({ folder, slug, category, full })
+}
+
+// Sidebar: categories in a fixed order, components alphabetically inside.
+const byCategory = new Map()
+for (const p of pages) {
+  if (!byCategory.has(p.category)) byCategory.set(p.category, [])
+  byCategory.get(p.category).push(p)
+}
+const categories = [...byCategory.keys()].sort(
+  (a, b) => (CATEGORY_ORDER.indexOf(a) + 1 || 99) - (CATEGORY_ORDER.indexOf(b) + 1 || 99),
+)
+for (const lang of ['en', 'zh']) {
+  const list = []
+  for (const c of categories) {
+    list.push(`---${lang === 'zh' ? (CATEGORY_ZH[c] ?? c) : c}---`)
+    for (const p of byCategory.get(c).sort((a, b) => a.slug.localeCompare(b.slug)))
+      list.push(p.slug)
+  }
+  writeFileSync(
+    join(outDir, lang === 'en' ? 'meta.json' : `meta.${lang}.json`),
+    JSON.stringify(
+      { title: lang === 'zh' ? '组件' : 'Components', root: false, defaultOpen: true, pages: list },
+      null,
+      2,
+    ),
+  )
+}
+
+// One lazy loader per stories file; a preview loads only the file it shows.
+const loaderLines = [...loaders].map(
+  ([key, path]) =>
+    `  ${JSON.stringify(key)}: () => import(${JSON.stringify(path.startsWith('.') ? path : `./${path}`)}),`,
+)
+writeFileSync(
+  join(site, 'lib/generated/stories.ts'),
+  `// Written by scripts/generate.mjs. Do not edit.\nexport const storyLoaders: Record<string, () => Promise<Record<string, unknown>>> = {\n${loaderLines.join('\n')}\n}\n`,
+)
+console.log(
+  `docs site: ${pages.length} component pages (${pages.filter((p) => p.full).length} with live examples), ${loaders.size} story files`,
+)

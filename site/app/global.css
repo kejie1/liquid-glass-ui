@@ -1,0 +1,40 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+/* The library's own stylesheet (what `liquid-glass-elements/styles.css` ships, unbundled). */
+@import '../../src/styles/liquid-glass.css';
+/* Wallpapers and the layout helpers the stories use (shared with Storybook). */
+@import '../../.storybook/preview.css';
+
+/* Generated pages and the repository's sources are data, not class lists. */
+@source not '../content';
+
+html {
+  scrollbar-gutter: stable;
+}
+html > body[data-scroll-locked] {
+  margin-right: 0 !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}
+/* preview.css gives Storybook's body the library font; the docs keep Fumadocs' own. */
+body {
+  font-family: var(--default-font-family, ui-sans-serif, system-ui, sans-serif);
+}
+
+/* A live example: the wallpaper behind it, so the glass has something to refract. */
+.docs-preview .lg-stage {
+  min-height: 0;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+}
+.docs-preview .lg-stage-frame {
+  max-width: none;
+  min-height: 260px;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+}
+.docs-preview .lg-stage-photo[data-wallpaper='plain'] {
+  background: var(--color-fd-background);
+}

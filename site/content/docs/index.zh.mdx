@@ -1,0 +1,48 @@
+---
+title: 介绍
+description: 面向 React 的 Apple Liquid Glass（iOS 26 / macOS Tahoe）组件库：真实的透镜折射、亮色与暗色、主题色和无障碍开箱即用。
+---
+
+<ComponentPreview file="Button/Button" story="Variants" lang="zh">
+
+```tsx
+import { Button } from 'liquid-glass-elements'
+
+export function ButtonsDemo() {
+  return (
+    <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+      <Button variant="prominent">Continue</Button>
+      <Button>Not Now</Button>
+      <Button variant="tinted">Tinted</Button>
+      <Button variant="destructive">Delete</Button>
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+**Liquid Glass UI**（npm 包名 `liquid-glass-elements`）是一套 React 组件库，按 iOS 26 / macOS Tahoe 的系统控件设计：胶囊按钮、悬浮标签栏和工具栏、分段控件、警告框、底部面板，以及能折射背后内容的玻璃边缘。
+
+可以从 npm 安装，也可以像 shadcn/ui 一样把源码复制进项目、归你所有。两种方式得到的是同一套组件。
+
+## 特点
+
+- **真实折射**：Chromium 上用 SVG 位移贴图做出透镜折射；Safari 和 Firefox 退回毛玻璃，形状、描边、高光和交互保持一致。
+- **一个主题色**：`--lg-accent`，13 个 Apple 系统色预设或任意颜色；悬停、按下、浅色填充、焦点环、暗色变体和文字颜色都自动推导。
+- **性能模式**：`glass="auto | full | lite | off"`，手机和低端设备可以少画一些玻璃。
+- **无障碍**：降低透明度、增强对比度、减弱动态效果和强制颜色都有对应样式；每个示例都通过 axe 检查。
+- **不依赖 Tailwind**：样式是一个只含 `lg-*` 类名的 CSS 文件，不会重置你的页面，也不会盖掉你的 Tailwind 工具类。
+- **适配 Server Components**：组件上已经标了 `'use client'`，在 Next.js 的 Server Component 里可以直接用。
+
+## 这个文档站怎么用
+
+每个组件页都有实时 **预览** 和可直接复制的 **代码**，**shadcn CLI**、自带 **CLI**、**npm** 包和 **手动** 复制四种安装方式，用法、示例、**API 参考** 和 **无障碍** 说明。顶栏可以切换亮色 / 暗色和 English。
+
+页面由库的源码生成：stories、TypeScript 源码里的属性说明和仓库里的翻译，所以不会和代码脱节。
+
+## 下一步
+
+- [安装](/docs/installation)：npm、复制源码、`ThemeProvider`、Next.js。
+- 从 [Button](/docs/components/button)、[Switch](/docs/components/switch)、[Slider](/docs/components/slider)、[Dialog](/docs/components/dialog) 或 [DatePicker](/docs/components/date-picker) 开始。
+- 源码、问题反馈和更新日志在 [GitHub](https://github.com/kejie1/liquid-glass-ui)。给 AI 助手看的说明：[`llms.txt`](https://kejie1.github.io/liquid-glass-ui/llms.txt)。

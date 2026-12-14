@@ -1,0 +1,9 @@
+/node_modules
+/.next/
+/out/
+*.tsbuildinfo
+next-env.d.ts
+.source
+# written by scripts/generate.mjs from the repository's stories, i18n and props data
+/content/docs/components/
+/lib/generated/

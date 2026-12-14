@@ -1,0 +1,48 @@
+---
+title: Introduction
+description: Apple Liquid Glass (iOS 26 / macOS Tahoe) components for React, with real lens refraction, light and dark, accent colours and accessibility built in.
+---
+
+<ComponentPreview file="Button/Button" story="Variants" lang="en">
+
+```tsx
+import { Button } from 'liquid-glass-elements'
+
+export function ButtonsDemo() {
+  return (
+    <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+      <Button variant="prominent">Continue</Button>
+      <Button>Not Now</Button>
+      <Button variant="tinted">Tinted</Button>
+      <Button variant="destructive">Delete</Button>
+    </div>
+  )
+}
+```
+
+</ComponentPreview>
+
+**Liquid Glass UI** (npm package `liquid-glass-elements`) is a React component library designed to match Apple's system controls in iOS 26 and macOS Tahoe: capsule buttons, floating tab bars and toolbars, segmented controls, alerts, sheets, and glass edges that bend what is behind them.
+
+Install it from npm, or copy the source into your project and own it, the way shadcn/ui works. Both give you the same components.
+
+## Features
+
+- **Real refraction**: on Chromium an SVG displacement map refracts like a lens; Safari and Firefox fall back to frosted glass with the same shapes, strokes, highlights and interactions.
+- **One accent colour**: `--lg-accent`, 13 Apple system presets or any colour; hover, pressed, tinted fills, focus rings, the dark variant and text colours are derived.
+- **Performance modes**: `glass="auto | full | lite | off"`, so phones and low-end devices draw less glass.
+- **Accessibility**: Reduce Transparency, Increase Contrast, Reduce Motion and forced colours all have matching styles; every example passes axe.
+- **No Tailwind required**: the styles are one CSS file with `lg-*` classes. They don't reset your page or override your Tailwind utilities.
+- **Server Components friendly**: `'use client'` is on the components, so you can use them straight from a Server Component in Next.js.
+
+## How this site works
+
+Every component page has a live **Preview** and its **Code** (copy-ready), the install commands for the **shadcn CLI**, our own **CLI**, the **npm** package and a **manual** copy, the usage, examples, the **API reference** and **accessibility** notes. Use the switch in the top bar for light or dark, and the language switch for 中文.
+
+The pages are generated from the library's source: the stories, the props in the TypeScript source and the translations in the repository, so they never drift from the code.
+
+## Next steps
+
+- [Installation](/docs/installation): npm, copying the source, `ThemeProvider`, Next.js.
+- Start with [Button](/docs/components/button), [Switch](/docs/components/switch), [Slider](/docs/components/slider), [Dialog](/docs/components/dialog) or [DatePicker](/docs/components/date-picker).
+- Source, issues and the changelog are on [GitHub](https://github.com/kejie1/liquid-glass-ui). For AI assistants: [`llms.txt`](https://kejie1.github.io/liquid-glass-ui/llms.txt).

@@ -16,12 +16,17 @@ export default tseslint.config(
       'coverage/**',
       'generated/**',
       'node_modules/**',
+      'site/out/**',
+      'site/.next/**',
+      'site/node_modules/**',
+      'site/lib/generated/**',
+      'site/next-env.d.ts',
     ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ['scripts/**/*.{js,mjs}', 'cli/**/*.mjs'],
+    files: ['scripts/**/*.{js,mjs}', 'cli/**/*.mjs', 'site/scripts/**/*.mjs', 'site/*.mjs'],
     languageOptions: { globals: globals.node },
   },
   {

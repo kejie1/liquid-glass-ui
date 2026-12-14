@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Liquid Glass UI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      ;(function () {
+        // Old Storybook links (/?path=/docs/...) keep working: Storybook moves to /storybook/.
+        if (/[?&](path|id)=/.test(location.search)) {
+          location.replace('./storybook/' + location.search + location.hash)
+          return
+        }
+        // The docs live under /en/ and /zh/: the reader's language, or the one chosen before.
+        var lang = localStorage.getItem('lg-docs-locale')
+        if (lang !== 'zh' && lang !== 'en') lang = /^zh\b/i.test(navigator.language) ? 'zh' : 'en'
+        location.replace('./' + lang + '/docs/' + location.hash)
+      })()
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=./en/docs/" /></noscript>
+  </head>
+  <body>
+    <a href="./en/docs/">Liquid Glass UI docs</a> · <a href="./zh/docs/">中文文档</a>
+  </body>
+</html>

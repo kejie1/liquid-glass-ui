@@ -1,0 +1,143 @@
+---
+title: Installation
+description: Install the npm package, or copy the source with the shadcn CLI, our own CLI or by hand.
+---
+
+There are two ways to use the components, and they give you the same components:
+
+- **The npm package**: `npm install liquid-glass-elements`, updates with your package manager.
+- **Copy the source**: the code is yours to edit, as with shadcn/ui. Use the shadcn CLI, the CLI bundled with the package, or copy the files by hand.
+
+Requirements: **React 18.2+ or 19**. **Tailwind is not required**: the styles are one CSS file with `lg-*` class names.
+
+<Tabs groupId="install" persist items={["shadcn","CLI","npm","Manual"]}>
+
+<Tab value="shadcn">
+
+For projects set up with `npx shadcn@latest init` (Vite, Next.js and others; Tailwind v4; shadcn CLI 4.7+).
+
+```bash
+npx shadcn@latest add https://kejie1.github.io/liquid-glass-ui/r/dialog.json
+```
+
+Each component has its own URL, `https://kejie1.github.io/liquid-glass-ui/r/<name>.json` (kebab-case: `date-picker`, `otp-field`). The first component also writes the shared core: the glass engine, `ThemeProvider`, `GlassSurface`, helpers and the one stylesheet, `styles/liquid-glass.css`. The index is [`r/registry.json`](https://kejie1.github.io/liquid-glass-ui/r/registry.json).
+
+Optional namespace in `components.json`, so `@liquid-glass/dialog` works:
+
+```json title="components.json"
+{
+  "registries": {
+    "@liquid-glass": "https://kejie1.github.io/liquid-glass-ui/r/{name}.json"
+  }
+}
+```
+
+</Tab>
+
+<Tab value="CLI">
+
+No shadcn needed. The CLI ships with the npm package.
+
+```bash
+# 1. Core files, the one stylesheet, and its import in your CSS entry
+npx liquid-glass-elements@latest init --css src/index.css
+
+# 2. Components as you need them (only .ts / .tsx), with what they use
+npx liquid-glass-elements@latest add button dialog date-picker
+
+# Every component
+npx liquid-glass-elements@latest list
+```
+
+Files go to `src/components/liquid-glass/` by default. The Tailwind v4 aliases (`bg-accent`, `rounded-card`…) are optional: `init --theme`.
+
+</Tab>
+
+<Tab value="npm">
+
+```bash
+npm install liquid-glass-elements
+```
+
+Import the stylesheet once, at your app entry:
+
+```tsx title="main.tsx"
+import 'liquid-glass-elements/styles.css'
+import { Button } from 'liquid-glass-elements'
+
+export function Example() {
+  return <Button variant="prominent">Continue</Button>
+}
+```
+
+The CSS has no Tailwind preflight or utilities, so it neither resets your page nor overrides your own utilities. With Tailwind v4 you can also take the tokens: `@import 'liquid-glass-elements/tokens.css'` and `@import 'liquid-glass-elements/theme.css'`.
+
+</Tab>
+
+<Tab value="Manual">
+
+<Steps>
+<Step>
+
+Install the npm dependencies the component lists on its page (Radix and friends).
+
+</Step>
+<Step>
+
+Copy the shared core into `src/components/liquid-glass/` (once):
+
+<CoreFiles lang="en" />
+
+</Step>
+<Step>
+
+Copy the component's files, listed in the **Manual** tab of its page, next to them, and import `styles/liquid-glass.css` once.
+
+</Step>
+</Steps>
+
+</Tab>
+
+</Tabs>
+
+## ThemeProvider
+
+`ThemeProvider` sets the accent colour, light or dark and the glass mode in one place. Menus, dialogs and tooltips render into a host that carries the same settings.
+
+```tsx title="App.tsx"
+import { ThemeProvider } from 'liquid-glass-elements'
+
+export function App() {
+  return (
+    <ThemeProvider accent="purple" theme="system" glass="auto">
+      <Routes />
+    </ThemeProvider>
+  )
+}
+```
+
+You can do without it: put `.dark` on `<html>`, and `data-accent` or `data-glass` on any ancestor.
+
+## Next.js
+
+In the App Router, import the styles and wrap the app in `ThemeProvider` in the root `layout.tsx`. The components are already marked `'use client'`, so Server Components can import them directly. Render `ThemeScript` in `<head>` so a dark first paint doesn't flash.
+
+```tsx title="app/layout.tsx"
+import 'liquid-glass-elements/styles.css'
+import { ThemeProvider, ThemeScript } from 'liquid-glass-elements'
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
+      <body>
+        <ThemeProvider theme="system">{children}</ThemeProvider>
+      </body>
+    </html>
+  )
+}
+```
+
+A runnable example is in [`examples/nextjs`](https://github.com/kejie1/liquid-glass-ui/tree/main/examples/nextjs).

@@ -1,0 +1,143 @@
+---
+title: 安装
+description: 安装 npm 包，或者用 shadcn CLI、自带 CLI 或手动复制源码。
+---
+
+两种用法，得到的是同一套组件：
+
+- **npm 包**：`npm install liquid-glass-elements`，随包管理器更新。
+- **复制源码**：代码归你、随便改，和 shadcn/ui 一样。可以用 shadcn CLI、包里自带的 CLI，或者手动复制文件。
+
+要求：**React 18.2+ 或 19**。**不需要 Tailwind**：样式是一个只含 `lg-*` 类名的 CSS 文件。
+
+<Tabs groupId="install" persist items={["shadcn","CLI","npm","手动"]}>
+
+<Tab value="shadcn">
+
+用于用 `npx shadcn@latest init` 初始化过的项目（Vite、Next.js 等；Tailwind v4；shadcn CLI 4.7+）。
+
+```bash
+npx shadcn@latest add https://kejie1.github.io/liquid-glass-ui/r/dialog.json
+```
+
+每个组件一个地址：`https://kejie1.github.io/liquid-glass-ui/r/<名字>.json`（kebab-case：`date-picker`、`otp-field`）。第一个组件会同时写入共用的核心文件：玻璃引擎、`ThemeProvider`、`GlassSurface`、工具函数和唯一的样式文件 `styles/liquid-glass.css`。目录见 [`r/registry.json`](https://kejie1.github.io/liquid-glass-ui/r/registry.json)。
+
+可选：在 `components.json` 里配置命名空间，之后可以用 `@liquid-glass/dialog`：
+
+```json title="components.json"
+{
+  "registries": {
+    "@liquid-glass": "https://kejie1.github.io/liquid-glass-ui/r/{name}.json"
+  }
+}
+```
+
+</Tab>
+
+<Tab value="CLI">
+
+不需要 shadcn，CLI 随 npm 包发布。
+
+```bash
+# 1. 核心文件、唯一的样式文件，以及在 CSS 入口里的导入
+npx liquid-glass-elements@latest init --css src/index.css
+
+# 2. 按需添加组件（只复制 .ts / .tsx），递归带上依赖
+npx liquid-glass-elements@latest add button dialog date-picker
+
+# 全部组件
+npx liquid-glass-elements@latest list
+```
+
+默认复制到 `src/components/liquid-glass/`。Tailwind v4 的 `bg-accent`、`rounded-card` 这类别名是可选的：`init --theme`。
+
+</Tab>
+
+<Tab value="npm">
+
+```bash
+npm install liquid-glass-elements
+```
+
+在应用入口引入一次样式：
+
+```tsx title="main.tsx"
+import 'liquid-glass-elements/styles.css'
+import { Button } from 'liquid-glass-elements'
+
+export function Example() {
+  return <Button variant="prominent">Continue</Button>
+}
+```
+
+这份 CSS 不含 Tailwind 的 preflight 和工具类，不会重置你的页面，也不会盖掉你的工具类。用 Tailwind v4 的项目还可以引入令牌：`@import 'liquid-glass-elements/tokens.css'` 和 `@import 'liquid-glass-elements/theme.css'`。
+
+</Tab>
+
+<Tab value="手动">
+
+<Steps>
+<Step>
+
+安装组件页上列出的 npm 依赖（Radix 等）。
+
+</Step>
+<Step>
+
+把共用的核心文件复制到 `src/components/liquid-glass/`（只需一次）：
+
+<CoreFiles lang="zh" />
+
+</Step>
+<Step>
+
+把组件页 **手动** 标签里列出的文件复制到旁边，并引入一次 `styles/liquid-glass.css`。
+
+</Step>
+</Steps>
+
+</Tab>
+
+</Tabs>
+
+## ThemeProvider
+
+`ThemeProvider` 一次设置主题色、亮 / 暗和玻璃模式。菜单、对话框和提示弹出时渲染在带同样设置的容器里。
+
+```tsx title="App.tsx"
+import { ThemeProvider } from 'liquid-glass-elements'
+
+export function App() {
+  return (
+    <ThemeProvider accent="purple" theme="system" glass="auto">
+      <Routes />
+    </ThemeProvider>
+  )
+}
+```
+
+也可以不用它：在 `<html>` 上加 `.dark`，在任意祖先元素上加 `data-accent` 或 `data-glass`。
+
+## Next.js
+
+在 App Router 的根 `layout.tsx` 里引入样式并包上 `ThemeProvider`。组件已经标了 `'use client'`，Server Component 可以直接引用。在 `<head>` 里放 `ThemeScript`，暗色首屏就不会闪。
+
+```tsx title="app/layout.tsx"
+import 'liquid-glass-elements/styles.css'
+import { ThemeProvider, ThemeScript } from 'liquid-glass-elements'
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="zh-CN" suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
+      <body>
+        <ThemeProvider theme="system">{children}</ThemeProvider>
+      </body>
+    </html>
+  )
+}
+```
+
+可运行的示例在 [`examples/nextjs`](https://github.com/kejie1/liquid-glass-ui/tree/main/examples/nextjs)。
