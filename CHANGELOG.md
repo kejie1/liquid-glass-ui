@@ -11,6 +11,11 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-14
+
+No change to the components, their API or the CSS: this release ships the new README and
+package description to npm.
+
 ### Changed
 
 - **Positioning in the docs.** The README, the docs site, the Storybook guides, `llms.txt` and the
@@ -24,6 +29,17 @@ From `1.0.0` on, breaking changes only come with a major bump.
   pages: Introduction, Installation (now with the Next.js guide as a section) and Theme;
   Accessibility and Browser support moved to a Reference group after the components.
   `/docs/nextjs/` redirects to `/docs/installation/#nextjs`.
+- **README rewrite.** It leads with "built on Radix UI, compatible with the shadcn CLI and
+  registry", recommends the npm package, and lists the bundled CLI before the shadcn CLI ("if your
+  project already uses shadcn").
+
+### Fixed
+
+- **Docs site.** Page, search and social descriptions are plain text (no raw Markdown); the
+  DatePicker examples use dates relative to today, so the preview and the copied code match (the
+  browser tests pin the clock, so the visual baselines are unchanged); the accent board in the
+  Theme guide wraps instead of being cut off; Storybook links back to the docs site from its
+  toolbar and its logo.
 
 ## [0.5.1] - 2026-12-14
 
@@ -529,7 +545,8 @@ The refraction kernel in `src/vendor/liqui/` is adapted from
 [@liqui-design/glass](https://github.com/leefanv/liqui-design) (see
 [liqui.design](https://liqui.design/docs/handbook/glass)), Copyright (c) 2026 Fan Li, MIT License.
 
-[Unreleased]: https://github.com/kejie1/liquid-glass-ui/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/kejie1/liquid-glass-ui/compare/v0.5.2...HEAD
+[0.5.2]: https://github.com/kejie1/liquid-glass-ui/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/kejie1/liquid-glass-ui/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/kejie1/liquid-glass-ui/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/kejie1/liquid-glass-ui/compare/v0.3.0...v0.4.0
