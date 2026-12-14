@@ -653,7 +653,9 @@ for (const item of componentItems) {
 
   for (const lang of ['en', 'zh']) {
     const t = T[lang]
-    const desc = descriptions[folder]?.[lang] ?? ''
+    // The first paragraph is the page description; anything after it (DatePicker's time zones,
+    // for example) is written out under Usage.
+    const [desc = '', ...more] = (descriptions[folder]?.[lang] ?? '').trim().split(/\n\s*\n/)
     const out = []
     out.push(
       '---',
@@ -777,6 +779,7 @@ for (const item of componentItems) {
     )
     const usage = examples.find((e) => e.usage)?.usage
     if (usage) out.push(fence('tsx', usage), '')
+    if (more.length) out.push(mdx(more.join('\n\n')), '')
     // Examples
     if (examples.length > 1) {
       out.push(`## ${t.examples}`, '')
