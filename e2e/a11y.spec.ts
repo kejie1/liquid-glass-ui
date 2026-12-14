@@ -307,6 +307,17 @@ test.describe('preferences', () => {
       () => getComputedStyle(document.querySelector('.lg-list-subtitle, .lg-list-header')!).color,
     )
     await page.emulateMedia({ contrast: 'more' })
+    const more = await page.evaluate(
+      () => getComputedStyle(document.querySelector('.lg-list-subtitle, .lg-list-header')!).color,
+    )
+    expect(more).not.toBe(normal)
+    // The list's switches have a white knob: it gets the hairline too.
+    expect(
+      await page.evaluate(
+        () => getComputedStyle(document.querySelector('.lg-switch-thumb')!).boxShadow,
+      ),
+    ).toContain('inset')
+    await openStory(page, 'controls-button--variants')
     await expect
       .poll(() =>
         page.evaluate(
@@ -317,14 +328,10 @@ test.describe('preferences', () => {
         ),
       )
       .toContain('inset')
-    const more = await page.evaluate(
-      () => getComputedStyle(document.querySelector('.lg-list-subtitle, .lg-list-header')!).color,
-    )
-    expect(more).not.toBe(normal)
   })
 
   test('data-contrast="more" matches the media query', async ({ page }) => {
-    await page.goto(`${storyUrl('content-list--settings')};contrast:more`)
+    await page.goto(`${storyUrl('controls-button--variants')};contrast:more`)
     await expect
       .poll(() =>
         page.evaluate(

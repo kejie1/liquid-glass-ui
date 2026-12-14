@@ -13,6 +13,12 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ### Fixed
 
+- **Switch and range slider knobs.** The `Switch` knob was a clear glass lens even at rest, so
+  the green track showed through it (a green knob on green, a grey hole when off) and it never
+  grew when pressed. It is now a white knob that stretches into a clear lens while held, like the
+  slider's knob, and the switch no longer needs `GlassSurface`. Pressing one knob of a range
+  `Slider` swelled both into lenses; only the knob being dragged does now. Both looks were there
+  since 0.1.0 (0.5.0 has them too). `styles:check` and two browser tests guard them.
 - **The npm package's `styles.css` no longer breaks the host app's Tailwind.** It used to carry a
   Tailwind theme layer and about 40 stray utilities (`.hidden`, `.flex`, `.container`, `.table`,
   `.collapse`, `.bg-accent`...) picked up from the docs. Imported after the app's Tailwind, those

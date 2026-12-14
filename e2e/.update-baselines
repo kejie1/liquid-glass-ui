@@ -2,3 +2,4 @@
 # (.github/workflows/update-visual-baselines.yml). One line per reason:
 2026-12-10 popover tail: even rim on the slanted edges, no seam under the tip
 2026-12-10 calendar title chevron, new TimePicker / DatePicker (with time, month-year) / Table select-all stories
+2026-12-14 Switch: white knob at rest, clear lens only while pressed

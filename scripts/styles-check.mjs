@@ -8,6 +8,9 @@
 // - src/styles/theme.css (the optional Tailwind v4 aliases) defines no --spacing-*, --container-*
 //   or --breakpoint-* keys: Tailwind reads max-w-md, w-sm... from --spacing-* first, so an alias
 //   such as --spacing-md shrinks every max-w-md box in the app.
+// - The held-knob looks stay on the knob being held: no `:active .lg-slider-thumb` rule without
+//   `:focus` (it would swell both knobs of a range slider), and the switch knob rests white
+//   instead of letting the track show through.
 import { readFileSync } from 'node:fs'
 
 const problems = []
@@ -31,6 +34,21 @@ const layers = [
 const extra = layers.filter((l) => l !== 'base' && l !== 'properties')
 if (extra.length) problems.push(`dist/styles.css declares the cascade layer(s) ${extra.join(', ')}`)
 
+const rules = [...bare.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+  selectors: m[1].split(',').map((x) => x.trim()),
+  body: m[2],
+}))
+const loose = rules
+  .flatMap((r) => r.selectors)
+  .filter((sel) => /:active\s+\.lg-slider-thumb(?!:focus)(?![\w-])/.test(sel))
+if (loose.length)
+  problems.push(
+    `dist/styles.css swells every slider knob on press (use .lg-slider-thumb:focus): ${loose.join(', ')}`,
+  )
+const knob = rules.find((r) => r.selectors.includes('.lg-switch-thumb'))
+if (!knob || !/background(?:-color)?:\s*(?:#fff\b|#ffffff\b|white\b)/i.test(knob.body))
+  problems.push('dist/styles.css: .lg-switch-thumb must rest on an opaque white background')
+
 const theme = readFileSync('src/styles/theme.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
 const clash = [...theme.matchAll(/(--(?:spacing|container|breakpoint)-[\w-]+)\s*:/g)].map(
   (m) => m[1],
@@ -43,5 +61,5 @@ if (problems.length) {
   process.exit(1)
 }
 console.log(
-  `\u2714 styles.css has only lg-/lq-/liqui- classes and no Tailwind layers; theme.css leaves Tailwind's sizes alone`,
+  `\u2714 styles.css has only lg-/lq-/liqui- classes and no Tailwind layers; knob press states are scoped; theme.css leaves Tailwind's sizes alone`,
 )

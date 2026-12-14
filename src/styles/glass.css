@@ -394,14 +394,36 @@
   width: 27px;
   height: 27px;
   display: block;
-  transform: translateX(0);
-  transition: transform 0.55s var(--lg-spring);
+  border-radius: 999px;
+  background: #fff;
   box-shadow:
-    0 4px 14px rgba(0, 0, 0, 0.14),
-    0 1px 3px rgba(0, 0, 0, 0.06);
+    0 3px 8px rgba(0, 0, 0, 0.15),
+    0 1px 1px rgba(0, 0, 0, 0.06),
+    inset 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  transform: translateX(0);
+  transform-origin: 0 50%;
+  transition:
+    transform 0.55s var(--lg-spring),
+    scale 0.45s var(--lg-spring),
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
 .lg-switch[data-state='checked'] .lg-switch-thumb {
   transform: translateX(20px);
+  transform-origin: 100% 50%;
+}
+/* Held: the knob stretches toward its travel and clears into a lens over the track (iOS 26),
+   like the slider's knob. */
+.lg-switch:not(:disabled):active .lg-switch-thumb {
+  scale: 1.4 1.18;
+  background: rgba(255, 255, 255, 0.24);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.8) brightness(1.08);
+  backdrop-filter: blur(1.5px) saturate(1.8) brightness(1.08);
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.16),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.75),
+    inset 0 1.5px 6px rgba(255, 255, 255, 0.7),
+    inset 0 -2px 6px rgba(255, 255, 255, 0.3);
 }
 
 .lg-badge {

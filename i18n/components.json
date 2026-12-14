@@ -188,8 +188,8 @@
     "zh": "HIG 步进器：一个 94×32 的胶囊，分成 − 和 +。它在内容层，所以是磨砂填充而不是镜头。数值本身由调用方显示，和 iOS 一样。"
   },
   "Switch": {
-    "en": "The iOS switch; its knob is a clear lens that grows while pressed. Built on Radix Switch: controlled or uncontrolled, submits with forms and works from the keyboard.",
-    "zh": "iOS 开关，滑块是一个会在按下时放大的透明镜头。基于 Radix Switch，支持受控与非受控、表单提交和键盘操作。"
+    "en": "The iOS switch: a white knob that swells into a clear lens while pressed. Built on Radix Switch: controlled or uncontrolled, submits with forms and works from the keyboard.",
+    "zh": "iOS 开关：白色滑块，按住时放大成透明镜头。基于 Radix Switch，支持受控与非受控、表单提交和键盘操作。"
   },
   "TabBar": {
     "en": "The iOS tab bar: a floating glass capsule of icon-and-label items, with a sliding glass indicator under the chosen one. Compose it from `TabBar` and `TabBarItem`, controlled (`value`) or uncontrolled (`defaultValue`).",

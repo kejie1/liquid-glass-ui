@@ -96,7 +96,8 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  .lg-slider:not([data-disabled]):active .lg-slider-thumb:not([data-glass] *) {
+  .lg-slider:not([data-disabled]):active .lg-slider-thumb:focus:not([data-glass] *),
+  .lg-switch:not(:disabled):active .lg-switch-thumb:not([data-glass] *) {
     background: rgba(255, 255, 255, 0.9);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -149,7 +150,8 @@
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-[data-glass='off'] .lg-slider:not([data-disabled]):active .lg-slider-thumb {
+[data-glass='off'] .lg-slider:not([data-disabled]):active .lg-slider-thumb:focus,
+[data-glass='off'] .lg-switch:not(:disabled):active .lg-switch-thumb {
   background: rgba(255, 255, 255, 0.9);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -236,7 +238,8 @@
     background: color-mix(in srgb, #000 62%, transparent);
   }
   :root .lg-stepper,
-  :root .lg-slider-thumb {
+  :root .lg-slider-thumb,
+  :root .lg-switch-thumb {
     box-shadow: inset 0 0 0 1.5px var(--lg-hc-ring);
   }
   /* Fills that carry text get deeper still: 7:1 for the ink on them. */
@@ -328,7 +331,8 @@
   background: color-mix(in srgb, #000 62%, transparent);
 }
 [data-contrast='more'] .lg-stepper,
-[data-contrast='more'] .lg-slider-thumb {
+[data-contrast='more'] .lg-slider-thumb,
+[data-contrast='more'] .lg-switch-thumb {
   box-shadow: inset 0 0 0 1.5px var(--lg-hc-ring);
 }
 /* Fills that carry text get deeper still: 7:1 for the ink on them. */

@@ -105,8 +105,9 @@
     box-shadow 0.3s ease;
 }
 /* Held: the knob swells and clears into a lens over the track (iOS 26). :active matches on
-   the root too, so pressing anywhere on the track counts. */
-.lg-slider:not([data-disabled]):active .lg-slider-thumb {
+   the root, so pressing anywhere on the track counts; :focus picks the knob being dragged
+   (Radix focuses it on press), so a range slider's other knob stays put. */
+.lg-slider:not([data-disabled]):active .lg-slider-thumb:focus {
   transform: scale(1.28, 1.36);
   background: rgba(255, 255, 255, 0.24);
   -webkit-backdrop-filter: blur(1.5px) saturate(1.8) brightness(1.08);

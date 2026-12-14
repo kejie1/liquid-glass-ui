@@ -6,7 +6,7 @@ test.describe('render', () => {
     'controls-button--variants',
     'navigation-navigationbar--large-title',
     'navigation-tabbar--floating',
-    'content-list--settings',
+    'content-list--settings', // switches only: no glass surface, errors only
     'controls-slider--states', // no glass surface: errors only
     'overlays-popover-tail--sides',
     'overview-accent-colors--board',
@@ -17,7 +17,7 @@ test.describe('render', () => {
       test(`${id} (${theme})`, async ({ page }, { project }) => {
         const errors = collectErrors(page)
         await openStory(page, id, theme)
-        if (!id.startsWith('controls-slider')) await expectMaterialTier(page, project.name)
+        if (!/^controls-slider|^content-list/.test(id)) await expectMaterialTier(page, project.name)
         expect(errors).toEqual([])
       })
     }
@@ -185,6 +185,50 @@ test.describe('interactions', () => {
     await expect
       .poll(async () => Number(await thumb.getAttribute('aria-valuenow')))
       .toBeGreaterThan(before)
+    expect(errors).toEqual([])
+  })
+
+  // The held lens belongs to the knob under the pointer: pressing one knob of a range slider
+  // must leave the other one a plain white capsule.
+  test('Range slider swells only the knob being held', async ({ page }) => {
+    const errors = collectErrors(page)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openStory(page, 'controls-slider--states')
+    const low = page.getByRole('slider', { name: '最低价' })
+    const high = page.getByRole('slider', { name: '最高价' })
+    const transform = (l: typeof low) => l.evaluate((el) => getComputedStyle(el).transform)
+    const box = (await low.boundingBox())!
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await expect.poll(() => transform(low)).not.toBe('none')
+    expect(await transform(high)).toBe('none')
+    await page.mouse.up()
+    await expect.poll(() => transform(low)).toBe('none')
+    expect(errors).toEqual([])
+  })
+
+  // iOS: a white knob at rest (never the track's colour showing through), a larger clear lens
+  // while pressed.
+  test('Switch knob is white at rest and swells into a lens while pressed', async ({ page }) => {
+    const errors = collectErrors(page)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openStory(page, 'controls-switch--on')
+    const sw = page.getByRole('switch')
+    const thumb = sw.locator('.lg-switch-thumb')
+    const look = () =>
+      thumb.evaluate((el) => {
+        const cs = getComputedStyle(el)
+        return { bg: cs.backgroundColor, scale: cs.scale }
+      })
+    expect(await look()).toEqual({ bg: 'rgb(255, 255, 255)', scale: 'none' })
+    const box = (await sw.boundingBox())!
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await expect.poll(async () => (await look()).scale).not.toBe('none')
+    expect((await look()).bg).not.toBe('rgb(255, 255, 255)')
+    await page.mouse.up()
+    await expect(sw).toHaveAttribute('aria-checked', 'false')
+    await expect.poll(async () => (await look()).scale).toBe('none')
     expect(errors).toEqual([])
   })
 })
