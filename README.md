@@ -13,7 +13,7 @@
 [![size](https://img.shields.io/badge/gzip-Button%2011%20kB%20%C2%B7%20CSS%2021%20kB-0a84ff)](https://github.com/kejie1/liquid-glass-ui/blob/main/size-budget.json)
 [![Docs](https://github.com/kejie1/liquid-glass-ui/actions/workflows/pages.yml/badge.svg)](https://kejie1.github.io/liquid-glass-ui/)
 
-[**文档与在线示例**](https://kejie1.github.io/liquid-glass-ui/) · [快速开始](#快速开始) · [组件](#组件) · [更新记录](./CHANGELOG.md)
+[**文档与在线示例**](https://kejie1.github.io/liquid-glass-ui/) · [Storybook](https://kejie1.github.io/liquid-glass-ui/storybook/) · [快速开始](#快速开始) · [组件](#组件) · [更新记录](./CHANGELOG.md)
 
 </div>
 
@@ -51,7 +51,7 @@ export function App() {
 }
 ```
 
-`ThemeProvider` 一次设置主题色、亮 / 暗和玻璃模式；弹出的菜单和对话框也会带上同样的设置。样式不含 Tailwind 的 preflight 和工具类，不会重置你的页面，也不会盖掉你的 Tailwind 工具类；用 Tailwind 的项目可以另外取令牌和预设，见[文档](https://kejie1.github.io/liquid-glass-ui/?path=/docs/%E5%BC%80%E5%A7%8B%E4%BD%BF%E7%94%A8-%E4%BB%8B%E7%BB%8D--docs)。
+`ThemeProvider` 一次设置主题色、亮 / 暗和玻璃模式；弹出的菜单和对话框也会带上同样的设置。样式不含 Tailwind 的 preflight 和工具类，不会重置你的页面，也不会盖掉你的 Tailwind 工具类；用 Tailwind 的项目可以另外取令牌和预设，见[文档](https://kejie1.github.io/liquid-glass-ui/zh/docs/)。
 
 ### 复制源码（不装包）
 
@@ -79,34 +79,34 @@ npx liquid-glass-elements@latest list            # 全部组件
 
 复制进项目的 CSS 永远只有一个文件（`liquid-glass.css`，导入一次），组件文件夹里只有 `.ts` / `.tsx`。样式是 CSS 而不是 Tailwind 类，因为背景模糊、SVG 折射、多层高光、系统偏好变体和设计令牌工具类写不出来，所以也不需要给 Tailwind 加 `@source`。Tailwind v4 的 `bg-accent` 这类别名是可选的（`init --theme`）。
 
-每个组件文档页的「源码 / 复制代码」有 **命令行** 和 **手动**（该组件的 TS 文件逐个复制或全部复制，加一个一次性的样式文件，带复制和下载按钮）两个标签页。细节、样式怎么加载、目录结构和与 npm 包的区别：[手动安装](https://kejie1.github.io/liquid-glass-ui/?path=/docs/%E5%BC%80%E5%A7%8B%E4%BD%BF%E7%94%A8-%E6%89%8B%E5%8A%A8%E5%AE%89%E8%A3%85%EF%BC%88%E5%A4%8D%E5%88%B6%E4%BB%A3%E7%A0%81%EF%BC%89--docs)。
+每个组件文档页的「源码 / 复制代码」有 **命令行** 和 **手动**（该组件的 TS 文件逐个复制或全部复制，加一个一次性的样式文件，带复制和下载按钮）两个标签页。细节、样式怎么加载、目录结构和与 npm 包的区别：[手动安装](https://kejie1.github.io/liquid-glass-ui/zh/docs/installation/)。
 
 给 AI 助手看的说明在 [`llms.txt`](https://kejie1.github.io/liquid-glass-ui/llms.txt)（简介和组件清单）和 [`llms-full.txt`](https://kejie1.github.io/liquid-glass-ui/llms-full.txt)（每个组件的导入、属性和示例），由源码生成，不会过期。
 
 ### Next.js
 
-在 App Router 里：在根 `layout.tsx` 引一次样式并包上 `ThemeProvider`，`'use client'` 已经标在组件上，Server Component 里可以直接引用；用 `ThemeScript` 避免暗色首屏闪烁。Pages Router、Tailwind 和复制源码模式见[在 Next.js 中使用](https://kejie1.github.io/liquid-glass-ui/?path=/docs/%E5%BC%80%E5%A7%8B%E4%BD%BF%E7%94%A8-%E5%9C%A8-next-js-%E4%B8%AD%E4%BD%BF%E7%94%A8--docs)，仓库里有[可运行的示例](./examples/nextjs)。
+在 App Router 里：在根 `layout.tsx` 引一次样式并包上 `ThemeProvider`，`'use client'` 已经标在组件上，Server Component 里可以直接引用；用 `ThemeScript` 避免暗色首屏闪烁。Pages Router、Tailwind 和复制源码模式见[在 Next.js 中使用](https://kejie1.github.io/liquid-glass-ui/zh/docs/nextjs/)，仓库里有[可运行的示例](./examples/nextjs)。
 
 ## 组件
 
 每个组件在文档站都有简介、可交互示例、属性表、无障碍说明、复制命令和 npm 引入写法。
 
-- **控件**：[Button](https://kejie1.github.io/liquid-glass-ui/?path=/docs/controls-button--docs)、[Badge](https://kejie1.github.io/liquid-glass-ui/?path=/docs/controls-badge--docs)、[Checkbox](https://kejie1.github.io/liquid-glass-ui/?path=/docs/controls-checkbox--docs)、[CheckboxGroup](https://kejie1.github.io/liquid-glass-ui/?path=/docs/controls-checkboxgroup--docs)、[Input](https://kejie1.github.io/liquid-glass-ui/?path=/docs/controls-input--docs)、[NumberField](https://kejie1.github.io/liquid-glass-ui/?path=/docs/controls-numberfield--docs)、[RadioGroup](https://kejie1.github.io/liquid-glass-ui/?path=/docs/controls-radiogroup--docs)、[SearchField](https://kejie1.github.io/liquid-glass-ui/?path=/docs/controls-searchfield--docs)、[Select](https://kejie1.github.io/liquid-glass-ui/?path=/docs/controls-select--docs)、[Slider](https://kejie1.github.io/liquid-glass-ui/?path=/docs/controls-slider--docs)、[Stepper](https://kejie1.github.io/liquid-glass-ui/?path=/docs/controls-stepper--docs)、[Switch](https://kejie1.github.io/liquid-glass-ui/?path=/docs/controls-switch--docs)、[Tabs](https://kejie1.github.io/liquid-glass-ui/?path=/docs/controls-tabs--docs)、[Textarea](https://kejie1.github.io/liquid-glass-ui/?path=/docs/controls-textarea--docs)、[Toggle](https://kejie1.github.io/liquid-glass-ui/?path=/docs/controls-toggle--docs)、[ToggleGroup](https://kejie1.github.io/liquid-glass-ui/?path=/docs/controls-togglegroup--docs)
-- **表单**：[Field](https://kejie1.github.io/liquid-glass-ui/?path=/docs/forms-field--docs)、[Fieldset](https://kejie1.github.io/liquid-glass-ui/?path=/docs/forms-fieldset--docs)、[Form](https://kejie1.github.io/liquid-glass-ui/?path=/docs/forms-form--docs)、[Autocomplete](https://kejie1.github.io/liquid-glass-ui/?path=/docs/forms-autocomplete--docs)、[Combobox](https://kejie1.github.io/liquid-glass-ui/?path=/docs/forms-combobox--docs)、[MultiSelect](https://kejie1.github.io/liquid-glass-ui/?path=/docs/forms-multiselect--docs)、[OTPField](https://kejie1.github.io/liquid-glass-ui/?path=/docs/forms-otpfield--docs)、[DatePicker](https://kejie1.github.io/liquid-glass-ui/?path=/docs/forms-datepicker--docs)、[TimePicker](https://kejie1.github.io/liquid-glass-ui/?path=/docs/forms-timepicker--docs)
-- **内容**：[List](https://kejie1.github.io/liquid-glass-ui/?path=/docs/content-list--docs)、[Table](https://kejie1.github.io/liquid-glass-ui/?path=/docs/content-table--docs)、[Accordion](https://kejie1.github.io/liquid-glass-ui/?path=/docs/content-accordion--docs)、[Collapsible](https://kejie1.github.io/liquid-glass-ui/?path=/docs/content-collapsible--docs)、[Avatar](https://kejie1.github.io/liquid-glass-ui/?path=/docs/content-avatar--docs)、[Empty](https://kejie1.github.io/liquid-glass-ui/?path=/docs/content-empty--docs)、[ScrollArea](https://kejie1.github.io/liquid-glass-ui/?path=/docs/content-scrollarea--docs)、[Separator](https://kejie1.github.io/liquid-glass-ui/?path=/docs/content-separator--docs)
-- **导航**：[TabBar](https://kejie1.github.io/liquid-glass-ui/?path=/docs/navigation-tabbar--docs)、[Toolbar](https://kejie1.github.io/liquid-glass-ui/?path=/docs/navigation-toolbar--docs)、[NavigationBar](https://kejie1.github.io/liquid-glass-ui/?path=/docs/navigation-navigationbar--docs)、[NavigationMenu](https://kejie1.github.io/liquid-glass-ui/?path=/docs/navigation-navigationmenu--docs)、[Menubar](https://kejie1.github.io/liquid-glass-ui/?path=/docs/navigation-menubar--docs)、[Breadcrumb](https://kejie1.github.io/liquid-glass-ui/?path=/docs/navigation-breadcrumb--docs)、[Pagination](https://kejie1.github.io/liquid-glass-ui/?path=/docs/navigation-pagination--docs)、[PageControl](https://kejie1.github.io/liquid-glass-ui/?path=/docs/navigation-pagecontrol--docs)
-- **浮层**：[Dialog](https://kejie1.github.io/liquid-glass-ui/?path=/docs/overlays-dialog--docs)、[Sheet](https://kejie1.github.io/liquid-glass-ui/?path=/docs/overlays-sheet--docs)、[Drawer](https://kejie1.github.io/liquid-glass-ui/?path=/docs/overlays-drawer--docs)、[ActionSheet](https://kejie1.github.io/liquid-glass-ui/?path=/docs/overlays-actionsheet--docs)、[Popover](https://kejie1.github.io/liquid-glass-ui/?path=/docs/overlays-popover--docs)、[Tooltip](https://kejie1.github.io/liquid-glass-ui/?path=/docs/overlays-tooltip--docs)、[PreviewCard](https://kejie1.github.io/liquid-glass-ui/?path=/docs/overlays-previewcard--docs)、[DropdownMenu](https://kejie1.github.io/liquid-glass-ui/?path=/docs/overlays-dropdownmenu--docs)、[ContextMenu](https://kejie1.github.io/liquid-glass-ui/?path=/docs/overlays-contextmenu--docs)、[Toast](https://kejie1.github.io/liquid-glass-ui/?path=/docs/overlays-toast--docs)
-- **状态**：[Progress](https://kejie1.github.io/liquid-glass-ui/?path=/docs/status-progress--docs)、[Meter](https://kejie1.github.io/liquid-glass-ui/?path=/docs/status-meter--docs)、[ActivityIndicator](https://kejie1.github.io/liquid-glass-ui/?path=/docs/status-activityindicator--docs)、[Skeleton](https://kejie1.github.io/liquid-glass-ui/?path=/docs/status-skeleton--docs)
-- **材质与布局**：[GlassSurface](https://kejie1.github.io/liquid-glass-ui/?path=/docs/material-glasssurface--docs)、[Card](https://kejie1.github.io/liquid-glass-ui/?path=/docs/layout-card--docs)
+- **控件**：[Button](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/button/)、[Badge](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/badge/)、[Checkbox](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/checkbox/)、[CheckboxGroup](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/checkbox-group/)、[Input](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/input/)、[NumberField](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/number-field/)、[RadioGroup](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/radio-group/)、[SearchField](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/search-field/)、[Select](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/select/)、[Slider](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/slider/)、[Stepper](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/stepper/)、[Switch](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/switch/)、[Tabs](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/tabs/)、[Textarea](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/textarea/)、[Toggle](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/toggle/)、[ToggleGroup](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/toggle-group/)
+- **表单**：[Field](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/field/)、[Fieldset](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/fieldset/)、[Form](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/form/)、[Autocomplete](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/autocomplete/)、[Combobox](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/combobox/)、[MultiSelect](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/multi-select/)、[OTPField](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/otp-field/)、[DatePicker](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/date-picker/)、[TimePicker](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/time-picker/)
+- **内容**：[List](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/list/)、[Table](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/table/)、[Accordion](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/accordion/)、[Collapsible](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/collapsible/)、[Avatar](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/avatar/)、[Empty](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/empty/)、[ScrollArea](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/scroll-area/)、[Separator](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/separator/)
+- **导航**：[TabBar](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/tab-bar/)、[Toolbar](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/toolbar/)、[NavigationBar](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/navigation-bar/)、[NavigationMenu](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/navigation-menu/)、[Menubar](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/menubar/)、[Breadcrumb](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/breadcrumb/)、[Pagination](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/pagination/)、[PageControl](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/page-control/)
+- **浮层**：[Dialog](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/dialog/)、[Sheet](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/sheet/)、[Drawer](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/drawer/)、[ActionSheet](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/action-sheet/)、[Popover](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/popover/)、[Tooltip](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/tooltip/)、[PreviewCard](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/preview-card/)、[DropdownMenu](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/dropdown-menu/)、[ContextMenu](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/context-menu/)、[Toast](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/toast/)
+- **状态**：[Progress](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/progress/)、[Meter](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/meter/)、[ActivityIndicator](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/activity-indicator/)、[Skeleton](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/skeleton/)
+- **材质与布局**：[GlassSurface](https://kejie1.github.io/liquid-glass-ui/storybook/?path=/docs/material-glasssurface--docs)、[Card](https://kejie1.github.io/liquid-glass-ui/zh/docs/components/card/)
 
 ## 指南
 
-- [介绍](https://kejie1.github.io/liquid-glass-ui/?path=/docs/%E5%BC%80%E5%A7%8B%E4%BD%BF%E7%94%A8-%E4%BB%8B%E7%BB%8D--docs)：安装、样式、`ThemeProvider`。
-- [手动安装（复制代码）](https://kejie1.github.io/liquid-glass-ui/?path=/docs/%E5%BC%80%E5%A7%8B%E4%BD%BF%E7%94%A8-%E6%89%8B%E5%8A%A8%E5%AE%89%E8%A3%85%EF%BC%88%E5%A4%8D%E5%88%B6%E4%BB%A3%E7%A0%81%EF%BC%89--docs)：CLI 和完全手动两种方式。
-- [在 Next.js 中使用](https://kejie1.github.io/liquid-glass-ui/?path=/docs/%E5%BC%80%E5%A7%8B%E4%BD%BF%E7%94%A8-%E5%9C%A8-next-js-%E4%B8%AD%E4%BD%BF%E7%94%A8--docs)：App Router、Pages Router、Tailwind、支持的版本。
-- [主题色与玻璃模式](https://kejie1.github.io/liquid-glass-ui/?path=/docs/%E5%BC%80%E5%A7%8B%E4%BD%BF%E7%94%A8-%E4%B8%BB%E9%A2%98%E4%B8%8E%E7%8E%BB%E7%92%83%E6%A8%A1%E5%BC%8F--docs)：13 个预设、自定义颜色、`ThemeScript`、`auto` 怎么判断设备。
-- [无障碍](https://kejie1.github.io/liquid-glass-ui/?path=/docs/%E5%BC%80%E5%A7%8B%E4%BD%BF%E7%94%A8-%E6%97%A0%E9%9A%9C%E7%A2%8D--docs)：系统偏好、对比度、键盘与语义。
-- [浏览器支持](https://kejie1.github.io/liquid-glass-ui/?path=/docs/%E5%BC%80%E5%A7%8B%E4%BD%BF%E7%94%A8-%E6%B5%8F%E8%A7%88%E5%99%A8%E6%94%AF%E6%8C%81--docs)：各引擎画哪一档材质，哪里降级。
+- [介绍](https://kejie1.github.io/liquid-glass-ui/zh/docs/)：安装、样式、`ThemeProvider`。
+- [手动安装（复制代码）](https://kejie1.github.io/liquid-glass-ui/zh/docs/installation/)：CLI 和完全手动两种方式。
+- [在 Next.js 中使用](https://kejie1.github.io/liquid-glass-ui/zh/docs/nextjs/)：App Router、Pages Router、Tailwind、支持的版本。
+- [主题色与玻璃模式](https://kejie1.github.io/liquid-glass-ui/zh/docs/theme/)：13 个预设、自定义颜色、`ThemeScript`、`auto` 怎么判断设备。
+- [无障碍](https://kejie1.github.io/liquid-glass-ui/zh/docs/accessibility/)：系统偏好、对比度、键盘与语义。
+- [浏览器支持](https://kejie1.github.io/liquid-glass-ui/zh/docs/browser-support/)：各引擎画哪一档材质，哪里降级。
 - [参考](./docs/reference.md)：玻璃原语、降级与性能模式、主题的完整说明和全部组件对照表。
 
 ## 浏览器与版本
@@ -117,7 +117,7 @@ npx liquid-glass-elements@latest list            # 全部组件
 | Safari 16.4+、Firefox 121+         | 磨砂（`LiquiBackdrop` 内折射一份已知背景），边缘光仍在 |
 | 开启“降低透明度”                   | 实色表面                                               |
 
-React 18.2+ / 19，Next.js 14.2 / 15 / 16（App Router）。完整兼容表见[在 Next.js 中使用](https://kejie1.github.io/liquid-glass-ui/?path=/docs/%E5%BC%80%E5%A7%8B%E4%BD%BF%E7%94%A8-%E5%9C%A8-next-js-%E4%B8%AD%E4%BD%BF%E7%94%A8--docs)。包体积（gzip）：只用 `Button` 约 11 kB，全部样式约 19 kB；发布时由 `npm run size` 对照预算检查。
+React 18.2+ / 19，Next.js 14.2 / 15 / 16（App Router）。完整兼容表见[在 Next.js 中使用](https://kejie1.github.io/liquid-glass-ui/zh/docs/nextjs/)。包体积（gzip）：只用 `Button` 约 11 kB，全部样式约 19 kB；发布时由 `npm run size` 对照预算检查。
 
 ## 材质与设计依据
 

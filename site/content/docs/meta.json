@@ -1,4 +1,13 @@
 {
   "title": "Docs",
-  "pages": ["---Getting Started---", "index", "installation", "...components"]
+  "pages": [
+    "---Getting Started---",
+    "index",
+    "installation",
+    "theme",
+    "nextjs",
+    "accessibility",
+    "browser-support",
+    "...components"
+  ]
 }

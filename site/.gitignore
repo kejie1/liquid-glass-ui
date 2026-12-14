@@ -7,3 +7,8 @@ next-env.d.ts
 # written by scripts/generate.mjs from the repository's stories, i18n and props data
 /content/docs/components/
 /lib/generated/
+.examples/
+/content/docs/theme*.mdx
+/content/docs/nextjs*.mdx
+/content/docs/accessibility*.mdx
+/content/docs/browser-support*.mdx

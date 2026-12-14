@@ -15,7 +15,7 @@
 //
 //   node scripts/generate.mjs
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
-import { basename, join, relative } from 'node:path'
+import { basename, dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 import * as prettier from 'prettier'
@@ -31,20 +31,9 @@ const manifest = readJson('cli/manifest.json')
 const descriptions = readJson('i18n/components.json')
 const a11y = readJson('i18n/a11y.json')
 const storiesZh = readJson('i18n/stories/zh.json')
+const titlesZh = readJson('i18n/stories/titles.zh.json')
 const prettierConfig = (await prettier.resolveConfig(join(root, 'package.json'))) ?? {}
 
-/** Pages with live previews and examples; the others get install, API and accessibility. */
-const FULL = new Set(['Button', 'Switch', 'Slider', 'Dialog', 'DatePicker'])
-const CATEGORY_ORDER = [
-  'Controls',
-  'Forms',
-  'Navigation',
-  'Overlays',
-  'Content',
-  'Layout',
-  'Status',
-  'Material',
-]
 const CATEGORY_ZH = {
   Controls: '控件',
   Forms: '表单',
@@ -129,7 +118,9 @@ function literal(node) {
         out[p.name.getText().replace(/^['"]|['"]$/g, '')] = literal(p.initializer)
     return out
   }
-  return { __expr: node.getText() }
+  const expr = { __expr: node.getText() }
+  Object.defineProperty(expr, 'node', { value: node })
+  return expr
 }
 const unwrap = (n) => {
   while (
@@ -193,6 +184,7 @@ function parseStories(file) {
             render: p('render'),
             tags: literal(p('tags')?.initializer) ?? [],
             inline: params?.docs?.story?.inline !== false,
+            frameHeight: Number(params?.docs?.story?.iframeHeight) || undefined,
             description: jsdoc(st),
           })
         } else locals.set(name, st)
@@ -235,10 +227,121 @@ function jsxOf(component, args) {
   return `<${open}>${inner}</${open.split(' ')[0]}>`
 }
 
+/** Story-only helper modules (src/stories/*): their declarations are copied into examples. */
+const helperModules = new Map()
+function helperModule(fromFile, spec) {
+  const base = join(dirname(fromFile), spec)
+  const file = ['.tsx', '.ts', '/index.tsx', '/index.ts'].map((x) => base + x).find(existsSync)
+  if (!file) throw new Error(`can't resolve ${spec} from ${fromFile}`)
+  if (!helperModules.has(file)) {
+    const sf = ts.createSourceFile(
+      file,
+      readFileSync(file, 'utf8'),
+      ts.ScriptTarget.Latest,
+      true,
+      ts.ScriptKind.TSX,
+    )
+    const decls = new Map()
+    for (const st of sf.statements) {
+      const text = st.getText().replace(/^export\s+(default\s+)?/, '')
+      if (ts.isVariableStatement(st))
+        for (const d of st.declarationList.declarations) decls.set(d.name.getText(), { st, text })
+      else if (
+        (ts.isFunctionDeclaration(st) ||
+          ts.isClassDeclaration(st) ||
+          ts.isTypeAliasDeclaration(st) ||
+          ts.isInterfaceDeclaration(st)) &&
+        st.name
+      )
+        decls.set(st.name.text, { st, text })
+    }
+    helperModules.set(file, decls)
+  }
+  return helperModules.get(file)
+}
+const isHelperModule = (spec) => spec.startsWith('.') && /(^|\/)stories\//.test(spec)
+
+/** Example code shows what an app would write: no dates pinned for screenshots. */
+const EXAMPLE_REWRITES = [
+  [/new Date\(2026, 11, 9\)/g, 'new Date()'],
+  [
+    /\(day: number, month = 11\) => new Date\(2026, month, day\)/g,
+    '(day: number, monthOffset = 0) =>\n  new Date(TODAY.getFullYear(), TODAY.getMonth() + monthOffset, day)',
+  ],
+  [/\bd\((\d+), 0\)/g, 'd($1, 1)'],
+  [/new Date\('2026-12-10T18:00:00Z'\)/g, 'new Date()'],
+  [/\s+today="2026-12-11"/g, ''],
+  [/(type="date" aria-label="Date") defaultValue="2026-12-09"/g, '$1'],
+]
+
+const DEMO_RULES = [
+  ...readFileSync(join(root, '.storybook/preview.css'), 'utf8').matchAll(/([^{}]+)\{([^{}]*)\}/g),
+]
+  .map(([, sel, decls]) => {
+    const selector = sel.replace(/\/\*[\s\S]*?\*\//g, '').trim()
+    const classes = selector.match(/\blg-[\w-]*demo[\w-]*/g) ?? []
+    const body = decls
+      .trim()
+      .split('\n')
+      .map((l) => `  ${l.trim()}`)
+      .join('\n')
+    return { classes, text: `${selector} {\n${body}\n}` }
+  })
+  .filter((r) => r.classes.length)
+
+/** JS source for an args object (expressions kept as written). */
+function objectSource(args) {
+  const val = (v) =>
+    v && typeof v === 'object' && '__expr' in v
+      ? v.__expr
+      : Array.isArray(v)
+        ? `[${v.map(val).join(', ')}]`
+        : v && typeof v === 'object'
+          ? objectSource(v)
+          : JSON.stringify(v)
+  return `{ ${Object.entries(args)
+    .map(([k, v]) => `${/^[A-Za-z_$][\w$]*$/.test(k) ? k : JSON.stringify(k)}: ${val(v)}`)
+    .join(', ')} }`
+}
+/** Expression nodes inside args, so the helpers they use come along. */
+function argNodes(v, out = []) {
+  if (v && typeof v === 'object') {
+    if ('__expr' in v) out.push(v.node)
+    else for (const x of Object.values(v)) argNodes(x, out)
+  }
+  return out
+}
+
+/** `{...args}` spreads become attributes, minus any the element sets itself. */
+function spreadArgs(fnNode, argsParam, args) {
+  const edits = []
+  const visit = (n) => {
+    if (ts.isJsxAttributes(n)) {
+      const own = new Set(n.properties.filter(ts.isJsxAttribute).map((a) => a.name.getText()))
+      for (const a of n.properties)
+        if (ts.isJsxSpreadAttribute(a) && a.expression.getText() === argsParam) {
+          const rest = Object.fromEntries(Object.entries(args).filter(([k]) => !own.has(k)))
+          edits.push([a.getStart(), a.getEnd(), jsxAttrs(rest)])
+        }
+    }
+    ts.forEachChild(n, visit)
+  }
+  visit(fnNode)
+  return edits
+}
+
 /** Identifiers a node uses (JSX tags included). */
 function usedNames(node, out = new Set()) {
   const visit = (n) => {
-    if (ts.isIdentifier(n)) out.add(n.text)
+    if (ts.isIdentifier(n)) {
+      const p = n.parent
+      const isKey =
+        p &&
+        ((ts.isJsxAttribute(p) && p.name === n) ||
+          (ts.isPropertyAccessExpression(p) && p.name === n) ||
+          (ts.isPropertyAssignment(p) && p.name === n))
+      if (!isKey) out.add(n.text)
+    }
     ts.forEachChild(n, visit)
   }
   visit(node)
@@ -259,18 +362,51 @@ async function storyCode(parsed, story) {
     const argsParam = fn.parameters?.[0]?.name?.getText()
     let b = fn.body
     if (b && !ts.isBlock(b)) {
-      let jsx = unwrap(b).getText()
-      if (argsParam)
-        jsx = jsx.replace(new RegExp(`\\{\\.\\.\\.${argsParam}\\}`, 'g'), jsxAttrs(args))
+      const node = unwrap(b)
+      let jsx = node.getText()
+      if (argsParam) {
+        const start = node.getStart()
+        for (const [from, to, text] of spreadArgs(node, argsParam, args).reverse())
+          jsx = jsx.slice(0, from - start) + text + jsx.slice(to - start)
+        nodes.push(...argNodes(args))
+      }
       jsxOnly = jsx
       body = `return (\n${jsx}\n)`
     } else if (b) {
-      body = b.statements.map((s) => s.getText()).join('\n')
-      if (argsParam) body = `const ${argsParam} = ${JSON.stringify(args)}\n${body}`
+      let stmts = [...b.statements]
+      // `function Demo() {…}; return <Demo />` — the inner component is the example itself
+      // (a component declared during render would remount on every render).
+      const last = stmts.at(-1)
+      const ret = last && ts.isReturnStatement(last) && last.expression && unwrap(last.expression)
+      const tag = ret && ts.isJsxSelfClosingElement(ret) && !ret.attributes.properties.length
+      const inner =
+        tag &&
+        stmts.find(
+          (st) =>
+            ts.isFunctionDeclaration(st) &&
+            st.name?.text === ret.tagName.getText() &&
+            !st.parameters.length,
+        )
+      if (inner) {
+        for (const st of stmts)
+          if (st !== inner && st !== last) {
+            if (ts.isVariableStatement(st))
+              for (const d of st.declarationList.declarations)
+                parsed.locals.set(d.name.getText(), st)
+            else if (st.name) parsed.locals.set(st.name.text, st)
+          }
+        stmts = [...inner.body.statements]
+      }
+      body = stmts.map((s) => s.getText()).join('\n')
+      if (argsParam) {
+        body = `const ${argsParam} = ${objectSource(args)}\n${body}`
+        nodes.push(...argNodes(args))
+      }
     }
   } else {
     jsxOnly = jsxOf(parsed.meta.component, args)
     body = `return ${jsxOnly}`
+    nodes.push(...argNodes(args))
   }
   // Helpers declared in the stories file, in source order, with what they use in turn.
   const names = usedNames(ts.factory.createIdentifier('x'))
@@ -290,43 +426,87 @@ async function storyCode(parsed, story) {
   const helpers = [...parsed.locals]
     .filter(([n]) => helperNames.has(n))
     .map(([, st]) => st.getText())
+  // Names from story-only helper modules: copy their declarations (and what those use) in.
+  const fromHelpers = []
+  const seen = new Set()
+  const pull = (name, spec) => {
+    const decls = helperModule(parsed.file, spec)
+    const d = decls.get(name)
+    if (!d || seen.has(d.st)) return
+    seen.add(d.st)
+    for (const used of usedNames(d.st)) if (used !== name && decls.has(used)) pull(used, spec)
+    fromHelpers.push(d.text)
+  }
+  for (const name of names) {
+    const imp = parsed.imports.get(name)
+    if (imp && isHelperModule(imp.module)) pull(imp.imported ?? name, imp.module)
+  }
+  helpers.unshift(...fromHelpers)
   // Imports: the library's own modules become the package; others stay as they are.
   const lib = new Set()
   const libTypes = new Set()
   const others = new Map()
   for (const name of names) {
     const imp = parsed.imports.get(name)
-    if (!imp || imp.module.startsWith('@storybook') || imp.module.startsWith('storybook')) continue
+    if (
+      !imp ||
+      imp.module.startsWith('@storybook') ||
+      imp.module.startsWith('storybook') ||
+      isHelperModule(imp.module)
+    )
+      continue
     if (imp.module.startsWith('.')) (imp.type ? libTypes : lib).add(imp.imported ?? name)
     else {
       const list = others.get(imp.module) ?? []
-      list.push(
-        imp.default ? { def: name } : imp.imported === name ? name : `${imp.imported} as ${name}`,
-      )
+      const spec = imp.imported === name ? name : `${imp.imported} as ${name}`
+      list.push(imp.default ? { def: name } : imp.type ? `type ${spec}` : spec)
       others.set(imp.module, list)
     }
+  }
+  // `React.ReactNode` and friends become named type imports, so no global React is assumed.
+  const reactTypes = new Set()
+  const deReact = (text) => text.replace(/\bReact\.([A-Z]\w*)/g, (_, t) => (reactTypes.add(t), t))
+  for (let i = 0; i < helpers.length; i++) helpers[i] = deReact(helpers[i])
+  body = deReact(body)
+  if (reactTypes.size) {
+    const list = others.get('react') ?? []
+    for (const t of reactTypes) if (!list.includes(`type ${t}`)) list.push(`type ${t}`)
+    others.set('react', list)
   }
   const lines = []
   for (const [mod, list] of others) {
     const def = list.find((x) => typeof x === 'object')
-    const named = list.filter((x) => typeof x === 'string')
+    let named = list.filter((x) => typeof x === 'string')
+    const typeOnly = !def && named.every((x) => x.startsWith('type '))
+    if (typeOnly) named = named.map((x) => x.slice(5))
     lines.push(
-      `import ${[def?.def, named.length ? `{ ${named.join(', ')} }` : ''].filter(Boolean).join(', ')} from '${mod}'`,
+      `import ${typeOnly ? 'type ' : ''}${[def?.def, named.length ? `{ ${named.join(', ')} }` : ''].filter(Boolean).join(', ')} from '${mod}'`,
     )
   }
   if (lib.size) lines.push(`import { ${[...lib].sort().join(', ')} } from 'liquid-glass-elements'`)
   if (libTypes.size)
     lines.push(`import type { ${[...libTypes].sort().join(', ')} } from 'liquid-glass-elements'`)
   const source = `${lines.join('\n')}\n\n${helpers.join('\n\n')}${helpers.length ? '\n\n' : ''}export function ${fnName}() {\n${body}\n}\n`
-  let code = source
+  let code = EXAMPLE_REWRITES.reduce((src, [re, to]) => src.replace(re, to), source)
   try {
-    code = await prettier.format(source, {
+    code = await prettier.format(code, {
       ...prettierConfig,
       parser: 'typescript',
       printWidth: 88,
     })
   } catch {
     /* show it unformatted */
+  }
+  // EXAMPLES_OUT=dir writes every example as a file, so they can be typechecked on their own.
+  if (process.env.EXAMPLES_OUT) {
+    mkdirSync(process.env.EXAMPLES_OUT, { recursive: true })
+    writeFileSync(
+      join(
+        process.env.EXAMPLES_OUT,
+        `${basename(parsed.file, '.stories.tsx')}.${story.exportName}.tsx`,
+      ),
+      code,
+    )
   }
   let usage
   if (jsxOnly) {
@@ -346,7 +526,32 @@ async function storyCode(parsed, story) {
       usage = jsxOnly
     }
   }
-  return { code: code.trim(), usage }
+  // Story-only classes (.storybook/preview.css) the example uses ship as a demo.css next to it.
+  const used = new Set(code.match(/\blg-[\w-]*demo[\w-]*/g) ?? [])
+  const css = DEMO_RULES.filter((r) => r.classes.some((c) => used.has(c)))
+    .map((r) => r.text)
+    .join('\n\n')
+  return { code: code.trim(), usage, css }
+}
+
+/** A case-insensitive A–Z compare that gives the same order on every page and language. */
+const byName = (a, b) =>
+  a.localeCompare(b, 'en', { sensitivity: 'base' }) || a.localeCompare(b, 'en')
+
+function orderExports(folder, exports, parsedFiles) {
+  const stories = parsedFiles.map((p) => p.text.slice(p.text.indexOf('export default'))).join('\n')
+  const firstUse = (name) => {
+    const m = new RegExp(`<${name}[\\s/>]`).exec(stories)
+    return m ? m.index : Infinity
+  }
+  const indexOrder = exports.map((e) => e.name)
+  return [...exports].sort((a, b) => {
+    if (a.name === folder) return -1
+    if (b.name === folder) return 1
+    return (
+      firstUse(a.name) - firstUse(b.name) || indexOrder.indexOf(a.name) - indexOrder.indexOf(b.name)
+    )
+  })
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -374,6 +579,8 @@ mkdirSync(outDir, { recursive: true })
 mkdirSync(join(site, 'lib/generated'), { recursive: true })
 
 const loaders = new Map()
+const frames = []
+const missingTitles = []
 const pages = []
 
 for (const item of componentItems) {
@@ -394,7 +601,7 @@ for (const item of componentItems) {
   const main = parsedFiles[0]
   const category = main?.meta.title?.split('/')[0] ?? 'Components'
   const slug = kebab(folder)
-  const full = FULL.has(folder)
+  const full = parsedFiles.some((p) => p.stories.length)
   const storybookUrl = main?.meta.title
     ? `${SITE}/storybook/?path=/docs/${main.meta.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}--docs`
     : `${SITE}/storybook/`
@@ -405,13 +612,21 @@ for (const item of componentItems) {
     for (const parsed of parsedFiles) {
       const key = `${folder}/${basename(parsed.file, '.stories.tsx')}`
       for (const story of parsed.stories) {
-        if (!story.inline || story.tags.includes('!autodocs') || story.tags.includes('!dev'))
-          continue
+        if (story.tags.includes('!autodocs') || story.tags.includes('!dev')) continue
+        // A story that opens itself runs in a frame of its own.
+        const frame = story.inline ? undefined : Math.max(story.frameHeight ?? 420, 320)
+        if (frame) frames.push({ file: key, story: story.exportName })
         loaders.set(key, relative(join(site, 'lib/generated'), parsed.file).replace(/\.tsx$/, ''))
-        const { code, usage } = await storyCode(parsed, story)
+        const { code, usage, css } = await storyCode(parsed, story)
         examples.push({
           key,
+          css,
           story,
+          frame,
+          titleZh:
+            titlesZh[basename(parsed.file, '.stories.tsx')]?.[story.exportName] ??
+            titlesZh['*']?.[story.exportName] ??
+            (missingTitles.push(`${basename(parsed.file)} › ${story.exportName}`), undefined),
           code,
           usage,
           zh: storiesZh[basename(parsed.file, '.stories.tsx')]?.[story.exportName],
@@ -423,6 +638,10 @@ for (const item of componentItems) {
   const props = existsSync(propsFile)
     ? JSON.parse(readFileSync(propsFile, 'utf8'))
     : { exports: [] }
+  // API order: the main export, then the parts in the order the stories compose them
+  // (Dialog → DialogTrigger → DialogContent → DialogHeader → DialogTitle …), then the rest in
+  // index.ts order.
+  props.exports = orderExports(folder, props.exports, parsedFiles)
   const exportNames = props.exports.map((e) => e.name)
 
   // Install: the registry slug, the CLI name, npm deps and the files to copy by hand.
@@ -443,12 +662,17 @@ for (const item of componentItems) {
       '---',
       '',
     )
+    out.push(
+      `<ComponentCategory label=${attr(lang === 'zh' ? (CATEGORY_ZH[category] ?? category) : category)} />`,
+      '',
+    )
     if (full && examples[0]) {
       const e = examples[0]
       out.push(
-        `<ComponentPreview file=${attr(e.key)} story=${attr(e.story.exportName)} lang=${attr(lang)}>`,
+        `<ComponentPreview file=${attr(e.key)} story=${attr(e.story.exportName)} lang=${attr(lang)}${e.frame ? ` frame={${e.frame}}` : ''}>`,
         '',
-        fence('tsx', e.code),
+        fence('tsx', e.code, e.css ? 'example.tsx' : undefined),
+        ...(e.css ? ['', fence('css', e.css, 'demo.css')] : []),
         '',
         '</ComponentPreview>',
         '',
@@ -520,11 +744,15 @@ for (const item of componentItems) {
         version: manifest.version,
       })
       out.push(
+        `<CollapsibleCode lang=${attr(lang)}>`,
+        '',
         fence(
           f.path.endsWith('.css') ? 'css' : f.path.endsWith('.tsx') ? 'tsx' : 'ts',
           code.trimEnd(),
           `${DEFAULT_DIR}/${f.target}`,
         ),
+        '',
+        '</CollapsibleCode>',
         '',
       )
     }
@@ -554,12 +782,13 @@ for (const item of componentItems) {
       out.push(`## ${t.examples}`, '')
       for (const e of examples.slice(1)) {
         const text = lang === 'zh' ? (e.zh ?? e.story.description) : e.story.description
-        out.push(`### ${e.story.title}`, '')
+        out.push(`### ${lang === 'zh' ? (e.titleZh ?? e.story.title) : e.story.title}`, '')
         if (text) out.push(mdx(text), '')
         out.push(
-          `<ComponentPreview file=${attr(e.key)} story=${attr(e.story.exportName)} lang=${attr(lang)}>`,
+          `<ComponentPreview file=${attr(e.key)} story=${attr(e.story.exportName)} lang=${attr(lang)}${e.frame ? ` frame={${e.frame}}` : ''}>`,
           '',
-          fence('tsx', e.code),
+          fence('tsx', e.code, e.css ? 'example.tsx' : undefined),
+          ...(e.css ? ['', fence('css', e.css, 'demo.css')] : []),
           '',
           '</ComponentPreview>',
           '',
@@ -591,29 +820,112 @@ for (const item of componentItems) {
   pages.push({ folder, slug, category, full })
 }
 
-// Sidebar: categories in a fixed order, components alphabetically inside.
-const byCategory = new Map()
-for (const p of pages) {
-  if (!byCategory.has(p.category)) byCategory.set(p.category, [])
-  byCategory.get(p.category).push(p)
-}
-const categories = [...byCategory.keys()].sort(
-  (a, b) => (CATEGORY_ORDER.indexOf(a) + 1 || 99) - (CATEGORY_ORDER.indexOf(b) + 1 || 99),
-)
+// Sidebar: one Components group, A–Z by name (case-insensitive), the same in both languages, as
+// on ui.shadcn.com. The page tree also drives the previous / next links. The category stays on
+// each page as a tag.
+const sorted = [...pages].sort((a, b) => byName(a.folder, b.folder))
 for (const lang of ['en', 'zh']) {
-  const list = []
-  for (const c of categories) {
-    list.push(`---${lang === 'zh' ? (CATEGORY_ZH[c] ?? c) : c}---`)
-    for (const p of byCategory.get(c).sort((a, b) => a.slug.localeCompare(b.slug)))
-      list.push(p.slug)
-  }
   writeFileSync(
     join(outDir, lang === 'en' ? 'meta.json' : `meta.${lang}.json`),
     JSON.stringify(
-      { title: lang === 'zh' ? '组件' : 'Components', root: false, defaultOpen: true, pages: list },
+      {
+        title: lang === 'zh' ? '组件' : 'Components',
+        pages: [`---${lang === 'zh' ? '组件' : 'Components'}---`, ...sorted.map((p) => p.slug)],
+      },
       null,
       2,
     ),
+  )
+}
+
+// Guides: the Storybook guide pages (zh in src/docs, en in i18n/guides/en) as site pages.
+const GUIDES = [
+  ['ThemeAndGlass', 'theme'],
+  ['NextJs', 'nextjs'],
+  ['Accessibility', 'accessibility'],
+  ['BrowserSupport', 'browser-support'],
+]
+// Storybook doc ids the guides link to -> site pages.
+const GUIDE_LINKS = {
+  '开始使用-主题与玻璃模式': 'theme',
+  '开始使用-在-next-js-中使用': 'nextjs',
+  '开始使用-无障碍': 'accessibility',
+  '开始使用-浏览器支持': 'browser-support',
+  '开始使用-手动安装（复制代码）': 'installation',
+  '开始使用-介绍': '',
+}
+const GUIDE_TEXT = [
+  [
+    "this site's **Contrast**, **Motion** and **Glass** toolbar items",
+    `the **Contrast**, **Motion** and **Glass** items in the [Storybook](${SITE}/storybook/) toolbar`,
+  ],
+  ['本站工具栏的', `[Storybook](${SITE}/storybook/) 工具栏的`],
+]
+async function guidePage(file, lang) {
+  const lines = readFileSync(file, 'utf8').split('\n')
+  const stories = new Map() // namespace -> stories file
+  let title
+  let fenced = false
+  const out = []
+  for (const line of lines) {
+    if (/^\s*(```|~~~)/.test(line)) fenced = !fenced
+    if (fenced || /^\s*(```|~~~)/.test(line)) {
+      out.push(line)
+      continue
+    }
+    const ns = line.match(/^import \* as (\w+) from '(.+)'$/)
+    if (ns) {
+      stories.set(ns[1], join(dirname(file), `${ns[2]}.tsx`))
+      continue
+    }
+    if (/^import .* from '.*'$/.test(line)) continue
+    if (/^<Meta\b.*\/>$|^<Localized\b.*>$|^<\/Localized>$/.test(line)) continue
+    const h1 = line.match(/^# (.+)$/)
+    if (h1 && !title) {
+      title = h1[1].trim()
+      continue
+    }
+    const canvas = line.match(/^<Canvas of=\{(\w+)\.(\w+)\} \/>$/)
+    if (canvas) {
+      const storiesFile = stories.get(canvas[1])
+      const parsed = parseStories(storiesFile)
+      const story = parsed.stories.find((st) => st.exportName === canvas[2])
+      if (!story) throw new Error(`${file}: no story ${canvas[1]}.${canvas[2]}`)
+      const key = `${basename(dirname(storiesFile)) === 'src' ? 'guides' : basename(dirname(storiesFile))}/${basename(storiesFile, '.stories.tsx')}`
+      loaders.set(key, relative(join(site, 'lib/generated'), storiesFile).replace(/\.tsx$/, ''))
+      const frame = story.inline ? undefined : Math.max(story.frameHeight ?? 420, 320)
+      if (frame && !frames.some((f) => f.file === key && f.story === story.exportName))
+        frames.push({ file: key, story: story.exportName })
+      const { code: c, css } = await storyCode(parsed, story)
+      out.push(
+        `<ComponentPreview file=${attr(key)} story=${attr(story.exportName)} lang=${attr(lang)}${frame ? ` frame={${frame}}` : ''}>`,
+        '',
+        fence('tsx', c, css ? 'example.tsx' : undefined),
+        ...(css ? ['', fence('css', css, 'demo.css')] : []),
+        '',
+        '</ComponentPreview>',
+      )
+      continue
+    }
+    let text = line.replace(/\(\?path=\/docs\/([^)]+?)--docs\)/g, (m, id) => {
+      if (!(id in GUIDE_LINKS)) throw new Error(`${file}: no site page for ${m}`)
+      return `(/docs/${GUIDE_LINKS[id]})`.replace(/\/\)$/, ')')
+    })
+    for (const [from, to] of GUIDE_TEXT) text = text.replace(from, to)
+    out.push(text)
+  }
+  if (!title) throw new Error(`${file}: no title`)
+  while (out[0] === '') out.shift()
+  return `---\ntitle: ${JSON.stringify(title)}\n---\n\n{/* Written by site/scripts/generate.mjs from ${relative(root, file)}. Do not edit. */}\n\n${out.join('\n').trim()}\n`
+}
+for (const [name, slug] of GUIDES) {
+  writeFileSync(
+    join(site, `content/docs/${slug}.mdx`),
+    await guidePage(join(root, 'i18n/guides/en', `${name}.mdx`), 'en'),
+  )
+  writeFileSync(
+    join(site, `content/docs/${slug}.zh.mdx`),
+    await guidePage(join(root, 'src/docs', `${name}.mdx`), 'zh'),
   )
 }
 
@@ -622,10 +934,17 @@ const loaderLines = [...loaders].map(
   ([key, path]) =>
     `  ${JSON.stringify(key)}: () => import(${JSON.stringify(path.startsWith('.') ? path : `./${path}`)}),`,
 )
+writeFileSync(join(site, 'lib/generated/frames.json'), JSON.stringify(frames, null, 2))
 writeFileSync(
   join(site, 'lib/generated/stories.ts'),
   `// Written by scripts/generate.mjs. Do not edit.\nexport const storyLoaders: Record<string, () => Promise<Record<string, unknown>>> = {\n${loaderLines.join('\n')}\n}\n`,
 )
+if (missingTitles.length) {
+  console.error(
+    `No Chinese example title (i18n/stories/titles.zh.json):\n  ${missingTitles.join('\n  ')}`,
+  )
+  process.exit(1)
+}
 console.log(
   `docs site: ${pages.length} component pages (${pages.filter((p) => p.full).length} with live examples), ${loaders.size} story files`,
 )

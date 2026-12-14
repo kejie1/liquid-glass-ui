@@ -7,7 +7,8 @@
     "dev": "npm run generate && next dev -p 3100",
     "build": "npm run generate && next build",
     "start": "node ../scripts/serve-static.mjs out 3100",
-    "typecheck": "npm run generate && next typegen && tsc --noEmit"
+    "typecheck": "npm run generate && next typegen && tsc --noEmit",
+    "check:examples": "node scripts/check-examples.mjs"
   },
   "dependencies": {
     "@orama/tokenizers": "^3.1.18",

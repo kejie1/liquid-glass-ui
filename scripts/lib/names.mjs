@@ -14,3 +14,10 @@ export const SITE = 'https://kejie1.github.io/liquid-glass-ui'
 export const NAMESPACE = '@liquid-glass'
 /** The registry's base item: the glass engine, theme, tokens, all CSS and the helpers. */
 export const CORE_ITEM = 'liquid-glass'
+/** Storybook, published under the docs site. */
+export const STORYBOOK = `${SITE}/storybook`
+/** A component's page on the docs site (`lang`: `en` or `zh`). */
+export const componentPage = (name, lang = 'en') =>
+  `${SITE}/${lang}/docs/components/${kebab(name)}/`
+/** A guide on the docs site: '' (introduction), installation, theme, nextjs, accessibility, browser-support. */
+export const guidePage = (slug, lang = 'en') => `${SITE}/${lang}/docs/${slug ? `${slug}/` : ''}`

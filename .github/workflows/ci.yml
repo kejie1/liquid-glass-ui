@@ -90,6 +90,46 @@ jobs:
           path: storybook-static
           retention-days: 3
 
+  # The docs site (site/): generated pages, types, every example typechecked on its own, the
+  # static build, then the assembled Pages artifact opened page by page in Chromium.
+  docs-site:
+    name: Docs site · build and smoke
+    needs: storybook
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            site/package-lock.json
+      - run: npm ci
+      - run: npm ci --prefix site
+      - uses: actions/download-artifact@v8
+        with:
+          name: storybook-static
+          path: storybook-static
+      - name: Registry, llms and props data
+        run: npm run site-files
+      - name: Generate pages and typecheck the site
+        run: npm run typecheck --prefix site
+      - name: Every example compiles on its own
+        run: npm run check:examples --prefix site
+      - run: npm run build --prefix site
+      - name: Assemble the Pages artifact
+        run: node site/scripts/assemble.mjs _site
+      - name: Playwright browsers (cached by version)
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-chromium
+      - run: npx playwright install --with-deps chromium
+      - name: Smoke (every page and preview, both languages; redirects; registry, llms, Storybook)
+        run: node site/scripts/smoke.mjs _site
+
   # Smoke tests, theme/accent/glass-mode tests and the axe accessibility suite, on Chromium.
   e2e-chromium:
     name: Browser tests · Chromium (smoke + a11y)

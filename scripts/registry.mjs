@@ -33,7 +33,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { componentInfo, summaryOf } from './lib/component-info.mjs'
-import { CORE_ITEM, NAMESPACE, SITE, kebab } from './lib/names.mjs'
+import { CORE_ITEM, NAMESPACE, SITE, componentPage, kebab } from './lib/names.mjs'
 import { DEFAULT_DIR, buildStylesheet, resolveItems, transformFile } from '../cli/lib/transform.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -170,7 +170,7 @@ export function buildRegistry() {
       meta: {
         version: manifest.version,
         ...(info.group ? { group: info.group } : {}),
-        docs: `${SITE}/?path=/docs/${kebab(info.group ?? '')}-${kebab(item.name).replace(/-/g, '')}--docs`,
+        docs: componentPage(item.name),
       },
     })
   }

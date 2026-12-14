@@ -17,6 +17,16 @@ interface PropsFile {
   exports: { name: string; rows: Row[] }[]
 }
 
+/** `aria-*` after the component's own props, `data-*` last; A–Z (case-insensitive) in each group. */
+const group = (name: string) => (name.startsWith('aria-') ? 1 : name.startsWith('data-') ? 2 : 0)
+function byProp(a: Row, b: Row) {
+  return (
+    group(a.name) - group(b.name) ||
+    a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }) ||
+    a.name.localeCompare(b.name, 'en')
+  )
+}
+
 /**
  * One export's props, from generated/props/<Folder>.json (`npm run docs:props` in the
  * repository: the English JSDoc in src/, the Chinese in i18n/props).
@@ -32,7 +42,7 @@ export function PropsTable({
 }) {
   const file = join(process.cwd(), '..', 'generated/props', `${folder}.json`)
   const data = JSON.parse(readFileSync(file, 'utf8')) as PropsFile
-  const rows = data.exports.find((e) => e.name === name)?.rows ?? []
+  const rows = [...(data.exports.find((e) => e.name === name)?.rows ?? [])].sort(byProp)
   const type: Record<
     string,
     { type: ReactNode; description?: ReactNode; default?: ReactNode; required?: boolean }

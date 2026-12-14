@@ -1,11 +1,12 @@
-# Docs site (preview)
+# Docs site
 
 A shadcn/ui-style documentation site for `liquid-glass-elements`: one page per component with a live
 **Preview / Code**, install tabs (**shadcn CLI**, our **CLI**, **npm**, **Manual**), usage,
 examples, the **API reference** and **accessibility** notes, in English and Chinese, light and dark.
 
 Next.js 16 (App Router, `output: 'export'`) + [Fumadocs](https://fumadocs.dev) 16 (notebook layout,
-static Orama search, i18n). Not deployed yet; Storybook is still the live site.
+static Orama search, i18n). Live at https://kejie1.github.io/liquid-glass-ui/, with Storybook at
+`/storybook/`.
 
 ## Run it
 
@@ -23,57 +24,48 @@ DOCS_BASE_PATH= npm run build   # the same, served from the root of a local serv
 
 | Content                                                | Source                                                                                                                           |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| Sidebar (categories and order)                         | story `meta.title` (`Controls/Button`) — `scripts/generate.mjs`                                                                  |
+| Sidebar                                                | one Components group, A–Z (`scripts/generate.mjs`); the story category shows as a tag on the page                                |
 | Title, one-line description (en/zh)                    | `i18n/components.json`                                                                                                           |
 | Live previews + copy-ready code                        | `src/components/*/*.stories.tsx` (rendered live, code from the AST, imports rewritten to the package, helpers inlined, Prettier) |
-| Example descriptions                                   | story JSDoc (en), `i18n/stories/zh.json` (zh)                                                                                    |
+| Example titles and descriptions                        | story name and JSDoc (en), `i18n/stories/titles.zh.json` and `i18n/stories/zh.json` (zh)                                         |
+| Guides: Theme, Next.js, Accessibility, Browser support | the Storybook guides (`i18n/guides/en/*.mdx`, `src/docs/*.mdx`), converted by `scripts/generate.mjs`                             |
 | Install tabs (registry URL, CLI name, npm deps, files) | `cli/manifest.json`, `cli/lib/transform.mjs` (the same transform `add` uses)                                                     |
 | API reference                                          | `generated/props/<Folder>.json` (`npm run docs:props`: JSDoc + `i18n/props`)                                                     |
 | Accessibility                                          | `i18n/a11y.json`                                                                                                                 |
 | Introduction, Installation (`content/docs/*.mdx`)      | hand-written (en + `.zh.mdx`)                                                                                                    |
 
-`npm run generate` writes `content/docs/components/*.mdx` and `lib/generated/stories.ts`
-(gitignored). Pages listed in `FULL` in `scripts/generate.mjs` get previews and examples; the rest get
-title, install, API and accessibility plus a link to Storybook.
+`npm run generate` writes `content/docs/components/*.mdx`, the four guide pages,
+`lib/generated/stories.ts` and `lib/generated/frames.json` (all gitignored). Stories that open
+themselves (`parameters.docs.story.inline: false`: dialogs, sheets, menus) render in a frame
+(`app/[lang]/preview/…`) so they stay inside their example. `npm run check:examples` compiles every
+example as its own file against the package, the way it is pasted into an app.
 
-## Deployment plan (not done yet)
+## Deployment
 
-Target layout on GitHub Pages (`https://kejie1.github.io/liquid-glass-ui/`):
+GitHub Pages (`https://kejie1.github.io/liquid-glass-ui/`) serves one artifact, put together by
+`site/scripts/assemble.mjs` in `.github/workflows/pages.yml`:
 
 | URL                                  | From                                                                                  |
 | ------------------------------------ | ------------------------------------------------------------------------------------- |
 | `/` → `/en/docs/` or `/zh/docs/`     | `site/public/index.html` (language redirect; `/?path=…` goes to `/storybook/?path=…`) |
 | `/en/docs/…`, `/zh/docs/…`           | `site/out`                                                                            |
 | `/storybook/`                        | `storybook-static` (relative URLs, works in a sub-folder)                             |
-| `/r/<name>.json`, `/r/registry.json` | `generated/site/r` — **unchanged URLs**                                               |
-| `/llms.txt`, `/llms-full.txt`        | `generated/site` — **unchanged URLs**                                                 |
+| `/r/<name>.json`, `/r/registry.json` | `generated/site/r` — the URLs they always had                                         |
+| `/llms.txt`, `/llms-full.txt`        | `generated/site` — the URLs they always had                                           |
 
-`.github/workflows/pages.yml`, build job:
+Locally:
 
-```yaml
-- run: npm ci
-- run: npm ci --prefix site
-- run: npm run build-storybook # also runs site-files: generated/site + generated/props
-- run: npm run build --prefix site # DOCS_BASE_PATH defaults to /liquid-glass-ui
-- name: Assemble the Pages artifact
-  run: |
-    mkdir -p _site
-    cp -r site/out/. _site/
-    cp -r storybook-static _site/storybook
-    rm -rf _site/storybook/r _site/storybook/llms.txt _site/storybook/llms-full.txt
-    cp -r generated/site/. _site/       # r/, llms.txt, llms-full.txt at the root, as today
-    test -f _site/r/registry.json && test -f _site/llms.txt && test -f _site/storybook/index.html
-- uses: actions/upload-pages-artifact@v5
-  with:
-    path: _site
+```sh
+npm run build-storybook          # also writes generated/site and generated/props
+npm run build --prefix site
+node site/scripts/assemble.mjs   # -> _site
+node site/scripts/smoke.mjs      # serves _site under /liquid-glass-ui/ and opens every page
 ```
 
-Also, in the same change:
+CI (`docs-site` job in `.github/workflows/ci.yml`) runs the site typecheck, `npm run check:examples`
+(every example on the site compiled as its own file against the package), the build, and the smoke
+test above, so a story, props or data change that breaks the site fails the PR. The e2e and visual
+tests keep testing `storybook-static`.
 
-- `.github/workflows/ci.yml`: a "Docs site" job (`npm ci`, `npm ci --prefix site`, `npm run docs:props`,
-  `npm run build --prefix site`, then a Playwright smoke test that opens a few pages in both languages
-  and fails on console errors), so a story or data change that breaks the site fails the PR.
-- Links that point at Storybook pages move to the new site: `docs` in `scripts/registry.mjs`
-  (each registry item), the component links in `scripts/llms.mjs`, the README, `package.json`
-  `homepage` stays the root. Old deep links keep working through the redirect above.
-- The e2e/visual tests keep testing `storybook-static` as today; nothing changes there.
+Docs links in `scripts/registry.mjs` (each item's `meta.docs`), `scripts/llms.mjs` and the README
+point to the site's pages (`scripts/lib/names.mjs` → `componentPage`, `guidePage`).

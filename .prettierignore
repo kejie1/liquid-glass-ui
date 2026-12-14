@@ -23,3 +23,10 @@ site/package-lock.json
 site/next-env.d.ts
 site/content/docs/components
 site/lib/generated
+site/.examples
+site/.source
+site/content/docs/theme*.mdx
+site/content/docs/nextjs*.mdx
+site/content/docs/accessibility*.mdx
+site/content/docs/browser-support*.mdx
+_site

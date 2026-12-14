@@ -15,7 +15,15 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 import { componentInfo, summaryOf } from './lib/component-info.mjs'
-import { CORE_ITEM, NAMESPACE, SITE, kebab } from './lib/names.mjs'
+import {
+  CORE_ITEM,
+  NAMESPACE,
+  SITE,
+  STORYBOOK,
+  componentPage,
+  guidePage,
+  kebab,
+} from './lib/names.mjs'
 import { npmDeps, resolveItems } from '../cli/lib/transform.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -33,9 +41,11 @@ const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 const manifest = JSON.parse(readFileSync(join(root, 'cli/manifest.json'), 'utf8'))
 const NAME = pkg.name
 const CLI = `npx ${NAME}@latest`
-const guideUrl = (id) => `${SITE}/?path=/docs/${encodeURIComponent(id)}--docs`
+// Components have a page on the docs site; GlassSurface (part of the core) is in Storybook.
 const docsUrl = (group, name) =>
-  `${SITE}/?path=/docs/${kebab(group ?? '')}-${name.toLowerCase()}--docs`
+  manifest.items[name]?.kind === 'component'
+    ? componentPage(name)
+    : `${STORYBOOK}/?path=/docs/${kebab(group ?? '')}-${name.toLowerCase()}--docs`
 
 // ── components, from the manifest and the stories ───────────────────────────────────────────
 
@@ -269,12 +279,12 @@ ${features.map((f) => f).join('\n')}
 
 ## Docs
 
-- [Introduction](${guideUrl('开始使用-介绍')}): overview and gallery
-- [Install by copying the source](${guideUrl('开始使用-手动安装（复制代码）')}): shadcn registry, CLI and manual copy
-- [Use with Next.js](${guideUrl('开始使用-在-next-js-中使用')}): App Router and Pages Router
-- [Theme and glass modes](${guideUrl('开始使用-主题与玻璃模式')}): accent colours, light/dark, performance modes
-- [Accessibility](${guideUrl('开始使用-无障碍')})
-- [Browser support](${guideUrl('开始使用-浏览器支持')})
+- [Introduction](${guidePage('')}): overview and gallery
+- [Install by copying the source](${guidePage('installation')}): shadcn registry, CLI and manual copy
+- [Use with Next.js](${guidePage('nextjs')}): App Router and Pages Router
+- [Theme and glass modes](${guidePage('theme')}): accent colours, light/dark, performance modes
+- [Accessibility](${guidePage('accessibility')})
+- [Browser support](${guidePage('browser-support')})
 - [Source and issues](https://github.com/kejie1/liquid-glass-ui)
 
 ${install}

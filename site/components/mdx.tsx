@@ -6,6 +6,8 @@ import type { MDXComponents } from 'mdx/types'
 import { ComponentPreview } from './preview'
 import { PropsTable } from './props-table'
 import { CoreFiles } from './core-files'
+import { ComponentCategory } from './component-category'
+import { CollapsibleCode } from './collapsible-code'
 
 export function getMDXComponents(components?: MDXComponents) {
   return {
@@ -18,6 +20,8 @@ export function getMDXComponents(components?: MDXComponents) {
     ComponentPreview,
     PropsTable,
     CoreFiles,
+    ComponentCategory,
+    CollapsibleCode,
     ...components,
   } satisfies MDXComponents
 }
