@@ -248,7 +248,10 @@ function Stage({
 }) {
   const [wallpaper, setWallpaper] = useState<Wallpaper>('valley')
   return (
-    <div className="docs-preview not-prose relative overflow-hidden rounded-xl border bg-fd-card">
+    <div
+      className="docs-preview not-prose relative overflow-hidden rounded-xl border bg-fd-card"
+      data-story={`${file}/${story}`}
+    >
       <WallpaperSwitch lang={lang} value={wallpaper} onChange={setWallpaper} />
       {frame ? (
         <Frame file={file} story={story} lang={lang} height={frame} wallpaper={wallpaper} />
@@ -275,7 +278,7 @@ export function FramedStory({ file, story, lang }: { file: string; story: string
     ? (v as Wallpaper)
     : 'valley'
   return (
-    <div className="docs-preview docs-preview-frame">
+    <div className="docs-preview docs-preview-frame" data-story={`${file}/${story}`}>
       <StoryStage file={file} story={story} lang={lang} wallpaper={wallpaper} fill />
     </div>
   )

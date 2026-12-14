@@ -13,9 +13,13 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-// A fixed "today" keeps the stories (and their screenshots) the same every day.
-const TODAY = new Date(2026, 11, 9)
-const d = (day: number, month = 11) => new Date(2026, month, day)
+// Today's date (midnight). The browser tests pin the clock to 2026-12-09, so their screenshots
+// stay the same every day.
+const now = new Date()
+const TODAY = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+/** A day of this month, or of the month `monthOffset` months away. */
+const d = (day: number, monthOffset = 0) =>
+  new Date(TODAY.getFullYear(), TODAY.getMonth() + monthOffset, day)
 
 function Inline({ children }: { children: React.ReactNode }) {
   return (
@@ -87,7 +91,7 @@ export const Fields: Story = {
       </Field>
       <Field disabled>
         <FieldLabel>Renewal</FieldLabel>
-        <DatePicker today={TODAY} defaultValue={d(1, 0)} />
+        <DatePicker today={TODAY} defaultValue={new Date(TODAY.getFullYear(), 0, 1)} />
       </Field>
     </div>
   ),
@@ -209,7 +213,10 @@ export const TimeZones: Story = {
       ['Pacific/Kiritimati', '基里巴斯 (UTC+14)'],
     ] as const
     function Demo() {
-      const [instant, setInstant] = useState<Date | null>(new Date('2026-12-10T18:00:00Z'))
+      const [instant, setInstant] = useState<Date | null>(
+        // Tomorrow, 18:00 UTC.
+        () => new Date(Date.UTC(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + 1, 18)),
+      )
       return (
         <div style={{ width: 380, display: 'grid', gap: 18 }}>
           {zones.map(([zone, label]) => (

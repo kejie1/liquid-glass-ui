@@ -694,5 +694,13 @@
   "toolbar.stripes": {
     "zh": "条纹",
     "en": "Stripes"
+  },
+  "manager.docsSite": {
+    "zh": "文档站",
+    "en": "Docs site"
+  },
+  "manager.docsSiteDesc": {
+    "zh": "在新文档站打开这个组件（预览、代码、安装和 API）",
+    "en": "Open this component on the docs site (preview, code, install and API)"
   }
 }

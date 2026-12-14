@@ -261,19 +261,6 @@ function helperModule(fromFile, spec) {
 }
 const isHelperModule = (spec) => spec.startsWith('.') && /(^|\/)stories\//.test(spec)
 
-/** Example code shows what an app would write: no dates pinned for screenshots. */
-const EXAMPLE_REWRITES = [
-  [/new Date\(2026, 11, 9\)/g, 'new Date()'],
-  [
-    /\(day: number, month = 11\) => new Date\(2026, month, day\)/g,
-    '(day: number, monthOffset = 0) =>\n  new Date(TODAY.getFullYear(), TODAY.getMonth() + monthOffset, day)',
-  ],
-  [/\bd\((\d+), 0\)/g, 'd($1, 1)'],
-  [/new Date\('2026-12-10T18:00:00Z'\)/g, 'new Date()'],
-  [/\s+today="2026-12-11"/g, ''],
-  [/(type="date" aria-label="Date") defaultValue="2026-12-09"/g, '$1'],
-]
-
 const DEMO_RULES = [
   ...readFileSync(join(root, '.storybook/preview.css'), 'utf8').matchAll(/([^{}]+)\{([^{}]*)\}/g),
 ]
@@ -487,7 +474,7 @@ async function storyCode(parsed, story) {
   if (libTypes.size)
     lines.push(`import type { ${[...libTypes].sort().join(', ')} } from 'liquid-glass-elements'`)
   const source = `${lines.join('\n')}\n\n${helpers.join('\n\n')}${helpers.length ? '\n\n' : ''}export function ${fnName}() {\n${body}\n}\n`
-  let code = EXAMPLE_REWRITES.reduce((src, [re, to]) => src.replace(re, to), source)
+  let code = source
   try {
     code = await prettier.format(code, {
       ...prettierConfig,

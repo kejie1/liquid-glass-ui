@@ -32,8 +32,20 @@ body {
   max-width: none;
   min-height: 260px;
   align-items: center;
-  justify-content: center;
+  /* A story wider than the preview scrolls sideways instead of being cut off on both sides. */
+  justify-content: safe center;
+  overflow-x: auto;
   padding: 40px 24px;
+}
+/* The accent board (Theme guide) is three fixed 360px columns in Storybook; here the cards wrap
+   to as many columns as fit. */
+.docs-preview[data-story='guides/accent/Board'] .lg-stage-frame > div {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 360px)) !important;
+  justify-content: center;
+  width: 100%;
+}
+.docs-preview[data-story='guides/accent/Board'] .lg-stage-frame > div .lg-card {
+  width: auto !important;
 }
 .docs-preview .lg-stage-photo[data-wallpaper='plain'] {
   background: var(--color-fd-background);

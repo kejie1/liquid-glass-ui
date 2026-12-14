@@ -1,5 +1,4 @@
-import { test } from '@playwright/test'
-import { openStory } from './helpers'
+import { openStory, test } from './helpers'
 
 // Visual review only (no pixel diffing): npm run test:browsers:shots
 

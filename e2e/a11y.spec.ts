@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { readFileSync } from 'node:fs'
-import { expect, test, type Page } from '@playwright/test'
-import { openStory, storyUrl, type Theme } from './helpers'
+import { expect, type Page } from '@playwright/test'
+import { openStory, storyUrl, test, type Theme } from './helpers'
 
 /**
  * Accessibility, on Chromium (axe-core runs in the page; the other engines add nothing for it):

@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test'
-import { collectErrors, openStory } from './helpers'
+import { expect } from '@playwright/test'
+import { collectErrors, openStory, test } from './helpers'
 
 /**
  * The accent tokens are pure CSS (color-mix, relative colour, @supports tiers), so each engine

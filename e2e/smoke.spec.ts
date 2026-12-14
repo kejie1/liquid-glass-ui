@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test'
-import { collectErrors, expectMaterialTier, openStory } from './helpers'
+import { expect } from '@playwright/test'
+import { collectErrors, expectMaterialTier, openStory, test } from './helpers'
 
 test.describe('render', () => {
   const stories = [

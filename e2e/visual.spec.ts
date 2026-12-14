@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { expect, test, type Page } from '@playwright/test'
-import { storyUrl } from './helpers'
+import { expect, type Page } from '@playwright/test'
+import { storyUrl, test } from './helpers'
 
 /**
  * Visual regression (Chromium, Linux): `npm run test:visual`.

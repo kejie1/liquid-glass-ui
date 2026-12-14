@@ -1,4 +1,17 @@
-import { expect, type Page } from '@playwright/test'
+import { test as base, expect, type Page } from '@playwright/test'
+
+/**
+ * The stories use the real date (the DatePicker stories show this month), so every browser test
+ * pins the page's clock to noon on 2026-12-09, local time: the screenshots and the dates the
+ * tests look for stay the same every day. Timers and animations keep running.
+ */
+export const STORY_NOW = new Date(2026, 11, 9, 12)
+export const test = base.extend({
+  page: async ({ page }, provide) => {
+    await page.clock.setFixedTime(STORY_NOW)
+    await provide(page)
+  },
+})
 
 export type Theme = 'light' | 'dark'
 export type Tier = 'refract' | 'copy' | 'frost' | 'clear' | 'solid'

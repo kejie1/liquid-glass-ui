@@ -6,8 +6,8 @@ import Link from 'fumadocs-core/link'
 import { createRelativeLink } from 'fumadocs-ui/mdx'
 import { getMDXComponents } from '@/components/mdx'
 import { source } from '@/lib/source'
-import { inline } from '@/lib/inline'
-import { GITHUB } from '@/lib/site'
+import { inline, plain } from '@/lib/inline'
+import { GITHUB, SITE } from '@/lib/site'
 
 type Params = Promise<{ lang: string; slug?: string[] }>
 
@@ -45,9 +45,20 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { lang, slug } = await params
   const page = source.getPage(slug, lang)
   if (!page) notFound()
+  const title = `${page.data.title} · Liquid Glass UI`
+  const description = plain(page.data.description)
   return {
-    title: `${page.data.title} · Liquid Glass UI`,
-    description: page.data.description,
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: 'article',
+      siteName: 'Liquid Glass UI',
+      locale: lang === 'zh' ? 'zh_CN' : 'en_US',
+      url: `${SITE}${page.url}/`,
+    },
+    twitter: { card: 'summary', title, description },
     other: { 'source-repository': GITHUB },
   }
 }
