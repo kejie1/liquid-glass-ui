@@ -9,7 +9,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 (`0.1.0` → `0.2.0`) may contain breaking changes, a patch bump (`0.1.0` → `0.1.1`) never does.
 From `1.0.0` on, breaking changes only come with a major bump.
 
-## [Unreleased]
+## [0.5.1] - 2026-12-14
 
 ### Fixed
 
@@ -37,6 +37,22 @@ From `1.0.0` on, breaking changes only come with a major bump.
   follow `ThemeProvider` (`@custom-variant dark (&:where(.dark, .dark *));`); without it they
   follow the system setting. The docs say so too, and spell out how `theme.css` and shadcn's
   `--color-accent` interact.
+
+### Documentation
+
+- **New docs site at https://kejie1.github.io/liquid-glass-ui/**, in the style of shadcn/ui, in
+  English and Chinese, light and dark. Every component has its own page with a live
+  **Preview / Code** example, copy-ready code that compiles on its own, install tabs (shadcn
+  registry, the CLI, npm, manual copy with each file collapsed), usage, all examples, a props
+  table and accessibility notes. Search, and guides for themes and glass modes, Next.js,
+  accessibility and browser support. Components are sorted A–Z; props are listed A–Z, own
+  props first, then `aria-*` and `data-*`. Dialogs, sheets, menus and toasts open inside their
+  example.
+- **Link changes.** Storybook moved to https://kejie1.github.io/liquid-glass-ui/storybook/, and
+  old `/?path=…` links redirect there. The shadcn registry (`/r/<name>.json`,
+  `/r/registry.json`), `llms.txt` and `llms-full.txt` keep their URLs. The registry items'
+  `meta.docs`, `llms.txt` and the README now link to the new pages
+  (`/en/docs/components/<name>/`).
 
 ### Development
 
@@ -497,6 +513,7 @@ The refraction kernel in `src/vendor/liqui/` is adapted from
 [@liqui-design/glass](https://github.com/leefanv/liqui-design) (see
 [liqui.design](https://liqui.design/docs/handbook/glass)), Copyright (c) 2026 Fan Li, MIT License.
 
+[0.5.1]: https://github.com/kejie1/liquid-glass-ui/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/kejie1/liquid-glass-ui/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/kejie1/liquid-glass-ui/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/kejie1/liquid-glass-ui/compare/v0.2.1...v0.3.0
