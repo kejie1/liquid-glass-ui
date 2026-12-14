@@ -14,15 +14,24 @@ export interface OTPFieldProps extends Omit<
   length?: number
   /** 受控的值。 */
   value?: string
-  /** 非受控时的初始值。 */
+  /**
+   * 非受控时的初始值。
+   * @default ''
+   */
   defaultValue?: string
   /** 输入变化时调用；输满时 `onComplete` 也会触发。 */
   onValueChange?: (value: string) => void
   /** Called once every cell is filled. */
   onComplete?: (value: string) => void
-  /** `numeric` keeps digits only; `alphanumeric` keeps letters and digits, upper-cased. */
+  /**
+   * `numeric` keeps digits only; `alphanumeric` keeps letters and digits, upper-cased.
+   * @default 'numeric'
+   */
   mode?: 'numeric' | 'alphanumeric'
-  /** Put a small gap after every N cells, e.g. 3 for "123 456". 0 for none. */
+  /**
+   * Put a small gap after every N cells, e.g. 3 for "123 456". 0 for none.
+   * @default length === 6 ? 3 : 0
+   */
   groupSize?: number
   /** 标记为无效：设置 `aria-invalid` 并显示红色描边。 */
   invalid?: boolean

@@ -12,7 +12,10 @@ export interface EmptyProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'
   actions?: ReactNode
   /** Heading element of the title. Defaults to h2. */
   headingAs?: ElementType
-  /** `plain` sits on the page; `card` puts it on the content material. */
+  /**
+   * `plain` sits on the page; `card` puts it on the content material.
+   * @default 'plain'
+   */
   variant?: 'plain' | 'card'
 }
 

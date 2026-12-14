@@ -11,18 +11,34 @@ import { formatTime, hourCycleFor, parseTime, snapMinutes, toISOTime, type TimeO
 import { Wheel } from './Wheel'
 
 export interface TimeWheelsProps {
+  /** The time shown, `{ hours, minutes }` (24-hour); `null` shows `placeholderTime`. */
   value: TimeOfDay | null
+  /**
+   * Called with the new `{ hours, minutes }` when a wheel turns; minutes are a multiple of
+   * `minuteStep`.
+   */
   onValueChange: (value: TimeOfDay) => void
   /** Drawn while there is no value; the first turn of a wheel starts from it. Default 09:00. */
   placeholderTime?: TimeOfDay
+  /**
+   * BCP 47 locale for the AM/PM names, the column order and the built-in labels.
+   * @default 'en-US'
+   */
   locale?: string
   /** 12 (with AM/PM) or 24. Defaults to the locale's. */
   hourCycle?: 12 | 24
   /** Minutes between choices, e.g. 5 or 15. Default 1. */
   minuteStep?: number
+  /**
+   * Rows each wheel shows: 5 like iOS, 3 where space is short.
+   * @default 5
+   */
   rows?: 3 | 5
+  /** Replaces some of the columns' accessible names. Defaults to English, or Chinese for `zh`. */
   labels?: Partial<TimeLabels>
+  /** Disables every wheel. */
   disabled?: boolean
+  /** Extra classes for the wheels' container. */
   className?: string
 }
 
@@ -129,31 +145,86 @@ export function TimeWheels({
 }
 
 export interface TimePickerProps {
-  /** `field`: a glass pill like Select. `compact`: the iOS compact time button. `inline`: the wheels. */
+  /**
+   * `field`: a glass pill like Select. `compact`: the iOS compact time button. `inline`: the
+   * wheels themselves, without a popover.
+   * @default 'field'
+   */
   variant?: 'field' | 'compact' | 'inline'
-  /** `HH:mm` (24-hour), e.g. `"09:41"`; a plain string, so it is safe to pass from the server. */
+  /**
+   * The chosen time (controlled; `null` for none): `HH:mm` (24-hour), e.g. `"09:41"`, like
+   * `<input type="time">`. A plain wall-clock string with no date or zone, so it is safe to pass
+   * from the server and the same in every time zone (no DST rules apply).
+   */
   value?: string | null
+  /**
+   * The initially chosen time (uncontrolled), `HH:mm`.
+   * @default null
+   */
   defaultValue?: string | null
+  /**
+   * Called with the new `HH:mm` (24-hour, whatever `hourCycle` shows) each time a wheel turns;
+   * minutes are a multiple of `minuteStep`.
+   */
   onValueChange?: (value: string | null) => void
+  /**
+   * BCP 47 locale for the trigger text, the 12/24-hour default, the AM/PM names and the
+   * built-in labels (a `zh` locale gets Chinese ones), e.g. `"zh-CN"`.
+   * @default 'en-US'
+   */
   locale?: string
+  /** 12 (AM/PM) or 24-hour wheels and trigger text. Defaults to the locale's. */
   hourCycle?: 12 | 24
+  /**
+   * Minutes between choices on the wheel, e.g. 5 or 15 (1–30). A value off the step shows on
+   * the step below it.
+   * @default 1
+   */
   minuteStep?: number
-  /** Where the wheels start while nothing is chosen. Default `"09:00"`. */
+  /** Where the wheels start while nothing is chosen (`HH:mm`). Default `"09:00"`. */
   placeholderTime?: string
+  /** Shown on the trigger when nothing is chosen. Defaults to "Select time" / "选择时间". */
   placeholder?: ReactNode
+  /**
+   * Replaces some of the built-in labels (hour, minute, AM/PM, the popover's name, the
+   * placeholder). Defaults to English, or Chinese for a `zh` locale.
+   */
   labels?: Partial<TimeLabels>
+  /** Whether the popover is open (controlled). Pair with `onOpenChange`. Not used `inline`. */
   open?: boolean
+  /**
+   * Whether the popover starts open (uncontrolled).
+   * @default false
+   */
   defaultOpen?: boolean
+  /** Called with the new open state when the popover opens or closes. */
   onOpenChange?: (open: boolean) => void
-  /** Form field name: submits `HH:mm`. */
+  /**
+   * Form field name: submits `HH:mm` through a hidden input (empty when nothing is chosen).
+   * Inside a `Field`, the field's `name` is used when this is unset.
+   */
   name?: string
+  /** Id of the trigger. Inside a `Field`, defaults to the field's id (wired to its label). */
   id?: string
+  /** Disables the trigger (and the wheels). Inside a `Field`, also inherited from it. */
   disabled?: boolean
+  /** Marks the field as required (`aria-required`). Inside a `Field`, also inherited from it. */
   required?: boolean
+  /** Shows the invalid state and sets `aria-invalid`. Inside a `Field`, also inherited from it. */
   invalid?: boolean
+  /** Accessible name when there is no surrounding Field label. */
   'aria-label'?: string
+  /** Extra classes for the trigger (or the inline wheels). */
   className?: string
+  /**
+   * Side of the trigger the popover opens on (it flips when there is no room).
+   * @default 'bottom'
+   */
   side?: 'top' | 'bottom' | 'left' | 'right'
+  /**
+   * Alignment of the popover against the trigger.
+   * @default 'start'
+   */
   align?: 'start' | 'center' | 'end'
 }
 

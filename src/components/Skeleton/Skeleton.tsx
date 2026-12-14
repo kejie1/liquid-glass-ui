@@ -4,7 +4,10 @@ import { cx } from '../../lib/cx'
 const len = (v: number | string | undefined) => (typeof v === 'number' ? `${v}px` : v)
 
 export interface SkeletonProps extends HTMLAttributes<HTMLSpanElement> {
-  /** `text` is one line of body text; `circle` an avatar; `rect` anything else. */
+  /**
+   * `text` is one line of body text; `circle` an avatar; `rect` anything else.
+   * @default 'rect'
+   */
   shape?: 'rect' | 'text' | 'circle'
   /** 宽度：数字按 px，也可以是 CSS 长度。 */
   width?: number | string
@@ -12,7 +15,10 @@ export interface SkeletonProps extends HTMLAttributes<HTMLSpanElement> {
   height?: number | string
   /** Corner radius; defaults by shape. */
   radius?: number | string
-  /** Turn the shimmer off (it is always off with Reduce Motion). */
+  /**
+   * Turn the shimmer off (it is always off with Reduce Motion).
+   * @default true
+   */
   animate?: boolean
 }
 
@@ -46,7 +52,10 @@ export const Skeleton = forwardRef<HTMLSpanElement, SkeletonProps>(function Skel
 })
 
 export interface SkeletonTextProps extends HTMLAttributes<HTMLSpanElement> {
-  /** Number of lines; the last one is shorter. */
+  /**
+   * Number of lines; the last one is shorter.
+   * @default 3
+   */
   lines?: number
   /** 是否播放闪烁动画，默认 `true`；减少动态效果时自动关闭。 */
   animate?: boolean

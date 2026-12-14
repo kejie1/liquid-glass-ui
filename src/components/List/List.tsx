@@ -51,11 +51,17 @@ interface ListItemBase {
   subtitle?: ReactNode
   /** Trailing secondary value, e.g. the current setting. */
   detail?: ReactNode
-  /** `chevron` for navigation, `check` for the chosen option, or a control such as a Switch. */
+  /**
+   * `chevron` for navigation, `check` for the chosen option, or a control such as a Switch.
+   * @default 'none'
+   */
   accessory?: Accessory
   /** 行的语气：`default`、`destructive`（红色）或 `accent`（主题色）。 */
   tone?: 'default' | 'destructive' | 'accent'
-  /** 禁用：变暗并且不可点击。 */
+  /**
+   * 禁用：变暗并且不可点击。
+   * @default false
+   */
   disabled?: boolean
 }
 

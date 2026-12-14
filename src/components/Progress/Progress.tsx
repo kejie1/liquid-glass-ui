@@ -3,13 +3,19 @@ import { forwardRef, useId, type HTMLAttributes, type ReactNode } from 'react'
 import { cx } from '../../lib/cx'
 
 export interface ProgressProps extends HTMLAttributes<HTMLDivElement> {
-  /** Current value; `null` shows the indeterminate bar. */
+  /**
+   * Current value; `null` shows the indeterminate bar.
+   * @default null
+   */
   value?: number | null
   /** 最大值，默认 100。 */
   max?: number
   /** 进度条上方的文字标签；也是无障碍名称。 */
   label?: ReactNode
-  /** Show the percentage at the trailing end of the label row. */
+  /**
+   * Show the percentage at the trailing end of the label row.
+   * @default false
+   */
   showValue?: boolean
 }
 

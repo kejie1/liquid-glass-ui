@@ -9,14 +9,22 @@ export interface WheelOption<T extends string | number = string | number> {
 }
 
 export interface WheelProps<T extends string | number = string | number> {
+  /** The choices, top to bottom: `{ value, label }`. */
   options: readonly WheelOption<T>[]
+  /** The selected option's `value` (controlled). */
   value: T
+  /** Called with an option's `value` when the wheel settles on it (scrolled or moved with the keys). */
   onValueChange: (value: T) => void
   /** Accessible name of the column, e.g. "Hour". */
   'aria-label': string
-  /** Rows shown (odd): 5 like the iOS wheel, 3 when space is short. */
+  /**
+   * Rows shown (odd): 5 like the iOS wheel, 3 when space is short.
+   * @default 5
+   */
   rows?: 3 | 5
+  /** Extra classes for the wheel. */
   className?: string
+  /** Disables the wheel: out of the tab order and `aria-disabled`. */
   disabled?: boolean
 }
 

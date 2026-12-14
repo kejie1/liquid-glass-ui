@@ -24,7 +24,10 @@ export interface TabBarItemProps {
   label: string
   /** 图标（SVG），随文字颜色。 */
   icon?: ReactNode
-  /** 是否为当前项（由 `TabBar` 注入，一般不用手写）。 */
+  /**
+   * 是否为当前项（由 `TabBar` 注入，一般不用手写）。
+   * @default false
+   */
   selected?: boolean
   /** 点击这一项时调用（由 `TabBar` 注入，一般不用手写）。 */
   onSelect?: () => void

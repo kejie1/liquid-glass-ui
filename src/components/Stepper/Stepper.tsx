@@ -11,21 +11,39 @@ export interface StepperProps extends Omit<
 > {
   /** 受控的数值。 */
   value?: number
-  /** 非受控时的初始值。 */
+  /**
+   * 非受控时的初始值。
+   * @default 0
+   */
   defaultValue?: number
-  /** 最小值。 */
+  /**
+   * 最小值。
+   * @default Number.NEGATIVE_INFINITY
+   */
   min?: number
-  /** 最大值。 */
+  /**
+   * 最大值。
+   * @default Number.POSITIVE_INFINITY
+   */
   max?: number
   /** 步长，默认 1。 */
   step?: number
-  /** 禁用两个按钮。 */
+  /**
+   * 禁用两个按钮。
+   * @default false
+   */
   disabled?: boolean
   /** 数值变化时调用。 */
   onValueChange?: (value: number) => void
-  /** 减号按钮的无障碍名称。 */
+  /**
+   * 减号按钮的无障碍名称。
+   * @default 'Decrease'
+   */
   decrementLabel?: string
-  /** 加号按钮的无障碍名称。 */
+  /**
+   * 加号按钮的无障碍名称。
+   * @default 'Increase'
+   */
   incrementLabel?: string
 }
 

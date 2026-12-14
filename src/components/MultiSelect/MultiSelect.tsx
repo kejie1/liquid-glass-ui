@@ -46,17 +46,29 @@ export interface MultiSelectProps extends Omit<
   defaultValue?: string[]
   /** 已选值变化时调用。 */
   onValueChange?: (value: string[]) => void
-  /** 没有选中时显示的占位文字。 */
+  /**
+   * 没有选中时显示的占位文字。
+   * @default 'Select…'
+   */
   placeholder?: ReactNode
   /** Chips shown before the rest collapse into "+N". Default 2. */
   maxDisplay?: number
-  /** Let the field grow to as many lines as the chips need, instead of "+N". */
+  /**
+   * Let the field grow to as many lines as the chips need, instead of "+N".
+   * @default false
+   */
   wrap?: boolean
   /** The most items that can be selected; the others are disabled once it is reached. */
   max?: number
-  /** Add a filter field at the top of the menu. */
+  /**
+   * Add a filter field at the top of the menu.
+   * @default false
+   */
   searchable?: boolean
-  /** Add a "select all" row with a mixed state. Not shown while filtering. */
+  /**
+   * Add a "select all" row with a mixed state. Not shown while filtering.
+   * @default false
+   */
   selectAll?: boolean
   /** Show the clear-all button when something is selected. Default true. */
   clearable?: boolean
@@ -70,21 +82,39 @@ export interface MultiSelectProps extends Omit<
   name?: string
   /** 受控的打开状态，配合 `onOpenChange` 使用。 */
   open?: boolean
-  /** 非受控时的初始打开状态。 */
+  /**
+   * 非受控时的初始打开状态。
+   * @default false
+   */
   defaultOpen?: boolean
   /** 打开状态变化时调用。 */
   onOpenChange?: (open: boolean) => void
   /** Custom match; defaults to a case-insensitive "contains" on the label. */
   filter?: (option: MultiSelectOption, query: string) => boolean
-  /** 搜索框的占位文字。 */
+  /**
+   * 搜索框的占位文字。
+   * @default 'Search'
+   */
   searchPlaceholder?: string
-  /** 没有匹配项时显示的文字。 */
+  /**
+   * 没有匹配项时显示的文字。
+   * @default 'No results'
+   */
   emptyText?: ReactNode
-  /** “全选”按钮的文字。 */
+  /**
+   * “全选”按钮的文字。
+   * @default 'Select all'
+   */
   selectAllLabel?: string
-  /** “清除”按钮的文字和无障碍名称。 */
+  /**
+   * “清除”按钮的文字和无障碍名称。
+   * @default 'Clear all'
+   */
   clearLabel?: string
-  /** 每个已选标签上“移除”按钮的无障碍名称，参数是该项的文字。 */
+  /**
+   * 每个已选标签上“移除”按钮的无障碍名称，参数是该项的文字。
+   * @default (label) => `Remove ${label}`
+   */
   removeLabel?: (label: string) => string
 }
 

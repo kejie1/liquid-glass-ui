@@ -13,7 +13,10 @@ import { GlassSurface } from '../GlassSurface'
 
 export interface ButtonProps
   extends ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
-  /** 显示加载菊花并禁用点击，按钮宽度保持不变。 */
+  /**
+   * 显示加载菊花并禁用点击，按钮宽度保持不变。
+   * @default false
+   */
   loading?: boolean
 }
 

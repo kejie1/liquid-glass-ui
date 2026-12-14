@@ -34,22 +34,49 @@ const meta = {
     },
   },
   argTypes: {
-    mode: { description: '`single` 单日（默认）或 `range` 区间。' },
-    value: { description: '受控的值。' },
-    defaultValue: { description: '非受控的初始值。' },
+    mode: {
+      description:
+        '`single` 选一天（默认；配合 `withTime` 还能选时间），`range` 选一个区间，值变成 `{ from, to }`。',
+    },
+    value: {
+      description:
+        '受控的值（`null` 为未选）。`Date`（确切的时刻）或字符串：`YYYY-MM-DD`，`withTime` 时 `YYYY-MM-DDTHH:mm`（都按 `timeZone` 的挂钟时间读），带偏移的字符串（`…Z`、`…+08:00`）是确切时刻。服务端组件传值用字符串。区间模式是 `{ from, to }`，只选了起点时 `to` 为 `null`。',
+    },
+    defaultValue: { description: '非受控的初始值，写法同 `value`。' },
     onValueChange: {
       description:
-        '选择改变时调用：`(value: Date | null, details)`，`details` 有字符串形式的 `value` 与带偏移的 `iso`。',
+        '选择改变时调用：`(value, details)`。单日模式 `value` 是 `Date | null`：所选日期加滚轮上的时间（没有 `withTime` 时是当天 0 点），按 `timeZone` 的时钟（含夏令时规则）换算成的时刻；清空时为 `null`。`details.value` 是挂钟字符串 `YYYY-MM-DD`（`withTime` 时 `YYYY-MM-DDTHH:mm`），`details.iso` 带该时区偏移（如 `2026-12-18T09:30:00+08:00`），`details.timeZone` 是所用时区。区间模式 `value` 是 `{ from, to }`（第一次点击后 `to` 为 `null`），`details.value` / `details.iso` 各有 `from`、`to`。',
     },
     timeZone: {
       description:
-        'IANA 时区名，如 `Asia/Shanghai`。今天、min/max、值与显示都按这个时区算；不传为浏览器所在时区。',
+        'IANA 时区名，如 `Asia/Shanghai`、`America/New_York`。今天、`min` / `max` / `today`、值、触发按钮文字、时间滚轮和表单值都按这个时区算；不传为浏览器所在时区，无效的名字也退回本地时区（控制台提示一次）。夏令时：被跳过的挂钟时间顺延一个空档（纽约 2026-03-08 02:30 → 03:30 EDT），出现两次的取第一次（夏令时），与 `new Date(y, m, d, h, min)` 和 Temporal 的 `"compatible"` 一致。传了它，服务端和浏览器渲染的文字相同，不会 hydration 不一致。',
     },
-    placeholder: { description: '未选择时触发按钮上的文字。' },
-    closeOnSelect: { description: '选好后关闭弹层，默认 true。' },
-    name: { description: '表单字段名，提交 `YYYY-MM-DD`。' },
-    side: { description: '弹层相对触发器的方向。' },
-    align: { description: '弹层的对齐方式。' },
+    min: {
+      description:
+        '最早可选的一天：`Date`（按 `timeZone` 读出日期）或 `YYYY-MM-DD`。按日历日比较，不比较时间，`min` 当天整天可选；之前的日期禁用，年月滚轮也停在这里。',
+    },
+    max: { description: '最晚可选的一天，读法和比较方式同 `min`。' },
+    placeholder: {
+      description:
+        '未选择时触发按钮上的文字。默认 “Select date” / “Select dates”，`zh` 语言为 “选择日期” / “选择日期范围”。',
+    },
+    formatOptions: {
+      description:
+        '触发按钮上日期的格式（`Intl.DateTimeFormat` 选项，按 `locale` 与 `timeZone`；区间用 `formatRange`）。默认 `{ dateStyle: "medium" }`，`withTime` 时加 `timeStyle: "short"`。',
+    },
+    closeOnSelect: {
+      description: '选好一天（区间选好两端）后关闭弹层。默认 true，`withTime` 时默认 false。',
+    },
+    name: {
+      description:
+        '表单字段名，通过隐藏输入提交该时区的挂钟时间：`YYYY-MM-DD`（`withTime` 时 `YYYY-MM-DDTHH:mm`），未选为空。区间提交两个字段：`name`（起点）和 `name-end`（终点）。时区本身不提交。',
+    },
+    today: {
+      description:
+        '当作“今天”高亮的日期（`Date` 或 `YYYY-MM-DD`）。默认是该时区真实的今天，只有浏览器知道；要在服务端渲染高亮或固定截图时传它。',
+    },
+    side: { description: '弹层相对触发器的方向，空间不够时自动翻转。' },
+    align: { description: '弹层与触发器的对齐方式。' },
   },
 } satisfies Meta<typeof DatePicker>
 export default meta

@@ -4,9 +4,15 @@ import { cx } from '../../lib/cx'
 export interface ActivityIndicatorProps extends HTMLAttributes<HTMLSpanElement> {
   /** 尺寸：`medium`（默认，20pt）或 `large`（37pt）。 */
   size?: 'medium' | 'large'
-  /** Accessible label announced by the status role. */
+  /**
+   * Accessible label announced by the status role.
+   * @default 'Loading'
+   */
   label?: string
-  /** Stop the rotation without unmounting; the spokes stay visible, as on iOS when hidesWhenStopped is off. */
+  /**
+   * Stop the rotation without unmounting; the spokes stay visible, as on iOS when hidesWhenStopped is off.
+   * @default true
+   */
   animating?: boolean
 }
 

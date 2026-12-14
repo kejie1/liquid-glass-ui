@@ -28,7 +28,10 @@ export const DrawerBody = SheetBody
 export const DrawerFooter = SheetFooter
 
 export interface DrawerContentProps extends Omit<SheetContentProps, 'side' | 'grabber'> {
-  /** Edge the drawer slides from. */
+  /**
+   * Edge the drawer slides from.
+   * @default 'right'
+   */
   side?: 'left' | 'right'
   /** Width (CSS length or px). Capped at the viewport minus the 8px inset. */
   size?: number | string

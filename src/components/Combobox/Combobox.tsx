@@ -46,7 +46,10 @@ interface CoreProps extends InputProps {
 export interface ComboboxProps extends CoreProps {
   /** 受控的选中值（`null` 表示未选）。 */
   value?: string | null
-  /** 非受控时的初始选中值。 */
+  /**
+   * 非受控时的初始选中值。
+   * @default null
+   */
   defaultValue?: string | null
   /** 选中项变化时调用，清空时为 `null`。 */
   onValueChange?: (value: string | null) => void
@@ -55,7 +58,10 @@ export interface ComboboxProps extends CoreProps {
 export interface AutocompleteProps extends CoreProps {
   /** 受控的输入文字。 */
   value?: string
-  /** 非受控时的初始输入文字。 */
+  /**
+   * 非受控时的初始输入文字。
+   * @default ''
+   */
   defaultValue?: string
   /** 输入文字变化时调用。 */
   onValueChange?: (value: string) => void

@@ -3,6 +3,9 @@ import { LIVE_PAGES } from './arg-docs'
 import { A11Y_NOTES } from './a11y-notes'
 
 const CLI = 'npx liquid-glass-elements@latest'
+const REGISTRY = 'https://kejie1.github.io/liquid-glass-ui/r'
+// GlassSurface is part of the core files (the CLI's `init`, the registry's base item).
+const CORE_FOLDER = 'GlassSurface'
 
 // Each component folder's public exports, read from its index.ts.
 const indexes = import.meta.glob('/src/components/*/index.ts', {
@@ -33,7 +36,12 @@ export function exportsOf(folder: string): string[] {
 }
 
 const folderOf = (fileName: string) => fileName.match(/\/components\/([^/]+)\//)?.[1]
-const cliName = (folder: string) => folder.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase()
+/** `DatePicker` → `date-picker`, `OTPField` → `otp-field` (as scripts/lib/names.mjs `kebab`). */
+const cliName = (folder: string) =>
+  folder
+    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+    .replace(/([A-Z])([A-Z][a-z])/g, '$1-$2')
+    .toLowerCase()
 
 function importLine(names: string[]) {
   const one = `import { ${names.join(', ')} } from 'liquid-glass-elements'`
@@ -59,10 +67,28 @@ export function Usage() {
         code={`npm install liquid-glass-elements\n\n// 应用入口，只需一次\nimport 'liquid-glass-elements/styles.css'\n\n${importLine(names)}`}
       />
       <p>
-        <strong>复制源码</strong>：不装包，把这个组件和它依赖的文件复制进项目（详见页面下方的“源码 /
-        复制代码”）。
+        <strong>复制源码</strong>：不装包，把这个组件和它依赖的文件复制进项目，样式是唯一的{' '}
+        <code>styles/liquid-glass.css</code>（详见页面下方的“源码 / 复制代码”和
+        <a href="./?path=/docs/开始使用-手动安装（复制代码）--docs" target="_top">
+          手动安装
+        </a>
+        ）。用自带的 CLI：
       </p>
-      <Source language="bash" dark code={`${CLI} add ${cliName(folder)}`} />
+      <Source
+        language="bash"
+        dark
+        code={
+          folder === CORE_FOLDER
+            ? `${CLI} init --css src/index.css`
+            : `${CLI} init --css src/index.css   # 第一次：核心文件和样式\n${CLI} add ${cliName(folder)}`
+        }
+      />
+      <p>或者在 shadcn 项目里（Tailwind v4，shadcn CLI 4.7+）用 registry：</p>
+      <Source
+        language="bash"
+        dark
+        code={`npx shadcn@latest add ${REGISTRY}/${folder === CORE_FOLDER ? 'liquid-glass' : cliName(folder)}.json`}
+      />
     </section>
   )
 }

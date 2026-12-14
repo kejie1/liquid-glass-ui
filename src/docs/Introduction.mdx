@@ -62,6 +62,8 @@ bun add liquid-glass-elements
 
 > 已发布到 npm：[`liquid-glass-elements`](https://www.npmjs.com/package/liquid-glass-elements)（npm 上的 `liquid-glass-ui` 是别人的包，与本项目无关）。想试未发布的改动，可以在仓库里 `npm run build && npm pack`，再在你的项目里 `npm install ../liquid-glass-elements-x.y.z.tgz`。
 
+不想装包、想把源码复制进项目改的话，有两种命令行方式，复制出来的是同一份源码：shadcn 项目用 `npx shadcn@latest add https://kejie1.github.io/liquid-glass-ui/r/dialog.json`；其它项目用自带的 CLI，`npx liquid-glass-elements@latest init --css src/index.css` 写入核心文件和唯一的样式文件 `styles/liquid-glass.css`，再 `npx liquid-glass-elements@latest add dialog` 按需添加组件（组件文件夹里只有 `.ts` / `.tsx`）。Tailwind v4 的主题别名是可选的（`init --theme`）。详见[手动安装（复制代码）](./?path=/docs/开始使用-手动安装（复制代码）--docs)。
+
 ## 引入样式
 
 在应用入口引入编译好的样式（只需一次）：

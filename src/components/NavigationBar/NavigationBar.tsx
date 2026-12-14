@@ -11,6 +11,7 @@ export interface NavigationBarProps extends Omit<HTMLAttributes<HTMLElement>, 't
   /**
    * `large` puts a 34pt title under the buttons, for the top of a scroll view; `inline` puts a
    * 17pt title between them, as after scrolling or on a pushed screen.
+   * @default 'inline'
    */
   titleDisplay?: 'large' | 'inline'
   /** Buttons on the leading edge, usually a back button. */
@@ -20,9 +21,13 @@ export interface NavigationBarProps extends Omit<HTMLAttributes<HTMLElement>, 't
   /**
    * Fade and blur the content scrolling under the bar, the iOS 26 scroll edge effect. Turn on
    * when the bar is pinned over scrolling content.
+   * @default false
    */
   scrollEdge?: boolean
-  /** Heading level of the title. */
+  /**
+   * Heading level of the title.
+   * @default 1
+   */
   headingLevel?: 1 | 2 | 3
 }
 
@@ -80,7 +85,10 @@ export const NavigationBar = forwardRef<HTMLElement, NavigationBarProps>(functio
 })
 
 export interface NavigationBarButtonProps extends Omit<ButtonProps, 'variant'> {
-  /** The blue, filled button, for the one primary action (Done, Add). */
+  /**
+   * The blue, filled button, for the one primary action (Done, Add).
+   * @default false
+   */
   prominent?: boolean
 }
 

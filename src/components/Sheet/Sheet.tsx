@@ -20,7 +20,9 @@ export interface SheetContentProps extends ComponentPropsWithoutRef<
   typeof DialogPrimitive.Content
 > {
   /** `bottom` is the iOS sheet; `right` and `left` are side drawers for wide layouts (see
-   * Drawer). */
+   * Drawer).
+   * @default 'bottom'
+   */
   side?: 'bottom' | 'right' | 'left'
   /** Show the grabber. Defaults to on for bottom sheets. */
   grabber?: boolean

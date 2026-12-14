@@ -110,6 +110,8 @@
     "registry:check": "node scripts/registry.mjs --check",
     "llms": "node scripts/llms.mjs",
     "llms:check": "node scripts/llms.mjs --check",
+    "docs:props": "node scripts/props-docs.mjs",
+    "docs:check": "node scripts/props-docs.mjs --check",
     "site-files": "node scripts/registry.mjs && node scripts/llms.mjs",
     "prestorybook": "npm run site-files",
     "storybook": "storybook dev -p 6006",

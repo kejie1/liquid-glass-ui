@@ -12,18 +12,27 @@ export interface PageControlProps extends Omit<
   count: number
   /** Zero-based current page. */
   value?: number
-  /** 非受控时的初始页（从 0 开始）。 */
+  /**
+   * 非受控时的初始页（从 0 开始）。
+   * @default 0
+   */
   defaultValue?: number
   /** 点击圆点切换页时调用，参数是页的序号。 */
   onValueChange?: (page: number) => void
-  /** Sit the dots on a small glass capsule, for busy backgrounds. */
+  /**
+   * Sit the dots on a small glass capsule, for busy backgrounds.
+   * @default false
+   */
   platter?: boolean
   /**
    * `onMedia` draws white dots with a soft shadow, for sitting directly over a photo or video
    * (a carousel, a story). `default` uses the label colour.
    */
   variant?: 'default' | 'onMedia'
-  /** Accessible name for page n of N; receives 1-based numbers. */
+  /**
+   * Accessible name for page n of N; receives 1-based numbers.
+   * @default (page, total) => `Page ${page} of ${total}`
+   */
   pageLabel?: (page: number, count: number) => string
 }
 

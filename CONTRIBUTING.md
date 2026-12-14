@@ -40,6 +40,7 @@ npm run storybook   # 文档站，本地 6006 端口
 | `npm run test:copy`            | 新建 Vite 应用，用 CLI 复制组件、构建并在 Chromium 里检查，并断言复制出的 CSS 恰好一个文件（复制源码的端到端测试；`src/test/cli.test.ts` 在单元测试里覆盖 `--theme` 和旧布局迁移） |
 | `npm run registry`             | 生成 shadcn registry 到 `generated/site/r/`（不提交；`registry:check` 再用 shadcn 的 JSON Schema 校验，并和 CLI 写出的文件逐字节比较）                                             |
 | `npm run llms`                 | 生成 `llms.txt` 和 `llms-full.txt` 到 `generated/site/`（`llms:check` 检查每个组件都在里面）                                                                                       |
+| `npm run docs:props`           | 列出 `src/` 里声明却没有 JSDoc 说明的属性，以及组件给了默认值、JSDoc 却没写（`@default`）的属性；属性表和 `llms-full.txt` 都取自这些 JSDoc。`docs:check` 在有遗漏时失败（CI 会跑） |
 | `npm run test:shadcn`          | 新建 shadcn 初始化的 Vite 应用，用 `shadcn add` 从本地 registry 装 Dialog、DatePicker、Select、Sheet，构建并在 Chromium 里检查（`-- --framework next` 是 Next.js）                 |
 | `npm run test:next`            | 构建并运行 `examples/nextjs`（Next 16 App Router），在 Chromium 里检查水合警告和玻璃折射                                                                                           |
 | `npm run test:next:copy`       | 全新 `create-next-app` + CLI `init`/`add`，同样的检查                                                                                                                              |

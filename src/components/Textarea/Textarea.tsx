@@ -5,7 +5,10 @@ import { useFieldControlProps } from '../../lib/field'
 import { GlassSurface } from '../GlassSurface'
 
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
-  /** 标记为无效：设置 `aria-invalid` 并显示红色描边。 */
+  /**
+   * 标记为无效：设置 `aria-invalid` 并显示红色描边。
+   * @default false
+   */
   invalid?: boolean
 }
 

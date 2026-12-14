@@ -4,7 +4,10 @@ import { forwardRef, useEffect, useRef, useState, type ComponentPropsWithoutRef 
 import { cx } from '../../lib/cx'
 
 export interface ScrollAreaProps extends ComponentPropsWithoutRef<typeof ScrollPrimitive.Root> {
-  /** Which bars to draw. Native scrolling, wheel and touch work in every case. */
+  /**
+   * Which bars to draw. Native scrolling, wheel and touch work in every case.
+   * @default 'vertical'
+   */
   orientation?: 'vertical' | 'horizontal' | 'both'
   /** Props for the scrolling viewport, e.g. tabIndex or aria-label. */
   viewportProps?: ComponentPropsWithoutRef<typeof ScrollPrimitive.Viewport>

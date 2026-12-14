@@ -11,7 +11,10 @@ import { cx } from '../../lib/cx'
 import { GlassSurface } from '../GlassSurface'
 
 export interface BreadcrumbProps extends HTMLAttributes<HTMLElement> {
-  /** `plain`: text on the page. `glass`: a floating glass capsule, like a path bar. */
+  /**
+   * `plain`: text on the page. `glass`: a floating glass capsule, like a path bar.
+   * @default 'plain'
+   */
   variant?: 'plain' | 'glass'
 }
 
@@ -58,7 +61,10 @@ export const BreadcrumbItem = forwardRef<HTMLLIElement, LiHTMLAttributes<HTMLLIE
 )
 
 export interface BreadcrumbLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
-  /** Render your router's link instead of an <a>, keeping the styling. */
+  /**
+   * Render your router's link instead of an <a>, keeping the styling.
+   * @default false
+   */
   asChild?: boolean
 }
 

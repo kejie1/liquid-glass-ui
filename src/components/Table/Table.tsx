@@ -39,22 +39,30 @@ export type TableSortDirection = 'ascending' | 'descending' | 'none'
 
 export interface TableProps extends HTMLAttributes<HTMLTableElement> {
   /** `grouped`: an inset rounded group on the content material, as in Settings. `plain`: edge
-   * to edge rows with hairline separators, as in a Mail or Files list. */
+   * to edge rows with hairline separators, as in a Mail or Files list.
+   * @default 'grouped'
+   */
   variant?: 'grouped' | 'plain'
   /** Keep the header row visible while the body scrolls (needs `maxHeight`, or a scrolling
-   * ancestor). */
+   * ancestor).
+   * @default false
+   */
   stickyHeader?: boolean
   /** Scroll the body inside the table at this height (CSS length or px). */
   maxHeight?: number | string
   /** Name of the scroll region, read when it takes focus. Defaults to the caption. */
   scrollLabel?: string
-  /** Row height: 52pt (`regular`, Settings rows) or 44pt (`compact`). */
+  /**
+   * Row height: 52pt (`regular`, Settings rows) or 44pt (`compact`).
+   * @default 'regular'
+   */
   density?: 'regular' | 'compact'
   /** Rendered around the table, e.g. a caption above a grouped table. */
   containerClassName?: string
   /**
    * Add a checkbox column: one per body row that has a `value`, and a select-all checkbox in
    * the header (checked, mixed or clear). Shift-click (or Shift+Space) selects a range.
+   * @default false
    */
   selectable?: boolean
   /** Selected row values (controlled). */
@@ -223,7 +231,10 @@ export interface TableRowProps extends HTMLAttributes<HTMLTableRowElement> {
   /** Draw the row as selected (accent wash). In a `selectable` table this follows the
    * selection; otherwise pair it with a checkbox cell for the semantics. */
   selected?: boolean
-  /** Highlight on hover and press, for rows that open something. */
+  /**
+   * Highlight on hover and press, for rows that open something.
+   * @default false
+   */
   interactive?: boolean
   /** This row's key in a `selectable` table (`selectedKeys` holds these). Rows without one
    * get no checkbox. */
@@ -333,7 +344,10 @@ export interface TableHeadProps extends Omit<ThHTMLAttributes<HTMLTableCellEleme
   sort?: TableSortDirection
   /** Called with the next direction: none → ascending → descending → ascending. */
   onSort?: (next: Exclude<TableSortDirection, 'none'>) => void
-  /** 单元格内容的对齐：`start`、`center` 或 `end`（数字列用 `end`）。 */
+  /**
+   * 单元格内容的对齐：`start`、`center` 或 `end`（数字列用 `end`）。
+   * @default 'start'
+   */
   align?: 'start' | 'center' | 'end'
   /** 表头单元格的内容。 */
   children?: ReactNode
@@ -398,9 +412,15 @@ export const TableHead = forwardRef<HTMLTableCellElement, TableHeadProps>(functi
 })
 
 export interface TableCellProps extends Omit<TdHTMLAttributes<HTMLTableCellElement>, 'align'> {
-  /** 单元格内容的对齐：`start`、`center` 或 `end`（数字列用 `end`）。 */
+  /**
+   * 单元格内容的对齐：`start`、`center` 或 `end`（数字列用 `end`）。
+   * @default 'start'
+   */
   align?: 'start' | 'center' | 'end'
-  /** Secondary text colour, e.g. for dates and sizes. */
+  /**
+   * Secondary text colour, e.g. for dates and sizes.
+   * @default false
+   */
   muted?: boolean
 }
 

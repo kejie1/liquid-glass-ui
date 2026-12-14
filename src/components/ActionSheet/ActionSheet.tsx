@@ -91,15 +91,30 @@ export interface ActionSheetContentProps extends Omit<
   title?: ReactNode
   /** One line explaining the choice, e.g. what will be deleted. */
   message?: ReactNode
-  /** Label of the separate cancel button (bottom sheet only; a popover dismisses by tapping out). */
+  /**
+   * Label of the separate cancel button (bottom sheet only; a popover dismisses by tapping out).
+   * @default 'Cancel'
+   */
   cancelLabel?: ReactNode
-  /** Accessible name when there is no visible title. */
+  /**
+   * Accessible name when there is no visible title.
+   * @default 'Actions'
+   */
   label?: string
-  /** Popover presentation: which side of the trigger to open on. */
+  /**
+   * Popover presentation: which side of the trigger to open on.
+   * @default 'bottom'
+   */
   side?: 'top' | 'bottom' | 'left' | 'right'
-  /** Popover presentation: alignment against the trigger. */
+  /**
+   * Popover presentation: alignment against the trigger.
+   * @default 'center'
+   */
   align?: 'start' | 'center' | 'end'
-  /** Popover presentation: draw the tail pointing at the trigger. */
+  /**
+   * Popover presentation: draw the tail pointing at the trigger.
+   * @default true
+   */
   arrow?: boolean
 }
 
@@ -269,7 +284,10 @@ export const ActionSheetContent = forwardRef<HTMLDivElement, ActionSheetContentP
 )
 
 export interface ActionSheetActionProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** `destructive` draws the action red, for deleting or discarding. */
+  /**
+   * `destructive` draws the action red, for deleting or discarding.
+   * @default 'default'
+   */
   tone?: 'default' | 'destructive'
   /** Leading glyph. */
   icon?: ReactNode

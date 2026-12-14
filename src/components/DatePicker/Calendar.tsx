@@ -37,16 +37,29 @@ import { Wheel } from '../TimePicker/Wheel'
 export { calendarLabels, type CalendarLabels } from './labels'
 
 interface CalendarBase extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange'> {
-  /** BCP 47 locale for month and weekday names and day labels, e.g. `zh-CN` or `en-US`. */
+  /**
+   * BCP 47 locale for month and weekday names and day labels, e.g. `zh-CN` or `en-US`; a `zh`
+   * locale also gets Chinese built-in labels.
+   * @default 'en-US'
+   */
   locale?: string
   /** 0 = Sunday … 6 = Saturday. Defaults to the locale's first day of the week. */
   weekStartsOn?: number
   /** The month shown (controlled), any day in it. */
   month?: Date
+  /**
+   * The month shown first (uncontrolled), any day in it. Defaults to the month of the value,
+   * else of `today`.
+   */
   defaultMonth?: Date
+  /** Called with the first day of the month when the shown month changes. */
   onMonthChange?: (month: Date) => void
-  /** Earliest and latest selectable days (compared by calendar day, in `timeZone`). */
+  /**
+   * Earliest selectable day: a `Date` (an instant, read in `timeZone`) or `YYYY-MM-DD`. Compared
+   * by calendar day, never by time. `null` or unset: no limit.
+   */
   min?: DateInput | null
+  /** Latest selectable day; read and compared like `min`. */
   max?: DateInput | null
   /**
    * Return true to make a day unavailable. The `Date` is that calendar day at local midnight:
@@ -62,7 +75,10 @@ interface CalendarBase extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValu
    * are plain calendar months, read by their local fields.
    */
   timeZone?: string
-  /** Always draw six weeks, so the height does not change between months. */
+  /**
+   * Always draw six weeks, so the height does not change between months.
+   * @default false
+   */
   fixedWeeks?: boolean
   /**
    * The day drawn as today (accent). Defaults to the real today, which only the browser knows:
@@ -71,24 +87,54 @@ interface CalendarBase extends Omit<HTMLAttributes<HTMLDivElement>, 'defaultValu
    * fully server-rendered calendar. With `timeZone`, "today" is the day it is in that zone.
    */
   today?: DateInput
+  /**
+   * Replaces some of the built-in accessible labels (previous / next month, today, the month and
+   * year wheels). Defaults to English, or Chinese for a `zh` locale.
+   */
   labels?: Partial<CalendarLabels>
-  /** Focus the selected day (or today) on mount, e.g. when it opens in a popover. */
+  /**
+   * Focus the selected day (or today) on mount, e.g. when it opens in a popover.
+   * @default false
+   */
   autoFocus?: boolean
-  /** Start on the month and year wheels instead of the days (the title toggles them). */
+  /**
+   * Start on the month and year wheels instead of the days (the title toggles them).
+   * @default 'days'
+   */
   defaultView?: 'days' | 'months'
 }
 
 export interface CalendarSingleProps extends CalendarBase {
+  /**
+   * `single` picks one day; `range` picks a start and an end (`value` becomes `{ from, to }`).
+   * @default 'single'
+   */
   mode?: 'single'
+  /**
+   * The selected day (controlled; `null` for none): a `Date` (an instant, read in `timeZone`) or
+   * `YYYY-MM-DD`.
+   */
   value?: DateInput | null
+  /** The initially selected day (uncontrolled); same forms as `value`. */
   defaultValue?: DateInput | null
+  /**
+   * Called with the picked day: the start of that day in `timeZone` (local midnight without
+   * one).
+   */
   onValueChange?: (value: Date | null) => void
 }
 
 export interface CalendarRangeProps extends CalendarBase {
+  /** `range`: pick a start and an end day. */
   mode: 'range'
+  /** The selected range (controlled): `{ from, to }`, each a `Date`, `YYYY-MM-DD` or `null`. */
   value?: DateRangeInput
+  /** The initially selected range (uncontrolled); same forms as `value`. */
   defaultValue?: DateRangeInput
+  /**
+   * Called on each pick: `{ from, to: null }` after the first, `{ from, to }` after the second
+   * (a day before `from` starts again). The ends are the start of their day in `timeZone`.
+   */
   onValueChange?: (value: DateRange) => void
 }
 

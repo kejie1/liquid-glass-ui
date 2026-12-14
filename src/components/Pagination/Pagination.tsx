@@ -36,21 +36,36 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLElement>, 'onCh
   count: number
   /** Current page, 1-based (controlled). */
   page?: number
-  /** 非受控时的初始页（从 1 开始）。 */
+  /**
+   * 非受控时的初始页（从 1 开始）。
+   * @default 1
+   */
   defaultPage?: number
   /** 页码变化时调用。 */
   onPageChange?: (page: number) => void
-  /** Pages shown on each side of the current one. */
+  /**
+   * Pages shown on each side of the current one.
+   * @default 1
+   */
   siblings?: number
-  /** Pages always shown at each end. */
+  /**
+   * Pages always shown at each end.
+   * @default 1
+   */
   boundaries?: number
-  /** `full`: numbered pages in a glass capsule. `compact`: arrows around "3 of 12". */
+  /**
+   * `full`: numbered pages in a glass capsule. `compact`: arrows around "3 of 12".
+   * @default 'full'
+   */
   variant?: 'full' | 'compact'
   /** 决定默认文案的语言：`zh` 开头用中文，其余用英文。 */
   locale?: string
   /** 覆盖默认文案（上一页、下一页、页码的无障碍名称等）。 */
   labels?: Partial<PaginationLabels>
-  /** 禁用全部按钮。 */
+  /**
+   * 禁用全部按钮。
+   * @default false
+   */
   disabled?: boolean
 }
 

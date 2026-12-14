@@ -16,13 +16,29 @@ const meta = {
     },
   },
   argTypes: {
-    value: { description: '受控的值，`HH:mm`（24 小时制）。' },
-    defaultValue: { description: '非受控的初始值。' },
-    onValueChange: { description: '选择改变时调用，参数是 `HH:mm`。' },
-    hourCycle: { description: '12 或 24 小时制，默认跟随 `locale`。' },
-    minuteStep: { description: '分钟步长，默认 1。' },
-    variant: { description: '`field`、`compact` 或 `inline`。' },
-    name: { description: '表单字段名，提交 `HH:mm`。' },
+    value: {
+      description:
+        '受控的值（`null` 为未选）：`HH:mm`（24 小时制），如 `"09:41"`，和 `<input type="time">` 一样。只是挂钟时间，不带日期和时区，所以可以直接从服务端传，也不涉及夏令时。',
+    },
+    defaultValue: { description: '非受控的初始值，`HH:mm`。' },
+    onValueChange: {
+      description:
+        '滚轮每次转动时调用，参数是新的 `HH:mm`（总是 24 小时制，不管 `hourCycle` 怎么显示），分钟是 `minuteStep` 的倍数。',
+    },
+    locale: {
+      description:
+        '语言（BCP 47），决定按钮文字、默认的 12/24 小时制、上午/下午的名称和内置文字（`zh` 为中文）。',
+    },
+    hourCycle: { description: '12（带上午/下午）或 24 小时制，默认跟随 `locale`。' },
+    minuteStep: {
+      description: '分钟步长（1–30），如 5 或 15，默认 1。不在步长上的值显示为它下面的一档。',
+    },
+    placeholderTime: { description: '未选择时滚轮停在的时间（`HH:mm`），默认 `"09:00"`。' },
+    variant: {
+      description:
+        '`field`：和 Select 一样的玻璃药丸（默认）；`compact`：iOS 紧凑的灰色时间按钮；`inline`：直接显示滚轮，没有弹层。',
+    },
+    name: { description: '表单字段名，通过隐藏输入提交 `HH:mm`，未选为空。' },
   },
 } satisfies Meta<typeof TimePicker>
 export default meta

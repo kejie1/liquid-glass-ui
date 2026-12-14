@@ -27,12 +27,29 @@ import {
 } from './zone'
 
 interface DatePickerBase {
-  /** `field`: a 44pt glass pill like Select. `compact`: the iOS compact date button. */
+  /**
+   * `field`: a 44pt glass pill like Select. `compact`: the iOS compact date button (grey, sized to
+   * its text), for a list row or a toolbar.
+   * @default 'field'
+   */
   variant?: 'field' | 'compact'
+  /**
+   * BCP 47 locale for the trigger text, the month and weekday names, the first day of the week,
+   * the 12/24-hour clock and the built-in labels (a `zh` locale gets Chinese ones), e.g.
+   * `"zh-CN"`. Only formatting: it does not change the time zone (see `timeZone`).
+   * @default 'en-US'
+   */
   locale?: string
+  /** First column of the calendar: 0 = Sunday … 6 = Saturday. Defaults to the locale's. */
   weekStartsOn?: number
-  /** Earliest and latest selectable days (compared by calendar day, in `timeZone`). */
+  /**
+   * Earliest selectable day: a `Date` (an instant, read in `timeZone`) or `YYYY-MM-DD` (that day
+   * in `timeZone`). Compared by calendar day, never by time, so the whole `min` day is
+   * selectable. Days before it are disabled and the month and year wheels stop at it. `null` or
+   * unset: no limit.
+   */
   min?: DateInput | null
+  /** Latest selectable day; read and compared like `min` (by calendar day in `timeZone`). */
   max?: DateInput | null
   /**
    * Return true to make a day unavailable. The `Date` is that calendar day at local midnight:
@@ -46,72 +63,153 @@ interface DatePickerBase {
    *
    * With it, a `Date` is an exact instant (a `Date` from the server renders the same everywhere)
    * and so is what `onValueChange` returns: the picked day at the time on the wheels (start of
-   * the day without `withTime`) read on the zone's clock. A time that daylight saving skips moves
-   * forward by the gap (02:30 → 03:30), one that happens twice is the first (summer time).
+   * the day without `withTime`) read on the zone's clock.
+   *
+   * Daylight saving: a wall-clock time the zone skips moves forward by the gap (New York,
+   * 2026-03-08 02:30 → 03:30 EDT); one that happens twice is the first, summer-time one (New
+   * York, 2026-11-01 01:30 EDT). That is what `new Date(y, m, d, h, min)` and Temporal's
+   * `"compatible"` do, and it also applies to the time kept when another day is picked.
+   *
    * Strings without an offset (`YYYY-MM-DD`, `YYYY-MM-DDTHH:mm`) are wall-clock time in the
    * zone, those with one (`…Z`, `…+08:00`) are instants. Defaults to the browser's local zone;
-   * an unknown name falls back to it.
+   * an unknown name falls back to it (with one console warning). With a zone the trigger text
+   * is the same on the server and in the browser, so there is no hydration mismatch.
    */
   timeZone?: string
-  /** Shown when nothing is chosen. */
+  /**
+   * Shown on the trigger when nothing is chosen. Defaults to "Select date" / "Select dates"
+   * (range), or 选择日期 / 选择日期范围 for a `zh` locale.
+   */
   placeholder?: ReactNode
-  /** How the chosen date reads on the trigger. Defaults to `{ dateStyle: 'medium' }`. */
+  /**
+   * How the chosen date reads on the trigger, as `Intl.DateTimeFormat` options (formatted in
+   * `locale` and `timeZone`; a range uses `formatRange`). Defaults to `{ dateStyle: 'medium' }`,
+   * or `{ dateStyle: 'medium', timeStyle: 'short' }` with `withTime`.
+   */
   formatOptions?: Intl.DateTimeFormatOptions
+  /** Whether the calendar popover is open (controlled). Pair with `onOpenChange`. */
   open?: boolean
+  /**
+   * Whether the popover starts open (uncontrolled).
+   * @default false
+   */
   defaultOpen?: boolean
+  /** Called with the new open state when the popover opens or closes. */
   onOpenChange?: (open: boolean) => void
-  /** Close once a day (or both ends of a range) is chosen. Defaults to true (false with `withTime`). */
+  /**
+   * Close once a day (or both ends of a range) is chosen.
+   * @default true (false with `withTime`, so the time can be set after the day)
+   */
   closeOnSelect?: boolean
-  /** Form field name: submits `YYYY-MM-DD` (a range submits `name` = start and `name`-end). */
+  /**
+   * Form field name: submits the wall-clock value in `timeZone`, `YYYY-MM-DD` (or
+   * `YYYY-MM-DDTHH:mm` with `withTime`), through a hidden input; empty when nothing is chosen.
+   * A range submits two fields, `name` (start) and `${name}-end`. The zone itself is not sent:
+   * add a field if the server needs it. Inside a `Field`, the field's `name` is used when this is unset.
+   */
   name?: string
+  /** Id of the trigger button. Inside a `Field`, defaults to the field's id (wired to its label). */
   id?: string
+  /** Disables the trigger. Inside a `Field`, also inherited from `Field disabled`. */
   disabled?: boolean
+  /** Marks the field as required (`aria-required`). Inside a `Field`, also inherited from it. */
   required?: boolean
+  /**
+   * Shows the invalid (red) state and sets `aria-invalid`. Inside a `Field`, also inherited from
+   * `Field invalid`.
+   */
   invalid?: boolean
   /** Accessible name when there is no surrounding Field label. */
   'aria-label'?: string
   /** Accessible name of the calendar popover. Defaults to "Choose date" / "选择日期". */
   calendarLabel?: string
+  /**
+   * Replaces some of the built-in accessible labels (previous / next month, today, the month and
+   * year wheels, the time row). Defaults to English, or Chinese for a `zh` locale.
+   */
   labels?: Partial<CalendarLabels>
-  /** Defaults to the browser's today (see Calendar). */
+  /**
+   * The day drawn as today (`Date` or `YYYY-MM-DD`). Defaults to the real today in `timeZone`,
+   * which only the browser knows: pass it to render the highlight on the server, or to pin
+   * "today" in tests and screenshots.
+   */
   today?: DateInput
+  /** Extra classes for the trigger. */
   className?: string
+  /**
+   * Side of the trigger the popover opens on (it flips when there is no room).
+   * @default 'bottom'
+   */
   side?: 'top' | 'bottom' | 'left' | 'right'
+  /**
+   * Alignment of the popover against the trigger.
+   * @default 'start'
+   */
   align?: 'start' | 'center' | 'end'
 }
 
 export interface DatePickerSingleProps extends DatePickerBase {
+  /**
+   * `single` picks one day (with `withTime`, a day and a time); `range` picks a start and an end
+   * (see `DatePickerRangeProps`: `value` becomes `{ from, to }`).
+   * @default 'single'
+   */
   mode?: 'single'
   /**
-   * A `Date` or `YYYY-MM-DD` (use the string when it comes from a Server Component); with
-   * `withTime`, `YYYY-MM-DDTHH:mm`. See `timeZone` for how each is read.
+   * The chosen day (controlled; `null` for none). A `Date` (an instant) or `YYYY-MM-DD` (use the
+   * string when it comes from a Server Component); with `withTime`, `YYYY-MM-DDTHH:mm` or a
+   * string with an offset. See `timeZone` for how each is read. Pair with `onValueChange`.
    */
   value?: DateInput | null
+  /** The initially chosen day (uncontrolled); takes the same forms as `value`. */
   defaultValue?: DateInput | null
   /**
+   * Called when the choice changes: a day is picked, a wheel turns (with `withTime`) or the value
+   * is cleared. `value` is the instant: the picked day at the time on the wheels, or the start of
+   * the day without `withTime`, on the clock of `timeZone` (DST rules there); `null` when cleared.
+   *
    * `details` has the same choice as strings: `value` (`YYYY-MM-DD`, or `YYYY-MM-DDTHH:mm` with
    * `withTime`: wall-clock in `details.timeZone`) and `iso` (with the zone's UTC offset, e.g.
-   * `2026-12-18T09:30:00+08:00`). Both are null when cleared.
+   * `2026-12-18T09:30:00+08:00`). Both are null when cleared. `details.timeZone` is the zone
+   * used: the `timeZone` prop, else the browser's. Store `details.value` for a plain date.
    */
   onValueChange?: (value: Date | null, details: DatePickerChangeDetails) => void
   /**
    * Choose a time too: time wheels under the calendar, the time on the trigger, and the value
-   * (and the form value, `YYYY-MM-DDTHH:mm`) carries it.
+   * (and the form value, `YYYY-MM-DDTHH:mm`) carries it. Single mode only.
+   * @default false
    */
   withTime?: boolean
-  /** 12 (AM/PM) or 24-hour wheels. Defaults to the locale's. */
+  /** 12 (AM/PM) or 24-hour wheels and trigger text, with `withTime`. Defaults to the locale's. */
   hourCycle?: 12 | 24
-  /** Minutes between choices on the wheel, e.g. 5 or 15. Default 1. */
+  /**
+   * Minutes between choices on the wheel, e.g. 5 or 15 (1–30), with `withTime`.
+   * @default 1
+   */
   minuteStep?: number
-  /** The time a newly picked day gets when none is set yet. Default `"09:00"`. */
+  /**
+   * The time (`HH:mm`) a newly picked day gets when none is set yet, with `withTime`.
+   * @default '09:00'
+   */
   defaultTime?: string
 }
 
 export interface DatePickerRangeProps extends DatePickerBase {
+  /** `range`: pick a start and an end day. */
   mode: 'range'
+  /**
+   * The chosen range (controlled): `{ from, to }`, each a `Date`, `YYYY-MM-DD` or `null`. While
+   * only the start is picked, `to` is `null`.
+   */
   value?: DateRangeInput
+  /** The initially chosen range (uncontrolled); takes the same forms as `value`. */
   defaultValue?: DateRangeInput
-  /** The ends are the start of their day in `timeZone`; `details` has them as strings too. */
+  /**
+   * Called on each pick: with `{ from, to: null }` after the first click and `{ from, to }`
+   * after the second (picking a day before `from` starts again). The ends are the start of their
+   * day in `timeZone`; `details` has them as strings too (`value.from` / `value.to` as
+   * `YYYY-MM-DD`, `iso.from` / `iso.to` with the offset).
+   */
   onValueChange?: (value: DateRange, details: DatePickerRangeChangeDetails) => void
 }
 
@@ -125,9 +223,13 @@ export interface DatePickerChangeDetails {
   iso: string | null
 }
 
+/** The chosen range as strings, next to the `DateRange` that `onValueChange` receives. */
 export interface DatePickerRangeChangeDetails {
+  /** The zone the range was read in: the `timeZone` prop, else the browser's. */
   timeZone: string | undefined
+  /** Each end as wall-clock `YYYY-MM-DD` in that zone (null while unset). */
   value: { from: string | null; to: string | null }
+  /** Each end as the start of its day with the zone's offset, e.g. `2026-12-18T00:00:00+08:00`. */
   iso: { from: string | null; to: string | null }
 }
 
