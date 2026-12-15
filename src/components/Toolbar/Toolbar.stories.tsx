@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { useState, type ComponentProps } from 'react'
 import { Toolbar, ToolbarButton, ToolbarSeparator } from './Toolbar'
 
 const meta = {
@@ -10,15 +11,24 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Floating: Story = {
-  render: (args) => (
-    <Toolbar aria-label="Format" {...args}>
-      <ToolbarButton aria-label="Bold">B</ToolbarButton>
-      <ToolbarButton aria-label="Italic">I</ToolbarButton>
-      <ToolbarSeparator />
-      <ToolbarButton aria-label="Share" aria-pressed="true">
-        ↑
+/** Bold and Italic are toggles (`aria-pressed` follows the state); Share is a plain action. */
+function FormatBar(props: ComponentProps<typeof Toolbar>) {
+  const [bold, setBold] = useState(true)
+  const [italic, setItalic] = useState(false)
+  return (
+    <Toolbar aria-label="Format" {...props}>
+      <ToolbarButton aria-label="Bold" aria-pressed={bold} onClick={() => setBold(!bold)}>
+        B
       </ToolbarButton>
+      <ToolbarButton aria-label="Italic" aria-pressed={italic} onClick={() => setItalic(!italic)}>
+        I
+      </ToolbarButton>
+      <ToolbarSeparator />
+      <ToolbarButton aria-label="Share">↑</ToolbarButton>
     </Toolbar>
-  ),
+  )
+}
+
+export const Floating: Story = {
+  render: (args) => <FormatBar {...args} />,
 }

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { useState } from 'react'
 import { AirplaneGlyph, BellGlyph, GearGlyph, MoonGlyph, WifiGlyph } from '../../stories/icons'
 import { Switch } from '../Switch'
 import { List, ListItem, ListSection } from './List'
@@ -19,6 +20,25 @@ export default meta
 type Story = StoryObj
 
 const noop = () => {}
+
+/** A single choice: the check follows the row you tap. */
+function AppearanceChoices() {
+  const [mode, setMode] = useState('Automatic')
+  return (
+    <>
+      {['Automatic', 'Light', 'Dark'].map((option) => (
+        <ListItem
+          key={option}
+          accessory={mode === option ? 'check' : undefined}
+          aria-pressed={mode === option}
+          onClick={() => setMode(option)}
+        >
+          {option}
+        </ListItem>
+      ))}
+    </>
+  )
+}
 
 export const Settings: Story = {
   render: (args) => (
@@ -42,11 +62,7 @@ export const Settings: Story = {
         header="Appearance"
         footer="Dark Mode follows sunset and sunrise when Automatic is on."
       >
-        <ListItem accessory="check" onClick={noop}>
-          Automatic
-        </ListItem>
-        <ListItem onClick={noop}>Light</ListItem>
-        <ListItem onClick={noop}>Dark</ListItem>
+        <AppearanceChoices />
       </ListSection>
       <ListSection>
         <ListItem

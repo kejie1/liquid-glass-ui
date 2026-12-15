@@ -35,3 +35,38 @@ describe('dialog footers in stories', () => {
     expect(unwired).toEqual([])
   })
 })
+
+// The same family one level up: a library component given a state prop (`open`, `checked`,
+// `pressed`, `aria-pressed`) with no handler is frozen, so clicking it does nothing visible.
+// The Menubar "View" checkboxes and the Toolbar "Share" toggle were like that. Use the
+// `default…` prop, or pair the state with its setter.
+const HANDLERS: Record<string, RegExp> = {
+  open: /\bonOpenChange=/,
+  checked: /\bonCheckedChange=|\bonChange=/,
+  pressed: /\bonPressedChange=/,
+  'aria-pressed': /\bonClick=/,
+}
+// Held open on purpose: a board of popovers that shows where the tail lands on each side.
+const HELD = new Set(['src/components/Popover/PopoverTail.stories.tsx:Popover'])
+
+describe('state props in stories', () => {
+  const files = storyFiles('src/components')
+  it.each(files)('%s: no frozen open / checked / pressed', (path) => {
+    const code = readFileSync(path, 'utf8')
+    const imported = new Set<string>()
+    for (const m of code.matchAll(/import\s*\{([^}]*)\}\s*from\s*'\.\.?\/(?!.*stories)[^']*'/g))
+      for (const name of m[1].split(',')) imported.add(name.replace(/\btype\b/, '').trim())
+    const frozen: string[] = []
+    const tag = /<([A-Z]\w*)((?:[^<>{}]|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})*)\/?>/g
+    for (const m of code.matchAll(tag)) {
+      const [, name, attrs] = m
+      if (!imported.has(name) || HELD.has(`${path}:${name}`)) continue
+      for (const [prop, handler] of Object.entries(HANDLERS)) {
+        const set = new RegExp(`(?:^|\\s)${prop}(?=[\\s=/]|$)`).test(attrs)
+        if (set && !handler.test(attrs))
+          frozen.push(`<${name} ${attrs.replace(/\s+/g, ' ').trim()}>`)
+      }
+    }
+    expect(frozen).toEqual([])
+  })
+})

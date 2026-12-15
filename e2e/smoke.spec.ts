@@ -118,6 +118,48 @@ test.describe('interactions', () => {
     expect(errors).toEqual([])
   })
 
+  test('Story controls respond: Menubar checkboxes, List choice, Toolbar toggles', async ({
+    page,
+  }) => {
+    const errors = collectErrors(page)
+    await openStory(page, 'navigation-menubar--closed')
+    const view = page.getByRole('menuitem', { name: 'View' })
+    for (const [item, from, to] of [
+      ['Sidebar', 'true', 'false'],
+      ['Ruler', 'false', 'true'],
+    ]) {
+      await view.click()
+      const box = page.getByRole('menuitemcheckbox', { name: item })
+      await expect(box).toHaveAttribute('aria-checked', from)
+      await box.click()
+      await expect(box).toBeHidden()
+      await view.click()
+      await expect(page.getByRole('menuitemcheckbox', { name: item })).toHaveAttribute(
+        'aria-checked',
+        to,
+      )
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('menu')).toHaveCount(0)
+    }
+
+    await openStory(page, 'content-list--settings')
+    const dark = page.getByRole('button', { name: 'Dark' })
+    await expect(dark).toHaveAttribute('aria-pressed', 'false')
+    await dark.click()
+    await expect(dark).toHaveAttribute('aria-pressed', 'true')
+    await expect(dark.locator('.lg-list-check')).toHaveCount(1)
+    await expect(
+      page.getByRole('button', { name: 'Automatic' }).locator('.lg-list-check'),
+    ).toHaveCount(0)
+
+    await openStory(page, 'navigation-toolbar--floating')
+    const italic = page.getByRole('button', { name: 'Italic' })
+    await expect(italic).toHaveAttribute('aria-pressed', 'false')
+    await italic.click()
+    await expect(italic).toHaveAttribute('aria-pressed', 'true')
+    expect(errors).toEqual([])
+  })
+
   test('Sheet opens and closes', async ({ page }, { project }) => {
     const errors = collectErrors(page)
     await openStory(page, 'overlays-sheet--closed')
