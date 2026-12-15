@@ -74,7 +74,7 @@ export const SelectContent = forwardRef<
         <GlassSurface
           radius="menu"
           elevation="float"
-          material="regular"
+          material="thick"
           specular="edge"
           className="lg-menu"
         >

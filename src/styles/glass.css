@@ -1010,3 +1010,17 @@
     animation: none !important;
   }
 }
+
+/* Floating panels (popover, menu, dialog, sheet, toast, preview card, navigation panel): a
+   denser tint than controls, so text reads over any backdrop, like .lg-standard and the action
+   sheet. GlassSurface gives these surfaces their heavier blur. Zero specificity, so a component's
+   own tint (the action sheet's) still wins. */
+:where(.lg-surface[data-elevation='float'][data-material='thick']) {
+  --lq-tint: rgba(250, 250, 252, 0.8);
+  --lq-tint-deep: rgba(246, 246, 250, 0.6);
+}
+:where(.dark, [data-theme='dark'])
+  :where(.lg-surface[data-elevation='float'][data-material='thick']) {
+  --lq-tint: rgba(40, 42, 52, 0.74);
+  --lq-tint-deep: rgba(24, 26, 34, 0.56);
+}

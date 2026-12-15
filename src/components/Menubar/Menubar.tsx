@@ -15,7 +15,7 @@ function MenuPanel({ children }: { children: ReactNode }) {
     <GlassSurface
       radius="menu"
       elevation="float"
-      material="regular"
+      material="thick"
       specular="edge"
       className="lg-menu lg-menu-panel"
     >

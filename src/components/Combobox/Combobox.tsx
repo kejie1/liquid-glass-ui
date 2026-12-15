@@ -262,7 +262,7 @@ const ComboCore = forwardRef<HTMLInputElement, ComboCoreProps>(function ComboCor
           <GlassSurface
             radius="menu"
             elevation="float"
-            material="regular"
+            material="thick"
             specular="edge"
             className="lg-menu lg-combobox-panel"
           >

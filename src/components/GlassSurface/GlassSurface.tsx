@@ -147,6 +147,11 @@ export const GlassSurface = forwardRef<HTMLElement, GlassSurfaceProps>(function 
   ref,
 ) {
   const filterId = useId()
+  // A floating panel (popover, menu, dialog, sheet, toast…) carries text over whatever is
+  // behind it, so it gets the frost of a content panel (like .lg-standard) rather than the
+  // light frost of a 44px control: about 20px of blur instead of 12, and less saturation, so
+  // dark or busy backdrops do not show through as coloured blobs.
+  const panel = elevation === 'float' && material === 'thick'
   return (
     <LiquiGlass
       {...props}
@@ -161,7 +166,8 @@ export const GlassSurface = forwardRef<HTMLElement, GlassSurfaceProps>(function 
       radius={RADIUS[radius]}
       bezel={BEZEL[radius]}
       refraction={REFRACTION[radius]}
-      blur={material === 'clear' ? 1 : 2}
+      blur={material === 'clear' ? 1 : panel ? 10 : 2}
+      saturation={panel ? 1.5 : undefined}
       specular={specular === 'none' ? 0 : 0.85}
       dispersion={material === 'clear' ? 0.12 : 0}
       elevated={elevation === 'float'}

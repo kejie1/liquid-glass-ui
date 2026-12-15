@@ -5,3 +5,4 @@
 2026-12-14 Switch: white knob at rest, clear lens only while pressed
 2026-12-15 Button: eased highlight falloff on prominent / destructive (no hard edge a third of the way down)
 2026-12-15 .lg-standard: standard backdrop-filter kept in the built CSS (blur back on Card, Accordion, List, grouped Table, Empty card)
+2026-12-15 Floating panels (popover, menus, select, dialog, sheet, toast): heavier frost and denser tint, like content panels

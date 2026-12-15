@@ -584,7 +584,7 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(function
           <GlassSurface
             radius="menu"
             elevation="float"
-            material="regular"
+            material="thick"
             specular="edge"
             className="lg-menu lg-combobox-panel lg-ms-panel"
           >
