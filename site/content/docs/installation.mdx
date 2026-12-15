@@ -185,7 +185,7 @@ watchEffect(() => document.documentElement.classList.toggle('dark', dark.value))
         <h3 class="lg-card-title">Card</h3>
       </div>
       <div class="lg-card-content">
-        <p>A translucent panel from the same stylesheet.</p>
+        <p>A blurred, translucent panel from the same stylesheet.</p>
       </div>
     </div>
   </main>
@@ -194,7 +194,7 @@ watchEffect(() => document.documentElement.classList.toggle('dark', dark.value))
 
 What you get, and what you don't:
 
-- **Works**: buttons `lg-button` + `lg-button-prominent` / `lg-button-destructive` / `lg-button-plain` + a size (`lg-button-sm`, `lg-button-md`, `lg-button-lg`, `lg-button-xl`); cards `lg-card lg-standard` with `lg-card-header`, `lg-card-title`, `lg-card-content`; theming with `.dark` on `<html>` and `data-accent` on any ancestor; the CSS variables (`--lg-accent`, `--lg-label`…).
+- **Works**: buttons `lg-button` + `lg-button-prominent` / `lg-button-destructive` / `lg-button-plain` + a size (`lg-button-sm`, `lg-button-md`, `lg-button-lg`, `lg-button-xl`); frosted cards `lg-card lg-standard` with `lg-card-header`, `lg-card-title`, `lg-card-content` (in 0.5.2 and earlier the blur is missing in Chromium and Firefox; fixed in the next release); theming with `.dark` on `<html>` and `data-accent` on any ancestor; the CSS variables (`--lg-accent`, `--lg-label`…).
 - **Doesn't**: the glass and tinted buttons and every other glass surface need the JavaScript glass engine (refraction, capability detection); menus, dialogs, selects, date pickers and the rest need React and Radix for their behaviour and accessibility. Re-creating them with classes alone would lose keyboard support and ARIA.
 - The class names are not a documented API yet: they can change in a minor version before 1.0. Pin the version if you rely on them.
 

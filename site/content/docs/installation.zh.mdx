@@ -185,7 +185,7 @@ watchEffect(() => document.documentElement.classList.toggle('dark', dark.value))
         <h3 class="lg-card-title">Card</h3>
       </div>
       <div class="lg-card-content">
-        <p>A translucent panel from the same stylesheet.</p>
+        <p>A blurred, translucent panel from the same stylesheet.</p>
       </div>
     </div>
   </main>
@@ -194,7 +194,7 @@ watchEffect(() => document.documentElement.classList.toggle('dark', dark.value))
 
 能用和不能用的：
 
-- **能用**：按钮 `lg-button` + `lg-button-prominent` / `lg-button-destructive` / `lg-button-plain` + 一个尺寸（`lg-button-sm`、`lg-button-md`、`lg-button-lg`、`lg-button-xl`）；卡片 `lg-card lg-standard`，配 `lg-card-header`、`lg-card-title`、`lg-card-content`；主题：`<html>` 上加 `.dark`，任意祖先上加 `data-accent`；CSS 变量（`--lg-accent`、`--lg-label`……）。
+- **能用**：按钮 `lg-button` + `lg-button-prominent` / `lg-button-destructive` / `lg-button-plain` + 一个尺寸（`lg-button-sm`、`lg-button-md`、`lg-button-lg`、`lg-button-xl`）；磨砂卡片 `lg-card lg-standard`，配 `lg-card-header`、`lg-card-title`、`lg-card-content`（0.5.2 及更早版本在 Chromium 和 Firefox 里没有模糊，下个版本修复）；主题：`<html>` 上加 `.dark`，任意祖先上加 `data-accent`；CSS 变量（`--lg-accent`、`--lg-label`……）。
 - **不能用**：玻璃按钮、着色按钮和其他所有玻璃表面需要 JavaScript 玻璃引擎（折射、能力检测）；菜单、对话框、选择器、日期选择器等需要 React 和 Radix 提供行为和无障碍支持。只用类名去仿造会丢掉键盘操作和 ARIA。
 - 这些类名目前还不是有文档保证的 API：1.0 之前可能在小版本里变化。依赖它们的话请锁定版本。
 
