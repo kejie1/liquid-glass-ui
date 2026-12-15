@@ -11,6 +11,16 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Floating panels (Popover, DropdownMenu, ContextMenu, Menubar, Select, MultiSelect, Combobox,
+  Dialog, Sheet, Toast, and other `elevation="float"` surfaces)**: the glass behind panel text is
+  now frosted like a content panel (`.lg-standard`) instead of like a small control: about 20px of
+  blur instead of 12px (6px for menus and selects), saturation 1.5 instead of 1.7, and a denser
+  tint in both light and dark themes. Dark or busy backdrops no longer show through as coloured
+  blobs, and text contrast is steadier. Menus and selects now use the `thick` material. The
+  ActionSheet keeps its own tint. No API change.
+
 ## [0.5.3] - 2026-12-15
 
 Fixes the Button highlight and the missing blur on `.lg-standard` surfaces (Card, Accordion, List,
