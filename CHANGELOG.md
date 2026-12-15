@@ -27,6 +27,14 @@ From `1.0.0` on, breaking changes only come with a major bump.
   plain `Button`s in `DialogFooter`, which do nothing on their own; they are now wrapped in
   `<DialogClose asChild>`. If you copied that example, wrap your footer buttons the same way (or
   use `DialogAction`). The component itself was not affected.
+- **Menubar example**: the View menu's Sidebar and Ruler checkboxes now toggle. They had
+  `checked` without `onCheckedChange` (Radix menu checkbox items have no uncontrolled mode), so
+  they never changed; they now keep their state with `useState`.
+- **List example (Settings)**: tapping Light or Dark now moves the check. The rows had empty
+  click handlers and a check fixed on Automatic; the choice now lives in state and each row
+  reports it with `aria-pressed`.
+- **Toolbar example**: Bold and Italic are real toggles (`aria-pressed` follows a state). The
+  example had `aria-pressed="true"` hard-coded on Share, a toggle that could not be turned off.
 
 ## [0.5.3] - 2026-12-15
 
