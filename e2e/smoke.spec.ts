@@ -102,6 +102,27 @@ test.describe('interactions', () => {
     expect(errors).toEqual([])
   })
 
+  test('Dialog: an alert ignores clicks outside, a sheet closes on them', async ({ page }) => {
+    const errors = collectErrors(page)
+    await openStory(page, 'overlays-dialog--alert')
+    await page.getByRole('button', { name: 'Delete Waypoint' }).click()
+    const alert = page.getByRole('dialog', { name: 'Delete Waypoint?' })
+    await expect(alert).toBeVisible()
+    await page.mouse.click(8, 8)
+    await page.waitForTimeout(300)
+    await expect(alert).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(alert).toBeHidden()
+
+    await openStory(page, 'overlays-dialog--sheet')
+    await page.getByRole('button', { name: 'Edit trip' }).click()
+    const sheet = page.getByRole('dialog', { name: 'Edit trip' })
+    await expect(sheet).toBeVisible()
+    await page.mouse.click(8, 8)
+    await expect(sheet).toBeHidden()
+    expect(errors).toEqual([])
+  })
+
   test('Dialog Cancel closes it (alert and sheet)', async ({ page }) => {
     const errors = collectErrors(page)
     for (const [story, trigger, title] of [

@@ -27,6 +27,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
+/** An alert waits for an answer: a click outside does not close it; its actions and `Esc` do. */
 export const Alert: Story = {
   render: (args) => (
     <Dialog {...args}>
@@ -47,6 +48,7 @@ export const Alert: Story = {
   ),
 }
 
+/** A larger content panel: it also closes on a click outside. */
 export const Sheet: Story = {
   render: () => (
     <Dialog>

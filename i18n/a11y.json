@@ -156,11 +156,13 @@
   "Dialog": {
     "en": [
       "Built on Radix Dialog: `role=\"dialog\"` and `aria-modal`; focus is trapped inside, `Esc` closes it and focus then returns to the trigger. The content behind it is hidden from screen readers.",
+      "An `alert` does not close on a click or tap outside, as on iOS and macOS: it waits for one of its actions, and `Esc` acts as Cancel. A `sheet` also closes when you click the overlay.",
       "A `DialogTitle` is required; put the explanation in `DialogDescription`, which becomes `aria-describedby` automatically. If you don't want the title shown, hide it visually; don't remove it.",
       "On open, focus goes to the dialog itself rather than the first button, so no focus ring appears on \"Cancel\" when it was opened with the mouse; keyboard users press `Tab` to reach the buttons."
     ],
     "zh": [
       "基于 Radix Dialog：`role=\"dialog\"`、`aria-modal`，焦点被困在里面，`Esc` 关闭，关闭后焦点回到触发器；背后的内容对读屏软件不可见。",
+      "`alert` 和 iOS、macOS 一样，点击或轻点外部不会关闭：它等待用户点它的某个按钮，`Esc` 相当于“取消”。`sheet` 点击遮罩也会关闭。",
       "必须有 `DialogTitle`；说明文字放 `DialogDescription`，它会自动成为 `aria-describedby`。不想显示标题时给它加一个视觉隐藏的样式，不要删掉。",
       "打开时焦点落在对话框本身而不是第一个按钮，避免鼠标打开后“取消”按钮出现焦点环；键盘用户按 `Tab` 进入按钮。"
     ]

@@ -3,6 +3,6 @@
     "tone": "按钮语气：`default`、`prominent`（主题色，主要操作）或 `destructive`（红色，危险操作）。"
   },
   "DialogContent": {
-    "appearance": "外观：`alert`（居中的小警示框，默认）或 `sheet`（较大的内容面板）。"
+    "appearance": "外观：`alert`（居中的小警示框，默认）或 `sheet`（较大的内容面板）。`alert` 要求用户做出选择，所以和 iOS、macOS 一样，点击或轻点外部不会关闭它：只有它的按钮或 `Esc`（相当于“取消”）能关闭。`sheet` 点击外部也会关闭。"
   }
 }

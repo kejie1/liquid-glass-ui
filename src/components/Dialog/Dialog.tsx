@@ -21,14 +21,20 @@ export const DialogClose = DialogPrimitive.Close
 export interface DialogContentProps extends ComponentPropsWithoutRef<
   typeof DialogPrimitive.Content
 > {
-  /** Look: `alert`, a small centred alert (the default), or `sheet`, a larger content panel. */
+  /**
+   * Look: `alert`, a small centred alert (the default), or `sheet`, a larger content panel. An
+   * `alert` asks for a decision, so, as on iOS and macOS, a click or tap outside does not close
+   * it: only its actions or `Esc` (which acts as Cancel) do. A `sheet` also closes from outside.
+   */
   appearance?: Appearance
 }
 
 export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(function DialogContent(
-  { className, children, appearance = 'alert', ...props },
+  { className, children, appearance = 'alert', onPointerDownOutside, onInteractOutside, ...props },
   ref,
 ) {
+  // An alert waits for an answer: a click outside must not count as one.
+  const alert = appearance === 'alert'
   return (
     <DialogPrimitive.Portal container={usePortalContainer()}>
       <DialogPrimitive.Overlay className="lg-overlay" />
@@ -40,6 +46,14 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(func
         onOpenAutoFocus={(event) => {
           event.preventDefault()
           ;(event.currentTarget as HTMLElement | null)?.focus()
+        }}
+        onPointerDownOutside={(event) => {
+          onPointerDownOutside?.(event)
+          if (alert) event.preventDefault()
+        }}
+        onInteractOutside={(event) => {
+          onInteractOutside?.(event)
+          if (alert) event.preventDefault()
         }}
         {...props}
       >
