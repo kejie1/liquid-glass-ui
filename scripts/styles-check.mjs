@@ -16,6 +16,11 @@
 //   styles/liquid-glass.css and the registry are those files concatenated, and the app's own
 //   bundler minifies them again). A minifier keeps only the last of the pair: with the standard
 //   one first, Chromium and Firefox lost the blur on .lg-standard (Card, Accordion, List...).
+// - Floating panels (popover, menu, dialog, sheet, toast, pickers...) keep the panel tint: the
+//   `:where(.lg-surface[data-elevation='float'][data-material='thick'])` rule, light and dark, has
+//   --lq-tint / --lq-tint-deep alphas of at least 0.9 / 0.75 (the Card's density once the glass
+//   draws the tint at 0.79), and no source rule gives a panel class a tint of its own: a lighter
+//   one there made the toast and the action sheet show the page through as coloured blobs.
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -84,6 +89,45 @@ for (const [file, text] of backdropFiles) {
     )
 }
 
+const PANEL = ":where(.lg-surface[data-elevation='float'][data-material='thick'])"
+const flat = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ')
+const alpha = (body, prop) => {
+  const m = new RegExp(`${prop}\\s*:\\s*rgba\\([^)]*,\\s*([\\d.]+)\\s*\\)`).exec(body)
+  return m ? Number(m[1]) : NaN
+}
+const glassCss = flat(readFileSync('src/styles/glass.css', 'utf8'))
+const panelRules = [...glassCss.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) =>
+  m[1].replace(/"/g, "'").includes(PANEL),
+)
+const lightRule = panelRules.find((m) => !/dark/.test(m[1]))
+const darkRule = panelRules.find((m) => /dark/.test(m[1]))
+for (const [name, rule] of [
+  ['light', lightRule],
+  ['dark', darkRule],
+]) {
+  if (!rule) {
+    problems.push(`src/styles/glass.css: no ${name} panel tint rule ${PANEL}`)
+    continue
+  }
+  const top = alpha(rule[2], '--lq-tint')
+  const deep = alpha(rule[2], '--lq-tint-deep')
+  if (!(top >= 0.9 && deep >= 0.75))
+    problems.push(
+      `src/styles/glass.css: the ${name} panel tint is too thin (--lq-tint ${top}, --lq-tint-deep ${deep}; need 0.9 / 0.75)`,
+    )
+}
+const PANEL_CLASSES =
+  /\.lg-(?:toast-panel|popover-panel|menu|menu-panel|combobox-panel|ms-panel|sheet-panel|alert|dialog|preview-panel|navmenu-panel|actionsheet-group|actionsheet-cancel-group|datepicker-popover|timepicker-popover)(?![\w-])/
+for (const file of walk('src')) {
+  for (const m of flat(readFileSync(file, 'utf8')).matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!/--lq-tint/.test(m[2]) || !PANEL_CLASSES.test(m[1])) continue
+    if (/data-glass='off'|data-glass="off"|prefers-contrast/.test(m[1])) continue
+    problems.push(
+      `${file}: ${m[1].trim().slice(-70)} sets its own --lq-tint on a floating panel; panels share the tint in glass.css`,
+    )
+  }
+}
+
 const theme = readFileSync('src/styles/theme.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
 const clash = [...theme.matchAll(/(--(?:spacing|container|breakpoint)-[\w-]+)\s*:/g)].map(
   (m) => m[1],
@@ -96,5 +140,5 @@ if (problems.length) {
   process.exit(1)
 }
 console.log(
-  `\u2714 styles.css has only lg-/lq-/liqui- classes and no Tailwind layers; knob press states are scoped; every -webkit-backdrop-filter has a standard one after it; theme.css leaves Tailwind's sizes alone`,
+  `\u2714 styles.css has only lg-/lq-/liqui- classes and no Tailwind layers; knob press states are scoped; every -webkit-backdrop-filter has a standard one after it; floating panels share the dense panel tint; theme.css leaves Tailwind's sizes alone`,
 )

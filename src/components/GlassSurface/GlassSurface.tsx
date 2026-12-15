@@ -21,7 +21,11 @@ export type GlassSpecular = 'edge' | 'pointer' | 'none'
 export interface GlassSurfaceProps extends HTMLAttributes<HTMLElement> {
   /** The element or component to render. Defaults to `div`. */
   as?: ElementType
-  /** Material: `regular` (the default), `clear` (almost transparent) or `thick` (heavier frost). */
+  /**
+   * Material: `regular` (the default), `clear` (almost transparent) or `thick` (heavier frost).
+   * `thick` with `elevation="float"` is the floating-panel material that popovers, menus, dialogs,
+   * sheets and toasts use: the blur and tint density of a Card (`.lg-standard`).
+   */
   material?: GlassMaterial
   /** Corner preset: `pill`, `field`, `card` (the default), `sheet`, `menu` or `circle`. */
   radius?: GlassRadius
@@ -80,11 +84,18 @@ const REFRACTION: Record<GlassRadius, number> = {
   menu: 100,
 }
 
-const FROST: Record<GlassMaterial, number> = {
+export const FROST: Record<GlassMaterial, number> = {
   clear: 0.06,
   regular: 0.32,
   thick: 0.72,
 }
+
+/**
+ * Floating panels (`elevation="float"`, `material="thick"`): the blur passed to the glass, which
+ * adds `FROST.thick × 14`, so the backdrop gets 28px, the blur of `.lg-standard` (Card).
+ */
+export const PANEL_BLUR = 18
+export const PANEL_SATURATION = 1.5
 
 /** The system setting, or `data-motion="reduce"` on <html> (an app's own switch, or a story). */
 function reducedMotion() {
@@ -147,10 +158,10 @@ export const GlassSurface = forwardRef<HTMLElement, GlassSurfaceProps>(function 
   ref,
 ) {
   const filterId = useId()
-  // A floating panel (popover, menu, dialog, sheet, toast…) carries text over whatever is
-  // behind it, so it gets the frost of a content panel (like .lg-standard) rather than the
-  // light frost of a 44px control: about 20px of blur instead of 12, and less saturation, so
-  // dark or busy backdrops do not show through as coloured blobs.
+  // A floating panel (popover, menu, dialog, sheet, toast, time and date pickers…) carries text
+  // over whatever is behind it, so it gets the material of a content panel (.lg-standard: 28px
+  // of blur, saturate 1.5) rather than the light frost of a 44px control. With the panel tint in
+  // glass.css it is as calm as a Card over a busy backdrop. PANEL_BLUR + thick frost × 14 = 28.
   const panel = elevation === 'float' && material === 'thick'
   return (
     <LiquiGlass
@@ -166,8 +177,8 @@ export const GlassSurface = forwardRef<HTMLElement, GlassSurfaceProps>(function 
       radius={RADIUS[radius]}
       bezel={BEZEL[radius]}
       refraction={REFRACTION[radius]}
-      blur={material === 'clear' ? 1 : panel ? 10 : 2}
-      saturation={panel ? 1.5 : undefined}
+      blur={material === 'clear' ? 1 : panel ? PANEL_BLUR : 2}
+      saturation={panel ? PANEL_SATURATION : undefined}
       specular={specular === 'none' ? 0 : 0.85}
       dispersion={material === 'clear' ? 0.12 : 0}
       elevated={elevation === 'float'}

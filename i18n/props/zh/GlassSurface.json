@@ -1,7 +1,7 @@
 {
   "Glass": {
     "as": "渲染成的元素或组件，默认 `div`。",
-    "material": "材质：`regular`（默认）、`clear` 几乎透明、`thick` 更厚的磨砂。",
+    "material": "材质：`regular`（默认）、`clear` 几乎透明、`thick` 更厚的磨砂。`thick` 配合 `elevation=\"float\"` 就是弹层、菜单、对话框、面板和通知用的浮动面板材质：模糊和底色密度与卡片（`.lg-standard`）一致。",
     "radius": "圆角预设：`pill`、`field`、`card`（默认）、`sheet`、`menu`、`circle`。",
     "elevation": "投影：`none`、`raised`（默认）、`float`（悬浮层，更深的阴影）。",
     "refraction": "是否做折射。`false` 时只有磨砂，没有 SVG 滤镜，性能更好。默认 `true`。",
@@ -14,7 +14,7 @@
   },
   "GlassSurface": {
     "as": "渲染成的元素或组件，默认 `div`。",
-    "material": "材质：`regular`（默认）、`clear` 几乎透明、`thick` 更厚的磨砂。",
+    "material": "材质：`regular`（默认）、`clear` 几乎透明、`thick` 更厚的磨砂。`thick` 配合 `elevation=\"float\"` 就是弹层、菜单、对话框、面板和通知用的浮动面板材质：模糊和底色密度与卡片（`.lg-standard`）一致。",
     "radius": "圆角预设：`pill`、`field`、`card`（默认）、`sheet`、`menu`、`circle`。",
     "elevation": "投影：`none`、`raised`（默认）、`float`（悬浮层，更深的阴影）。",
     "refraction": "是否做折射。`false` 时只有磨砂，没有 SVG 滤镜，性能更好。默认 `true`。",

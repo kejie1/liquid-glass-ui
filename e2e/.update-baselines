@@ -7,3 +7,4 @@
 2026-12-15 .lg-standard: standard backdrop-filter kept in the built CSS (blur back on Card, Accordion, List, grouped Table, Empty card)
 2026-12-15 Floating panels (popover, menus, select, dialog, sheet, toast): heavier frost and denser tint, like content panels
 2026-12-15 Toolbar example: Bold and Italic are real toggles (Bold pressed), Share is a plain action
+2026-12-15 Floating panels: Card material (28px blur, saturation 1.5, Card-dense tint) on Toast, pickers, popovers, menus, dialogs, sheets, ActionSheet

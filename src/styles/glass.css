@@ -1011,16 +1011,18 @@
   }
 }
 
-/* Floating panels (popover, menu, dialog, sheet, toast, preview card, navigation panel): a
-   denser tint than controls, so text reads over any backdrop, like .lg-standard and the action
-   sheet. GlassSurface gives these surfaces their heavier blur. Zero specificity, so a component's
-   own tint (the action sheet's) still wins. */
+/* Floating panels (popover, menu, dialog, sheet, toast, time and date pickers, preview card,
+   navigation panel, action sheet): the tint of .lg-standard (Card). The glass draws this layer at
+   0.79 opacity (thick frost), so these alphas land at about 0.76 / 0.65, the Card's 78% / 66%;
+   with the 28px blur GlassSurface gives these surfaces, text reads over any backdrop and a busy
+   one stays as calm as behind a Card. Zero specificity, so a component can still set its own;
+   none of the panels does (styles-check guards it). */
 :where(.lg-surface[data-elevation='float'][data-material='thick']) {
-  --lq-tint: rgba(250, 250, 252, 0.8);
-  --lq-tint-deep: rgba(246, 246, 250, 0.6);
+  --lq-tint: rgba(250, 250, 252, 0.96);
+  --lq-tint-deep: rgba(246, 246, 250, 0.82);
 }
 :where(.dark, [data-theme='dark'])
   :where(.lg-surface[data-elevation='float'][data-material='thick']) {
-  --lq-tint: rgba(40, 42, 52, 0.74);
-  --lq-tint-deep: rgba(24, 26, 34, 0.56);
+  --lq-tint: rgba(36, 38, 48, 0.94);
+  --lq-tint-deep: rgba(24, 26, 34, 0.8);
 }

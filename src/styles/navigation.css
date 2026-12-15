@@ -824,17 +824,8 @@
   }
 }
 
-/* Action sheets carry choices that must read at a glance over any content: a denser tint
-   than other glass, and a slightly deeper dim behind them. */
-.lg-actionsheet-group {
-  --lq-tint: rgba(250, 250, 252, 0.84);
-  --lq-tint-deep: rgba(246, 246, 250, 0.66);
-}
-.dark .lg-actionsheet-group,
-[data-theme='dark'] .lg-actionsheet-group {
-  --lq-tint: rgba(40, 42, 52, 0.74);
-  --lq-tint-deep: rgba(24, 26, 34, 0.55);
-}
+/* Action sheets carry choices that must read at a glance over any content: the panel tint
+   (glass.css) and a slightly deeper dim behind them. */
 .lg-actionsheet-overlay {
   background: rgba(0, 0, 0, 0.24);
 }
