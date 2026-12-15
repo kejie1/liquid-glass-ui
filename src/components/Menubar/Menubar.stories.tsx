@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { useState } from 'react'
 import { CopyIcon, ShareIcon, TrashIcon } from '../../stories/icons'
 import {
   Menubar,
@@ -36,8 +35,6 @@ type Story = StoryObj
 
 function Demo({ open, cjk = false }: { open?: boolean; cjk?: boolean }) {
   const t = (zh: string, en: string) => (cjk ? zh : en)
-  const [sidebar, setSidebar] = useState(true)
-  const [ruler, setRuler] = useState(false)
   return (
     <div style={{ height: 320, width: 560 }}>
       <Menubar defaultValue={open ? 'edit' : undefined}>
@@ -66,12 +63,8 @@ function Demo({ open, cjk = false }: { open?: boolean; cjk?: boolean }) {
         <MenubarMenu value="view">
           <MenubarTrigger>{t('显示', 'View')}</MenubarTrigger>
           <MenubarContent>
-            <MenubarCheckboxItem checked={sidebar} onCheckedChange={(v) => setSidebar(v === true)}>
-              {t('边栏', 'Sidebar')}
-            </MenubarCheckboxItem>
-            <MenubarCheckboxItem checked={ruler} onCheckedChange={(v) => setRuler(v === true)}>
-              {t('标尺', 'Ruler')}
-            </MenubarCheckboxItem>
+            <MenubarCheckboxItem defaultChecked>{t('边栏', 'Sidebar')}</MenubarCheckboxItem>
+            <MenubarCheckboxItem>{t('标尺', 'Ruler')}</MenubarCheckboxItem>
           </MenubarContent>
         </MenubarMenu>
         <MenubarMenu value="window">

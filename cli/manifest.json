@@ -399,7 +399,8 @@
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "lib/menu-checked"
       ],
       "npm": {
         "@radix-ui/react-context-menu": "^2.4.4"
@@ -498,7 +499,8 @@
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "lib/menu-checked"
       ],
       "npm": {
         "@radix-ui/react-dropdown-menu": "^2.2.4"
@@ -629,7 +631,8 @@
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "lib/menu-checked"
       ],
       "npm": {
         "@radix-ui/react-menubar": "^1.2.4"
@@ -1287,6 +1290,20 @@
         {
           "path": "src/lib/field.tsx",
           "target": "lib/field.tsx"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "lib/menu-checked": {
+      "name": "lib/menu-checked",
+      "kind": "lib",
+      "files": [
+        {
+          "path": "src/lib/menu-checked.tsx",
+          "target": "lib/menu-checked.tsx"
         }
       ],
       "deps": [

@@ -9,7 +9,8 @@
   },
   "MenubarCheckboxItem": {
     "icon": "尾部的 SF Symbol 风格图标，和 iOS 菜单的位置一样。",
-    "shortcut": "尾部的快捷键文字，例如“⌘C”。"
+    "shortcut": "尾部的快捷键文字，例如“⌘C”。",
+    "defaultChecked": "不传 `checked` 时的初始状态：选中时自己切换，菜单关闭再打开也会记住（按选项文字或 `textValue` 区分），`onCheckedChange` 照样触发。要受控就传 `checked` 和 `onCheckedChange`。"
   },
   "MenubarRadioItem": {
     "icon": "尾部的 SF Symbol 风格图标，和 iOS 菜单的位置一样。",

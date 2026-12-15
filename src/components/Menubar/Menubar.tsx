@@ -2,6 +2,7 @@
 import * as MenuPrimitive from '@radix-ui/react-menubar'
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react'
 import { cx } from '../../lib/cx'
+import { MenuCheckedStore, textOf, useMenuChecked } from '../../lib/menu-checked'
 import { GlassSurface } from '../GlassSurface'
 import { usePortalContainer } from '../../theme'
 
@@ -144,12 +145,48 @@ export const MenubarItem = forwardRef<HTMLDivElement, MenubarItemProps>(function
 })
 
 export interface MenubarCheckboxItemProps
-  extends ComponentPropsWithoutRef<typeof MenuPrimitive.CheckboxItem>, ItemExtras {}
+  extends
+    Omit<ComponentPropsWithoutRef<typeof MenuPrimitive.CheckboxItem>, 'defaultChecked'>,
+    ItemExtras {
+  /**
+   * Initial state when `checked` is not given: the item then toggles itself when chosen, and the
+   * menu remembers it across closing and reopening (keyed by the item's text, or `textValue`).
+   * `onCheckedChange` still fires. Pass `checked` and `onCheckedChange` to control it.
+   * @default false
+   */
+  defaultChecked?: boolean | 'indeterminate'
+}
 
 export const MenubarCheckboxItem = forwardRef<HTMLDivElement, MenubarCheckboxItemProps>(
-  function MenubarCheckboxItem({ className, children, icon, shortcut, ...props }, ref) {
+  function MenubarCheckboxItem(
+    {
+      className,
+      children,
+      icon,
+      shortcut,
+      checked,
+      defaultChecked = false,
+      onCheckedChange,
+      ...props
+    },
+    ref,
+  ) {
+    // Radix menu checkbox items are controlled only; without `checked`, the menu root keeps the
+    // state, so it survives the menu closing (its items unmount).
+    const [value, setValue] = useMenuChecked(
+      checked,
+      defaultChecked,
+      onCheckedChange,
+      props.textValue ?? textOf(children),
+    )
     return (
-      <MenuPrimitive.CheckboxItem ref={ref} className={cx('lg-menu-item', className)} {...props}>
+      <MenuPrimitive.CheckboxItem
+        ref={ref}
+        className={cx('lg-menu-item', className)}
+        checked={value}
+        onCheckedChange={setValue}
+        {...props}
+      >
         <MenuPrimitive.ItemIndicator className="lg-menu-check">
           <CheckGlyph />
         </MenuPrimitive.ItemIndicator>
@@ -225,17 +262,19 @@ export const Menubar = forwardRef<
   ComponentPropsWithoutRef<typeof MenuPrimitive.Root>
 >(function Menubar({ className, children, ...props }, ref) {
   return (
-    <MenuPrimitive.Root ref={ref} asChild {...props}>
-      <GlassSurface
-        radius="pill"
-        material="regular"
-        elevation="raised"
-        specular="edge"
-        className={cx('lg-menubar', className)}
-      >
-        {children}
-      </GlassSurface>
-    </MenuPrimitive.Root>
+    <MenuCheckedStore>
+      <MenuPrimitive.Root ref={ref} asChild {...props}>
+        <GlassSurface
+          radius="pill"
+          material="regular"
+          elevation="raised"
+          specular="edge"
+          className={cx('lg-menubar', className)}
+        >
+          {children}
+        </GlassSurface>
+      </MenuPrimitive.Root>
+    </MenuCheckedStore>
   )
 })
 

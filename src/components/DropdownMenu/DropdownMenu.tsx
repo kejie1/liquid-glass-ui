@@ -2,10 +2,18 @@
 import * as MenuPrimitive from '@radix-ui/react-dropdown-menu'
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react'
 import { cx } from '../../lib/cx'
+import { MenuCheckedStore, textOf, useMenuChecked } from '../../lib/menu-checked'
 import { GlassSurface } from '../GlassSurface'
 import { usePortalContainer } from '../../theme'
 
-export const DropdownMenu = MenuPrimitive.Root
+/** The menu root. It also keeps the state of checkbox items that use `defaultChecked`. */
+export function DropdownMenu(props: ComponentPropsWithoutRef<typeof MenuPrimitive.Root>) {
+  return (
+    <MenuCheckedStore>
+      <MenuPrimitive.Root {...props} />
+    </MenuCheckedStore>
+  )
+}
 export const DropdownMenuTrigger = MenuPrimitive.Trigger
 export const DropdownMenuGroup = MenuPrimitive.Group
 export const DropdownMenuSub = MenuPrimitive.Sub
@@ -146,12 +154,48 @@ export const DropdownMenuItem = forwardRef<HTMLDivElement, DropdownMenuItemProps
 )
 
 export interface DropdownMenuCheckboxItemProps
-  extends ComponentPropsWithoutRef<typeof MenuPrimitive.CheckboxItem>, ItemExtras {}
+  extends
+    Omit<ComponentPropsWithoutRef<typeof MenuPrimitive.CheckboxItem>, 'defaultChecked'>,
+    ItemExtras {
+  /**
+   * Initial state when `checked` is not given: the item then toggles itself when chosen, and the
+   * menu remembers it across closing and reopening (keyed by the item's text, or `textValue`).
+   * `onCheckedChange` still fires. Pass `checked` and `onCheckedChange` to control it.
+   * @default false
+   */
+  defaultChecked?: boolean | 'indeterminate'
+}
 
 export const DropdownMenuCheckboxItem = forwardRef<HTMLDivElement, DropdownMenuCheckboxItemProps>(
-  function DropdownMenuCheckboxItem({ className, children, icon, shortcut, ...props }, ref) {
+  function DropdownMenuCheckboxItem(
+    {
+      className,
+      children,
+      icon,
+      shortcut,
+      checked,
+      defaultChecked = false,
+      onCheckedChange,
+      ...props
+    },
+    ref,
+  ) {
+    // Radix menu checkbox items are controlled only; without `checked`, the menu root keeps the
+    // state, so it survives the menu closing (its items unmount).
+    const [value, setValue] = useMenuChecked(
+      checked,
+      defaultChecked,
+      onCheckedChange,
+      props.textValue ?? textOf(children),
+    )
     return (
-      <MenuPrimitive.CheckboxItem ref={ref} className={cx('lg-menu-item', className)} {...props}>
+      <MenuPrimitive.CheckboxItem
+        ref={ref}
+        className={cx('lg-menu-item', className)}
+        checked={value}
+        onCheckedChange={setValue}
+        {...props}
+      >
         <MenuPrimitive.ItemIndicator className="lg-menu-check">
           <CheckGlyph />
         </MenuPrimitive.ItemIndicator>
