@@ -17,6 +17,18 @@ From `1.0.0` on, breaking changes only come with a major bump.
   curve instead of a straight line that stopped abruptly, which left a visible edge about a third
   of the way down the button. Same colours, no API or class change.
 
+### Documentation
+
+- **Installation** covers each stack: React (Vite) with and without Tailwind v4, Next.js (App
+  Router and Pages Router, including `ThemeScript` in `_document`), and Vue (the components are
+  React-only; the CSS-only button and card classes work on plain elements). New sections on theme
+  and dark mode, TypeScript, react-hook-form, server rendering, import paths and browser support.
+- Component pages: the usage snippet shows its import line, and stateful components (Switch,
+  Checkbox, Toggle, Slider, Select, RadioGroup, Tabs, ToggleGroup, Accordion, Dialog, Input) have
+  a controlled example.
+- The Next.js guide no longer says Tailwind v4 needs `@tailwindcss/postcss`: current
+  `create-next-app` wires it through `@tailwindcss/turbopack`.
+
 ## [0.5.2] - 2026-12-14
 
 No change to the components, their API or the CSS: this release ships the new README and

@@ -60,7 +60,7 @@ The components' own styles are all in `styles.css`, so they work without Tailwin
 @import 'liquid-glass-elements/theme.css';
 ```
 
-PostCSS uses `@tailwindcss/postcss` (`create-next-app` sets it up).
+`create-next-app --tailwind` already wires Tailwind up: current versions through the `@tailwindcss/turbopack` loader in `next.config.ts`, older ones through `@tailwindcss/postcss`. Either way, only the imports above are needed.
 
 **Tailwind v3**:
 
@@ -133,6 +133,27 @@ export default function App({ Component, pageProps }: AppProps) {
     <ThemeProvider accent="purple" theme="system" glass="auto">
       <Component {...pageProps} />
     </ThemeProvider>
+  )
+}
+```
+
+For a dark first frame on a dark system, put `ThemeScript` in `pages/_document.tsx`:
+
+```tsx
+import { Head, Html, Main, NextScript } from 'next/document'
+import { ThemeScript } from 'liquid-glass-elements'
+
+export default function Document() {
+  return (
+    <Html lang="en" suppressHydrationWarning>
+      <Head>
+        <ThemeScript />
+      </Head>
+      <body>
+        <Main />
+        <NextScript />
+      </body>
+    </Html>
   )
 }
 ```

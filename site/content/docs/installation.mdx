@@ -1,6 +1,6 @@
 ---
 title: Installation
-description: Install the npm package, or copy the source with our CLI, the shadcn CLI or by hand.
+description: Set up the components in React (Vite) or Next.js, use the CSS-only classes in Vue, and copy the source with our CLI, the shadcn CLI or by hand.
 ---
 
 The components are built on [Radix UI](https://www.radix-ui.com/) primitives. There are two ways to use them, and they give you the same components:
@@ -10,13 +10,15 @@ The components are built on [Radix UI](https://www.radix-ui.com/) primitives. Th
 
 Requirements: **React 18.2+ or 19**. **Tailwind is not required**: the styles are one CSS file with `lg-*` class names.
 
+Jump to your stack: [React (Vite)](#react-vite) · [Next.js](#nextjs) · [Vue](#vue). Then: [theme and dark mode](#theme-and-dark-mode) · [TypeScript](#typescript) · [forms](#forms-react-hook-form) · [server rendering](#server-rendering-and-hydration) · [import paths](#import-paths-and-tree-shaking) · [browsers](#browser-support).
+
 ## npm package
 
 ```bash
 npm install liquid-glass-elements
 ```
 
-Import the stylesheet once, at your app entry:
+Import the stylesheet once, at your app entry, before your own CSS:
 
 ```tsx title="main.tsx"
 import 'liquid-glass-elements/styles.css'
@@ -27,7 +29,271 @@ export function Example() {
 }
 ```
 
-The CSS has no Tailwind preflight or utilities, so it neither resets your page nor overrides your own utilities. With Tailwind v4 you can also take the tokens: `@import 'liquid-glass-elements/tokens.css'` and `@import 'liquid-glass-elements/theme.css'`.
+The CSS has no Tailwind preflight or utilities, so it neither resets your page nor overrides your own utilities.
+
+## React (Vite)
+
+Works with the `create-vite` React template (`npm create vite@latest my-app -- --template react-ts`).
+
+```bash
+npm install liquid-glass-elements
+```
+
+Import `styles.css` first in `src/main.tsx`, then your own CSS, and wrap the app in `ThemeProvider`:
+
+```tsx title="src/main.tsx"
+import 'liquid-glass-elements/styles.css'
+import './index.css'
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { ThemeProvider } from 'liquid-glass-elements'
+import App from './App'
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <ThemeProvider accent="blue" theme="system" glass="auto">
+      <App />
+    </ThemeProvider>
+  </StrictMode>,
+)
+```
+
+A minimal page: a button, a controlled switch and a dialog (uncontrolled: it manages its own open state).
+
+```tsx title="src/App.tsx"
+import { useState } from 'react'
+import {
+  Button,
+  Dialog,
+  DialogAction,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  Switch,
+} from 'liquid-glass-elements'
+
+export default function App() {
+  const [wifi, setWifi] = useState(true)
+  return (
+    <main style={{ display: 'grid', gap: 16, padding: 32, justifyItems: 'start' }}>
+      <Button variant="prominent">Continue</Button>
+      <label style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+        <Switch checked={wifi} onCheckedChange={setWifi} aria-label="Wi-Fi" />
+        Wi-Fi is {wifi ? 'on' : 'off'}
+      </label>
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button variant="destructive">Delete</Button>
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete this item?</DialogTitle>
+            <DialogDescription>This can’t be undone.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogAction>Cancel</DialogAction>
+            <DialogAction tone="destructive">Delete</DialogAction>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </main>
+  )
+}
+```
+
+The glass needs something behind it to bend and blur: give the page a background (an image or a gradient) to see the effect.
+
+### Without Tailwind
+
+Nothing else to do: every component style is in `styles.css`.
+
+### With Tailwind v4
+
+Tailwind is optional. To also get utilities for the library's tokens (`bg-accent`, `text-label`, `rounded-card`, `shadow-glass`…):
+
+```bash
+npm install -D tailwindcss @tailwindcss/vite
+```
+
+```ts title="vite.config.ts"
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+})
+```
+
+```css title="src/index.css"
+@import 'tailwindcss';
+@import 'liquid-glass-elements/tokens.css';
+@import 'liquid-glass-elements/theme.css';
+```
+
+Keep `import 'liquid-glass-elements/styles.css'` in `main.tsx` as well: `theme.css` only maps the tokens to Tailwind names, the component styles are in `styles.css`. With Tailwind v3, use the preset `liquid-glass-elements/preset` instead (see [Next.js](#nextjs)).
+
+## Next.js
+
+<include>../partials/nextjs.mdx</include>
+
+## Vue
+
+**The components are React components** (built on Radix UI), so they can't be used in Vue, and there is no Vue version.
+
+What does work in Vue is the stylesheet on its own: a few `lg-*` classes style plain HTML elements with CSS alone. Use it if you only need the look of the solid buttons and cards. Tested with the `create-vite` Vue template (`npm create vite@latest my-app -- --template vue-ts`):
+
+```bash
+npm install liquid-glass-elements
+```
+
+npm also installs React as a peer dependency. Only the CSS is imported, so no React code reaches your bundle.
+
+```ts title="src/main.ts"
+import { createApp } from 'vue'
+import 'liquid-glass-elements/styles.css'
+import './style.css'
+import App from './App.vue'
+
+createApp(App).mount('#app')
+```
+
+```vue title="src/App.vue"
+<script setup lang="ts">
+import { ref, watchEffect } from 'vue'
+
+const dark = ref(false)
+const count = ref(0)
+// The dark tokens follow a .dark class on an ancestor (here <html>).
+watchEffect(() => document.documentElement.classList.toggle('dark', dark.value))
+</script>
+
+<template>
+  <main data-accent="purple">
+    <button class="lg-button lg-button-prominent lg-button-md" @click="count++">
+      Clicked {{ count }} times
+    </button>
+    <button class="lg-button lg-button-destructive lg-button-md">Delete</button>
+    <button class="lg-button lg-button-plain lg-button-md" @click="dark = !dark">
+      {{ dark ? 'Light' : 'Dark' }} mode
+    </button>
+    <div class="lg-card lg-standard">
+      <div class="lg-card-header">
+        <h3 class="lg-card-title">Card</h3>
+      </div>
+      <div class="lg-card-content">
+        <p>A translucent panel from the same stylesheet.</p>
+      </div>
+    </div>
+  </main>
+</template>
+```
+
+What you get, and what you don't:
+
+- **Works**: buttons `lg-button` + `lg-button-prominent` / `lg-button-destructive` / `lg-button-plain` + a size (`lg-button-sm`, `lg-button-md`, `lg-button-lg`, `lg-button-xl`); cards `lg-card lg-standard` with `lg-card-header`, `lg-card-title`, `lg-card-content`; theming with `.dark` on `<html>` and `data-accent` on any ancestor; the CSS variables (`--lg-accent`, `--lg-label`…).
+- **Doesn't**: the glass and tinted buttons and every other glass surface need the JavaScript glass engine (refraction, capability detection); menus, dialogs, selects, date pickers and the rest need React and Radix for their behaviour and accessibility. Re-creating them with classes alone would lose keyboard support and ARIA.
+- The class names are not a documented API yet: they can change in a minor version before 1.0. Pin the version if you rely on them.
+
+## Theme and dark mode
+
+`ThemeProvider` sets the accent colour, light or dark and the glass mode in one place. Menus, dialogs and tooltips render into a host that carries the same settings.
+
+```tsx title="App.tsx"
+import { ThemeProvider } from 'liquid-glass-elements'
+
+export function App() {
+  return (
+    <ThemeProvider accent="purple" theme="system" glass="auto">
+      <Routes />
+    </ThemeProvider>
+  )
+}
+```
+
+- `theme`: `'light'`, `'dark'` or `'system'` (follows the OS). `useTheme()` reads and changes it from any component.
+- `accent`: a preset name (`blue`, `purple`, `pink`, `red`, `orange`, `yellow`, `green`…) or any CSS colour.
+- With server rendering, add `<ThemeScript />` to `<head>` so a dark system gets a dark first frame (see [Next.js](#nextjs)).
+- You can do without the provider: put `.dark` on `<html>`, and `data-accent` or `data-glass` on any ancestor.
+
+Colours, radii and the rest of the tokens: [Theme](/docs/theme).
+
+## TypeScript
+
+Types ship with the package; there is nothing to install. The props of every component are exported as `<Name>Props`, and invalid values such as an unknown `variant` are type errors:
+
+```tsx title="SaveButton.tsx"
+import type { ButtonProps } from 'liquid-glass-elements'
+import { Button } from 'liquid-glass-elements'
+
+export function SaveButton(props: Omit<ButtonProps, 'variant'>) {
+  return <Button variant="prominent" {...props} />
+}
+```
+
+## Forms (react-hook-form)
+
+`Input` and `Textarea` forward their `ref` to the native element, so `register()` works as is. The Radix-based controls (`Switch`, `Checkbox`, `Select`, `Slider`…) are controlled with `checked` / `value` and `onCheckedChange` / `onValueChange`: connect them with `Controller`.
+
+```tsx title="ProfileForm.tsx"
+import { Controller, useForm } from 'react-hook-form'
+import { Button, Field, FieldError, FieldLabel, Input, Switch } from 'liquid-glass-elements'
+
+type Values = { name: string; newsletter: boolean }
+
+export function ProfileForm() {
+  const { register, control, handleSubmit, formState } = useForm<Values>({
+    defaultValues: { name: '', newsletter: true },
+  })
+  return (
+    <form onSubmit={handleSubmit((values) => console.log(values))}>
+      <Field name="name" invalid={!!formState.errors.name} error={formState.errors.name?.message}>
+        <FieldLabel>Name</FieldLabel>
+        <Input {...register('name', { required: 'Enter your name' })} />
+        <FieldError />
+      </Field>
+      <Controller
+        name="newsletter"
+        control={control}
+        render={({ field }) => (
+          <Switch checked={field.value} onCheckedChange={field.onChange} aria-label="Newsletter" />
+        )}
+      />
+      <Button type="submit" variant="prominent">
+        Save
+      </Button>
+    </form>
+  )
+}
+```
+
+`Field` wires the label, the error message and `aria-invalid` to the control inside it.
+
+## Server rendering and hydration
+
+- The components render on the server and hydrate without warnings; nothing reads `window` or `document` during render. Overlays (dialogs, popovers, tooltips, toasts) mount on the client.
+- Add `<ThemeScript />` in `<head>` and `suppressHydrationWarning` on `<html>`: the script sets the theme on `<html>` before the first frame (it needs JavaScript; without it the page renders light).
+- In the Next.js App Router, Server Components can import the components directly; state and event handlers go in your own `"use client"` components. Details and pitfalls: [Next.js](#nextjs).
+
+## Import paths and tree shaking
+
+| Import                             | What it is                                                                                   |
+| ---------------------------------- | -------------------------------------------------------------------------------------------- |
+| `liquid-glass-elements`            | Every component, `ThemeProvider`, `ThemeScript`, `useTheme`, and the `<Name>Props` types     |
+| `liquid-glass-elements/styles.css` | All the component styles (import once)                                                       |
+| `liquid-glass-elements/utils`      | Pure functions with no React components (`cn`, `buttonVariants`…), safe in Server Components |
+| `liquid-glass-elements/tokens.css` | The CSS variables only, for Tailwind v4                                                      |
+| `liquid-glass-elements/theme.css`  | Tailwind v4 `@theme` names for the tokens                                                    |
+| `liquid-glass-elements/preset`     | The Tailwind v3 preset                                                                       |
+
+Import everything from the package root: each component is its own module and only the CSS files and the entry file are marked as having side effects, so bundlers drop what you don't use (in a Vite build, a page with only `Button` is less than half the size of one that imports every export). There are no per-component paths to import from.
+
+## Browser support
+
+The glass is drawn with `backdrop-filter`. Chromium browsers get the full refraction; Safari 16.4+ and Firefox 121+ get a frosted version; without `backdrop-filter`, a denser fill keeps text readable. The layout and behaviour are the same everywhere. See [Browser support](/docs/browser-support).
 
 ## Other install methods
 
@@ -99,25 +365,3 @@ Copy the component's files, listed in the **Manual** tab of its page, next to th
 </Tab>
 
 </Tabs>
-
-## ThemeProvider
-
-`ThemeProvider` sets the accent colour, light or dark and the glass mode in one place. Menus, dialogs and tooltips render into a host that carries the same settings.
-
-```tsx title="App.tsx"
-import { ThemeProvider } from 'liquid-glass-elements'
-
-export function App() {
-  return (
-    <ThemeProvider accent="purple" theme="system" glass="auto">
-      <Routes />
-    </ThemeProvider>
-  )
-}
-```
-
-You can do without it: put `.dark` on `<html>`, and `data-accent` or `data-glass` on any ancestor.
-
-## Next.js
-
-<include>../partials/nextjs.mdx</include>

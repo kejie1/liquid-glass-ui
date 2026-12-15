@@ -68,7 +68,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 @import 'liquid-glass-elements/theme.css';
 ```
 
-postcss 用 `@tailwindcss/postcss`（`create-next-app` 已配好）。
+`create-next-app --tailwind` 已经把 Tailwind 配好了：新版本通过 `next.config.ts` 里的 `@tailwindcss/turbopack` loader，旧版本通过 `@tailwindcss/postcss`。不管哪种，只需要上面这几行 import。
 
 **Tailwind v3**：
 
@@ -141,6 +141,27 @@ export default function App({ Component, pageProps }: AppProps) {
     <ThemeProvider accent="purple" theme="system" glass="auto">
       <Component {...pageProps} />
     </ThemeProvider>
+  )
+}
+```
+
+想让深色系统的第一帧就是深色，把 `ThemeScript` 放进 `pages/_document.tsx`：
+
+```tsx
+import { Head, Html, Main, NextScript } from 'next/document'
+import { ThemeScript } from 'liquid-glass-elements'
+
+export default function Document() {
+  return (
+    <Html lang="en" suppressHydrationWarning>
+      <Head>
+        <ThemeScript />
+      </Head>
+      <body>
+        <Main />
+        <NextScript />
+      </body>
+    </Html>
   )
 }
 ```

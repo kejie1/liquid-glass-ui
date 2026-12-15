@@ -21,6 +21,7 @@ import ts from 'typescript'
 import * as prettier from 'prettier'
 import { kebab, SITE } from '../../scripts/lib/names.mjs'
 import { DEFAULT_DIR, npmDeps, resolveItems, transformFile } from '../../cli/lib/transform.mjs'
+import { CONTROLLED } from './controlled.mjs'
 
 const site = fileURLToPath(new URL('..', import.meta.url))
 const root = join(site, '..')
@@ -799,11 +800,33 @@ for (const item of componentItems) {
       '',
     )
     // Usage: how the parts fit, and anything the description says beyond its first sentence.
+    // The usage snippet starts with the import line for the parts it uses, and components that
+    // hold a value or an open state get a controlled example too (site/scripts/controlled.mjs).
     const usage = examples.find((e) => e.usage)?.usage
-    if (usage || more.length) {
+    const controlled = CONTROLLED[folder]
+    if (usage || more.length || controlled) {
       out.push(`## ${t.usage}`, '')
       if (more.length) out.push(mdx(more.join('\n\n')), '')
-      if (usage) out.push(fence('tsx', usage), '')
+      if (usage) {
+        const used = importNames.filter((n) => new RegExp(`<${n}[\\s>/]`).test(usage))
+        const line = used.length
+          ? `import { ${used.join(', ')} } from 'liquid-glass-elements'\n\n`
+          : ''
+        out.push(fence('tsx', `${line}${usage}`), '')
+      }
+      if (controlled) {
+        out.push(
+          lang === 'zh' ? controlled.zh : controlled.en,
+          '',
+          fence('tsx', controlled.code),
+          '',
+        )
+        if (process.env.EXAMPLES_OUT && lang === 'en')
+          writeFileSync(
+            join(process.env.EXAMPLES_OUT, `${folder}.Controlled.tsx`),
+            `${controlled.code}\n`,
+          )
+      }
     }
     // API
     if (props.exports.length) {

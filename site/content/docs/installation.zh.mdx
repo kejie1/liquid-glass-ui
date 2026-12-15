@@ -1,6 +1,6 @@
 ---
 title: 安装
-description: 安装 npm 包，或者用自带 CLI、shadcn CLI 或手动复制源码。
+description: 在 React（Vite）或 Next.js 里配置组件，在 Vue 里使用纯 CSS 类名，或者用自带 CLI、shadcn CLI 或手动复制源码。
 ---
 
 组件基于 [Radix UI](https://www.radix-ui.com/) 原语构建。两种用法，得到的是同一套组件：
@@ -10,13 +10,15 @@ description: 安装 npm 包，或者用自带 CLI、shadcn CLI 或手动复制�
 
 要求：**React 18.2+ 或 19**。**不需要 Tailwind**：样式是一个只含 `lg-*` 类名的 CSS 文件。
 
+按技术栈跳转：[React (Vite)](#react-vite) · [Next.js](#nextjs) · [Vue](#vue)。然后：[主题和深色模式](#主题和深色模式) · [TypeScript](#typescript) · [表单](#表单react-hook-form) · [服务端渲染](#服务端渲染和水合) · [导入路径](#导入路径和摇树优化) · [浏览器](#浏览器支持)。
+
 ## npm 包
 
 ```bash
 npm install liquid-glass-elements
 ```
 
-在应用入口引入一次样式：
+在应用入口引入一次样式，放在你自己的 CSS 之前：
 
 ```tsx title="main.tsx"
 import 'liquid-glass-elements/styles.css'
@@ -27,7 +29,271 @@ export function Example() {
 }
 ```
 
-这份 CSS 不含 Tailwind 的 preflight 和工具类，不会重置你的页面，也不会盖掉你的工具类。用 Tailwind v4 的项目还可以引入令牌：`@import 'liquid-glass-elements/tokens.css'` 和 `@import 'liquid-glass-elements/theme.css'`。
+这份 CSS 不含 Tailwind 的 preflight 和工具类，不会重置你的页面，也不会盖掉你的工具类。
+
+## React (Vite)
+
+适用于 `create-vite` 的 React 模板（`npm create vite@latest my-app -- --template react-ts`）。
+
+```bash
+npm install liquid-glass-elements
+```
+
+在 `src/main.tsx` 里先引入 `styles.css`，再引入你自己的 CSS，并用 `ThemeProvider` 包住应用：
+
+```tsx title="src/main.tsx"
+import 'liquid-glass-elements/styles.css'
+import './index.css'
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { ThemeProvider } from 'liquid-glass-elements'
+import App from './App'
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <ThemeProvider accent="blue" theme="system" glass="auto">
+      <App />
+    </ThemeProvider>
+  </StrictMode>,
+)
+```
+
+一个最小页面：一个按钮、一个受控开关和一个对话框（非受控：打开状态由它自己管理）。
+
+```tsx title="src/App.tsx"
+import { useState } from 'react'
+import {
+  Button,
+  Dialog,
+  DialogAction,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  Switch,
+} from 'liquid-glass-elements'
+
+export default function App() {
+  const [wifi, setWifi] = useState(true)
+  return (
+    <main style={{ display: 'grid', gap: 16, padding: 32, justifyItems: 'start' }}>
+      <Button variant="prominent">Continue</Button>
+      <label style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+        <Switch checked={wifi} onCheckedChange={setWifi} aria-label="Wi-Fi" />
+        Wi-Fi is {wifi ? 'on' : 'off'}
+      </label>
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button variant="destructive">Delete</Button>
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete this item?</DialogTitle>
+            <DialogDescription>This can’t be undone.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogAction>Cancel</DialogAction>
+            <DialogAction tone="destructive">Delete</DialogAction>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </main>
+  )
+}
+```
+
+玻璃需要背后有东西才能折射和模糊：给页面一个背景（图片或渐变）才能看到效果。
+
+### 不用 Tailwind
+
+什么都不用做：所有组件样式都在 `styles.css` 里。
+
+### 使用 Tailwind v4
+
+Tailwind 是可选的。想同时用上库里令牌对应的工具类（`bg-accent`、`text-label`、`rounded-card`、`shadow-glass`……）：
+
+```bash
+npm install -D tailwindcss @tailwindcss/vite
+```
+
+```ts title="vite.config.ts"
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+})
+```
+
+```css title="src/index.css"
+@import 'tailwindcss';
+@import 'liquid-glass-elements/tokens.css';
+@import 'liquid-glass-elements/theme.css';
+```
+
+`main.tsx` 里的 `import 'liquid-glass-elements/styles.css'` 也要保留：`theme.css` 只是把令牌映射成 Tailwind 名称，组件样式在 `styles.css` 里。Tailwind v3 改用预设 `liquid-glass-elements/preset`（见 [Next.js](#nextjs)）。
+
+## Next.js
+
+<include>../partials/nextjs.zh.mdx</include>
+
+## Vue
+
+**这些组件是 React 组件**（基于 Radix UI），不能在 Vue 里使用，也没有 Vue 版本。
+
+Vue 里能用的是单独的样式表：有几个 `lg-*` 类名只靠 CSS 就能给普通 HTML 元素加上样式。如果你只需要实色按钮和卡片的外观，可以这样用。已在 `create-vite` 的 Vue 模板（`npm create vite@latest my-app -- --template vue-ts`）里测试：
+
+```bash
+npm install liquid-glass-elements
+```
+
+npm 会把 React 作为 peer 依赖一起装上。这里只引入了 CSS，所以不会有 React 代码进入你的打包产物。
+
+```ts title="src/main.ts"
+import { createApp } from 'vue'
+import 'liquid-glass-elements/styles.css'
+import './style.css'
+import App from './App.vue'
+
+createApp(App).mount('#app')
+```
+
+```vue title="src/App.vue"
+<script setup lang="ts">
+import { ref, watchEffect } from 'vue'
+
+const dark = ref(false)
+const count = ref(0)
+// The dark tokens follow a .dark class on an ancestor (here <html>).
+watchEffect(() => document.documentElement.classList.toggle('dark', dark.value))
+</script>
+
+<template>
+  <main data-accent="purple">
+    <button class="lg-button lg-button-prominent lg-button-md" @click="count++">
+      Clicked {{ count }} times
+    </button>
+    <button class="lg-button lg-button-destructive lg-button-md">Delete</button>
+    <button class="lg-button lg-button-plain lg-button-md" @click="dark = !dark">
+      {{ dark ? 'Light' : 'Dark' }} mode
+    </button>
+    <div class="lg-card lg-standard">
+      <div class="lg-card-header">
+        <h3 class="lg-card-title">Card</h3>
+      </div>
+      <div class="lg-card-content">
+        <p>A translucent panel from the same stylesheet.</p>
+      </div>
+    </div>
+  </main>
+</template>
+```
+
+能用和不能用的：
+
+- **能用**：按钮 `lg-button` + `lg-button-prominent` / `lg-button-destructive` / `lg-button-plain` + 一个尺寸（`lg-button-sm`、`lg-button-md`、`lg-button-lg`、`lg-button-xl`）；卡片 `lg-card lg-standard`，配 `lg-card-header`、`lg-card-title`、`lg-card-content`；主题：`<html>` 上加 `.dark`，任意祖先上加 `data-accent`；CSS 变量（`--lg-accent`、`--lg-label`……）。
+- **不能用**：玻璃按钮、着色按钮和其他所有玻璃表面需要 JavaScript 玻璃引擎（折射、能力检测）；菜单、对话框、选择器、日期选择器等需要 React 和 Radix 提供行为和无障碍支持。只用类名去仿造会丢掉键盘操作和 ARIA。
+- 这些类名目前还不是有文档保证的 API：1.0 之前可能在小版本里变化。依赖它们的话请锁定版本。
+
+## 主题和深色模式
+
+`ThemeProvider` 在一个地方设置强调色、浅色或深色以及玻璃模式。菜单、对话框和提示框会渲染到带有相同设置的宿主节点里。
+
+```tsx title="App.tsx"
+import { ThemeProvider } from 'liquid-glass-elements'
+
+export function App() {
+  return (
+    <ThemeProvider accent="purple" theme="system" glass="auto">
+      <Routes />
+    </ThemeProvider>
+  )
+}
+```
+
+- `theme`：`'light'`、`'dark'` 或 `'system'`（跟随系统）。在任意组件里用 `useTheme()` 读取和修改。
+- `accent`：预设名（`blue`、`purple`、`pink`、`red`、`orange`、`yellow`、`green`……）或任意 CSS 颜色。
+- 服务端渲染时，在 `<head>` 里加 `<ThemeScript />`，深色系统的第一帧就是深色（见 [Next.js](#nextjs)）。
+- 也可以不用 Provider：在 `<html>` 上加 `.dark`，在任意祖先上加 `data-accent` 或 `data-glass`。
+
+颜色、圆角和其他令牌：[主题](/docs/theme)。
+
+## TypeScript
+
+类型随包发布，不用另外安装。每个组件的 props 都以 `<Name>Props` 导出，非法值（比如不存在的 `variant`）会报类型错误：
+
+```tsx title="SaveButton.tsx"
+import type { ButtonProps } from 'liquid-glass-elements'
+import { Button } from 'liquid-glass-elements'
+
+export function SaveButton(props: Omit<ButtonProps, 'variant'>) {
+  return <Button variant="prominent" {...props} />
+}
+```
+
+## 表单（react-hook-form）
+
+`Input` 和 `Textarea` 会把 `ref` 转发到原生元素，所以 `register()` 直接可用。基于 Radix 的控件（`Switch`、`Checkbox`、`Select`、`Slider`……）通过 `checked` / `value` 和 `onCheckedChange` / `onValueChange` 受控：用 `Controller` 接入。
+
+```tsx title="ProfileForm.tsx"
+import { Controller, useForm } from 'react-hook-form'
+import { Button, Field, FieldError, FieldLabel, Input, Switch } from 'liquid-glass-elements'
+
+type Values = { name: string; newsletter: boolean }
+
+export function ProfileForm() {
+  const { register, control, handleSubmit, formState } = useForm<Values>({
+    defaultValues: { name: '', newsletter: true },
+  })
+  return (
+    <form onSubmit={handleSubmit((values) => console.log(values))}>
+      <Field name="name" invalid={!!formState.errors.name} error={formState.errors.name?.message}>
+        <FieldLabel>Name</FieldLabel>
+        <Input {...register('name', { required: 'Enter your name' })} />
+        <FieldError />
+      </Field>
+      <Controller
+        name="newsletter"
+        control={control}
+        render={({ field }) => (
+          <Switch checked={field.value} onCheckedChange={field.onChange} aria-label="Newsletter" />
+        )}
+      />
+      <Button type="submit" variant="prominent">
+        Save
+      </Button>
+    </form>
+  )
+}
+```
+
+`Field` 会把标签、错误信息和 `aria-invalid` 关联到里面的控件。
+
+## 服务端渲染和水合
+
+- 组件可以在服务端渲染，水合时没有警告；渲染期间不读取 `window` 或 `document`。弹层（对话框、弹出框、提示框、Toast）在客户端挂载。
+- 在 `<head>` 里加 `<ThemeScript />`，在 `<html>` 上加 `suppressHydrationWarning`：脚本会在第一帧之前把主题写到 `<html>` 上（需要 JavaScript；禁用时页面按浅色渲染）。
+- 在 Next.js App Router 里，Server Component 可以直接导入组件；状态和事件处理放在你自己的 `"use client"` 组件里。细节和注意事项见 [Next.js](#nextjs)。
+
+## 导入路径和摇树优化
+
+| 导入                               | 内容                                                                              |
+| ---------------------------------- | --------------------------------------------------------------------------------- |
+| `liquid-glass-elements`            | 所有组件、`ThemeProvider`、`ThemeScript`、`useTheme`，以及 `<Name>Props` 类型     |
+| `liquid-glass-elements/styles.css` | 全部组件样式（引入一次）                                                          |
+| `liquid-glass-elements/utils`      | 不含 React 组件的纯函数（`cn`、`buttonVariants`……），可在 Server Component 里使用 |
+| `liquid-glass-elements/tokens.css` | 只有 CSS 变量，配合 Tailwind v4                                                   |
+| `liquid-glass-elements/theme.css`  | 令牌对应的 Tailwind v4 `@theme` 名称                                              |
+| `liquid-glass-elements/preset`     | Tailwind v3 预设                                                                  |
+
+所有东西都从包的根路径导入：每个组件是独立模块，只有 CSS 文件和入口文件被标记为有副作用，打包工具会去掉你没用到的部分（在 Vite 构建里，只用 `Button` 的页面不到导入全部导出的页面的一半大）。没有按组件拆分的导入路径。
+
+## 浏览器支持
+
+玻璃效果用 `backdrop-filter` 绘制。Chromium 系浏览器有完整的折射效果；Safari 16.4+ 和 Firefox 121+ 是磨砂效果；不支持 `backdrop-filter` 时，会用更不透明的填充保证文字可读。布局和行为在所有浏览器里都一样。详见[浏览器支持](/docs/browser-support)。
 
 ## 其他安装方式
 
@@ -99,25 +365,3 @@ npx shadcn@latest add https://kejie1.github.io/liquid-glass-ui/r/dialog.json
 </Tab>
 
 </Tabs>
-
-## ThemeProvider
-
-`ThemeProvider` 一次设置主题色、亮 / 暗和玻璃模式。菜单、对话框和提示弹出时渲染在带同样设置的容器里。
-
-```tsx title="App.tsx"
-import { ThemeProvider } from 'liquid-glass-elements'
-
-export function App() {
-  return (
-    <ThemeProvider accent="purple" theme="system" glass="auto">
-      <Routes />
-    </ThemeProvider>
-  )
-}
-```
-
-也可以不用它：在 `<html>` 上加 `.dark`，在任意祖先元素上加 `data-accent` 或 `data-glass`。
-
-## Next.js
-
-<include>../partials/nextjs.zh.mdx</include>
