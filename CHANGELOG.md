@@ -11,6 +11,11 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-15
+
+Fixes the Button highlight and the missing blur on `.lg-standard` surfaces (Card, Accordion, List,
+grouped Table, Empty card), and adds per-stack install docs. No API change.
+
 ### Fixed
 
 - **Button**: the highlight on `prominent` and `destructive` buttons now fades out along an eased
