@@ -16,6 +16,11 @@ From `1.0.0` on, breaking changes only come with a major bump.
 - **Button**: the highlight on `prominent` and `destructive` buttons now fades out along an eased
   curve instead of a straight line that stopped abruptly, which left a visible edge about a third
   of the way down the button. Same colours, no API or class change.
+- **Card, Accordion, List, grouped Table, Empty (`variant="card"`)**: the frosted blur behind
+  `.lg-standard` is back in Chromium and Firefox. The built CSS kept only
+  `-webkit-backdrop-filter` (the minifier keeps the last of the pair, and the standard property
+  came first), which those browsers ignore. The prefixed property now comes first, and
+  `styles:check` plus a unit test fail on the old order.
 
 ### Documentation
 

@@ -488,8 +488,10 @@
   box-shadow:
     var(--lg-shadow),
     inset 0 1px 16px rgba(255, 255, 255, 0.32);
-  backdrop-filter: blur(28px) saturate(1.5);
+  /* Prefixed first, standard last: the minifier keeps only the last of the pair, and Chromium
+     and Firefox read only the standard property. */
   -webkit-backdrop-filter: blur(28px) saturate(1.5);
+  backdrop-filter: blur(28px) saturate(1.5);
 }
 .lg-card-header,
 .lg-card-content,
