@@ -1,9 +1,12 @@
 import { render, screen } from '@testing-library/react'
+import { useState } from 'react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import { Button } from '../Button'
 import {
   Dialog,
   DialogAction,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -32,6 +35,75 @@ describe('Dialog', () => {
     await user.click(screen.getByRole('button', { name: 'Open' }))
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
     await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('closes when Cancel (DialogAction) is clicked', async () => {
+    const user = userEvent.setup()
+    render(
+      <Dialog>
+        <DialogTrigger>Open</DialogTrigger>
+        <DialogContent>
+          <DialogTitle>Delete Waypoint?</DialogTitle>
+          <DialogDescription>This can’t be undone.</DialogDescription>
+          <DialogFooter>
+            <DialogAction>Cancel</DialogAction>
+            <DialogAction tone="destructive">Delete</DialogAction>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Open' }))
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('closes a controlled dialog when Cancel is clicked', async () => {
+    const user = userEvent.setup()
+    function Controlled() {
+      const [open, setOpen] = useState(false)
+      return (
+        <>
+          <Button onClick={() => setOpen(true)}>Open</Button>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogContent>
+              <DialogTitle>Delete Waypoint?</DialogTitle>
+              <DialogDescription>This can’t be undone.</DialogDescription>
+              <DialogFooter>
+                <DialogAction>Cancel</DialogAction>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </>
+      )
+    }
+    render(<Controlled />)
+    await user.click(screen.getByRole('button', { name: 'Open' }))
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('closes a sheet dialog from a Button wrapped in DialogClose asChild', async () => {
+    const user = userEvent.setup()
+    render(
+      <Dialog>
+        <DialogTrigger>Open</DialogTrigger>
+        <DialogContent appearance="sheet">
+          <DialogTitle>Edit trip</DialogTitle>
+          <DialogDescription>Changes stay on this device.</DialogDescription>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant="plain">Cancel</Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Open' }))
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })

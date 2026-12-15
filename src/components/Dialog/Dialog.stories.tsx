@@ -3,6 +3,7 @@ import { Button } from '../Button'
 import {
   Dialog,
   DialogAction,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -58,8 +59,12 @@ export const Sheet: Story = {
           <DialogDescription>Changes stay on this device.</DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button variant="plain">Cancel</Button>
-          <Button variant="prominent">Save</Button>
+          <DialogClose asChild>
+            <Button variant="plain">Cancel</Button>
+          </DialogClose>
+          <DialogClose asChild>
+            <Button variant="prominent">Save</Button>
+          </DialogClose>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -94,8 +99,12 @@ export const SheetOpen: Story = {
           <DialogDescription>Changes stay on this device.</DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button variant="plain">Cancel</Button>
-          <Button variant="prominent">Save</Button>
+          <DialogClose asChild>
+            <Button variant="plain">Cancel</Button>
+          </DialogClose>
+          <DialogClose asChild>
+            <Button variant="prominent">Save</Button>
+          </DialogClose>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -102,6 +102,22 @@ test.describe('interactions', () => {
     expect(errors).toEqual([])
   })
 
+  test('Dialog Cancel closes it (alert and sheet)', async ({ page }) => {
+    const errors = collectErrors(page)
+    for (const [story, trigger, title] of [
+      ['overlays-dialog--alert', 'Delete Waypoint', 'Delete Waypoint?'],
+      ['overlays-dialog--sheet', 'Edit trip', 'Edit trip'],
+    ]) {
+      await openStory(page, story)
+      await page.getByRole('button', { name: trigger }).click()
+      const dialog = page.getByRole('dialog', { name: title })
+      await expect(dialog).toBeVisible()
+      await dialog.getByRole('button', { name: 'Cancel' }).click()
+      await expect(dialog).toBeHidden()
+    }
+    expect(errors).toEqual([])
+  })
+
   test('Sheet opens and closes', async ({ page }, { project }) => {
     const errors = collectErrors(page)
     await openStory(page, 'overlays-sheet--closed')

@@ -21,6 +21,13 @@ From `1.0.0` on, breaking changes only come with a major bump.
   blobs, and text contrast is steadier. Menus and selects now use the `thick` material. The
   ActionSheet keeps its own tint. No API change.
 
+### Documentation
+
+- **Dialog (`appearance="sheet"`) example**: Cancel and Save now close the dialog. The example put
+  plain `Button`s in `DialogFooter`, which do nothing on their own; they are now wrapped in
+  `<DialogClose asChild>`. If you copied that example, wrap your footer buttons the same way (or
+  use `DialogAction`). The component itself was not affected.
+
 ## [0.5.3] - 2026-12-15
 
 Fixes the Button highlight and the missing blur on `.lg-standard` surfaces (Card, Accordion, List,
