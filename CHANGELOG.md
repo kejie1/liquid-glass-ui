@@ -11,6 +11,12 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Button**: the highlight on `prominent` and `destructive` buttons now fades out along an eased
+  curve instead of a straight line that stopped abruptly, which left a visible edge about a third
+  of the way down the button. Same colours, no API or class change.
+
 ## [0.5.2] - 2026-12-14
 
 No change to the components, their API or the CSS: this release ships the new README and

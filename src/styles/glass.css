@@ -173,9 +173,23 @@
   --lg-on-solid: var(--lg-accent-fill-on, var(--lg-accent-on, #fff));
   color: var(--lg-on-solid);
   border: 0;
-  /* A lit, tinted glass body: lighter at the top, a soft coloured glow beneath. No stroke. */
+  /* A lit, tinted glass body: lighter at the top, a soft coloured glow beneath. No stroke.
+     The highlight fades out along an eased curve (smoothstep, sampled every 9%) rather than in a
+     straight line: a linear fade that stops dead leaves a visible edge (a Mach band) where the
+     glow meets the flat fill, about a third of the way down. */
   background:
-    radial-gradient(120% 90% at 50% -10%, rgba(255, 255, 255, 0.32), transparent 62%),
+    radial-gradient(
+      120% 90% at 50% -10%,
+      rgba(255, 255, 255, 0.32),
+      rgba(255, 255, 255, 0.306) 9%,
+      rgba(255, 255, 255, 0.27) 18%,
+      rgba(255, 255, 255, 0.219) 27%,
+      rgba(255, 255, 255, 0.16) 36%,
+      rgba(255, 255, 255, 0.101) 45%,
+      rgba(255, 255, 255, 0.05) 54%,
+      rgba(255, 255, 255, 0.014) 63%,
+      rgba(255, 255, 255, 0) 72%
+    ),
     var(--lg-solid);
   box-shadow:
     0 10px 28px color-mix(in srgb, var(--lg-solid) 30%, transparent),
