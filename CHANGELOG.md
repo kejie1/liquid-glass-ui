@@ -11,15 +11,31 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ## [Unreleased]
 
+### Added
+
+- **Menu checkbox items: `defaultChecked`**: `DropdownMenuCheckboxItem`, `ContextMenuCheckboxItem`
+  and `MenubarCheckboxItem` can now be uncontrolled: `defaultChecked` (with an optional
+  `onCheckedChange`) sets the starting state, the item toggles itself, and the menu remembers the
+  state across closing and reopening (keyed by the item's text, or `textValue`). Controlled
+  `checked` + `onCheckedChange` works as before.
+
+### Changed
+
+- **Dialog (`appearance="alert"`)**: a click or tap outside no longer closes an alert, as on iOS
+  and macOS: it waits for one of its actions. `Esc` still closes it (it acts as Cancel). A sheet
+  dialog (`appearance="sheet"`) still closes on a click outside. Your own `onPointerDownOutside`
+  and `onInteractOutside` handlers still run.
+
 ### Fixed
 
-- **Floating panels (Popover, DropdownMenu, ContextMenu, Menubar, Select, MultiSelect, Combobox,
-  Dialog, Sheet, Toast, and other `elevation="float"` surfaces)**: the glass behind panel text is
-  now frosted like a content panel (`.lg-standard`) instead of like a small control: about 20px of
-  blur instead of 12px (6px for menus and selects), saturation 1.5 instead of 1.7, and a denser
-  tint in both light and dark themes. Dark or busy backdrops no longer show through as coloured
-  blobs, and text contrast is steadier. Menus and selects now use the `thick` material. The
-  ActionSheet keeps its own tint. No API change.
+- **Floating panels (Toast, TimePicker and DatePicker popups, Popover, PreviewCard, DropdownMenu,
+  ContextMenu, Menubar, Select, MultiSelect, Combobox, NavigationMenu, Dialog, Sheet, Drawer,
+  ActionSheet)**: the glass behind panel text now has the material of a Card (`.lg-standard`):
+  28px of blur, saturation 1.5 and a tint as dense as the Card's, in light and dark themes. In 0.5.3
+  these panels had the light frost of a 44px control (12px, or 6px for menus and selects), so dark
+  or busy backdrops showed through as coloured blobs; over a busy backdrop they are now as calm as
+  a Card. Menus and selects use the `thick` material, and the ActionSheet shares the panel tint
+  instead of its own lighter one. No API change.
 
 ### Documentation
 
@@ -29,7 +45,7 @@ From `1.0.0` on, breaking changes only come with a major bump.
   use `DialogAction`). The component itself was not affected.
 - **Menubar example**: the View menu's Sidebar and Ruler checkboxes now toggle. They had
   `checked` without `onCheckedChange` (Radix menu checkbox items have no uncontrolled mode), so
-  they never changed; they now keep their state with `useState`.
+  they never changed; they now use the new `defaultChecked`.
 - **List example (Settings)**: tapping Light or Dark now moves the check. The rows had empty
   click handlers and a check fixed on Automatic; the choice now lives in state and each row
   reports it with `aria-pressed`.
