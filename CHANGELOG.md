@@ -11,6 +11,12 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-15
+
+Floating panels (Toast, pickers, popovers, menus, dialogs, sheets) get the frost of a Card; menu
+checkbox items gain `defaultChecked`; an alert Dialog no longer closes on a click outside. Also
+fixes examples whose controls did nothing.
+
 ### Added
 
 - **Menu checkbox items: `defaultChecked`**: `DropdownMenuCheckboxItem`, `ContextMenuCheckboxItem`
@@ -614,7 +620,9 @@ The refraction kernel in `src/vendor/liqui/` is adapted from
 [@liqui-design/glass](https://github.com/leefanv/liqui-design) (see
 [liqui.design](https://liqui.design/docs/handbook/glass)), Copyright (c) 2026 Fan Li, MIT License.
 
-[Unreleased]: https://github.com/kejie1/liquid-glass-ui/compare/v0.5.2...HEAD
+[Unreleased]: https://github.com/kejie1/liquid-glass-ui/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/kejie1/liquid-glass-ui/compare/v0.5.3...v0.6.0
+[0.5.3]: https://github.com/kejie1/liquid-glass-ui/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/kejie1/liquid-glass-ui/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/kejie1/liquid-glass-ui/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/kejie1/liquid-glass-ui/compare/v0.4.0...v0.5.0
