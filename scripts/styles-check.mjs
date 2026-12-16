@@ -21,6 +21,10 @@
 //   --lq-tint / --lq-tint-deep alphas of at least 0.9 / 0.75 (the Card's density once the glass
 //   draws the tint at 0.79), and no source rule gives a panel class a tint of its own: a lighter
 //   one there made the toast and the action sheet show the page through as coloured blobs.
+// - Everything that floats uses the --lg-z-* scale in tokens.css (scrim < modal < popover < toast <
+//   tooltip): each overlay class takes its tier from the scale, no source rule has a literal
+//   z-index of 20 or more, and the Toast viewport stays clickable under a modal. Literals of 40, 50,
+//   60 and 70 once made a toast (inline, in a z-index:1 ancestor) land under the dialog's scrim.
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -128,6 +132,64 @@ for (const file of walk('src')) {
   }
 }
 
+// The z-index scale.
+const TIERS = ['scrim', 'modal', 'popover', 'toast', 'tooltip']
+const tokens = flat(readFileSync('src/styles/tokens.css', 'utf8'))
+const zRoot = [...tokens.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(
+  (m) => m[1].trim() === ':root' && /--lg-z-scrim/.test(m[2]),
+)
+const zValues = TIERS.map((t) => {
+  const m = zRoot && new RegExp(`--lg-z-${t}\\s*:\\s*(\\d+)\\s*;`).exec(zRoot[2])
+  return m ? Number(m[1]) : NaN
+})
+if (zValues.some(Number.isNaN))
+  problems.push(
+    `src/styles/tokens.css: :root must define ${TIERS.map((t) => `--lg-z-${t}`).join(', ')} as plain numbers`,
+  )
+else if (zValues.some((v, i) => i > 0 && v <= zValues[i - 1]))
+  problems.push(
+    `src/styles/tokens.css: the --lg-z-* tiers must rise in the order ${TIERS.join(' < ')} (got ${zValues.join(', ')})`,
+  )
+const OVERLAY_TIER = {
+  '.lg-overlay': 'scrim',
+  '.lg-dialog': 'modal',
+  '.lg-sheet': 'modal',
+  '.lg-actionsheet': 'modal',
+  '.lg-popover': 'popover',
+  '.lg-menu-popup': 'popover',
+  '.lg-select-content': 'popover',
+  '.lg-preview': 'popover',
+  '.lg-toast-viewport': 'toast',
+  '.lg-tooltip': 'tooltip',
+}
+const allRules = []
+for (const file of walk('src')) {
+  if (!file.endsWith('.css')) continue
+  for (const m of flat(readFileSync(file, 'utf8')).matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    allRules.push({ file, selectors: m[1].split(',').map((x) => x.trim()), body: m[2] })
+    for (const z of m[2].matchAll(/(?<![\w-])z-index\s*:\s*(-?\d+)\s*[;}]?/g))
+      if (Number(z[1]) >= 20)
+        problems.push(
+          `${file}: ${m[1].trim().slice(-60)} has z-index ${z[1]}; floating layers take a tier from the --lg-z-* scale`,
+        )
+  }
+}
+for (const [selector, tier] of Object.entries(OVERLAY_TIER)) {
+  const rule = allRules.find(
+    (r) => r.selectors.includes(selector) && /(?<![\w-])z-index\s*:/.test(r.body),
+  )
+  if (!rule) problems.push(`no rule gives ${selector} a z-index (var(--lg-z-${tier}))`)
+  else if (!new RegExp(`z-index\\s*:\\s*var\\(--lg-z-${tier}\\)`).test(rule.body))
+    problems.push(`${rule.file}: ${selector} must use z-index: var(--lg-z-${tier})`)
+}
+const viewport = allRules.find(
+  (r) => r.selectors.includes('.lg-toast-viewport') && /z-index/.test(r.body),
+)
+if (viewport && !/pointer-events\s*:\s*auto/.test(viewport.body))
+  problems.push(
+    "src/styles/components.css: .lg-toast-viewport needs pointer-events: auto (a modal dialog turns the body's off, and a toast over it would stop being clickable)",
+  )
+
 const theme = readFileSync('src/styles/theme.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
 const clash = [...theme.matchAll(/(--(?:spacing|container|breakpoint)-[\w-]+)\s*:/g)].map(
   (m) => m[1],
@@ -140,5 +202,5 @@ if (problems.length) {
   process.exit(1)
 }
 console.log(
-  `\u2714 styles.css has only lg-/lq-/liqui- classes and no Tailwind layers; knob press states are scoped; every -webkit-backdrop-filter has a standard one after it; floating panels share the dense panel tint; theme.css leaves Tailwind's sizes alone`,
+  `\u2714 styles.css has only lg-/lq-/liqui- classes and no Tailwind layers; knob press states are scoped; every -webkit-backdrop-filter has a standard one after it; floating panels share the dense panel tint; overlays take their z-index from the --lg-z-* scale; theme.css leaves Tailwind's sizes alone`,
 )

@@ -1,3 +1,24 @@
+/*
+ * Layering. Everything that floats above the page uses one scale, so that a toast is above a
+ * dialog, a menu or a select opened inside a dialog is above that dialog, and a tooltip is above
+ * all of them. The numbers sit above the usual app chrome (sticky headers at 10 to 1000), the
+ * same ballpark as Material UI (modal 1300, snackbar 1400, tooltip 1500). Override them on `:root`
+ * (or `html`) to fit your app: portalled overlays render under `<body>`, so a value set on a
+ * wrapper inside your app does not reach them.
+ */
+:root {
+  /* The dim and blur behind a Dialog, Sheet or ActionSheet. */
+  --lg-z-scrim: 1300;
+  /* Dialog, Sheet, ActionSheet. */
+  --lg-z-modal: 1310;
+  /* Popover, DatePicker, TimePicker, menus, Select, Combobox, MultiSelect, PreviewCard. */
+  --lg-z-popover: 1400;
+  /* The Toast viewport. */
+  --lg-z-toast: 1500;
+  /* Tooltip. */
+  --lg-z-tooltip: 1600;
+}
+
 :root,
 [data-theme='light'] {
   color-scheme: light;

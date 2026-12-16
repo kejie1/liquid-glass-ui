@@ -10,6 +10,7 @@ import {
 import { cx } from '../../lib/cx'
 import { mergeRefs } from '../../lib/merge-refs'
 import { GlassSurface } from '../GlassSurface'
+import { ignoreToastTarget } from '../../lib/toast-guard'
 import { usePortalContainer } from '../../theme'
 
 export const Sheet = DialogPrimitive.Root
@@ -243,10 +244,12 @@ export const SheetContent = forwardRef<HTMLDivElement, SheetContentProps>(functi
         }}
         onPointerDownOutside={(event) => {
           onPointerDownOutside?.(event)
+          ignoreToastTarget(event)
           if (!dismissible) event.preventDefault()
         }}
         onInteractOutside={(event) => {
           onInteractOutside?.(event)
+          ignoreToastTarget(event)
           if (!dismissible) event.preventDefault()
         }}
         onPointerDown={onPointerDown}

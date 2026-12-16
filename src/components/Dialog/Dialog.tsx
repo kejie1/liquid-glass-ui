@@ -9,6 +9,7 @@ import {
 } from 'react'
 import { cx } from '../../lib/cx'
 import { GlassSurface } from '../GlassSurface'
+import { ignoreToastTarget } from '../../lib/toast-guard'
 import { usePortalContainer } from '../../theme'
 
 type Appearance = 'alert' | 'sheet'
@@ -49,10 +50,12 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(func
         }}
         onPointerDownOutside={(event) => {
           onPointerDownOutside?.(event)
+          ignoreToastTarget(event)
           if (alert) event.preventDefault()
         }}
         onInteractOutside={(event) => {
           onInteractOutside?.(event)
+          ignoreToastTarget(event)
           if (alert) event.preventDefault()
         }}
         {...props}

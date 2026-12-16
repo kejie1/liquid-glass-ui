@@ -142,4 +142,18 @@ describe('Dialog', () => {
     await user.click(document.querySelector('.lg-overlay')!)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
+
+  it('stays open when a toast over it is pressed', async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    render(<Outside appearance="sheet" />)
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    const toast = document.createElement('ol')
+    toast.className = 'lg-toast-viewport'
+    toast.innerHTML = '<li><button>Undo</button></li>'
+    document.body.appendChild(toast)
+    await user.click(toast.querySelector('button')!)
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    toast.remove()
+  })
 })

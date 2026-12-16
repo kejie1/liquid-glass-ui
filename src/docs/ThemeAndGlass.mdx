@@ -122,4 +122,30 @@ export default defineConfig({
 
 **性能建议**：手机上的长列表和一屏几十块玻璃的页面用 `auto`，要最稳的帧率直接 `lite`；小面积控件用 `GlassSurface material="frost"`；避免玻璃叠玻璃，浮动条和弹层各用一块就够。
 
+## 层级（z-index）
+
+所有浮在页面之上的东西共用 `:root` 上的一组 CSS 变量，不用逐个组件调 z-index，层叠顺序就是你预期的：
+
+| 变量             | 默认值 | 用在                                                                                  |
+| ---------------- | ------ | ------------------------------------------------------------------------------------- |
+| `--lg-z-scrim`   | `1300` | Dialog、Sheet、ActionSheet 背后的遮罩（变暗和模糊）                                   |
+| `--lg-z-modal`   | `1310` | Dialog、Sheet、ActionSheet                                                            |
+| `--lg-z-popover` | `1400` | Popover、DatePicker、TimePicker、各种菜单、Select、Combobox、MultiSelect、PreviewCard |
+| `--lg-z-toast`   | `1500` | Toast 的容器                                                                          |
+| `--lg-z-tooltip` | `1600` | Tooltip                                                                               |
+
+在对话框里打开的菜单、选择器、气泡在对话框之上；对话框打开时弹出的 Toast 在对话框之上，而且仍然可以点击；默认值高于常见的页面框架层（比如 z-index 最高 1000 的吸顶导航）。如果你的应用里有更高的层，在 `:root` 上调高这些变量：
+
+```css
+:root {
+  --lg-z-scrim: 2300;
+  --lg-z-modal: 2310;
+  --lg-z-popover: 2400;
+  --lg-z-toast: 2500;
+  --lg-z-tooltip: 2600;
+}
+```
+
+弹层渲染在 `<body>` 下（Toast 容器也是），所以变量要设在 `:root` 或 `html` 上：设在应用内某个外层容器上的值够不到它们。
+
 </Localized>

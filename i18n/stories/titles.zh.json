@@ -64,7 +64,8 @@
     "Alert": "警告框",
     "Sheet": "内容面板",
     "AlertOpen": "警告框（打开）",
-    "SheetOpen": "内容面板（打开）"
+    "SheetOpen": "内容面板（打开）",
+    "WithOverlays": "对话框里的浮层"
   },
   "Drawer": { "Left": "从左侧滑出", "Right": "从右侧滑出", "LeftCJK": "从左侧滑出（中文）" },
   "DropdownMenu": { "SelectionOpen": "带勾选项", "SelectionOpenCJK": "带勾选项（中文）" },
@@ -121,7 +122,7 @@
   },
   "Tabs": { "Segmented": "分段控件" },
   "TimePicker": { "Inline": "内联滚轮", "Open": "展开", "Compact": "紧凑样式" },
-  "Toast": { "Stack": "堆叠", "Imperative": "命令式调用" },
+  "Toast": { "Stack": "堆叠", "Imperative": "命令式调用", "OverDialog": "在对话框之上" },
   "ToggleGroup": { "Single": "单选", "MultipleCJK": "多选（中文）" },
   "Tooltip": { "Hint": "提示" },
   "Avatar": {},

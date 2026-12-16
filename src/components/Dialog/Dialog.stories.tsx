@@ -1,5 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Button } from '../Button'
+import { DatePicker } from '../DatePicker'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '../DropdownMenu'
+import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '../Popover'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../Select'
+import { Tooltip, TooltipContent, TooltipTrigger } from '../Tooltip'
 import {
   Dialog,
   DialogAction,
@@ -106,6 +116,62 @@ export const SheetOpen: Story = {
           </DialogClose>
           <DialogClose asChild>
             <Button variant="prominent">Save</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+}
+
+/** Menus, pickers, popovers and tooltips opened from inside a dialog sit above it. */
+export const WithOverlays: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
+  render: () => (
+    <Dialog defaultOpen>
+      <DialogContent appearance="sheet">
+        <DialogHeader>
+          <DialogTitle>Trip options</DialogTitle>
+          <DialogDescription>Each control opens its own overlay.</DialogDescription>
+        </DialogHeader>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, padding: '0 24px 8px' }}>
+          <Select defaultValue="pear">
+            <SelectTrigger aria-label="Fruit">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="apple">Apple</SelectItem>
+              <SelectItem value="pear">Pear</SelectItem>
+              <SelectItem value="plum">Plum</SelectItem>
+            </SelectContent>
+          </Select>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button>Popover</Button>
+            </PopoverTrigger>
+            <PopoverContent>
+              <PopoverTitle>Text Size</PopoverTitle>
+            </PopoverContent>
+          </Popover>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button>Menu</Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem>Copy</DropdownMenuItem>
+              <DropdownMenuItem>Share</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button>Hold</Button>
+            </TooltipTrigger>
+            <TooltipContent>Save this place</TooltipContent>
+          </Tooltip>
+          <DatePicker aria-label="Date" />
+        </div>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="prominent">Done</Button>
           </DialogClose>
         </DialogFooter>
       </DialogContent>

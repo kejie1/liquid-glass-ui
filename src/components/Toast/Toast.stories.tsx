@@ -3,6 +3,15 @@ import { useState } from 'react'
 import { BellIcon, HeartIcon } from '../../stories/icons'
 import { Button } from '../Button'
 import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '../Dialog'
+import {
   Toast,
   ToastAction,
   ToastClose,
@@ -91,3 +100,44 @@ function ToasterDemo() {
 
 /** `toast()` from anywhere, rendered by one `<Toaster />`. */
 export const Imperative: Story = { render: () => <ToasterDemo /> }
+
+function ToastOverDialog() {
+  return (
+    <>
+      <Dialog defaultOpen>
+        <DialogContent appearance="sheet">
+          <DialogHeader>
+            <DialogTitle>Edit trip</DialogTitle>
+            <DialogDescription>A toast raised here lands above this dialog.</DialogDescription>
+          </DialogHeader>
+          <div style={{ padding: '0 24px 8px' }}>
+            <Button
+              onClick={() =>
+                toast({
+                  title: 'Trip saved',
+                  description: 'Half Dome is in your trips.',
+                  icon: <HeartIcon />,
+                  action: { label: 'Undo', altText: 'Undo saving' },
+                })
+              }
+            >
+              Show toast
+            </Button>
+          </div>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant="prominent">Done</Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Toaster duration={Infinity} />
+    </>
+  )
+}
+
+/** A toast raised while a dialog is open sits above it, and its buttons still work. */
+export const OverDialog: Story = {
+  parameters: { docs: { story: { inline: false, iframeHeight: 480 } } },
+  render: () => <ToastOverDialog />,
+}

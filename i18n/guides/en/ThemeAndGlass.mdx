@@ -115,3 +115,29 @@ It applies to a scope: `glass` is written to the `data-glass` attribute, and pop
 <Canvas of={SurfaceStories.Materials} />
 
 **Performance tips**: use `auto` for long lists on phones and for pages with dozens of glass surfaces on screen, or go straight to `lite` for the steadiest frame rate; use `GlassSurface material="frost"` for small controls; avoid glass on glass: one piece each for a floating bar and a popover is enough.
+
+## Layering (z-index)
+
+Everything that floats uses one scale of CSS variables on `:root`, so layers stack the way you expect without per-component z-index fiddling:
+
+| Variable         | Default | Used by                                                                            |
+| ---------------- | ------- | ---------------------------------------------------------------------------------- |
+| `--lg-z-scrim`   | `1300`  | The dim and blur behind a Dialog, Sheet or ActionSheet                             |
+| `--lg-z-modal`   | `1310`  | Dialog, Sheet, ActionSheet                                                         |
+| `--lg-z-popover` | `1400`  | Popover, DatePicker, TimePicker, menus, Select, Combobox, MultiSelect, PreviewCard |
+| `--lg-z-toast`   | `1500`  | The Toast viewport                                                                 |
+| `--lg-z-tooltip` | `1600`  | Tooltip                                                                            |
+
+A menu, select or popover opened inside a dialog is above it; a toast raised while a dialog is open is above the dialog and still clickable; the defaults sit above typical app chrome such as sticky headers (z-index up to 1000). If your app has layers above that, raise the variables on `:root`:
+
+```css
+:root {
+  --lg-z-scrim: 2300;
+  --lg-z-modal: 2310;
+  --lg-z-popover: 2400;
+  --lg-z-toast: 2500;
+  --lg-z-tooltip: 2600;
+}
+```
+
+Overlays render under `<body>` (the Toast viewport too), so set the variables on `:root` or `html`: a value set on a wrapper inside your app does not reach them.

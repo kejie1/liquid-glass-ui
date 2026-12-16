@@ -643,7 +643,7 @@
 
 /* ---------- PreviewCard ---------- */
 .lg-preview {
-  z-index: 50;
+  z-index: var(--lg-z-popover);
   outline: none;
   transform-origin: var(--radix-hover-card-content-transform-origin);
 }
@@ -708,7 +708,7 @@
   right: 8px;
   bottom: 8px;
   left: 8px;
-  z-index: 50;
+  z-index: var(--lg-z-modal);
   display: grid;
   gap: 8px;
   max-width: 420px;

@@ -348,7 +348,7 @@
 /* ---------- Popover ---------- */
 .lg-popover,
 .lg-menu-popup {
-  z-index: 50;
+  z-index: var(--lg-z-popover);
   border: 0;
   background: transparent;
   outline: none;
@@ -507,7 +507,7 @@
 }
 .lg-sheet {
   position: fixed;
-  z-index: 50;
+  z-index: var(--lg-z-modal);
   padding: 0;
   border: 0;
   background: transparent;
@@ -609,7 +609,7 @@
   position: fixed;
   top: 12px;
   left: 50%;
-  z-index: 70;
+  z-index: var(--lg-z-toast);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -619,6 +619,8 @@
   list-style: none;
   outline: none;
   transform: translateX(-50%);
+  /* A modal dialog turns the page's pointer events off; toasts raised over it stay clickable. */
+  pointer-events: auto;
 }
 .lg-toast {
   list-style: none;

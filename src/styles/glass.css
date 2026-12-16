@@ -616,7 +616,7 @@
   height: 100%;
 }
 .lg-select-content {
-  z-index: 50;
+  z-index: var(--lg-z-popover);
   background: transparent;
   border: 0;
   min-width: var(--radix-select-trigger-width);
@@ -671,7 +671,7 @@
 .lg-overlay {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: var(--lg-z-scrim);
   background: var(--lg-overlay);
   -webkit-backdrop-filter: blur(10px) saturate(1.2);
   backdrop-filter: blur(10px) saturate(1.2);
@@ -684,7 +684,7 @@
 }
 .lg-dialog {
   position: fixed;
-  z-index: 50;
+  z-index: var(--lg-z-modal);
   top: 50%;
   left: 50%;
   width: min(270px, calc(100vw - 32px));
@@ -783,7 +783,7 @@
 }
 
 .lg-tooltip {
-  z-index: 60;
+  z-index: var(--lg-z-tooltip);
   border: 0;
   background: transparent;
   padding: 0;

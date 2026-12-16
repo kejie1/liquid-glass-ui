@@ -149,6 +149,7 @@
       ],
       "deps": [
         "core",
+        "lib/toast-guard",
         "Popover"
       ],
       "npm": {
@@ -460,7 +461,8 @@
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "lib/toast-guard"
       ],
       "npm": {
         "@radix-ui/react-dialog": "^1.3.4"
@@ -980,7 +982,8 @@
         }
       ],
       "deps": [
-        "core"
+        "core",
+        "lib/toast-guard"
       ],
       "npm": {
         "@radix-ui/react-dialog": "^1.3.4"
@@ -1318,6 +1321,20 @@
         {
           "path": "src/lib/number.ts",
           "target": "lib/number.ts"
+        }
+      ],
+      "deps": [
+        "core"
+      ],
+      "npm": {}
+    },
+    "lib/toast-guard": {
+      "name": "lib/toast-guard",
+      "kind": "lib",
+      "files": [
+        {
+          "path": "src/lib/toast-guard.ts",
+          "target": "lib/toast-guard.ts"
         }
       ],
       "deps": [

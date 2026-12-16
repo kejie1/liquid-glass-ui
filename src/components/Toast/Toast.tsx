@@ -7,8 +7,10 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from 'react'
+import { createPortal } from 'react-dom'
 import { cx } from '../../lib/cx'
 import { toastStore } from '../../lib/toast-store'
+import { usePortalContainer } from '../../theme'
 import { GlassSurface } from '../GlassSurface'
 
 /** Banners swipe up to dismiss, the direction they arrived from. */
@@ -19,12 +21,30 @@ export function ToastProvider({
   return <ToastPrimitive.Provider swipeDirection={swipeDirection} {...props} />
 }
 
+const noSubscribe = () => () => {}
+/** False on the server and while hydrating, true afterwards. */
+const useMounted = () =>
+  useSyncExternalStore(
+    noSubscribe,
+    () => true,
+    () => false,
+  )
+
+/**
+ * Where the banners stack. It is rendered under `<body>` (inside the ThemeProvider's overlay host
+ * when there is one), like every other overlay, so no ancestor of `<Toaster />` can trap it
+ * under a dialog or a sticky header; its `z-index` is `--lg-z-toast`.
+ */
 export const ToastViewport = forwardRef<
   HTMLOListElement,
   ComponentPropsWithoutRef<typeof ToastPrimitive.Viewport>
 >(function ToastViewport({ className, ...props }, ref) {
-  return (
-    <ToastPrimitive.Viewport ref={ref} className={cx('lg-toast-viewport', className)} {...props} />
+  const container = usePortalContainer()
+  const mounted = useMounted()
+  if (!mounted) return null
+  return createPortal(
+    <ToastPrimitive.Viewport ref={ref} className={cx('lg-toast-viewport', className)} {...props} />,
+    container ?? document.body,
   )
 })
 

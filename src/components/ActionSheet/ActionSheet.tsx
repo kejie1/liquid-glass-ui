@@ -16,6 +16,7 @@ import { cx } from '../../lib/cx'
 import { mergeRefs } from '../../lib/merge-refs'
 import { GlassSurface } from '../GlassSurface'
 import { PopoverPanel } from '../Popover/PopoverPanel'
+import { ignoreToastTarget } from '../../lib/toast-guard'
 import { usePortalContainer } from '../../theme'
 
 /** Width from which an `auto` action sheet becomes a popover anchored to its trigger. */
@@ -181,6 +182,8 @@ export const ActionSheetContent = forwardRef<HTMLDivElement, ActionSheetContentP
       side = 'bottom',
       align = 'center',
       arrow = true,
+      onPointerDownOutside,
+      onInteractOutside,
       ...props
     },
     ref,
@@ -190,6 +193,18 @@ export const ActionSheetContent = forwardRef<HTMLDivElement, ActionSheetContentP
     const titleId = useId()
     const messageId = useId()
     const container = usePortalContainer()
+
+    // A click on a toast over the sheet is not a click outside it.
+    const outside = {
+      onPointerDownOutside: (event: Parameters<NonNullable<typeof onPointerDownOutside>>[0]) => {
+        onPointerDownOutside?.(event)
+        ignoreToastTarget(event)
+      },
+      onInteractOutside: (event: Parameters<NonNullable<typeof onInteractOutside>>[0]) => {
+        onInteractOutside?.(event)
+        ignoreToastTarget(event)
+      },
+    }
 
     const focusSheet = (event: Event) => {
       onOpenAutoFocus?.(event)
@@ -215,6 +230,7 @@ export const ActionSheetContent = forwardRef<HTMLDivElement, ActionSheetContentP
             aria-labelledby={titleId}
             aria-describedby={message ? messageId : undefined}
             onOpenAutoFocus={focusSheet}
+            {...outside}
           >
             <PopoverPanel
               arrow={arrow}
@@ -246,6 +262,7 @@ export const ActionSheetContent = forwardRef<HTMLDivElement, ActionSheetContentP
           ref={mergeRefs(ref, contentRef)}
           className={cx('lg-actionsheet', className)}
           onOpenAutoFocus={focusSheet}
+          {...outside}
           {...(message ? {} : { 'aria-describedby': undefined })}
           {...props}
         >
