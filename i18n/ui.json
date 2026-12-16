@@ -691,6 +691,10 @@
     "zh": "网格渐变",
     "en": "Mesh"
   },
+  "toolbar.orbs": {
+    "zh": "流光",
+    "en": "Orbs"
+  },
   "toolbar.stripes": {
     "zh": "条纹",
     "en": "Stripes"

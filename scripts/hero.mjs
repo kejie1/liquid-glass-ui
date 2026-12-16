@@ -1,4 +1,4 @@
-/* global Image, OffscreenCanvas, FileReader */
+/* global document, Image, OffscreenCanvas, FileReader */
 // Renders the README hero: the docs landing page (`/en/`), photographed in light and in dark and
 // laid side by side with a small gap, as one 2560 px wide WebP with transparent corners.
 //
@@ -7,7 +7,8 @@
 //   SITE_URL=http://localhost:6075/en/ node scripts/hero.mjs     # -> docs/assets/hero.webp
 //
 // Needs Playwright's Chromium (the blur and refraction do not render in headless Firefox) and
-// ffmpeg with libwebp on the PATH. WEBP_QUALITY=92 tunes the encode (about 330 kB).
+// ffmpeg with libwebp on the PATH. WEBP_QUALITY=92 tunes the encode, ORB_SECONDS=12 picks the
+// moment of the drifting wallpaper.
 import { chromium } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -17,6 +18,7 @@ import { fileURLToPath } from 'node:url'
 
 const url = process.env.SITE_URL ?? 'http://localhost:6075/en/'
 const quality = process.env.WEBP_QUALITY ?? '92'
+const orbTime = Number(process.env.ORB_SECONDS ?? 12) * 1000 // where the drifting orbs are frozen
 const outDir = fileURLToPath(new URL('../docs/assets/', import.meta.url))
 const W = 1280 // viewport width: the three-column desktop layout
 const CROP = 1500 // CSS px of the page to keep: nav, hero and the live component showcase
@@ -34,6 +36,16 @@ async function shoot(scheme) {
   const page = await context.newPage()
   await page.goto(url, { waitUntil: 'networkidle' })
   await page.waitForTimeout(3500) // the glass engine builds its displacement maps
+  // The wallpaper's orbs drift; freeze them at one chosen moment so the picture can be redone.
+  await page.evaluate(
+    (t) =>
+      document.getAnimations().forEach((a) => {
+        a.pause()
+        a.currentTime = t
+      }),
+    orbTime,
+  )
+  await page.waitForTimeout(800)
   const png = await page.screenshot()
   await context.close()
   return png.toString('base64')

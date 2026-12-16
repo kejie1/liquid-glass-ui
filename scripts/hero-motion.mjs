@@ -69,7 +69,7 @@ await page.addInitScript((svg) => {
   })
 }, arrow)
 await page.goto(
-  `${base}/iframe.html?id=overview-motion--showcase&viewMode=story&globals=theme:light;wallpaper:valley`,
+  `${base}/iframe.html?id=overview-motion--showcase&viewMode=story&globals=theme:light;wallpaper:orbs`,
 )
 await page.addStyleTag({ content: css })
 await page.evaluate(() => document.fonts.ready)

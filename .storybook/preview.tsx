@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Decorator, Preview } from '@storybook/react-vite'
 import { Primary, Subtitle, Title } from '@storybook/addon-docs/blocks'
 import { CopySource } from './CopySource'
@@ -242,6 +242,7 @@ const preview: Preview = {
           { value: 'valley', title: tb('valley') },
           { value: 'coast', title: tb('coast') },
           { value: 'mesh', title: tb('mesh') },
+          { value: 'orbs', title: tb('orbs') },
           { value: 'stripes', title: tb('stripes') },
         ],
         dynamicTitle: true,

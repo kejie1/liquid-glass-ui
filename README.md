@@ -2,7 +2,7 @@
 
 **English** | [简体中文](https://github.com/kejie1/liquid-glass-ui/blob/main/README.zh-CN.md)
 
-<img src="https://raw.githubusercontent.com/kejie1/liquid-glass-ui/main/docs/assets/hero.webp" alt="The Liquid Glass UI docs home page in light (left) and dark (right): the headline and install command above a live set of glass components — calendar, card, segmented control, slider, settings list and tab bar — over a mountain valley photo" width="100%">
+<img src="https://raw.githubusercontent.com/kejie1/liquid-glass-ui/main/docs/assets/hero.webp" alt="The Liquid Glass UI docs home page in light (left) and dark (right): the headline and install command above a live set of glass components — calendar, card, segmented control, slider, settings list and tab bar — over soft, colourful orbs of light" width="100%">
 
 # Liquid Glass UI
 

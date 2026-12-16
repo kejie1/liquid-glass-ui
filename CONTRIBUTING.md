@@ -15,7 +15,7 @@ npm run storybook   # 文档站，本地 6006 端口
 2. 用 `forwardRef` 暴露根节点。交互面优先用 `GlassSurface`，不要在玻璃里再套一层完整玻璃（工具栏和分段控件就是这样做的）。
 3. 变体交给 `cva`，外部 `className` 交给 `cn()`。
 4. 在 `src/index.ts` 导出组件和类型。
-5. 故事放在彩色或照片背景上（Storybook 装饰器已经提供山谷、海岸、网格和色带，以及明暗切换）。
+5. 故事放在彩色或照片背景上（Storybook 装饰器已经提供山谷、海岸、网格、流光和色带，以及明暗切换）。
 6. 为渲染和一次键盘或指针交互写 Vitest 测试。
 7. 跑 `npm test`、`npm run lint`、`npm run build`。
 

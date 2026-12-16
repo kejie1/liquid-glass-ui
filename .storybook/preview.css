@@ -45,6 +45,86 @@ body,
     linear-gradient(160deg, #143d66, #07131f);
 }
 
+/* Soft orbs of colour: the still frame of the docs home page's drifting wallpaper. */
+.lg-stage-photo[data-wallpaper='orbs'] {
+  background-image:
+    radial-gradient(
+      ellipse 60% 62% at 12% 16%,
+      #ff8fc3 0,
+      #ff8fc3b8 30%,
+      #ff8fc34d 62%,
+      #ff8fc300 100%
+    ),
+    radial-gradient(
+      ellipse 58% 56% at 90% 12%,
+      #72c4ff 0,
+      #72c4ffb8 30%,
+      #72c4ff4d 62%,
+      #72c4ff00 100%
+    ),
+    radial-gradient(
+      ellipse 56% 60% at 52% 58%,
+      #b39cff 0,
+      #b39cffb8 30%,
+      #b39cff4d 62%,
+      #b39cff00 100%
+    ),
+    radial-gradient(
+      ellipse 54% 60% at 96% 86%,
+      #ffc487 0,
+      #ffc487b8 30%,
+      #ffc4874d 62%,
+      #ffc48700 100%
+    ),
+    radial-gradient(
+      ellipse 56% 58% at 6% 92%,
+      #84e6d2 0,
+      #84e6d2b8 30%,
+      #84e6d24d 62%,
+      #84e6d200 100%
+    ),
+    linear-gradient(180deg, #f1effb, #edf3fb 46%, #f8f0f6);
+}
+.dark .lg-stage-photo[data-wallpaper='orbs'] {
+  background-image:
+    radial-gradient(
+      ellipse 60% 62% at 12% 16%,
+      #a82c78 0,
+      #a82c78b8 30%,
+      #a82c784d 62%,
+      #a82c7800 100%
+    ),
+    radial-gradient(
+      ellipse 58% 56% at 90% 12%,
+      #1a5fc2 0,
+      #1a5fc2b8 30%,
+      #1a5fc24d 62%,
+      #1a5fc200 100%
+    ),
+    radial-gradient(
+      ellipse 56% 60% at 52% 58%,
+      #5a3fdc 0,
+      #5a3fdcb8 30%,
+      #5a3fdc4d 62%,
+      #5a3fdc00 100%
+    ),
+    radial-gradient(
+      ellipse 54% 60% at 96% 86%,
+      #b4640f 0,
+      #b4640fb8 30%,
+      #b4640f4d 62%,
+      #b4640f00 100%
+    ),
+    radial-gradient(
+      ellipse 56% 58% at 6% 92%,
+      #0d8c86 0,
+      #0d8c86b8 30%,
+      #0d8c864d 62%,
+      #0d8c8600 100%
+    ),
+    linear-gradient(180deg, #080a15, #0a0c18 50%, #0d0914);
+}
+
 .lg-stage-photo[data-wallpaper='stripes'] {
   background-image: linear-gradient(
     90deg,
