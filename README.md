@@ -2,7 +2,7 @@
 
 **English** | [简体中文](https://github.com/kejie1/liquid-glass-ui/blob/main/README.zh-CN.md)
 
-<img src="https://raw.githubusercontent.com/kejie1/liquid-glass-ui/main/docs/assets/hero.webp" alt="Liquid Glass components in light (left) and dark (right): a calendar, cards, a segmented control, a slider, a tab bar, a settings list and a search field over a colourful background" width="100%">
+<img src="https://raw.githubusercontent.com/kejie1/liquid-glass-ui/main/docs/assets/hero.webp" alt="The Liquid Glass UI docs home page in light (left) and dark (right): the headline and install command above a live set of glass components — calendar, card, segmented control, slider, settings list and tab bar — over a mountain valley photo" width="100%">
 
 # Liquid Glass UI
 
@@ -29,7 +29,7 @@ Built on [Radix UI](https://www.radix-ui.com/) primitives · compatible with the
 - **Fits your stack**: TypeScript types, React 18.2+ / 19, Next.js App Router (`'use client'` already set, no dark-mode flash), and CSS that never resets your page or overrides your Tailwind classes.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/kejie1/liquid-glass-ui/main/docs/assets/glass-motion.webp" alt="Animation: the highlight follows the pointer, then a bottom sheet is dragged away and brought back" width="360">
+  <img src="https://raw.githubusercontent.com/kejie1/liquid-glass-ui/main/docs/assets/glass-motion.webp" alt="Animation: a pointer sweeps across a glass card and the highlight follows it, then flips a switch, drags a slider and changes a segmented control" width="480">
 </p>
 
 ## Quick start

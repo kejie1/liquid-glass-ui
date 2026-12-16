@@ -2,7 +2,7 @@
 
 [English](https://github.com/kejie1/liquid-glass-ui/blob/main/README.md) | **简体中文**
 
-<img src="https://raw.githubusercontent.com/kejie1/liquid-glass-ui/main/docs/assets/hero.webp" alt="亮色（左）和暗色（右）下的 Liquid Glass 组件：日历、卡片、分段控件、滑块、标签栏、设置列表和搜索栏，浮在彩色背景上" width="100%">
+<img src="https://raw.githubusercontent.com/kejie1/liquid-glass-ui/main/docs/assets/hero.webp" alt="Liquid Glass UI 文档站首页，亮色（左）和暗色（右）：标题和安装命令下面是一组可以直接操作的玻璃组件——日历、卡片、分段控件、滑块、设置列表和标签栏，浮在山谷照片上" width="100%">
 
 # Liquid Glass UI
 
@@ -29,7 +29,7 @@
 - **融入你的技术栈**：自带 TypeScript 类型，支持 React 18.2+ / 19、Next.js App Router（`'use client'` 已标好，暗色首屏不闪）；样式不会重置你的页面，也不会盖掉你的 Tailwind 工具类。
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/kejie1/liquid-glass-ui/main/docs/assets/glass-motion.webp" alt="动图：高光跟着指针移动，然后把底部面板向下拖走，再点按钮把它请回来" width="360">
+  <img src="https://raw.githubusercontent.com/kejie1/liquid-glass-ui/main/docs/assets/glass-motion.webp" alt="动图：指针扫过玻璃卡片，高光跟着它移动，然后拨开开关、拖动滑块、切换分段控件" width="480">
 </p>
 
 ## 快速开始

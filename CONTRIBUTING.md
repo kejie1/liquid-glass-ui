@@ -46,8 +46,8 @@ npm run storybook   # 文档站，本地 6006 端口
 | `npm run test:next:copy`       | 全新 `create-next-app` + CLI `init`/`add`，同样的检查                                                                                                                                                                                               |
 | `npm run size`                 | 包体积检查（先 `npm run build`）：对照 `size-budget.json` 的 gzip 预算，超出则失败                                                                                                                                                                  |
 | `npm run styles:check`         | 检查发布的 `dist/styles.css` 只有 `lg-*`、`lq-*`、`liqui-*` 类、没有 Tailwind 的主题和工具类层（否则会盖掉使用方自己的 Tailwind 类），以及 `theme.css` 没有 `--spacing-*` 这类会改变 `max-w-md` 的键（先 `npm run build`；CI 会跑）                 |
-| `node scripts/hero.mjs`        | 重拍 README 首图 `docs/assets/hero.webp`（要先构建故事书并起静态服务，见脚本开头的注释）                                                                                                                                                            |
-| `node scripts/hero-motion.mjs` | 重录 README 动图 `docs/assets/glass-motion.webp`（同上，另需 ffmpeg）                                                                                                                                                                               |
+| `node scripts/hero.mjs`        | 重拍 README 首图 `docs/assets/hero.webp`（文档站首页的亮、暗两张并排；要先构建文档站并起静态服务，见脚本开头的注释）                                                                                                                                |
+| `node scripts/hero-motion.mjs` | 重录 README 动图 `docs/assets/glass-motion.webp`（录 `Overview/Motion` 故事，要先构建故事书并起静态服务，另需 ffmpeg）                                                                                                                              |
 
 ## 文档的中英文
 
