@@ -9,6 +9,7 @@ import { PropsTable } from './props-table'
 import { CoreFiles } from './core-files'
 import { ComponentCategory } from './component-category'
 import { CollapsibleCode } from './collapsible-code'
+import { DocsPre } from './code-block'
 
 export function getMDXComponents(components?: MDXComponents) {
   return {
@@ -25,6 +26,8 @@ export function getMDXComponents(components?: MDXComponents) {
     CoreFiles,
     ComponentCategory,
     CollapsibleCode,
+    // Code blocks with the library's glass copy button.
+    pre: DocsPre,
     ...components,
   } satisfies MDXComponents
 }

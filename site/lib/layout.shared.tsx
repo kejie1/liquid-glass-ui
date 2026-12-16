@@ -2,6 +2,14 @@ import { uiTranslations } from 'fumadocs-ui/i18n'
 import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared'
 import { i18n } from './i18n'
 import { GITHUB, NPM, STORYBOOK } from './site'
+import { Logo } from '@/components/logo'
+import {
+  LanguageSelect,
+  LanguageSelectText,
+  SearchTriggerFull,
+  SearchTriggerSm,
+  ThemeSwitch,
+} from '@/components/chrome'
 
 export const translations = i18n
   .translations()
@@ -45,34 +53,17 @@ export const translations = i18n
     },
   })
 
-function Logo() {
-  return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontWeight: 600 }}>
-      <svg
-        width="20"
-        height="20"
-        viewBox="0 0 24 24"
-        aria-hidden
-        style={{ width: 20, height: 20, flex: 'none' }}
-      >
-        <defs>
-          <linearGradient id="lg-logo" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#7af0ff" />
-            <stop offset="1" stopColor="#7c5cff" />
-          </linearGradient>
-        </defs>
-        <rect x="2" y="2" width="20" height="20" rx="7" fill="url(#lg-logo)" />
-        <rect x="5" y="5" width="9" height="5" rx="2.5" fill="#fff" opacity=".7" />
-      </svg>
-      Liquid Glass UI
-    </span>
-  )
-}
-
 export function baseOptions(lang: string): BaseLayoutProps {
   return {
     i18n: true,
-    nav: { title: <Logo />, url: `/${lang}/docs` },
+    // The title goes to the landing page; the docs open at /{lang}/docs.
+    nav: { title: <Logo />, url: `/${lang}` },
+    // The chrome is the library's own components (components/chrome.tsx).
+    slots: {
+      themeSwitch: ThemeSwitch,
+      searchTrigger: { sm: SearchTriggerSm, full: SearchTriggerFull },
+      languageSelect: { root: LanguageSelect, text: LanguageSelectText },
+    },
     githubUrl: GITHUB,
     links: [
       {

@@ -64,6 +64,8 @@ for (const p of [
   'llms.txt',
   'llms-full.txt',
   'storybook/index.html',
+  'en/index.html',
+  'zh/index.html',
   'en/docs/index.html',
   'zh/docs/index.html',
 ])

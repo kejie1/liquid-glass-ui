@@ -1,0 +1,648 @@
+/*
+ * The docs site in the library's own materials.
+ *
+ * Docs pages: the reading area stays plain (Apple keeps Liquid Glass off the content layer);
+ * the chrome around it, the top bar, sidebar, table of contents, search and code buttons, takes
+ * the library's accent, shapes and frost. The landing page (/en/, /zh/) is the glass showcase.
+ */
+
+/* ---------- One accent: the library's --lg-accent drives Fumadocs' primary ---------- */
+:root,
+.dark {
+  --color-fd-primary: var(--lg-accent-text);
+  --color-fd-primary-foreground: var(--lg-accent-on);
+  --color-fd-ring: var(--lg-accent-ui);
+  --site-frost-bar: color-mix(in srgb, var(--color-fd-background) 74%, transparent);
+  --site-panel: #fafafcf5;
+  --site-hairline: color-mix(in srgb, var(--lg-label) 9%, transparent);
+}
+.dark {
+  --site-panel: #242630f0;
+}
+::selection {
+  background: var(--lg-accent-selection);
+}
+
+/* Keyboard focus: the library's ring on the Fumadocs links and buttons too. */
+#nd-subnav :is(a, button):focus-visible,
+#nd-sidebar :is(a, button):focus-visible,
+#nd-toc a:focus-visible,
+.site-search-dialog :is(a, button, [role='option']):focus-visible {
+  outline: none;
+  box-shadow: var(--lg-focus-ring);
+  border-radius: 10px;
+}
+
+/* ---------- Top bar: a frosted bar, like a toolbar over scrolling content ---------- */
+#nd-subnav {
+  background: var(--site-frost-bar) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  backdrop-filter: blur(20px) saturate(1.8);
+}
+#nd-subnav > [data-header-body] {
+  border-bottom-color: var(--site-hairline);
+  align-items: center;
+}
+#nd-subnav [data-header-body] a:not(.lg-glass):not([data-search-full]) {
+  border-radius: 999px;
+}
+/* The link row (Components, Storybook, npm): capsules, the current one tinted with the accent. */
+#nd-subnav [data-header-body] > div:last-child > div:first-child {
+  gap: 4px;
+}
+#nd-subnav [data-header-body] > div:last-child > div:first-child > a {
+  padding: 6px 12px;
+  color: var(--lg-secondary);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+#nd-subnav [data-header-body] > div:last-child > div:first-child > a:hover {
+  background: var(--lg-fill-hover);
+  color: var(--lg-label);
+}
+#nd-subnav [data-header-body] > div:last-child > div:first-child > a[data-active='true'] {
+  background: var(--lg-accent-subtle);
+  color: var(--lg-accent-text);
+  font-weight: 500;
+}
+
+/* The theme switch: a compact ToggleGroup (32px items in a 40px strip). */
+.site-theme-switch .lg-content {
+  padding: 3px;
+}
+.site-theme-switch .lg-togglegroup-item,
+.site-theme-switch .lg-togglegroup-item:has(> svg:only-child) {
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+}
+.site-theme-switch .lg-togglegroup-item svg {
+  width: 16px;
+  height: 16px;
+}
+.site-chrome-button svg,
+.site-code-copy svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* The search trigger: the SearchField capsule, 38px tall in the bar. */
+.site-search-trigger {
+  width: 100%;
+  cursor: pointer;
+  text-align: start;
+  color: var(--lg-label);
+  font: inherit;
+}
+.site-search-trigger .lg-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 8px 0 13px;
+}
+.site-search-placeholder {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--lg-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.site-kbd {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font: 500 11px/18px var(--lg-font);
+  color: var(--lg-secondary);
+  background: color-mix(in srgb, var(--lg-label) 7%, transparent);
+}
+/* The library's CSS is unlayered, so it beats Fumadocs' max-md:hidden utility: hide it here. */
+@media (max-width: 767.98px) {
+  #nd-subnav [data-search-full] {
+    display: none;
+  }
+}
+.site-search-trigger > .lg-content {
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--lg-label) 4.5%, transparent);
+}
+.site-search-trigger:focus-visible {
+  outline: none;
+  box-shadow: var(--lg-focus-ring);
+}
+
+/* ---------- Sidebar: rounded rows, the current page in the accent (as in a macOS sidebar) ---------- */
+#nd-sidebar a {
+  border-radius: 10px;
+}
+#nd-sidebar a[data-active='true'] {
+  background: var(--lg-accent-subtle);
+  color: var(--lg-accent-text);
+  font-weight: 500;
+}
+#nd-sidebar a[data-active='true']::before {
+  display: none;
+}
+#nd-sidebar a:not([data-active='true']):hover {
+  background: var(--lg-fill-hover);
+}
+#nd-sidebar p {
+  font-weight: 600;
+  color: var(--lg-label);
+}
+
+/* ---------- Table of contents: the accent marks where you are ---------- */
+#nd-toc a[data-active='true'] {
+  color: var(--lg-accent-text);
+  font-weight: 500;
+}
+#nd-toc svg path,
+#nd-toc [class*='bg-fd-primary'] {
+  stroke: var(--lg-accent-ui);
+}
+
+/* ---------- Code blocks: rounder, with a glass copy button ---------- */
+#nd-page figure.shiki {
+  border-radius: 16px;
+  border-color: var(--site-hairline);
+}
+.site-code-actions {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  top: 8px !important;
+  right: 8px !important;
+}
+.site-code-actions .lg-button-icon-sm {
+  opacity: 0.85;
+}
+.site-code-actions .lg-button-icon-sm:hover,
+.site-code-actions .lg-button-icon-sm:focus-visible {
+  opacity: 1;
+}
+.site-code-copy[data-checked] {
+  color: var(--lg-green);
+}
+
+/* ---------- Search: the floating-panel material (a Card's frost) and a SearchField row ---------- */
+.site-search-overlay {
+  background: var(--lg-overlay) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.site-search-dialog {
+  border: 0 !important;
+  border-radius: 26px !important;
+  background: var(--site-panel) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(1.5);
+  backdrop-filter: blur(28px) saturate(1.5);
+  box-shadow:
+    var(--lg-shadow-float),
+    inset 0 1px 0 var(--lg-rim-bottom),
+    inset 0 0 0 1px var(--site-hairline) !important;
+  padding: 8px;
+  color: var(--lg-label);
+}
+.site-search-dialog:focus,
+.site-search-dialog:focus-visible {
+  outline: none;
+}
+.site-search-dialog > * {
+  border-top: 0 !important;
+}
+.site-search-header {
+  height: 44px;
+  margin-bottom: 4px;
+  padding: 0 8px 0 14px !important;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--lg-label) 6%, transparent);
+  gap: 8px !important;
+}
+.site-search-header:focus-within {
+  box-shadow: var(--lg-focus-ring);
+}
+.site-search-header input {
+  font-size: 17px;
+}
+.site-search-header button {
+  border-radius: 999px;
+}
+.site-search-list {
+  background: transparent !important;
+  padding: 2px !important;
+}
+.site-search-list [role='option'] {
+  border-radius: 14px;
+}
+.site-search-list [role='option'][aria-selected='true'] {
+  background: var(--lg-accent-subtle) !important;
+}
+.site-search-list [role='option'][aria-selected='true'] p:first-child,
+.site-search-list [role='option'][aria-selected='true'] span:first-child {
+  color: var(--lg-label);
+}
+
+/* ---------- Reduce Transparency / Increase Contrast: solid chrome ---------- */
+@media (prefers-reduced-transparency: reduce) {
+  #nd-subnav {
+    background: var(--color-fd-background) !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .site-search-dialog {
+    background: var(--color-fd-popover) !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  #nd-subnav > [data-header-body] {
+    border-bottom-color: var(--lg-label);
+  }
+  .site-search-dialog {
+    box-shadow: inset 0 0 0 1.5px var(--lg-label) !important;
+  }
+}
+
+/* =====================================================================================
+ * Landing page
+ * ===================================================================================== */
+.site-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.site-logo svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+html:has(.site-home) {
+  scrollbar-gutter: auto;
+}
+.site-home {
+  position: relative;
+  min-height: 100vh;
+  overflow: clip;
+  color: var(--lg-label);
+  font-family: var(--lg-font);
+  -webkit-font-smoothing: antialiased;
+}
+.site-home-wallpaper {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(at 12% 46%, #ffc6e6 0, transparent 38%),
+    radial-gradient(at 88% 52%, #b9e9ff 0, transparent 36%),
+    radial-gradient(at 70% 86%, #ffe9a8 0, transparent 40%),
+    radial-gradient(at 20% 92%, #cdbcff 0, transparent 40%),
+    linear-gradient(180deg, #d9eef3, #eef0fb 60%, #f6eef6);
+}
+.site-home-photo {
+  position: absolute;
+  inset: 0 0 auto;
+  height: max(1000px, 118vh);
+  background: url('../../.storybook/wallpapers/valley.jpg') center 30% / cover no-repeat;
+  -webkit-mask-image: linear-gradient(#000 62%, transparent);
+  mask-image: linear-gradient(#000 62%, transparent);
+}
+.dark .site-home-wallpaper {
+  background:
+    radial-gradient(at 14% 48%, #7c2d6b 0, transparent 40%),
+    radial-gradient(at 86% 56%, #0f5a7a 0, transparent 38%),
+    radial-gradient(at 66% 88%, #5b3a00 0, transparent 40%),
+    radial-gradient(at 18% 94%, #33227a 0, transparent 40%),
+    linear-gradient(180deg, #08131c, #0b0d18 60%, #120b16);
+}
+.dark .site-home-photo {
+  filter: brightness(0.5) saturate(1.15);
+}
+
+.site-skip {
+  position: absolute;
+  left: 16px;
+  top: -100px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--lg-accent-fill);
+  color: var(--lg-accent-fill-on);
+  font-weight: 600;
+}
+.site-skip:focus {
+  top: 16px;
+  outline: none;
+  box-shadow: var(--lg-focus-ring);
+}
+
+/* The floating bar. */
+.site-home-header {
+  position: sticky;
+  top: 14px;
+  z-index: 50;
+  padding: 14px 20px 0;
+}
+.site-home-bar {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+.site-home-bar > .lg-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 58px;
+  padding: 0 9px 0 20px;
+}
+.site-home-logo {
+  flex: none;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 999px;
+}
+.site-home-links {
+  display: flex;
+  gap: 2px;
+  margin-left: 12px;
+}
+.site-home-link {
+  padding: 8px 13px;
+  border-radius: 999px;
+  color: var(--lg-label);
+  opacity: 0.82;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    opacity 0.2s ease;
+}
+.site-home-link:hover {
+  opacity: 1;
+  background: var(--lg-fill-hover);
+}
+.site-home-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+.site-home-search {
+  width: 220px;
+}
+.site-home :is(a, button):focus-visible {
+  outline: none;
+  box-shadow: var(--lg-focus-ring);
+}
+
+.site-home-main {
+  position: relative;
+  z-index: 1;
+}
+
+/* Hero. */
+.site-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 940px;
+  margin: 0 auto;
+  padding: 92px 24px 40px;
+  text-align: center;
+}
+.site-eyebrow {
+  margin: 0 0 18px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--lg-label);
+  background: color-mix(in srgb, var(--lg-bg) 46%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.6);
+  backdrop-filter: blur(12px) saturate(1.6);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 40%, transparent);
+}
+.site-hero-title {
+  margin: 0;
+  font-size: clamp(44px, 7.2vw, 88px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  text-shadow: 0 2px 30px color-mix(in srgb, var(--lg-bg) 55%, transparent);
+}
+.site-hero-lead {
+  max-width: 700px;
+  margin: 24px 0 0;
+  font-size: clamp(17px, 1.6vw, 20px);
+  line-height: 1.5;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--lg-label) 84%, transparent);
+  text-wrap: pretty;
+  text-shadow: 0 1px 18px color-mix(in srgb, var(--lg-bg) 70%, transparent);
+}
+.site-hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin: 34px 0 30px;
+}
+.site-hero-cta a {
+  text-decoration: none;
+}
+.site-install {
+  width: min(100%, 560px);
+  text-align: start;
+}
+.site-install > .lg-content {
+  padding: 12px;
+}
+.site-install-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+/* Solid, so it reads on any wallpaper. */
+.site-install-note {
+  margin-right: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--lg-accent-fill);
+  color: var(--lg-accent-fill-on);
+}
+.site-install-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--lg-bg) 50%, transparent);
+}
+.site-install-body code {
+  font:
+    500 15px/1.4 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.site-install-prompt {
+  opacity: 0.5;
+}
+
+/* Live components. */
+.site-section-head {
+  max-width: 720px;
+  margin: 0 auto 30px;
+  padding: 0 24px;
+  text-align: center;
+}
+.site-section-head h2 {
+  margin: 0;
+  font-size: clamp(28px, 3.4vw, 40px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.site-section-head p {
+  margin: 12px 0 0;
+  font-size: 17px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--lg-label) 80%, transparent);
+}
+.site-live {
+  padding: 64px 0 24px;
+}
+.site-showcase {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr) 320px;
+  gap: 26px;
+  align-items: start;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.site-showcase-col {
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+}
+.site-showcase-mid {
+  justify-items: center;
+}
+.site-showcase-mid > .site-hero-card {
+  width: 100%;
+}
+.site-calendar > .lg-content {
+  padding: 14px 16px 16px;
+}
+.site-slider {
+  width: min(100%, 300px);
+}
+.site-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.site-grow {
+  flex: 1;
+  min-width: 0;
+}
+.site-strong {
+  font-weight: 600;
+}
+.site-muted {
+  font-size: 13px;
+  opacity: 0.7;
+}
+.site-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Features. */
+.site-features {
+  padding: 72px 0 40px;
+}
+.site-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 22px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.site-home-footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 32px 24px 48px;
+  font-size: 14px;
+  color: color-mix(in srgb, var(--lg-label) 72%, transparent);
+}
+.site-home-footer-links {
+  display: flex;
+  gap: 18px;
+}
+.site-home-footer a {
+  color: inherit;
+}
+
+@media (max-width: 1100px) {
+  .site-showcase {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .site-showcase-mid {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .site-home-links {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .site-showcase {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .site-home-search {
+    display: none;
+  }
+  .site-hero {
+    padding-top: 56px;
+  }
+  .site-home-bar > .lg-content {
+    padding-left: 16px;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .site-eyebrow {
+    background: var(--lg-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .site-hero-title,
+  .site-hero-lead {
+    text-shadow: none;
+  }
+}

@@ -72,6 +72,8 @@ const components = JSON.parse(
 const frames = JSON.parse(readFileSync(join(root, 'site/lib/generated/frames.json'), 'utf8'))
 const jobs = []
 for (const lang of ['en', 'zh']) {
+  // The landing page, in both appearances.
+  jobs.push({ url: `${site}/${lang}/` }, { url: `${site}/${lang}/`, theme: 'dark' })
   for (const p of meta(lang).pages)
     if (!p.startsWith('---') && !p.startsWith('...'))
       jobs.push({ url: `${site}/${lang}/docs/${p === 'index' ? '' : `${p}/`}` })
@@ -129,8 +131,13 @@ await page
   .catch(() => fail(`/?path= did not redirect to Storybook (at ${page.url()})`))
 await page.goto(`${site}/`)
 await page
-  .waitForURL(/\/(en|zh)\/docs\/$/, { timeout: 10000 })
-  .catch(() => fail(`/ did not redirect to the docs (at ${page.url()})`))
+  .waitForURL(/\/(en|zh)\/$/, { timeout: 10000 })
+  .catch(() => fail(`/ did not redirect to the landing page (at ${page.url()})`))
+// An old root link with an #anchor still lands on the docs introduction.
+await page.goto(`${site}/#features`)
+await page
+  .waitForURL(/\/(en|zh)\/docs\/#features$/, { timeout: 10000 })
+  .catch(() => fail(`/#features did not redirect to the docs (at ${page.url()})`))
 // The Next.js guide moved into Installation; its old URLs land on that section.
 for (const lang of ['en', 'zh']) {
   await page.goto(`${site}/${lang}/docs/nextjs/`)

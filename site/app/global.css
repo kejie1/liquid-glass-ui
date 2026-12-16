@@ -5,6 +5,8 @@
 @import '../../src/styles/liquid-glass.css';
 /* Wallpapers and the layout helpers the stories use (shared with Storybook). */
 @import '../../.storybook/preview.css';
+/* The site's own look: the docs chrome and the landing page, in the library's materials. */
+@import './site.css';
 
 /* Generated pages and the repository's sources are data, not class lists. */
 @source not '../content';

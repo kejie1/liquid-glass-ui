@@ -11,15 +11,20 @@
           location.replace('./storybook/' + location.search + location.hash)
           return
         }
-        // The docs live under /en/ and /zh/: the reader's language, or the one chosen before.
-        var lang = localStorage.getItem('lg-docs-locale')
+        // The site lives under /en/ and /zh/: the reader's language, or the one chosen before.
+        var lang = null
+        try {
+          lang = localStorage.getItem('lg-docs-locale')
+        } catch (e) {}
         if (lang !== 'zh' && lang !== 'en') lang = /^zh\b/i.test(navigator.language) ? 'zh' : 'en'
-        location.replace('./' + lang + '/docs/' + location.hash)
+        // The landing page; an old link with an #anchor still goes to the docs introduction.
+        location.replace('./' + lang + (location.hash ? '/docs/' + location.hash : '/'))
       })()
     </script>
-    <noscript><meta http-equiv="refresh" content="0; url=./en/docs/" /></noscript>
+    <noscript><meta http-equiv="refresh" content="0; url=./en/" /></noscript>
   </head>
   <body>
-    <a href="./en/docs/">Liquid Glass UI docs</a> · <a href="./zh/docs/">中文文档</a>
+    <a href="./en/">Liquid Glass UI</a> · <a href="./zh/">中文</a> · <a href="./en/docs/">Docs</a> ·
+    <a href="./zh/docs/">中文文档</a>
   </body>
 </html>

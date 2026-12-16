@@ -19,14 +19,14 @@ export default function DocsSearchDialog(props: SharedProps) {
   const search = useStaticSearch({ locale, from: `${BASE_PATH}/api/search` })
   return (
     <SearchDialog {...search} {...props}>
-      <SearchDialogOverlay />
-      <SearchDialogContent>
-        <SearchDialogHeader>
+      <SearchDialogOverlay className="site-search-overlay" />
+      <SearchDialogContent className="site-search-dialog">
+        <SearchDialogHeader className="site-search-header">
           <SearchDialogIcon />
           <SearchDialogInput />
           <SearchDialogClose />
         </SearchDialogHeader>
-        <SearchDialogList />
+        <SearchDialogList className="site-search-list" />
       </SearchDialogContent>
     </SearchDialog>
   )

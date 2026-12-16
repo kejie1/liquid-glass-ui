@@ -45,13 +45,14 @@ example as its own file against the package, the way it is pasted into an app.
 GitHub Pages (`https://kejie1.github.io/liquid-glass-ui/`) serves one artifact, put together by
 `site/scripts/assemble.mjs` in `.github/workflows/pages.yml`:
 
-| URL                                  | From                                                                                  |
-| ------------------------------------ | ------------------------------------------------------------------------------------- |
-| `/` → `/en/docs/` or `/zh/docs/`     | `site/public/index.html` (language redirect; `/?path=…` goes to `/storybook/?path=…`) |
-| `/en/docs/…`, `/zh/docs/…`           | `site/out`                                                                            |
-| `/storybook/`                        | `storybook-static` (relative URLs, works in a sub-folder)                             |
-| `/r/<name>.json`, `/r/registry.json` | `generated/site/r` — the URLs they always had                                         |
-| `/llms.txt`, `/llms-full.txt`        | `generated/site` — the URLs they always had                                           |
+| URL                                  | From                                                                                                          |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `/` → `/en/` or `/zh/`               | `site/public/index.html` (language redirect; `/#anchor` goes to the docs, `/?path=…` to `/storybook/?path=…`) |
+| `/en/`, `/zh/` (landing page)        | `site/out` (`app/[lang]/page.tsx`, `components/landing.tsx`)                                                  |
+| `/en/docs/…`, `/zh/docs/…`           | `site/out`                                                                                                    |
+| `/storybook/`                        | `storybook-static` (relative URLs, works in a sub-folder)                                                     |
+| `/r/<name>.json`, `/r/registry.json` | `generated/site/r` — the URLs they always had                                                                 |
+| `/llms.txt`, `/llms-full.txt`        | `generated/site` — the URLs they always had                                                                   |
 
 Locally:
 
@@ -69,3 +70,14 @@ tests keep testing `storybook-static`.
 
 Docs links in `scripts/registry.mjs` (each item's `meta.docs`), `scripts/llms.mjs` and the README
 point to the site's pages (`scripts/lib/names.mjs` → `componentPage`, `guidePage`).
+
+## The site's look
+
+The landing page (`components/landing.tsx`) is the library's own glass on a wallpaper: every
+control on it is a live component from `src/`. The docs pages keep a plain reading area (Apple
+keeps Liquid Glass off the content layer); their chrome is the library's: the theme switch is a
+ToggleGroup, the language switch a DropdownMenu, the search trigger a SearchField capsule and the
+code copy button a glass icon Button (`components/chrome.tsx`, `components/code-block.tsx`), drawn
+as lite glass since there is nothing behind them to refract. `app/site.css` maps Fumadocs'
+primary colour to `--lg-accent` and gives the top bar, sidebar, table of contents and search
+dialog the library's shapes and frost, with solid fallbacks for Reduce Transparency.
