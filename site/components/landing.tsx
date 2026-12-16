@@ -384,7 +384,13 @@ export function Landing({ lang }: { lang: Lang }) {
           className="site-home"
           backdrop={
             <div className="site-home-wallpaper" aria-hidden="true">
-              <div className="site-home-photo" />
+              <i className="site-orb" />
+              <i className="site-orb" />
+              <i className="site-orb" />
+              <i className="site-orb" />
+              <i className="site-orb" />
+              <i className="site-orb" />
+              <i className="site-orb" />
             </div>
           }
         >

@@ -292,34 +292,152 @@ html:has(.site-home) {
   font-family: var(--lg-font);
   -webkit-font-smoothing: antialiased;
 }
+/*
+ * The wallpaper: large soft orbs of colour that drift slowly (a round trip takes 70-100 s).
+ * Each orb is one element with a radial gradient (no blur filter) moved with transform only, so
+ * the animation runs on the compositor and costs no layout or paint. A browser does not run it in
+ * a hidden tab. Reduce Motion freezes it on the first frame. Palettes: --c (light), --cd (dark).
+ */
 .site-home-wallpaper {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(at 12% 46%, #ffc6e6 0, transparent 38%),
-    radial-gradient(at 88% 52%, #b9e9ff 0, transparent 36%),
-    radial-gradient(at 70% 86%, #ffe9a8 0, transparent 40%),
-    radial-gradient(at 20% 92%, #cdbcff 0, transparent 40%),
-    linear-gradient(180deg, #d9eef3, #eef0fb 60%, #f6eef6);
-}
-.site-home-photo {
-  position: absolute;
-  inset: 0 0 auto;
-  height: max(1000px, 118vh);
-  background: url('../../.storybook/wallpapers/valley.jpg') center 30% / cover no-repeat;
-  -webkit-mask-image: linear-gradient(#000 62%, transparent);
-  mask-image: linear-gradient(#000 62%, transparent);
+  overflow: clip;
+  background: linear-gradient(180deg, #f1effb, #edf3fb 46%, #f8f0f6);
 }
 .dark .site-home-wallpaper {
-  background:
-    radial-gradient(at 14% 48%, #7c2d6b 0, transparent 40%),
-    radial-gradient(at 86% 56%, #0f5a7a 0, transparent 38%),
-    radial-gradient(at 66% 88%, #5b3a00 0, transparent 40%),
-    radial-gradient(at 18% 94%, #33227a 0, transparent 40%),
-    linear-gradient(180deg, #08131c, #0b0d18 60%, #120b16);
+  background: linear-gradient(180deg, #080a15, #0a0c18 50%, #0d0914);
 }
-.dark .site-home-photo {
-  filter: brightness(0.5) saturate(1.15);
+.site-orb {
+  --c: #fff;
+  --cd: #fff;
+  --o: 1;
+  --w: 60vw;
+  --h: 60vw;
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  border-radius: 50%;
+  opacity: var(--o);
+  background: radial-gradient(
+    closest-side,
+    var(--cc) 0%,
+    color-mix(in srgb, var(--cc) 72%, transparent) 30%,
+    color-mix(in srgb, var(--cc) 30%, transparent) 62%,
+    transparent 100%
+  );
+  --cc: var(--c);
+  will-change: transform;
+  animation: var(--drift) var(--dur) ease-in-out infinite alternate;
+}
+.dark .site-orb {
+  --cc: var(--cd);
+  --o: var(--od, 0.85);
+}
+.site-orb:nth-child(1) {
+  --x: -14%;
+  --y: -2%;
+  --w: 66vw;
+  --h: 58vw;
+  --c: #ff8fc3;
+  --cd: #a82c78;
+  --drift: drift-a;
+  --dur: 38s;
+}
+.site-orb:nth-child(2) {
+  --x: 50%;
+  --y: -6%;
+  --w: 62vw;
+  --h: 52vw;
+  --c: #72c4ff;
+  --cd: #1a5fc2;
+  --drift: drift-b;
+  --dur: 44s;
+}
+.site-orb:nth-child(3) {
+  --x: 26%;
+  --y: 16%;
+  --w: 56vw;
+  --h: 56vw;
+  --c: #b39cff;
+  --cd: #5a3fdc;
+  --o: 0.75;
+  --od: 0.7;
+  --drift: drift-c;
+  --dur: 50s;
+}
+.site-orb:nth-child(4) {
+  --x: 58%;
+  --y: 36%;
+  --w: 58vw;
+  --h: 50vw;
+  --c: #ffc487;
+  --cd: #b4640f;
+  --drift: drift-d;
+  --dur: 41s;
+}
+.site-orb:nth-child(5) {
+  --x: -12%;
+  --y: 46%;
+  --w: 60vw;
+  --h: 54vw;
+  --c: #84e6d2;
+  --cd: #0d8c86;
+  --drift: drift-b;
+  --dur: 47s;
+}
+.site-orb:nth-child(6) {
+  --x: 40%;
+  --y: 64%;
+  --w: 64vw;
+  --h: 52vw;
+  --c: #ff9fd8;
+  --cd: #8a2ab0;
+  --drift: drift-a;
+  --dur: 53s;
+}
+.site-orb:nth-child(7) {
+  --x: -6%;
+  --y: 78%;
+  --w: 54vw;
+  --h: 48vw;
+  --c: #8fd0ff;
+  --cd: #2a4fd0;
+  --drift: drift-d;
+  --dur: 36s;
+}
+@keyframes drift-a {
+  to {
+    transform: translate3d(13vw, 7vw, 0) scale(1.12, 0.94);
+  }
+}
+@keyframes drift-b {
+  to {
+    transform: translate3d(-12vw, 9vw, 0) scale(0.92, 1.1);
+  }
+}
+@keyframes drift-c {
+  to {
+    transform: translate3d(9vw, -8vw, 0) scale(1.1);
+  }
+}
+@keyframes drift-d {
+  to {
+    transform: translate3d(-9vw, -6vw, 0) scale(1.08, 0.92);
+  }
+}
+/* A copy of the wallpaper inside a glass surface (Safari and Firefox, which cannot refract the
+   page itself) stays on the first frame: 20 animated copies would cost more than they show. */
+.liqui-glass .site-home-wallpaper .site-orb {
+  animation: none;
+  will-change: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-orb {
+    animation: none;
+    will-change: auto;
+  }
 }
 
 .site-skip {
