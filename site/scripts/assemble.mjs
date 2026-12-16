@@ -55,8 +55,39 @@ for (const lang of ['en', 'zh'])
 `,
     )
   }
+// The same moves without a language (/docs/nextjs/): the reader's language, as the root picks it
+// (the one chosen before, else the browser's, else English).
+for (const [from, [to, anchor]] of Object.entries(MOVED)) {
+  const up = '../'.repeat(from.split('/').length)
+  mkdirSync(join(out, from), { recursive: true })
+  writeFileSync(
+    join(out, from, 'index.html'),
+    `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Liquid Glass UI</title>
+    <meta name="robots" content="noindex" />
+    <script>
+      ;(function () {
+        var lang = null
+        try {
+          lang = localStorage.getItem('lg-docs-locale')
+        } catch (e) {}
+        if (lang !== 'zh' && lang !== 'en') lang = /^zh\\b/i.test(navigator.language) ? 'zh' : 'en'
+        location.replace(${JSON.stringify(up)} + lang + '/' + ${JSON.stringify(to)} + (location.hash || ${JSON.stringify(anchor)}))
+      })()
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=${up}en/${to}${anchor}" /></noscript>
+  </head>
+  <body><a href="${up}en/${to}${anchor}">${up}en/${to}${anchor}</a></body>
+</html>
+`,
+  )
+}
 for (const p of [
   'index.html',
+  'docs/nextjs/index.html',
   'en/docs/nextjs/index.html',
   'zh/docs/nextjs/index.html',
   'r/registry.json',

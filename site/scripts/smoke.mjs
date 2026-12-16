@@ -138,7 +138,12 @@ await page.goto(`${site}/#features`)
 await page
   .waitForURL(/\/(en|zh)\/docs\/#features$/, { timeout: 10000 })
   .catch(() => fail(`/#features did not redirect to the docs (at ${page.url()})`))
-// The Next.js guide moved into Installation; its old URLs land on that section.
+// The Next.js guide moved into Installation; its old URLs land on that section. Without a
+// language prefix it picks one the way the root does.
+await page.goto(`${site}/docs/nextjs/`)
+await page
+  .waitForURL(/\/(en|zh)\/docs\/installation\/#nextjs$/, { timeout: 10000 })
+  .catch(() => fail(`/docs/nextjs/ did not redirect to Installation (at ${page.url()})`))
 for (const lang of ['en', 'zh']) {
   await page.goto(`${site}/${lang}/docs/nextjs/`)
   await page
