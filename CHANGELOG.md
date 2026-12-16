@@ -11,6 +11,35 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ## [Unreleased]
 
+### Added
+
+- **A z-index scale for everything that floats**: `--lg-z-scrim` (1300), `--lg-z-modal` (1310),
+  `--lg-z-popover` (1400), `--lg-z-toast` (1500) and `--lg-z-tooltip` (1600), defined on `:root`.
+  Override them there to fit your app's own layers (portalled overlays render under `<body>`, so a
+  value set on a wrapper inside your app does not reach them). See "Layering" in the theme guide.
+
+### Changed
+
+- **Overlay `z-index` values**: Dialog, Sheet, ActionSheet and their scrim, Popover, DatePicker,
+  TimePicker, the menus, Select, Combobox, MultiSelect, PreviewCard, Toast and Tooltip used the
+  literals 40 to 70. They now take their tier from the scale above (1300 to 1600), so they sit
+  above sticky headers and other app chrome with a z-index of up to 1000. A menu, select or
+  popover opened inside a dialog is always above it. If you override an overlay's `z-index` in your
+  own CSS, set the matching variable instead.
+- **Toast viewport**: `<Toaster />` and `<ToastViewport />` now render the viewport under
+  `<body>` (inside the ThemeProvider's overlay host when there is one) instead of where they are
+  mounted, like every other overlay; the Toast markup and API are unchanged. The viewport is
+  rendered after hydration, so it is not in server-rendered HTML.
+
+### Fixed
+
+- **Toast under a dialog or an app header**: a toast raised while a Dialog, Sheet or ActionSheet
+  was open could end up under its scrim (blurred, and unclickable) when `<Toaster />` was mounted
+  inside an element with its own stacking context (a `z-index`, `transform`, `isolation`...), and
+  under any app header with a `z-index` of 71 or more. It is now above them, and its Undo and
+  close buttons work over a modal dialog (a modal turns the page's pointer events off; the toast
+  viewport turns them back on) without dismissing the dialog under it.
+
 ## [0.6.0] - 2026-12-15
 
 Floating panels (Toast, pickers, popovers, menus, dialogs, sheets) get the frost of a Card; menu
