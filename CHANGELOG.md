@@ -11,6 +11,12 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-16
+
+Everything that floats now uses one z-index scale (`--lg-z-scrim` to `--lg-z-tooltip`, 1300 to
+1600, overridable on `:root`), so a toast is above dialogs and app headers and stays clickable over
+a modal, and menus, selects and popovers opened inside a dialog are always above it.
+
 ### Added
 
 - **A z-index scale for everything that floats**: `--lg-z-scrim` (1300), `--lg-z-modal` (1310),
@@ -649,7 +655,8 @@ The refraction kernel in `src/vendor/liqui/` is adapted from
 [@liqui-design/glass](https://github.com/leefanv/liqui-design) (see
 [liqui.design](https://liqui.design/docs/handbook/glass)), Copyright (c) 2026 Fan Li, MIT License.
 
-[Unreleased]: https://github.com/kejie1/liquid-glass-ui/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/kejie1/liquid-glass-ui/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/kejie1/liquid-glass-ui/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/kejie1/liquid-glass-ui/compare/v0.5.3...v0.6.0
 [0.5.3]: https://github.com/kejie1/liquid-glass-ui/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/kejie1/liquid-glass-ui/compare/v0.5.1...v0.5.2
