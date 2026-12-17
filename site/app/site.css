@@ -292,154 +292,18 @@ html:has(.site-home) {
   font-family: var(--lg-font);
   -webkit-font-smoothing: antialiased;
 }
-/*
- * The wallpaper: large soft orbs of colour that drift slowly (a round trip takes 70-100 s).
- * Each orb is one element with a radial gradient (no blur filter) moved with transform only, so
- * the animation runs on the compositor and costs no layout or paint. A browser does not run it in
- * a hidden tab. Reduce Motion freezes it on the first frame. Palettes: --c (light), --cd (dark).
- */
+/* Keep the component examples on a quiet continuation of the studio palette. */
 .site-home-wallpaper {
   position: absolute;
   inset: 0;
-  overflow: clip;
-  background: linear-gradient(180deg, #f1effb, #edf3fb 46%, #f8f0f6);
+  background:
+    radial-gradient(ellipse 65% 20% at 14% 54%, #6abfff4d, transparent),
+    radial-gradient(ellipse 65% 24% at 85% 61%, #83a5ff47, transparent),
+    linear-gradient(#fff 30%, #f3f8ff 59%, #fff 90%);
 }
 .dark .site-home-wallpaper {
-  background: linear-gradient(180deg, #080a15, #0a0c18 50%, #0d0914);
+  background: radial-gradient(ellipse at 30% 60%, #123058, transparent 40%), #09101d;
 }
-.site-orb {
-  --c: #fff;
-  --cd: #fff;
-  --o: 1;
-  --w: 60vw;
-  --h: 60vw;
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: var(--w);
-  height: var(--h);
-  border-radius: 50%;
-  opacity: var(--o);
-  background: radial-gradient(
-    closest-side,
-    var(--cc) 0%,
-    color-mix(in srgb, var(--cc) 72%, transparent) 30%,
-    color-mix(in srgb, var(--cc) 30%, transparent) 62%,
-    transparent 100%
-  );
-  --cc: var(--c);
-  will-change: transform;
-  animation: var(--drift) var(--dur) ease-in-out infinite alternate;
-}
-.dark .site-orb {
-  --cc: var(--cd);
-  --o: var(--od, 0.85);
-}
-.site-orb:nth-child(1) {
-  --x: -14%;
-  --y: -2%;
-  --w: 66vw;
-  --h: 58vw;
-  --c: #ff8fc3;
-  --cd: #a82c78;
-  --drift: drift-a;
-  --dur: 38s;
-}
-.site-orb:nth-child(2) {
-  --x: 50%;
-  --y: -6%;
-  --w: 62vw;
-  --h: 52vw;
-  --c: #72c4ff;
-  --cd: #1a5fc2;
-  --drift: drift-b;
-  --dur: 44s;
-}
-.site-orb:nth-child(3) {
-  --x: 26%;
-  --y: 16%;
-  --w: 56vw;
-  --h: 56vw;
-  --c: #b39cff;
-  --cd: #5a3fdc;
-  --o: 0.75;
-  --od: 0.7;
-  --drift: drift-c;
-  --dur: 50s;
-}
-.site-orb:nth-child(4) {
-  --x: 58%;
-  --y: 36%;
-  --w: 58vw;
-  --h: 50vw;
-  --c: #ffc487;
-  --cd: #b4640f;
-  --drift: drift-d;
-  --dur: 41s;
-}
-.site-orb:nth-child(5) {
-  --x: -12%;
-  --y: 46%;
-  --w: 60vw;
-  --h: 54vw;
-  --c: #84e6d2;
-  --cd: #0d8c86;
-  --drift: drift-b;
-  --dur: 47s;
-}
-.site-orb:nth-child(6) {
-  --x: 40%;
-  --y: 64%;
-  --w: 64vw;
-  --h: 52vw;
-  --c: #ff9fd8;
-  --cd: #8a2ab0;
-  --drift: drift-a;
-  --dur: 53s;
-}
-.site-orb:nth-child(7) {
-  --x: -6%;
-  --y: 78%;
-  --w: 54vw;
-  --h: 48vw;
-  --c: #8fd0ff;
-  --cd: #2a4fd0;
-  --drift: drift-d;
-  --dur: 36s;
-}
-@keyframes drift-a {
-  to {
-    transform: translate3d(13vw, 7vw, 0) scale(1.12, 0.94);
-  }
-}
-@keyframes drift-b {
-  to {
-    transform: translate3d(-12vw, 9vw, 0) scale(0.92, 1.1);
-  }
-}
-@keyframes drift-c {
-  to {
-    transform: translate3d(9vw, -8vw, 0) scale(1.1);
-  }
-}
-@keyframes drift-d {
-  to {
-    transform: translate3d(-9vw, -6vw, 0) scale(1.08, 0.92);
-  }
-}
-/* A copy of the wallpaper inside a glass surface (Safari and Firefox, which cannot refract the
-   page itself) stays on the first frame: 20 animated copies would cost more than they show. */
-.liqui-glass .site-home-wallpaper .site-orb {
-  animation: none;
-  will-change: auto;
-}
-@media (prefers-reduced-motion: reduce) {
-  .site-orb {
-    animation: none;
-    will-change: auto;
-  }
-}
-
 .site-skip {
   position: absolute;
   left: 16px;
@@ -457,35 +321,6 @@ html:has(.site-home) {
   box-shadow: var(--lg-focus-ring);
 }
 
-/* The floating bar. */
-.site-home-header {
-  position: sticky;
-  top: 14px;
-  z-index: 50;
-  padding: 14px 20px 0;
-}
-.site-home-bar {
-  max-width: 1180px;
-  margin: 0 auto;
-}
-.site-home-bar > .lg-content {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: 58px;
-  padding: 0 9px 0 20px;
-}
-.site-home-logo {
-  flex: none;
-  color: inherit;
-  text-decoration: none;
-  border-radius: 999px;
-}
-.site-home-links {
-  display: flex;
-  gap: 2px;
-  margin-left: 12px;
-}
 .site-home-link {
   padding: 8px 13px;
   border-radius: 999px;
@@ -501,15 +336,6 @@ html:has(.site-home) {
 .site-home-link:hover {
   opacity: 1;
   background: var(--lg-fill-hover);
-}
-.site-home-tools {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-left: auto;
-}
-.site-home-search {
-  width: 220px;
 }
 .site-home :is(a, button):focus-visible {
   outline: none;
@@ -539,122 +365,12 @@ html:has(.site-home) {
   margin: 0 auto;
   padding-inline: var(--site-pad);
 }
-.site-home-header {
-  padding-inline: var(--site-pad);
-}
-.site-home-bar {
-  max-width: var(--site-max);
-}
-
-/* ---------- Hero: copy and install on the left, a live glass card on the right ---------- */
-.site-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-  align-items: center;
-  gap: 48px;
-  padding-block: 56px 0;
-}
-.site-hero-copy {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-width: 0;
-}
-.site-eyebrow {
-  margin: 0 0 16px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--lg-label);
-  background: color-mix(in srgb, var(--lg-bg) 46%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 40%, transparent);
-}
-.dark .site-eyebrow {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 14%, transparent);
-}
 .site-home {
   --site-ink: #1f1d3d;
 }
 .dark .site-home,
 .site-home.dark {
   --site-ink: #f6f4ff;
-}
-.site-hero-title {
-  margin: 0;
-  max-width: 13em;
-  font-size: clamp(36px, 4.2vw, 58px);
-  font-weight: 600;
-  line-height: 1.08;
-  letter-spacing: -0.025em;
-  color: var(--site-ink);
-  text-wrap: balance;
-}
-.site-hero-title:lang(zh-CN) {
-  letter-spacing: -0.01em;
-  line-height: 1.14;
-}
-.site-hero-lead {
-  max-width: 560px;
-  margin: 24px 0 0;
-  font-size: clamp(16px, 1.3vw, 18px);
-  line-height: 1.6;
-  font-weight: 500;
-  color: color-mix(in srgb, var(--lg-label) 80%, transparent);
-  text-wrap: pretty;
-}
-.site-hero-cta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin: 32px 0 24px;
-}
-.site-hero-cta a {
-  text-decoration: none;
-}
-
-/* The headline's key phrase is filled with a slow gradient of the orb palette. The
-   solid colour is the fallback (and what contrast checkers read); the animation stops under
-   Reduce Motion. */
-.site-hl {
-  font-style: normal;
-  white-space: nowrap;
-  color: #5b3fd0;
-  background: linear-gradient(
-      100deg,
-      #e0368a 0%,
-      #1f6fe5 25%,
-      #7a4dff 50%,
-      #1f6fe5 75%,
-      #e0368a 100%
-    )
-    0 0 / 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: site-hl-drift 28s ease-in-out infinite alternate;
-}
-.dark .site-hl {
-  color: #c6b8ff;
-  background-image: linear-gradient(
-    100deg,
-    #ff8fc3 0%,
-    #72c4ff 25%,
-    #b39cff 50%,
-    #72c4ff 75%,
-    #ff8fc3 100%
-  );
-}
-@keyframes site-hl-drift {
-  to {
-    background-position: 100% 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .site-hl {
-    animation: none;
-  }
 }
 /* The install command: the package-manager switch and the note on one line, the command box
    below at the same inset. A plain translucent panel, so the tabs and copy button are the glass. */
@@ -716,30 +432,28 @@ html:has(.site-home) {
   opacity: 0.5;
 }
 
-.site-hero-scene {
-  display: grid;
-  justify-items: center;
-  gap: 24px;
-  min-width: 0;
-}
-.site-hero-card {
-  width: min(100%, 460px);
-}
-.site-hero-controls {
-  display: grid;
-  gap: 20px;
-}
-.site-center {
-  display: flex;
-  justify-content: center;
-}
-
 /* ---------- Sections ---------- */
 .site-section {
   padding-block: var(--site-section) 0;
 }
-.site-hero + .site-section {
-  padding-top: 88px;
+.site-live-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  margin: 0 0 40px;
+}
+.site-live-intro .site-section-head {
+  margin: 0;
+}
+.site-live-intro .site-install {
+  flex-shrink: 0;
+}
+@media (max-width: 960px) {
+  .site-live-intro {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 .site-section-head {
   max-width: 640px;
@@ -978,9 +692,6 @@ html:has(.site-home) {
 
 /* ---------- Smaller screens ---------- */
 @media (max-width: 1100px) {
-  .site-home-links {
-    display: none;
-  }
   .site-bento {
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     grid-template-areas:
@@ -990,29 +701,10 @@ html:has(.site-home) {
       'people buttons';
   }
 }
-@media (max-width: 960px) {
-  .site-hero {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 48px;
-    padding-top: 56px;
-  }
-  .site-hero-scene {
-    justify-items: start;
-  }
-  .site-hero-card {
-    width: min(100%, 480px);
-  }
-}
 @media (max-width: 760px) {
   .site-home {
     --site-section: 64px;
     --site-gutter: 16px;
-  }
-  .site-home-search {
-    display: none;
-  }
-  .site-home-bar > .lg-content {
-    padding-left: 16px;
   }
   .site-bento {
     grid-template-columns: minmax(0, 1fr);
@@ -1027,18 +719,6 @@ html:has(.site-home) {
   .site-footer-brand {
     grid-column: 1 / -1;
   }
-  .site-hero-cta > * {
-    flex: 1 1 auto;
-  }
-  .site-hero-scene {
-    justify-items: stretch;
-  }
-  .site-hero-scene .site-hero-toolbar {
-    justify-self: center;
-  }
-  .site-hero-card {
-    width: 100%;
-  }
 }
 @media (min-width: 761px) and (max-width: 1100px) {
   .site-feature-grid {
@@ -1047,7 +727,6 @@ html:has(.site-home) {
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .site-eyebrow,
   .site-install,
   .site-tile,
   .site-feature {

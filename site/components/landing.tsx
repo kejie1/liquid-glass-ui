@@ -1,14 +1,5 @@
 'use client'
-/**
- * The landing page: the library's own glass on a drifting wallpaper. Everything on it is a live
- * component from the package (src/), the same code the docs pages document.
- *
- * Layout: a split hero (copy, actions and install on the left, a live glass card on the right),
- * a bento grid of component groups, a features grid and a footer. Section spacing and gutters
- * sit on an 8 px rhythm (see app/site.css). The bento tiles are plain translucent panels, not
- * glass, so the components inside them refract the wallpaper and the page stays near 20 glass
- * surfaces.
- */
+/** The studio shows the glass controls in use. The examples below share a separate backdrop. */
 import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useTheme } from 'next-themes'
@@ -16,81 +7,32 @@ import { ThemeProvider } from '@lg/theme'
 import { LiquiBackdrop } from '@lg/vendor/liqui/backdrop'
 import { TooltipProvider } from '@lg/components/Tooltip'
 import { Avatar } from '@lg/components/Avatar'
-import { Button, buttonVariants } from '@lg/components/Button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@lg/components/Card'
+import { Button } from '@lg/components/Button'
 import { Calendar } from '@lg/components/DatePicker'
 import { GlassSurface } from '@lg/components/GlassSurface'
 import { List, ListItem, ListSection } from '@lg/components/List'
 import { Meter } from '@lg/components/Meter'
 import { Progress } from '@lg/components/Progress'
 import { SearchField } from '@lg/components/SearchField'
-import { Slider } from '@lg/components/Slider'
-import { Stepper } from '@lg/components/Stepper'
 import { Switch } from '@lg/components/Switch'
 import { TabBar, TabBarItem } from '@lg/components/TabBar'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@lg/components/Tabs'
-import { Toolbar, ToolbarButton, ToolbarSeparator } from '@lg/components/Toolbar'
-import {
-  AirplaneGlyph,
-  BellGlyph,
-  HeartIcon,
-  MoonGlyph,
-  PlusIcon,
-  ShareIcon,
-  WifiGlyph,
-} from '@lg/stories/icons'
+import { AirplaneGlyph, BellGlyph, MoonGlyph, PlusIcon, WifiGlyph } from '@lg/stories/icons'
 import { GITHUB, NPM, STORYBOOK } from '@/lib/site'
-import { LanguageSelect, SearchTriggerFull, ThemeSwitch, useMounted } from './chrome'
+import { useMounted } from './chrome'
+import { Studio } from './studio'
 import { Logo } from './logo'
 
 type Lang = 'en' | 'zh'
 
-/* The headline: the key phrase gets the slow orb-palette gradient (.site-hl in site.css). */
-const TITLES: Record<Lang, ReactNode> = {
-  zh: (
-    <>
-      用 React 做出
-      <br />
-      <em className="site-hl">液态玻璃</em>
-      般的界面
-    </>
-  ),
-  en: (
-    <>
-      Build React interfaces
-      <br />
-      in <em className="site-hl">Liquid Glass</em>.
-    </>
-  ),
-}
-
 const WORDS = {
   en: {
-    nav: { docs: 'Docs', components: 'Components', storybook: 'Storybook', main: 'Main' },
+    nav: { docs: 'Docs', components: 'Components', storybook: 'Storybook' },
     skip: 'Skip to content',
-    eyebrow: 'React · Radix UI · v0.7',
-    lead: 'Buttons, toolbars, tab bars, sheets, menus, forms and date pickers that bend the light behind them, like iOS 26 and macOS Tahoe. Built on Radix UI primitives, compatible with the shadcn CLI and registry.',
-    start: 'Get started',
-    browse: 'Browse components',
     install: 'Package manager',
     copy: 'Copy',
     copied: 'Copied',
     recommended: 'Recommended',
-    hero: {
-      title: 'Half Dome',
-      text: 'Glass that bends the light behind it.',
-      offline: 'Offline maps',
-      distance: 'Distance',
-      miles: (n: number) => n + ' miles',
-      range: 'Range',
-      day: 'Day',
-      week: 'Week',
-      month: 'Month',
-      actions: 'Actions',
-      share: 'Share',
-      favourite: 'Favourite',
-      add: 'Add',
-    },
     liveTitle: 'Everything here is live',
     liveText:
       'Pick a day, flip a switch, drag a slider. These are the components from the package, refracting this wallpaper.',
@@ -133,38 +75,18 @@ const WORDS = {
     date: 'Date',
     storage: '38 GB of 50 GB',
     maps: 'Downloading maps',
-    guests: 'Guests',
     design: 'Design · Cupertino',
     engineering: 'Engineering · Shanghai',
     addFriend: 'Add friend',
     buttons: ['Continue', 'Save', 'Tinted', 'Details'],
   },
   zh: {
-    nav: { docs: '文档', components: '组件', storybook: 'Storybook', main: '主导航' },
+    nav: { docs: '文档', components: '组件', storybook: 'Storybook' },
     skip: '跳到正文',
-    eyebrow: 'React · Radix UI · v0.7',
-    lead: '按钮、工具栏、标签栏、底部面板、菜单、表单和日期选择器，都能像 iOS 26 与 macOS Tahoe 那样折射身后的画面。基于 Radix UI 原语构建，兼容 shadcn CLI 和 registry。',
-    start: '快速开始',
-    browse: '浏览组件',
     install: '包管理器',
     copy: '复制',
     copied: '已复制',
     recommended: '推荐',
-    hero: {
-      title: '半穹顶',
-      text: '会折射背后光线的玻璃。',
-      offline: '离线地图',
-      distance: '距离',
-      miles: (n: number) => n + ' 公里',
-      range: '范围',
-      day: '日',
-      week: '周',
-      month: '月',
-      actions: '操作',
-      share: '分享',
-      favourite: '收藏',
-      add: '添加',
-    },
     liveTitle: '这里的一切都是真的',
     liveText: '选一个日期、打开开关、拖动滑块。这些就是包里的组件，正在折射这张壁纸。',
     tiles: {
@@ -206,7 +128,6 @@ const WORDS = {
     date: '日期',
     storage: '已用 38 GB，共 50 GB',
     maps: '正在下载地图',
-    guests: '人数',
     design: '设计 · 库比蒂诺',
     engineering: '工程 · 上海',
     addFriend: '添加好友',
@@ -294,71 +215,6 @@ function Install({ w }: { w: Words }) {
           </TabsContent>
         ))}
       </Tabs>
-    </div>
-  )
-}
-
-/** The live glass composition on the right of the hero. */
-function HeroScene({ w }: { w: Words }) {
-  const h = w.hero
-  const [offline, setOffline] = useState(true)
-  const [distance, setDistance] = useState([42])
-  return (
-    <div className="site-hero-scene">
-      <Toolbar aria-label={h.actions} className="site-hero-toolbar">
-        <ToolbarButton aria-label={h.share}>
-          <ShareIcon />
-        </ToolbarButton>
-        <ToolbarButton aria-label={h.favourite}>
-          <HeartIcon />
-        </ToolbarButton>
-        <ToolbarSeparator />
-        <ToolbarButton aria-label={h.add}>
-          <PlusIcon />
-        </ToolbarButton>
-      </Toolbar>
-      <Card className="site-hero-card">
-        <CardHeader>
-          <CardTitle aria-level={2}>{h.title}</CardTitle>
-          <CardDescription>{h.text}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="site-hero-controls">
-            <div className="site-row">
-              <span className="site-strong">{h.offline}</span>
-              <Switch aria-label={h.offline} checked={offline} onCheckedChange={setOffline} />
-            </div>
-            <div className="site-stack-sm">
-              <div className="site-row">
-                <span className="site-strong">{h.distance}</span>
-                <span className="site-muted">{h.miles(distance[0] ?? 0)}</span>
-              </div>
-              <Slider
-                aria-label={h.distance}
-                min={0}
-                max={100}
-                value={distance}
-                onValueChange={setDistance}
-                style={{ width: '100%' }}
-              />
-            </div>
-            <div className="site-row">
-              <span className="site-strong">{w.guests}</span>
-              <Stepper aria-label={w.guests} defaultValue={2} min={0} max={8} />
-            </div>
-            <Tabs defaultValue="week" className="site-center">
-              <TabsList aria-label={h.range}>
-                <TabsTrigger value="day">{h.day}</TabsTrigger>
-                <TabsTrigger value="week">{h.week}</TabsTrigger>
-                <TabsTrigger value="month">{h.month}</TabsTrigger>
-              </TabsList>
-              <TabsContent value="day" />
-              <TabsContent value="week" />
-              <TabsContent value="month" />
-            </Tabs>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   )
 }
@@ -506,7 +362,7 @@ function NavLink({
       </a>
     )
   return (
-    <Link className="site-home-link" href={href}>
+    <Link prefetch={false} className="site-home-link" href={href}>
       {children}
     </Link>
   )
@@ -523,9 +379,15 @@ function Footer({ w, lang }: { w: Words; lang: Lang }) {
         </div>
         <nav aria-labelledby="site-footer-docs" className="site-footer-col">
           <h2 id="site-footer-docs">{f.docs}</h2>
-          <Link href={'/' + lang + '/docs'}>{f.intro}</Link>
-          <Link href={'/' + lang + '/docs/installation'}>{f.installation}</Link>
-          <Link href={'/' + lang + '/docs/components/button'}>{f.components}</Link>
+          <Link prefetch={false} href={'/' + lang + '/docs'}>
+            {f.intro}
+          </Link>
+          <Link prefetch={false} href={'/' + lang + '/docs/installation'}>
+            {f.installation}
+          </Link>
+          <Link prefetch={false} href={'/' + lang + '/docs/components/button'}>
+            {f.components}
+          </Link>
         </nav>
         <nav aria-labelledby="site-footer-res" className="site-footer-col">
           <h2 id="site-footer-res">{f.resources}</h2>
@@ -550,93 +412,35 @@ export function Landing({ lang }: { lang: Lang }) {
       <TooltipProvider>
         <LiquiBackdrop
           className="site-home"
-          backdrop={
-            <div className="site-home-wallpaper" aria-hidden="true">
-              <i className="site-orb" />
-              <i className="site-orb" />
-              <i className="site-orb" />
-              <i className="site-orb" />
-              <i className="site-orb" />
-              <i className="site-orb" />
-              <i className="site-orb" />
-            </div>
-          }
+          backdrop={<div className="site-home-wallpaper" aria-hidden="true" />}
         >
           <a className="site-skip" href="#main">
             {w.skip}
           </a>
-          <header className="site-home-header">
-            <GlassSurface
-              radius="pill"
-              material="regular"
-              elevation="raised"
-              specular="edge"
-              className="site-home-bar"
-            >
-              <Link href={'/' + lang} className="site-home-logo" aria-label="Liquid Glass UI">
-                <Logo />
-              </Link>
-              <nav aria-label={w.nav.main} className="site-home-links">
-                <NavLink href={'/' + lang + '/docs'}>{w.nav.docs}</NavLink>
-                <NavLink href={'/' + lang + '/docs/components/button'}>{w.nav.components}</NavLink>
-                <NavLink href={STORYBOOK} external>
-                  {w.nav.storybook}
-                </NavLink>
-                <NavLink href={GITHUB} external>
-                  GitHub
-                </NavLink>
-              </nav>
-              <div className="site-home-tools">
-                <SearchTriggerFull className="site-home-search" />
-                <LanguageSelect />
-                <ThemeSwitch />
-              </div>
-            </GlassSurface>
-          </header>
-
-          <main id="main" className="site-home-main">
-            <section className="site-hero" aria-labelledby="site-hero-title">
-              <div className="site-hero-copy">
-                <p className="site-eyebrow">{w.eyebrow}</p>
-                <h1
-                  id="site-hero-title"
-                  className="site-hero-title"
-                  lang={lang === 'zh' ? 'zh-CN' : 'en'}
-                >
-                  {TITLES[lang]}
-                </h1>
-                <p className="site-hero-lead">{w.lead}</p>
-                <div className="site-hero-cta">
-                  <Link
-                    href={'/' + lang + '/docs/installation'}
-                    className={buttonVariants({ variant: 'prominent', size: 'lg' })}
-                  >
-                    {w.start}
-                  </Link>
-                  <GlassSurface
-                    as={Link}
-                    {...({ href: '/' + lang + '/docs/components/button' } as Record<
-                      string,
-                      string
-                    >)}
-                    radius="pill"
-                    material="regular"
-                    elevation="raised"
-                    interactive
-                    className={buttonVariants({ variant: 'glass', size: 'lg' })}
-                  >
-                    {w.browse}
-                  </GlassSurface>
+          <main className="site-home-main">
+            <Studio
+              lang={lang}
+              dark={dark}
+              command={INSTALL[0][1]}
+              navigation={
+                <>
+                  <NavLink href={'/' + lang + '/docs'}>{w.nav.docs}</NavLink>
+                  <NavLink href={'/' + lang + '/docs/components/button'}>
+                    {w.nav.components}
+                  </NavLink>
+                  <NavLink href={STORYBOOK} external>
+                    {w.nav.storybook} ↗
+                  </NavLink>
+                </>
+              }
+            />
+            <section className="site-section" aria-labelledby="site-live-title">
+              <div className="site-live-intro">
+                <div className="site-section-head">
+                  <h2 id="site-live-title">{w.liveTitle}</h2>
+                  <p>{w.liveText}</p>
                 </div>
                 <Install w={w} />
-              </div>
-              <HeroScene w={w} />
-            </section>
-
-            <section className="site-section" aria-labelledby="site-live-title">
-              <div className="site-section-head">
-                <h2 id="site-live-title">{w.liveTitle}</h2>
-                <p>{w.liveText}</p>
               </div>
               <Bento w={w} lang={lang} />
             </section>

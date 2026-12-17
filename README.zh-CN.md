@@ -2,7 +2,12 @@
 
 [English](https://github.com/kejie1/liquid-glass-ui/blob/main/README.md) | **简体中文**
 
-<img src="https://raw.githubusercontent.com/kejie1/liquid-glass-ui/main/docs/assets/hero.webp" alt="Liquid Glass UI 文档站首页，亮色（左）和暗色（右）：标题和安装命令下面是一组可以直接操作的玻璃组件——日历、卡片、分段控件、滑块、设置列表和标签栏，浮在柔和的彩色光球背景上" width="100%">
+  <a href="https://kejie1.github.io/liquid-glass-ui/zh/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kejie1/liquid-glass-ui/main/docs/assets/landing-zh-dark.webp">
+      <img src="https://raw.githubusercontent.com/kejie1/liquid-glass-ui/main/docs/assets/landing-zh-light.webp" width="100%" alt="Liquid Glass UI 首页，蓝色流动玻璃背景上的亮度滑块和调节工具栏。点击试用组件。">
+    </picture>
+  </a>
 
 # Liquid Glass UI
 

@@ -1,5 +1,5 @@
 /* global document, Image, OffscreenCanvas, FileReader */
-// Renders the README hero: the docs landing page (`/en/`), photographed in light and in dark and
+// Renders the Storybook introduction image: the docs landing page (`/en/`), photographed in light and in dark and
 // laid side by side with a small gap, as one 2560 px wide WebP with transparent corners.
 //
 //   cd site && DOCS_BASE_PATH= npm run build          # a root build: no /liquid-glass-ui prefix
