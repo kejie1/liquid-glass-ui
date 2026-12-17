@@ -11,6 +11,17 @@ From `1.0.0` on, breaking changes only come with a major bump.
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-17
+
+Documentation only: the package code is unchanged from 0.7.0.
+
+### Changed
+
+- **The docs landing page opens on a studio**: a live Slider and Toolbar (brightness, contrast,
+  saturation, warmth) over flowing curved glass, with the code that builds it next to it.
+- **README covers**: the README now shows the new landing page in light and dark (following the
+  reader's colour scheme), in English and Chinese.
+
 ## [0.7.0] - 2026-12-16
 
 Everything that floats now uses one z-index scale (`--lg-z-scrim` to `--lg-z-tooltip`, 1300 to
@@ -655,7 +666,8 @@ The refraction kernel in `src/vendor/liqui/` is adapted from
 [@liqui-design/glass](https://github.com/leefanv/liqui-design) (see
 [liqui.design](https://liqui.design/docs/handbook/glass)), Copyright (c) 2026 Fan Li, MIT License.
 
-[Unreleased]: https://github.com/kejie1/liquid-glass-ui/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/kejie1/liquid-glass-ui/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/kejie1/liquid-glass-ui/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/kejie1/liquid-glass-ui/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/kejie1/liquid-glass-ui/compare/v0.5.3...v0.6.0
 [0.5.3]: https://github.com/kejie1/liquid-glass-ui/compare/v0.5.2...v0.5.3
